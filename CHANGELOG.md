@@ -15,9 +15,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 - **The crossfade web sample now dogfeeds pause/resume (Duack #67) head-to-head with the
   crossfade**, so pause/resume no longer relies on a downstream game (monsterprojectweb) for
   its audible test: `P` key / Pause button pauses the active track preserving its exact
-  position and resumes from it (`MusicManager.Pause`/`Resume`/`IsPaused`), deliberately kept
-  as a separate control from the Play button's full `Stop`/`Play` teardown so both contracts
-  stay testable side by side. Web pause is the element's own pause (position readback is the
+  position and resumes from it (`MusicManager.Pause`/`Resume`/`IsPaused`); the transport is ONE
+  state-driven button (▶ Play when stopped → ⏸ Pause while playing → ▶ Resume when paused) with
+  a separate Stop button for the full teardown, so both contracts stay testable side by side.
+  Web pause is the element's own pause (position readback is the
   element's real clock); desktop pause freezes the clip clock with the instance; pausing
   mid-crossfade pauses the active track in place and the fade continues on resume. The
   crossfade skill documents the semantics.

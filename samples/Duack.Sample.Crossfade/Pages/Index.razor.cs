@@ -74,9 +74,9 @@ public partial class Index
 
     private void NextTrack() => CrossfadeGame?.NextTrack();
 
-    private void TogglePlayback() => CrossfadeGame?.TogglePlayback();
+    private void TogglePlayPause() => CrossfadeGame?.TogglePlayPause();
 
-    private void TogglePause() => CrossfadeGame?.TogglePause();
+    private void StopPlayback() => CrossfadeGame?.StopPlayback();
 
     private void ToggleCrossfade() => CrossfadeGame?.ToggleCrossfade();
 

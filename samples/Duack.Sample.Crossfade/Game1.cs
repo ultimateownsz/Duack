@@ -139,7 +139,9 @@ public class Game1 : Game, IDisposable
             _config.Music.CrossfadeSeconds = _crossfadeEnabled ? _originalCrossfade : 0f;
         }
         if (WasKeyPressed(keyboard, _previousKeyboard, Keys.P))
-            TogglePause();
+            TogglePlayPause();
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
+            StopPlayback();
 
         _previousKeyboard = keyboard;
         base.Update(gameTime);
@@ -172,26 +174,24 @@ public class Game1 : Game, IDisposable
         _manager.Play(_tracks[_current]);
     }
 
-    public void TogglePlayback()
+    /// <summary>
+    /// The one transport button: ▶ Play (stopped) → ⏸ Pause (playing) → ▶ Resume (paused).
+    /// Pausing preserves the exact position on both backends and resumes from it (Duack #67) —
+    /// the audible check that the position surface survived the pause. The full teardown is the
+    /// separate Stop button.
+    /// </summary>
+    public void TogglePlayPause()
     {
-        if (_manager.IsPlaying)
-            _manager.Stop();
+        if (_manager.IsPaused)
+            _manager.Resume();
+        else if (_manager.IsPlaying)
+            _manager.Pause();
         else if (_tracks.Length > 0)
             _manager.Play(_tracks[_current]);
     }
 
-    /// <summary>
-    /// Pause/resume dogfood (Duack #67's Pause/Resume): unlike <see cref="TogglePlayback"/>
-    /// (a full Stop/Play teardown), pausing preserves the exact position on both backends and
-    /// resumes from it - the audible check that the position surface survived the pause.
-    /// </summary>
-    public void TogglePause()
-    {
-        if (_manager.IsPaused)
-            _manager.Resume();
-        else
-            _manager.Pause();
-    }
+    /// <summary>Ends the current track: full teardown (clears all transition state).</summary>
+    public void StopPlayback() => _manager.Stop();
 
     public void ToggleCrossfade()
     {

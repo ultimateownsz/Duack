@@ -5,7 +5,8 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 **Controls:**
 - Click track rows or press `1` / `2` / `3` to switch tracks (triggers a crossfade)
 - `Space` — next track
-- `P` or the Pause button — pause/resume (preserves the exact position; the full `Stop`/`Play` teardown is the Play button)
+- `P` or the transport button — one state-driven button: ▶ Play → ⏸ Pause → ▶ Resume (pausing preserves the exact position)
+- `S` or the Stop button — ends the current track (full `Stop` teardown)
 - Click preset buttons at the bottom: `4s` / `8s` / `12s` / `16s`
 - Click the bottom-left toggle or press `C` — toggle crossfade on/off (green = equal-power ramp, red = hard cut)
 

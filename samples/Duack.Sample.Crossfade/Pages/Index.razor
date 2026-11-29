@@ -35,8 +35,8 @@
                     <h2>2. Play the transition</h2>
                     <div class="transport-controls">
                         <button @onclick="PreviousTrack" title="Previous track" aria-label="Previous track">⏮ <span>Previous</span></button>
-                        <button @onclick="TogglePlayback" class="primary" title="Play or pause" aria-label="@(game.IsPlaying ? "Pause" : "Play")">@(game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
-                        <button @onclick="TogglePause" title="Pause or resume (preserves position)" aria-label="@(game.IsPaused ? "Resume" : "Pause")" disabled="@(!game.IsPlaying && !game.IsPaused)">@(game.IsPaused ? "▶ Resume" : "⏸ Pause")</button>
+                        <button @onclick="TogglePlayPause" class="primary transport-main" title="Play, pause or resume (pause preserves position)" aria-label="@(game.IsPaused ? "Resume" : game.IsPlaying ? "Pause" : "Play")">@(game.IsPaused ? "▶ Resume" : game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
+                        <button @onclick="StopPlayback" title="Stop (ends the current track)">⏹ <span>Stop</span></button>
                         <button @onclick="NextTrack" title="Next track" aria-label="Next track"><span>Next</span> ⏭</button>
                     </div>
                     <div class="crossfade-controls">
@@ -83,7 +83,7 @@
                     <span>@(game.IsTransitioning ? game.TransitionToTrack : "steady")</span>
                 </div>
             </div>
-            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C, P (pause/resume).</p>
+            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C, P (play/pause/resume), S (stop).</p>
 
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>
@@ -134,6 +134,7 @@
     .transport-controls, .crossfade-controls, .duration-controls, .crossfade-legend { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .transport-controls button, .duration-controls button { min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid #d0d3d9; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
     .transport-controls button.primary, .duration-controls button.selected { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+    .transport-controls button.transport-main { min-width: 8rem; font-weight: 600; }
     .transport-controls button:hover, .duration-controls button:hover { border-color: #2e7d32; }
     .crossfade-controls { margin-top: .9rem; }
     .crossfade-toggle { display: flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }

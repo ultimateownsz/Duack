@@ -174,8 +174,10 @@ the active track, preserving the exact position:
   transition state). Keep the two controls distinct in UI - pausing a mid-crossfade pauses the
   active track in place and the fade continues on resume.
 
-The crossfade sample demos this (`P` key / Pause button next to the full `Stop`/`Play` teardown
-toggle), so pause/resume is testable head-to-head with the crossfade without a game project.
+The crossfade sample demos this with ONE state-driven transport button (`P` key): ▶ Play when
+stopped → ⏸ Pause while playing (preserves position) → ▶ Resume while paused, next to a separate
+Stop button (`S` key) for the full teardown — so pause/resume is testable head-to-head with the
+crossfade without a game project.
 
 ## 5. Playlists for automatic sequencing
 

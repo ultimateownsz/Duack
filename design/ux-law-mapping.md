@@ -8,6 +8,9 @@ the guide; the rest wait here so the mapping work is not redone.
 
 | Law | lawsofux.com slug | Duack use case it would own |
 |---|---|---|
+| Jakob's Law | jakobs-law | Owned by the vocabulary rule in `AGENTS.md`: OBS-style audio terms, builder methods reading like configuration. Not in the guide. |
+| Postel's Law | postels-law | Owned by `qa`'s security section (liberal within a format version, strict at the trust boundary). Not in the guide. |
+| Peak-End Rule | peak-end-rule | Owned by the transition-correctness tests (a crossfade lands on its target volume, a transition on its target state). Not in the guide. |
 | Doherty Threshold | doherty-threshold | A per-frame audio update that exceeds the threshold is a mix-drop bug, not a slow feature. |
 | Goal-Gradient Effect | goal-gradient-effect | A long-running transition could report progress so consumers can drive UI toward completion; no incident yet. |
 | Hick's Law | hicks-law | Builder method counts per task: a discoverability question, not a correctness one; no incident yet. |

@@ -7,21 +7,11 @@ UX, a one-line Duack rule that implements it, and the citation.
 `AGENTS.md` already implements several laws mechanically (its changelog
 discipline and checkbox rules cover the Zeigarnik, Occam, Parkinson, and
 cognitive-bias equivalents; the working-contract initiative states
-them). This guide covers only what no rule owns.
-
-## API surface
-
-- **Jakob's Law** — users expect your design to work like the other
-  designs they already know. Duack rule: keep OBS-style audio
-  vocabulary (bus, ducking, crossfade, context) and keep builder
-  methods reading left to right like configuration, not like calls.
-  Citation: https://lawsofux.com/jakobs-law/
-- **Postel's Law** — be liberal in what you accept, conservative in
-  what you emit. Duack rule: inside a format version, accept what a
-  caller plausibly sends (unknown JSON fields, nulls for optional
-  values); at the trust boundary (playlist and manifest files, CLI
-  paths), reject anything that is not exactly the format.
-  Citation: https://lawsofux.com/postels-law/
+them), and some laws are owned by other rules outright (Postel's Law by
+`qa`'s security section, Jakob's Law by the vocabulary rule in
+`AGENTS.md`, the Peak-End Rule by the transition-correctness tests).
+This guide covers only what no rule owns; the full mapping, including
+the owned laws and where each lives, is `design/ux-law-mapping.md`.
 
 ## Skills and docs
 
@@ -47,15 +37,6 @@ them). This guide covers only what no rule owns.
   problem and names the offending value; it never carries a second,
   quieter message the caller will miss.
   Citation: https://lawsofux.com/von-restorff-effect/
-
-## Runtime
-
-- **Peak-End Rule** — an experience is judged by its peak and its end,
-  not its average. Duack rule: the end of a transition is exact
-  (a crossfade lands on its target volume, a transition lands on its
-  target state); the moment a consumer samples first is the end, not
-  the middle.
-  Citation: https://lawsofux.com/peak-end-rule/
 
 ## Add-on trigger
 

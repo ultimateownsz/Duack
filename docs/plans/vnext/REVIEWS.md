@@ -782,3 +782,30 @@ add-on trigger as the path in.
 
 The verdict clears every phase-02 checkbox; the index row moves to Landed when the
 PR merges (the merge is the last acceptance step).
+
+## PR #82 (second head) — the D21 style-guide trim
+
+- Reviewed: 2026-11-29
+- Head at review: this commit (the trim on top of `29eae53`; the first verdict below
+  remains the snapshot of `29eae53`)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (same session
+  limitation as the first entry; findings verified against the working tree)
+
+### Findings
+
+None. The maintainer's decision D21 trims the guide to the four laws no other rule
+owns; the three trimmed laws (Jakob's Law, Postel's Law, the Peak-End Rule) keep
+their Duack rules as one-line pointers in `design/ux-law-mapping.md`, each naming
+the owning surface, so no rule lost its record — the guide's "only what no rule
+owns" note is now literally true. The deviation is recorded as D21 in the phase-02
+doc with the rationale; the phase box keeps its original text as plan history.
+
+### Checked and clear
+
+- `grep -c "Citation:" docs/style-guide.md` → 4; add-on trigger still stated once;
+  the guide's use-case grouping survives (skills and docs; error messages).
+- The changelog entry was reworded to match the four-entry shape, same date, same
+  issue reference; the phase-02 metric record states both counts (7 at the first
+  head, 4 after D21).
+- `python tools/plan_check.py` prints `pass` at this head.

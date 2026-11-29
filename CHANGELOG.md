@@ -175,12 +175,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   first; a breaking change needs an additive-first justification, a changelog "preview breaking"
   entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
   entry per breaking surface so each stays an independent revert unit), and the plan workspace's
-  old statement points at it. `docs/style-guide.md` carries seven starter UX laws (Paradox of the
-  Active User, cognitive load/chunking, Jakob's Law, Miller's Law, Peak-End Rule, Von Restorff
-  Effect, Postel's Law), each as law, one-line Duack rule, and lawsofux.com citation, plus the
-  add-on trigger: a new law joins only on a real incident, recorded as an ADR. The full 30-law
-  mapping lands as a backlog note in `design/`, and the `docs-writer` brief cites the guide as its
-  style contract instead of restating the laws. Docs-only change; no library behavior moved. (#81)
+  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
+  entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
+  Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
+  citation, plus the add-on trigger: a new law joins only on a real incident,
+  recorded as an ADR. Laws another rule already owns (Jakob's Law, Postel's Law,
+  the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
+  backlog note, and the `docs-writer` brief cites the guide as its style contract
+  instead of restating the laws. Docs-only change; no library behavior moved. (#81)
 
 #### 2026-11-28
 - **The working contract has one rule source (`AGENTS.md`) and one human entry

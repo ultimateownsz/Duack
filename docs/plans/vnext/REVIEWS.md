@@ -887,3 +887,23 @@ the mapping note remains the law's other citation. Status: closed in this review
   open; the dated references read 2026-11-30, the landing day.
 - Docs-only scope (C4); the changelog entry exists under the 2026-11-30 subsection,
   referencing #85; `python tools/plan_check.py` prints `pass` at the reviewed head.
+
+
+## PR #86 (final pass) - re-verify at `6b0c4bb` before merge
+
+- Reviewed: 2026-11-30
+- Head at review: `6b0c4bb` (the two post-verdict commits: the qa.md F1 fix and the
+  phase-04 record's docs-writer pass)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md`
+
+The full diff against current master (8 files, +199/-14) re-read top to bottom:
+`api-reviewer.md` (edit-denied, six required checks, second-lens scope), the
+`/decision` command (reality-test classification, auto-approve pre-filter, C5
+citations), `qa`'s security section (owning the Postel wording), the
+four-subagent/two-command list in `AGENTS.md` without restating brief content (C1),
+the phase-04 doc (metric recorded, D40/G40, dates on 2026-11-30, the Landed record
+naming the wording's true owner), the changelog entry under the 2026-11-30
+subsection, and the plan index (03 Landed, 04 In progress).
+`python tools/plan_check.py` prints `pass`; tools tests OK; the PR is
+MERGEABLE/CLEAN at `6b0c4bb`. No new findings.

@@ -30,17 +30,24 @@ once in `AGENTS.md`; the guide holds exactly seven law entries with
 citations; the add-on trigger stated once in the guide. Record the
 seven-entry count and the `AGENTS.md` line here when the phase lands.
 
+Landed 2026-11-29 (#81): the preview-breaking rule is stated once, in
+`AGENTS.md` (the "Preview API discipline: additive changes first"
+architectural bullet); the guide holds exactly seven law entries
+(`grep -c "Citation:" docs/style-guide.md` \u2192 7), the add-on trigger
+stated once (`grep -c "Add-on trigger" docs/style-guide.md` \u2192 1);
+the SHARED.md \u00a79 line now points at `AGENTS.md` (C1).
+
 ## Work
 
 The checkbox list is the phase's truth. Each box carries its issue
 number, created before the work starts: `- [ ] <step> (#N)`.
 
-- [ ] Promote the preview-breaking rule into `AGENTS.md`: additive
+- [x] Promote the preview-breaking rule into `AGENTS.md`: additive
   changes first; a breaking change requires a CHANGELOG "preview
   breaking" entry with a "What breaks for consumers" paragraph and
   matching skills updates; each breaking surface gets its own entry so
   it stays an independent revert unit. Keep the SHARED.md §9 statement
-  as a pointer, per C1. (#N)
+  as a pointer, per C1. (#81)
 - [ ] Write `docs/style-guide.md`: the seven starter laws grouped by
   use case (API surface, skills and docs, error messages, runtime),
   each entry law → one-line Duack rule → lawsofux.com citation; a top
@@ -49,18 +56,26 @@ number, created before the work starts: `- [ ] <step> (#N)`.
   only what no rule owns; the add-on trigger rule. The guide's
   consumer-facing wording rules (C3) are enforced mechanically by the
   phase-05 jargon check once it lands — the guide states the rule, the
-  script holds the line. (#N)
+  script holds the line. (#81)
 - [ ] Write the UX-law mapping backlog note in `design/` (full
   lawsofux.com catalog mapped to Duack use cases, marked as backlog:
-  entries join the guide only per the add-on trigger). (#N)
+  entries join the guide only per the add-on trigger). (#81)
 - [ ] Point the `docs-writer` brief at `docs/style-guide.md` as its
-  style contract, without restating the laws (C1). (#N)
+  style contract, without restating the laws (C1). (#81)
 - [ ] Record the pinned-metric counts in this doc and tick the boxes
-  in the same commit as the work. (#N)
+  in the same commit as the work. (#81)
 
 ## Decisions and gotchas
 
 Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order.
 
-- (none yet)
+- D20: the style guide groups its seven laws by use case (API surface,
+  skills and docs, error messages, runtime) rather than by law name,
+  so a writer or reviewer enters at the surface being touched; every
+  law sits next to the rule it produces. (#81)
+- G20: lawsofux.com has no standalone "cognitive load" law page;
+  chunking lives under Miller's Law. The guide's "Cognitive load /
+  chunking" and "Miller's Law" entries cite the same page with different
+  Duack rules (each skill owns one topic; keep wirings to about seven
+  named steps). The duplication is a known fact, not drift.

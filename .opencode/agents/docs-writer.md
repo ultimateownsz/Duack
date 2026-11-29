@@ -25,6 +25,10 @@ write from the code and its tests, never from memory or intention.
 
 # Rules
 
+- The style contract is `docs/style-guide.md`: the UX laws and their
+  one-line Duack rules live there, and a new law joins only per its
+  add-on trigger. Apply it when writing consumer-facing prose; cite
+  it in findings instead of restating its laws.
 - Write after the behavior exists and passes its tests; verify every
   claim against the diff, not against the request that produced it.
 - One change per entry. No marketing tone. Wrap around 72 columns

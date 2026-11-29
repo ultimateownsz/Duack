@@ -19,8 +19,12 @@ prefer the TimeSpan surface.
 
 ## Backend capabilities
 
-- **Web (KNI / `MediaPlayerMusicBackend`)**: `Position` and `Duration` read the platform player.
-  `SupportsSeek` is true — `Seek` rides the browser `<audio>` element (`fastSeek`), so resume works.
+- **Web (KNI / `MediaPlayerMusicBackend`)**: `Position` reads the platform player (the element's
+  `currentTime`). `Duration` reads it too, but KNI never populates `Song.Duration` on BlazorGL
+  (the element's `duration` is not surfaced anywhere in the chain - no `nkMedia.GetDuration`, no
+  wrapper property, no strategy mapping), so the readback is zero: a now-playing UI on web falls
+  back to elapsed-only. `SupportsSeek` is true — `Seek` rides the browser `<audio>` element
+  (`fastSeek`), so resume works.
 - **Desktop (MonoGame / `SoundEffectMusicBackend`)**: a `SoundEffectInstance` cannot seek, but the
   clip's fully decoded buffer can — the desktop backend seeks by decode-from-offset: implement
   the `ISeekableAudioClip` capability in your clip library (`CreateInstance(TimeSpan)` decodes

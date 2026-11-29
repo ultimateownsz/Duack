@@ -750,6 +750,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   misspelled name must update to `SfxDirectoryName`. Pins:
   `Convention_directory_constants_have_the_intended_names`. (#2)
 
+### Known Limitations
+
+#### 2026-11-28
+- **The web (KNI) head cannot report a track's duration.** `MusicManager.Duration` reads the
+  platform player's `Song.Duration`, and KNI's BlazorGL media stack never populates it: the
+  `<audio>` element knows its duration after `loadedmetadata`, but none of the chain surfaces
+  it - KNI's JS bootstrap has no `nkMedia.GetDuration`, the `WasmDom.HTMLMediaElement` wrapper
+  has no `Duration` property, and `Platforms/Media/Blazor/ConcreteMediaPlayer.cs` never maps a
+  duration into the managed `Song` - so the managed readback is zero. A now-playing UI on the
+  web head falls back to elapsed-only (the crossfade sample's status line does); desktop reads
+  the real clip duration through `IAudioClip.DurationSeconds`. Reported upstream to nkast
+  alongside the managed-seek gap. (#76)
+
 ## [0.1.0-preview.4] - 2026-10-26
 
 ### Added

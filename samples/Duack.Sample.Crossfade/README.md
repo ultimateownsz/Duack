@@ -23,6 +23,11 @@ restart runs the same fade in / fade out, until you press Stop. Each restart sho
 `↻ looped` badge on the meter (a Von Restorff cue: the one moment that differs from the steady
 state is the one you notice).
 
+**Duration readout:** the status line shows `elapsed - total` where the backend knows the track's
+duration. This sample is a web head, and KNI does not surface the element's duration yet (the
+browser knows it after the media loads; KNI's managed API never reports it), so the status shows
+elapsed only. Desktop heads read the real duration through `IAudioClip.DurationSeconds`.
+
 ## Mobile
 
 Mobile browsers are not supported yet. The page layout stacks vertically on small screens, but

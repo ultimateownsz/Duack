@@ -98,7 +98,9 @@ differently under the hood but consumed identically:
 
 - `IsTransitioning` — true while a crossfade is in flight
 - `TransitionFromTrack` / `TransitionToTrack` — the two tracks in the current transition
-  (not the playlist contents; membership lives in `PlaylistConfig` / the controller)
+  (not the playlist contents; membership lives in `PlaylistConfig` / the controller).
+  `TransitionFromTrack` is null when the transition has no outgoing track — a fresh
+  fade-in starts from silence, not from another track
 - `TransitionElapsedSeconds` / `TransitionDurationSeconds` — elapsed and total seconds for
   one timeline: on desktop it spans the overlap; on web it composes the fade-out and fade-in
   phases. Their ratio is a valid progress value on either backend.

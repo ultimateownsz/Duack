@@ -109,8 +109,9 @@ public class MusicManager
     public float TransitionDurationSeconds =>
         !_isCrossfading ? 0f : _backend.SupportsOverlap ? _transitionDuration : _fadeOutDuration + _transitionDuration;
 
-    /// <summary>Track being faded out, if a transition is active.</summary>
-    public string? TransitionFromTrack => _outgoing?.Name ?? (_isCrossfading ? (_transitionFrom ?? _active)?.Name : null);
+    /// <summary>Track being faded out, if a transition is active; null when the transition has
+    /// no outgoing track (a fresh fade-in starts from silence, not from another track).</summary>
+    public string? TransitionFromTrack => _outgoing?.Name ?? (_isCrossfading ? _transitionFrom?.Name : null);
 
     /// <summary>Track being faded in, if a transition is active.</summary>
     public string? TransitionToTrack => _pending?.Name ?? (_isCrossfading ? _active?.Name : null);

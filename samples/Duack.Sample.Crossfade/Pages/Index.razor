@@ -57,7 +57,9 @@
                     <p class="crossfade-status">
                         @if (game.IsTransitioning)
                         {
-                            @($"Transitioning: {game.TransitionFromTrack} → {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)")
+                            @(game.TransitionFromTrack is { } from
+                                ? $"Transitioning: {from} → {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
+                                : $"Fading in: {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)")
                         }
                         else
                         {
@@ -79,7 +81,7 @@
                     <div class="meter-in" style="width:@($"{(game.IsTransitioning ? game.TransitionProgress : game.IsPlaying || game.IsPaused ? 1f : 0f) * 100f:0.##}%")"></div>
                 </div>
                 <div class="meter-label">
-                    <span>@(game.IsTransitioning ? game.TransitionFromTrack : game.IsPlaying || game.IsPaused ? game.CurrentTrackName : "stopped")</span>
+                    <span>@(game.IsTransitioning ? game.TransitionFromTrack ?? "—" : game.IsPlaying || game.IsPaused ? game.CurrentTrackName : "stopped")</span>
                     @if (game.ShowRepeatedBadge)
                     {
                         <span class="repeated-badge">↻ looped</span>

@@ -269,6 +269,26 @@ public class MusicManagerTests
         Assert.InRange(manager.TransitionElapsedSeconds, 3.99f, 4.01f);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Fresh_start_fade_in_has_no_from_track(bool supportsOverlap)
+    {
+        // A fresh Play (nothing was playing) is a fade-in from silence, not a self-crossfade:
+        // the telemetry must not name the incoming track as the one being faded out
+        // (dogfooded in the crossfade sample: the meter read "overworld -> overworld").
+        var backend = new FakeMusicBackend(supportsOverlap);
+        var playlist = new MusicPlaylistController(TwoTracks("a", "b"), new Random(1));
+        var manager = new MusicManager(backend, playlist, new MusicConfig { CrossfadeSeconds = 8f });
+
+        manager.Play("main");
+        manager.Update(0.016f);
+
+        Assert.True(manager.IsTransitioning);
+        Assert.Null(manager.TransitionFromTrack);
+        Assert.NotNull(manager.TransitionToTrack);
+    }
+
     [Fact]
     public void Non_overlap_first_play_fades_in_from_silence()
     {

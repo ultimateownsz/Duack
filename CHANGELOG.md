@@ -12,6 +12,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Fixed
 
 #### 2026-11-28
+- **A fresh fade-in reported itself as a self-crossfade.** Symptom (dogfooded in the crossfade
+  sample): the first `Play` of a track showed the meter as `overworld -> overworld` - a track
+  crossfading into itself, which is not what happens (a fresh start fades in from silence; no
+  outgoing track exists). Cause: `MusicManager.TransitionFromTrack` fell back to the active
+  track's name when no outgoing track existed, so the telemetry named the incoming track as the
+  one being faded out. Fix: `TransitionFromTrack` is null when the transition has no outgoing
+  track (real crossfades - overlap demotion and the sequenced fade-out - still report the true
+  source); the sample's meter shows a dash on the from side and the status line reads
+  `Fading in: {track}`. Pinned by `Fresh_start_fade_in_has_no_from_track` on both backend
+  shapes.
 - **Pausing mid-crossfade froze only the audio, not the transition.** Symptom (dogfooded in the
   crossfade sample): pausing during a crossfade kept the sequencer running - the transition meter
   kept advancing, the swap fired while nothing was audible, and on desktop the outgoing track kept

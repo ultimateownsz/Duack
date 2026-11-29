@@ -15,6 +15,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 - mix-states — state targets are a multiplicative factor layer now, not a bus-volume write; `BusView` gains `StateFactor` (#68)
 - buses — `BusView` gains the `StateFactor` contribution alongside `DuckRatio` (#68)
 - audio-core — readback shapes updated for the state-factor layer (`BusView.StateFactor`) (#68)
+- player-settings — slider writes survive an in-flight mix-state transition; both layers compose multiplicatively (#68)
 
 ## 2026-11-25
 
@@ -23,5 +24,4 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 - audio-core — quick reference updated for the flat bus table and the single resolver (#36)
 - ducking — a duck source targeting `sfx` now scales the fixed (un-routed) SFX path too (#36)
 - sfx-variation — plain `SfxManager.Play` cues now resolve on the `sfx` bus entry; `ZeroEffectiveGain` reports silent fixed-path plays (#36)
-- player-settings — slider writes survive an in-flight mix-state transition; both layers compose multiplicatively (#36, #68)
 - audio-library, crossfade, playlists, concurrency, spatial, adapters, cli, track-duration — unchanged by the bus-table unification; re-copy only for the version stamp (#36)

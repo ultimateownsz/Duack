@@ -809,3 +809,42 @@ doc with the rationale; the phase box keeps its original text as plan history.
   issue reference; the phase-02 metric record states both counts (7 at the first
   head, 4 after D21).
 - `python tools/plan_check.py` prints `pass` at this head.
+
+## PR #84 — feat(skills): the duack version stamp, skills changelog, and migration notes
+
+- Reviewed: 2026-11-29
+- Head at review: this head (the phase-03 commit plus the post-#82 master merge and the
+  F1 fix; the row move for phase 02 rode the merge, recorded as PR #82's acceptance step)
+- Base: `master` (includes merged #82)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (the OpenCode `qa`
+  subagent cannot launch in this session; every finding verified against the working tree)
+
+### Findings
+
+**F1 — A skills-changelog line was dated against its reference.** Severity: low,
+fixed at review. Rule: the phase-03 box says one dated line per skill per change.
+Proof: the `player-settings` line sat under `## 2026-11-25` while referencing #68,
+whose changelog entry is dated 2026-11-28. Fix: the line moved to the 2026-11-28
+section, carrying (#68) only. Status: closed in this review pass.
+
+### Checked and clear
+
+- All 15 `SKILL.md` files carry `metadata.duack: 0.1.0-preview.5`
+  (frontmatter grep summed = 15) and one intro line naming the field and
+  pointing at `MIGRATION.md`; the field rides under the Agent Skills
+  specification's `metadata` map (decision D30), so the consumer-tool
+  acceptance is spec conformance by construction.
+- `duack-skills/CHANGELOG.md` exists, seeded from the flat bus table (#36), the
+  "sfx" duck fold (#36), and the mix-state factor layer (#68), each line
+  referencing the main entry's PR.
+- `duack-skills/MIGRATION.md` exists with old-to-new pairs since 0.1.0-preview.4,
+  linked from `duack-skills/README.md`, whose copy instructions state the
+  changelog and migration notes ship with the copy on purpose.
+- The `docs-writer` brief's surface 2 names the skills and their changelog and
+  states the public-API coupling expectation; nothing restates an `AGENTS.md`
+  rule (C1); skill prose stays plain English (C3).
+- Docs-only scope (C4); the changelog entry exists, dated, referencing #83; the
+  phase-03 boxes are ticked in the same commit as the work, metric recorded.
+- `python tools/plan_check.py` prints `pass` at the reviewed head (also run
+  post-merge-resolution); the plan index carries phase 02 as Landed.

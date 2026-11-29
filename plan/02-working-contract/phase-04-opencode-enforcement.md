@@ -39,8 +39,10 @@ Landed 2026-11-30 (#85): 4 subagents (`qa`, `api-reviewer`,
 `refactoring-specialist`, `docs-writer`), 2 commands (`/pr-review`,
 `/decision`); `qa`'s security section carries the untrusted-JSON
 bounds, the CLI path-traversal check, stream disposal on malformed
-input, and the Postel trust-boundary wording cited from
-`docs/style-guide.md`. No public-API diff has landed since the brief
+input, and the Postel trust-boundary wording — owned by the brief
+itself after the D21 trim removed the guide's Postel entry (PR #86
+review F1; the box above keeps its original citation text as plan
+history). No public-API diff has landed since the brief
 exists (this initiative is docs-only per C4), so there is no
 `api-reviewer` verdict to link yet; the first verdict records in
 `REVIEWS.md` when a real public-API diff lands, and the launch

@@ -5,7 +5,14 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 **Controls:**
 - Click track rows or press `1` / `2` / `3` to switch tracks (triggers a crossfade)
 - `Space` — next track
+- `P` or the Pause button — pause/resume (preserves the exact position; the full `Stop`/`Play` teardown is the Play button)
 - Click preset buttons at the bottom: `4s` / `8s` / `12s` / `16s`
 - Click the bottom-left toggle or press `C` — toggle crossfade on/off (green = equal-power ramp, red = hard cut)
+
+**Pause/resume (Duack #67):** `P` or the Pause button pauses the active track preserving its
+exact position and resumes from it — distinct from the Play button's full `Stop`/`Play` teardown,
+so both contracts are testable side by side. On web the pause is the element's own pause and the
+position readback is the element's real clock; on desktop the clip clock freezes with the
+instance. Pausing mid-crossfade pauses the active track in place; the fade continues on resume.
 
 The legend overlay explains the controls. Use longer durations (12s/16s) to clearly hear tracks overlapping on the web backend. For a full scripted example with SFX and ducking, see [Duack.Sample.Web](../Duack.Sample.Web) (**Game demo**).

@@ -36,6 +36,7 @@
                     <div class="transport-controls">
                         <button @onclick="PreviousTrack" title="Previous track" aria-label="Previous track">⏮ <span>Previous</span></button>
                         <button @onclick="TogglePlayback" class="primary" title="Play or pause" aria-label="@(game.IsPlaying ? "Pause" : "Play")">@(game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
+                        <button @onclick="TogglePause" title="Pause or resume (preserves position)" aria-label="@(game.IsPaused ? "Resume" : "Pause")" disabled="@(!game.IsPlaying && !game.IsPaused)">@(game.IsPaused ? "▶ Resume" : "⏸ Pause")</button>
                         <button @onclick="NextTrack" title="Next track" aria-label="Next track"><span>Next</span> ⏭</button>
                     </div>
                     <div class="crossfade-controls">
@@ -60,7 +61,9 @@
                         }
                         else
                         {
-                            @(game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds):mm\\:ss})" : $"Ready to play: {game.CurrentTrackName}")
+                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds):mm\\:ss})"
+                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds):mm\\:ss})"
+                                : $"Ready to play: {game.CurrentTrackName}")
                         }
                     </p>
                     <div class="crossfade-legend">
@@ -80,7 +83,7 @@
                     <span>@(game.IsTransitioning ? game.TransitionToTrack : "steady")</span>
                 </div>
             </div>
-            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C.</p>
+            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C, P (pause/resume).</p>
 
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>

@@ -160,6 +160,23 @@ Best when you want to preserve the duck's smooth release curve.
 | `MusicManager.IsDuckReady(threshold)` | True when combined duck ratio ≥ threshold (default 0.99) |
 | `MusicManager.DuckRatio` | Current combined duck ratio |
 
+## 4b. Pause and resume during transitions
+
+`MusicManager.Pause()` / `Resume()` / `IsPaused` (Duack #67) pause the music without tearing down
+the active track, preserving the exact position:
+
+- **Desktop**: the active `SoundEffectInstance` pauses in place; the clip clock freezes with it,
+  so `Position` stops advancing and `Resume()` continues from the paused spot.
+- **Web**: the element's own pause/resume; `Position` is the element's real clock, frozen while
+  paused. A resume seek that fires while the element is loading its `src` (e.g. at a swap) is
+  refused once and retried by the backend's verify loop until it sticks.
+- **Pause vs Stop**: pausing preserves the exact position; `Stop()` is the full teardown (clears
+  transition state). Keep the two controls distinct in UI - pausing a mid-crossfade pauses the
+  active track in place and the fade continues on resume.
+
+The crossfade sample demos this (`P` key / Pause button next to the full `Stop`/`Play` teardown
+toggle), so pause/resume is testable head-to-head with the crossfade without a game project.
+
 ## 5. Playlists for automatic sequencing
 
 For multi-track sequences (e.g., battle intro → battle loop → victory):

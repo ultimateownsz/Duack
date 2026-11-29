@@ -38,6 +38,7 @@ public class Game1 : Game, IDisposable
     public int CrossfadePresetIndex => _crossfadePresetIndex;
     public IReadOnlyList<float> CrossfadePresets => _crossfadePresets;
     public bool IsPlaying => _manager.IsPlaying;
+    public bool IsPaused => _manager.IsPaused;
     public float CurrentTrackElapsedSeconds => _manager.CurrentTrackElapsedSeconds;
     public float? CurrentTrackDurationSeconds => _manager.CurrentTrackDurationSeconds;
     public string CurrentTrackName => _tracks.Length == 0 ? "No tracks found" : _tracks[_current];
@@ -134,6 +135,8 @@ public class Game1 : Game, IDisposable
             _crossfadeEnabled = !_crossfadeEnabled;
             _config.Music.CrossfadeSeconds = _crossfadeEnabled ? _originalCrossfade : 0f;
         }
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.P))
+            TogglePause();
 
         _previousKeyboard = keyboard;
         base.Update(gameTime);
@@ -172,6 +175,19 @@ public class Game1 : Game, IDisposable
             _manager.Stop();
         else if (_tracks.Length > 0)
             _manager.Play(_tracks[_current]);
+    }
+
+    /// <summary>
+    /// Pause/resume dogfood (Duack #67's Pause/Resume): unlike <see cref="TogglePlayback"/>
+    /// (a full Stop/Play teardown), pausing preserves the exact position on both backends and
+    /// resumes from it - the audible check that the position surface survived the pause.
+    /// </summary>
+    public void TogglePause()
+    {
+        if (_manager.IsPaused)
+            _manager.Resume();
+        else
+            _manager.Pause();
     }
 
     public void ToggleCrossfade()

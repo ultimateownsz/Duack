@@ -12,6 +12,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Fixed
 
 #### 2026-11-28
+- **The crossfade web sample now dogfeeds pause/resume (Duack #67) head-to-head with the
+  crossfade**, so pause/resume no longer relies on a downstream game (monsterprojectweb) for
+  its audible test: `P` key / Pause button pauses the active track preserving its exact
+  position and resumes from it (`MusicManager.Pause`/`Resume`/`IsPaused`), deliberately kept
+  as a separate control from the Play button's full `Stop`/`Play` teardown so both contracts
+  stay testable side by side. Web pause is the element's own pause (position readback is the
+  element's real clock); desktop pause freezes the clip clock with the instance; pausing
+  mid-crossfade pauses the active track in place and the fade continues on resume. The
+  crossfade skill documents the semantics.
 - **The deferred resume seek was lost when the element refused fastSeek at the swap (#75
   follow-up).** Symptom (web head, console): `[Music] Resuming 'Overworld' at 00:00:14.7
   (SupportsSeek: True)` followed at the swap by `[Duack] Seek to 00:00:14.7693870 failed on the

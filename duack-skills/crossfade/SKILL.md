@@ -98,7 +98,9 @@ differently under the hood but consumed identically:
 
 - `IsTransitioning` — true while a crossfade is in flight
 - `TransitionFromTrack` / `TransitionToTrack` — the two tracks in the current transition
-  (not the playlist contents; membership lives in `PlaylistConfig` / the controller)
+  (not the playlist contents; membership lives in `PlaylistConfig` / the controller).
+  `TransitionFromTrack` is null when the transition has no outgoing track — a fresh
+  fade-in starts from silence, not from another track
 - `TransitionElapsedSeconds` / `TransitionDurationSeconds` — elapsed and total seconds for
   one timeline: on desktop it spans the overlap; on web it composes the fade-out and fade-in
   phases. Their ratio is a valid progress value on either backend.
@@ -159,6 +161,27 @@ Best when you want to preserve the duck's smooth release curve.
 | `MusicManager.ReleaseDucks()` | Immediately releases all duck sources (no easing) |
 | `MusicManager.IsDuckReady(threshold)` | True when combined duck ratio ≥ threshold (default 0.99) |
 | `MusicManager.DuckRatio` | Current combined duck ratio |
+
+## 4b. Pause and resume during transitions
+
+`MusicManager.Pause()` / `Resume()` / `IsPaused` (Duack #67) pause the music without tearing down
+the active track, preserving the exact position:
+
+- **Desktop**: the active `SoundEffectInstance` pauses in place; the clip clock freezes with it,
+  so `Position` stops advancing and `Resume()` continues from the paused spot.
+- **Web**: the element's own pause/resume; `Position` is the element's real clock, frozen while
+  paused. A resume seek that fires while the element is loading its `src` (e.g. at a swap) is
+  refused once and retried by the backend's verify loop until it sticks.
+- **Pause vs Stop**: pausing preserves the exact position; `Stop()` is the full teardown (clears
+  transition state). Keep the two controls distinct in UI. Pausing mid-crossfade freezes the
+  WHOLE state machine - the fade holds at the pause intersection (both instances on desktop, the
+  element plus the sequencer on web), `IsTransitioning` stays true with a frozen elapsed, and
+  `Resume()` continues the fade from there; a paused mix's transition meter freezes with it.
+
+The crossfade sample demos this with ONE state-driven transport button (`P` key): ▶ Play when
+stopped → ⏸ Pause while playing (preserves position) → ▶ Resume while paused, next to a separate
+Stop button (`S` key) for the full teardown — so pause/resume is testable head-to-head with the
+crossfade without a game project.
 
 ## 5. Playlists for automatic sequencing
 

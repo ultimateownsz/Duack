@@ -31,6 +31,7 @@ public class Game1 : Game, IDisposable
     private string[] _tracks = Array.Empty<string>();
     private int _current;
     private KeyboardState _previousKeyboard;
+    private float _repeatedBadgeSeconds;
 
     public IReadOnlyList<string> Tracks => _tracks;
     public int CurrentTrackIndex => _current;
@@ -38,6 +39,16 @@ public class Game1 : Game, IDisposable
     public int CrossfadePresetIndex => _crossfadePresetIndex;
     public IReadOnlyList<float> CrossfadePresets => _crossfadePresets;
     public bool IsPlaying => _manager.IsPlaying;
+    public bool IsPaused => _manager.IsPaused;
+    public TimeSpan Duration => _manager.Duration;
+
+    /// <summary>Shown briefly after a Repeat=Track restart, so an unattended loop is visible
+    /// (Von Restorff: the one moment that differs from the steady state is the one remembered).</summary>
+    public bool ShowRepeatedBadge => _repeatedBadgeSeconds > 0f;
+
+    /// <summary>Whether a track is still the live one (playing or paused) — the playlist
+    /// highlight and the meter key off this, so a stopped mix reads as stopped everywhere.</summary>
+    public bool HasActiveTrack => _manager.IsPlaying || _manager.IsPaused;
     public float CurrentTrackElapsedSeconds => _manager.CurrentTrackElapsedSeconds;
     public float? CurrentTrackDurationSeconds => _manager.CurrentTrackDurationSeconds;
     public string CurrentTrackName => _tracks.Length == 0 ? "No tracks found" : _tracks[_current];
@@ -81,14 +92,17 @@ public class Game1 : Game, IDisposable
         _library = AudioLibrary.FromManifest(manifest);
         _tracks = _library.Tracks.ToArray();
 
-        // One single-track playlist per discovered track. Repeat=Track keeps the current
-        // track looping so it does NOT stop abruptly between manual switches; the sample
-        // is a manual crossfade showcase, so tracks only advance when keys 1/2/3 or
-        // Space trigger a Play() (which crossfades into the chosen track).
-        var builder = new PlaylistConfigBuilder();
-        foreach (var currentTrackPlaying in _tracks)
-            builder = builder.WithPlaylist(currentTrackPlaying, p => p.Track(currentTrackPlaying, currentTrackPlaying).Repeat(PlaylistRepeatMode.Track));
-        var playlists = builder.Build();
+        // One single-track playlist per discovered track, via the playlist skill's auto-build:
+        // Repeat=Track keeps the current track looping so it does NOT stop abruptly between
+        // manual switches; the sample is a manual crossfade showcase, so tracks only advance
+        // when keys 1/2/3 or Space trigger a Play() (which crossfades into the chosen track).
+        // Context is the track name and the all-tracks bag is skipped, so the sample's
+        // 1/2/3 addressing is unchanged.
+        var playlists = _library.BuildPlaylists(new AudioLibraryPlaylistOptions
+        {
+            AllTracksPlaylistName = null,
+            ContextForTrack = name => name,
+        });
 
         _config = new AudioConfigBuilder()
             .WithMasterVolume(1f)
@@ -102,6 +116,14 @@ public class Game1 : Game, IDisposable
         var backend = new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
         _controller = new MusicPlaylistController(playlists);
         _manager = new MusicManager(backend, _controller, _config.Music, masterVolume: _config.Buses[BusNames.Master].Volume);
+
+        // Every playlist here is single-track Repeat=Track, so any completion that still has a
+        // successor is the track restarting its loop - the moment the badge marks.
+        _controller.TrackCompleted += successor =>
+        {
+            if (successor is not null && _manager.IsPlaying)
+                _repeatedBadgeSeconds = 3f;
+        };
     }
 
     protected override void LoadContent()
@@ -113,6 +135,8 @@ public class Game1 : Game, IDisposable
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
         _manager.Update(dt);
+        if (_repeatedBadgeSeconds > 0f)
+            _repeatedBadgeSeconds -= dt;
 
         var keyboard = Keyboard.GetState();
         for (int i = 0; i < _tracks.Length && i < 9; i++)
@@ -134,6 +158,10 @@ public class Game1 : Game, IDisposable
             _crossfadeEnabled = !_crossfadeEnabled;
             _config.Music.CrossfadeSeconds = _crossfadeEnabled ? _originalCrossfade : 0f;
         }
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.P))
+            TogglePlayPause();
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
+            StopPlayback();
 
         _previousKeyboard = keyboard;
         base.Update(gameTime);
@@ -166,13 +194,24 @@ public class Game1 : Game, IDisposable
         _manager.Play(_tracks[_current]);
     }
 
-    public void TogglePlayback()
+    /// <summary>
+    /// The one transport button: ▶ Play (stopped) → ⏸ Pause (playing) → ▶ Resume (paused).
+    /// Pausing preserves the exact position on both backends and resumes from it (Duack #67) —
+    /// the audible check that the position surface survived the pause. The full teardown is the
+    /// separate Stop button.
+    /// </summary>
+    public void TogglePlayPause()
     {
-        if (_manager.IsPlaying)
-            _manager.Stop();
+        if (_manager.IsPaused)
+            _manager.Resume();
+        else if (_manager.IsPlaying)
+            _manager.Pause();
         else if (_tracks.Length > 0)
             _manager.Play(_tracks[_current]);
     }
+
+    /// <summary>Ends the current track: full teardown (clears all transition state).</summary>
+    public void StopPlayback() => _manager.Stop();
 
     public void ToggleCrossfade()
     {

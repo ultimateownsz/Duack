@@ -11,7 +11,97 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+#### 2026-11-28
+- **A fresh fade-in reported itself as a self-crossfade.** Symptom (dogfooded in the crossfade
+  sample): the first `Play` of a track showed the meter as `overworld -> overworld` - a track
+  crossfading into itself, which is not what happens (a fresh start fades in from silence; no
+  outgoing track exists). Cause: `MusicManager.TransitionFromTrack` fell back to the active
+  track's name when no outgoing track existed, so the telemetry named the incoming track as the
+  one being faded out. Fix: `TransitionFromTrack` is null when the transition has no outgoing
+  track (real crossfades - overlap demotion and the sequenced fade-out - still report the true
+  source); the sample's meter shows a dash on the from side and the status line reads
+  `Fading in: {track}`. Pinned by `Fresh_start_fade_in_has_no_from_track` on both backend
+  shapes.
+- **Pausing mid-crossfade froze only the audio, not the transition.** Symptom (dogfooded in the
+  crossfade sample): pausing during a crossfade kept the sequencer running - the transition meter
+  kept advancing, the swap fired while nothing was audible, and on desktop the outgoing track kept
+  audibly fading behind the paused active one. Cause: `MusicManager.Pause`/`Resume` were a pure
+  backend passthrough, so `Update` kept advancing duck easing, the stop fade and the sequencer
+  over a paused player. Fix: `Pause` freezes the whole playback state machine at the pause
+  intersection (`IsTransitioning` stays true with a frozen elapsed; the desktop backend pauses
+  the outgoing instance with the active one) and `Resume` continues the frozen fade from there;
+  any new playback intent (`Play`/`Next`/`Stop`) clears the pause, and both backends clear their
+  own paused flag on `PlayTrack`. Pinned by four `MusicManagerFadeTests` (freeze, resume
+  continues, overlap fade writes stop, stop-resets-pause).
+- **The crossfade web sample now dogfeeds pause/resume (Duack #67) head-to-head with the
+  crossfade**, so pause/resume no longer relies on a downstream game (monsterprojectweb) for
+  its audible test: `P` key / Pause button pauses the active track preserving its exact
+  position and resumes from it (`MusicManager.Pause`/`Resume`/`IsPaused`); the transport is ONE
+  state-driven button (▶ Play when stopped → ⏸ Pause while playing → ▶ Resume when paused) with
+  a separate Stop button for the full teardown, so both contracts stay testable side by side;
+  the transition meter gains a stopped state (empty bars, "stopped" label) - after Stop it no
+  longer shows a full steady bar that reads like a crossfade still applied, and the playlist's
+  active-row highlight follows the live track (playing or paused), so a stopped mix reads as
+  stopped in every visual surface. The status line now shows elapsed - total duration (the
+  paused state too), the transport row fits four buttons in one row on desktop and stacks
+  vertically on mobile, and a brief `↻ looped` badge marks each Repeat=Track restart so
+  unattended looping is visible (the README documents that mobile browsers are not supported
+  yet). Dogfooded report:
+  the core's Stop-mid-crossfade telemetry is pinned clean (MusicManagerFadeTests), the meter
+  rendering was the leftover. Web pause is the element's own pause (position readback is the
+  element's real clock); desktop pause freezes the clip clock with the instance; pausing
+  mid-crossfade pauses the active track in place and the fade continues on resume. The
+  crossfade skill documents the semantics.
+- **The deferred resume seek was lost when the element refused fastSeek at the swap (#75
+  follow-up).** Symptom (web head, console): `[Music] Resuming 'Overworld' at 00:00:14.7
+  (SupportsSeek: True)` followed at the swap by `[Duack] Seek to 00:00:14.7693870 failed on the
+  platform player; playback continues from the current position.` - and the track counted up from
+  00:00. The deferral itself worked (the seek now fires at the swap instead of moving the
+  still-fading-out old track), but the swap's `Play(newSrc)` leaves the element loading, fastSeek
+  is refused then, and `Seek` treated that first refusal as terminal: the verify loop (built
+  exactly for a seek landing mid-load) was never armed, so one refusal lost the resume. Fix: the
+  first refusal arms the verify loop like any other not-yet-stuck state and a refused re-apply is
+  retried on the following frames instead of ending the verify (only the frame bound ends it, and
+  the give-up stays reported); the bound is raised 30 -> 300 frames because a cold src load can
+  outlast 0.5 s. A pending seek is also cancelled by `Stop` (no re-applying a position to a
+  stopped element for the rest of the frame budget, no spurious "did not stick" line) and by
+  `PlayTrack` (a stale target from the previous track must not yank the new track to the old
+  spot). Pinned by `Stop_cancels_a_pending_seek` and
+  `PlayTrack_cancels_the_stale_seek_of_the_previous_track`. (#76)
+- **The desktop clip clock kept advancing while paused, so the readback position drifted by the
+  pause duration (#67 defect).** Symptom (dogfooded alongside the #75 resume work): on the desktop
+  build, pausing and later resuming context with `Play(name, index, startPosition)` restarted ahead
+  of where the audio actually paused - the pause duration was baked into `Position` - while the web
+  build resumed correctly. Cause: `SoundEffectMusicBackend.Update` advanced the clip clock whenever
+  an instance existed, with no paused guard, while the web backend's `Position` reads the player's
+  real (frozen) clock. Fix: the clip clock freezes while paused and continues from the paused
+  position on `Resume`; the end detection also guards explicitly on the paused state (a paused
+  `SoundEffectInstance` reports `IsPlaying == false`), and the duplicated end-detection `if` left
+  by the #67/#71 merge in the same method is dropped. (#76)
+
 #### 2026-11-27
+- **The resume seek landed on the wrong track on single-instance (web) backends (#67 defect).**
+  Symptom (dogfooded in monsterprojectweb): returning from a battle to the overworld with
+  ``Play(name, index, startPosition)`` audibly glitched the still-fading-out battle track to the
+  resume position, and the overworld track then started from its top anyway. Cause: on a
+  non-overlap backend the transition fades the OLD track out FIRST and only swaps to the new
+  track when that fade completes - but Play fired the seek immediately after the transition
+  began, so it moved the still-playing old track and never the new one. Fix: on a non-overlap
+  backend the resume position is deferred (``_pendingResume``) and applied when the sequencer
+  swaps to the new track (the fresh-start path, where PlayTrack happens inside Play, still seeks
+  immediately; a zero-length fade-out that completes within Play flushes at once, and Stop
+  cancels a deferred resume). Overlap backends (desktop) are unchanged. (#75)
+- **The web element's async src load ate the resume fastSeek (#75 follow-up).**
+  Symptom (same QA round, console evidence): the resume was delegated with the right position and
+  `SupportsSeek: True` - and the track still restarted from its top. Cause: the element loads its
+  new `src` asynchronously, and a fastSeek that lands before the load completes is reset by the
+  load itself (currentTime snaps back to 0 - the browser's documented behavior for a seek before
+  loadedmetadata); the seek was accepted (no exception, so nothing reported) and then eaten.
+  Fix: the web backend verifies the seek on the following frames and re-applies until the position
+  sticks (bounded by `MaxSeekVerifyFrames`; giving up is reported - a wedged element cannot spin
+  the per-frame retry forever); tolerance distinguishes a reset (snap to zero) from normal
+  playback drift, and a stick is verified once, not reapplied.
+
 - **Preview breaking (audible): mix-state targets are a multiplicative factor layer now,
   not a bus-volume write (#68).** Symptom before: `MixStateManager` applied state targets by
   writing the bus's authored volume (`BusMixer.SetBus`) on every mixer it drives — the same
@@ -605,6 +695,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Changed
 
+#### 2026-11-28
+- **The crossfade web sample now authors its playlists through the playlist skill's auto-build
+  API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
+  over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,
+  context = track name), all-tracks bag skipped so the sample's 1/2/3 addressing is unchanged.
+  Together with the pause/resume integration (P key / Pause button) the sample now exercises
+  the playlist skill's current authoring API and the #67 pause/resume surface head-to-head with
+  the crossfade, without a downstream game. Sample-only; no library behavior change.
+
 #### 2026-10-28
 
 - **Removed authored `audio-config.json` compatibility from master.** `AudioConfigJson`,
@@ -673,6 +772,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   unchanged; the public constant now has the intended name. Any consumer referencing the
   misspelled name must update to `SfxDirectoryName`. Pins:
   `Convention_directory_constants_have_the_intended_names`. (#2)
+
+### Known Limitations
+
+#### 2026-11-28
+- **The web (KNI) head cannot report a track's duration.** `MusicManager.Duration` reads the
+  platform player's `Song.Duration`, and KNI's BlazorGL media stack never populates it: the
+  `<audio>` element knows its duration after `loadedmetadata`, but none of the chain surfaces
+  it - KNI's JS bootstrap has no `nkMedia.GetDuration`, the `WasmDom.HTMLMediaElement` wrapper
+  has no `Duration` property, and `Platforms/Media/Blazor/ConcreteMediaPlayer.cs` never maps a
+  duration into the managed `Song` - so the managed readback is zero. A now-playing UI on the
+  web head falls back to elapsed-only (the crossfade sample's status line does); desktop reads
+  the real clip duration through `IAudioClip.DurationSeconds`. Reported upstream to nkast
+  alongside the managed-seek gap. (#76)
 
 ## [0.1.0-preview.4] - 2026-10-26
 

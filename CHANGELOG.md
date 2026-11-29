@@ -170,6 +170,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Added
 
 #### 2026-11-29
+- **Breaking preview changes now answer for themselves, and a UX style contract governs the
+  consumer-facing surfaces.** `AGENTS.md` states the preview-breaking rule (additive changes
+  first; a breaking change needs an additive-first justification, a changelog "preview breaking"
+  entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
+  entry per breaking surface so each stays an independent revert unit), and the plan workspace's
+  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
+  entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
+  Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
+  citation, plus the add-on trigger: a new law joins only on a real incident,
+  recorded as an ADR. Laws another rule already owns (Jakob's Law, Postel's Law,
+  the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
+  backlog note, and the `docs-writer` brief cites the guide as its style contract
+  instead of restating the laws. Docs-only change; no library behavior moved. (#81)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

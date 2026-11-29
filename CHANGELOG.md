@@ -17,8 +17,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   its audible test: `P` key / Pause button pauses the active track preserving its exact
   position and resumes from it (`MusicManager.Pause`/`Resume`/`IsPaused`); the transport is ONE
   state-driven button (▶ Play when stopped → ⏸ Pause while playing → ▶ Resume when paused) with
-  a separate Stop button for the full teardown, so both contracts stay testable side by side.
-  Web pause is the element's own pause (position readback is the
+  a separate Stop button for the full teardown, so both contracts stay testable side by side;
+  the transition meter gains a stopped state (empty bars, "stopped" label) - after Stop it no
+  longer shows a full steady bar that reads like a crossfade still applied. Dogfooded report:
+  the core's Stop-mid-crossfade telemetry is pinned clean (MusicManagerFadeTests), the meter
+  rendering was the leftover. Web pause is the element's own pause (position readback is the
   element's real clock); desktop pause freezes the clip clock with the instance; pausing
   mid-crossfade pauses the active track in place and the fade continues on resume. The
   crossfade skill documents the semantics.

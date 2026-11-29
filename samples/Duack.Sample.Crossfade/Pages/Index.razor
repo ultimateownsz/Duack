@@ -76,11 +76,11 @@
             <div class="crossfade-meter" aria-label="Duack transition progress">
                 <div class="meter-track">
                     <div class="meter-out" style="width:@($"{(game.IsTransitioning ? (1f - game.TransitionProgress) : 0f) * 100f:0.##}%")"></div>
-                    <div class="meter-in" style="width:@($"{(game.IsTransitioning ? game.TransitionProgress : 1f) * 100f:0.##}%")"></div>
+                    <div class="meter-in" style="width:@($"{(game.IsTransitioning ? game.TransitionProgress : game.IsPlaying || game.IsPaused ? 1f : 0f) * 100f:0.##}%")"></div>
                 </div>
                 <div class="meter-label">
-                    <span>@(game.IsTransitioning ? game.TransitionFromTrack : game.CurrentTrackName)</span>
-                    <span>@(game.IsTransitioning ? game.TransitionToTrack : "steady")</span>
+                    <span>@(game.IsTransitioning ? game.TransitionFromTrack : game.IsPlaying || game.IsPaused ? game.CurrentTrackName : "stopped")</span>
+                    <span>@(game.IsTransitioning ? game.TransitionToTrack : game.IsPlaying || game.IsPaused ? "steady" : "—")</span>
                 </div>
             </div>
             <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C, P (play/pause/resume), S (stop).</p>

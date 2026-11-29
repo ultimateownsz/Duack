@@ -534,6 +534,7 @@ public class MusicManagerFadeTests
         // The frozen fade-out was at 0.4s of 1s: the first tick resumes it (0.9s), the second
         // completes it and fires the swap.
         manager.Update(0.5f);
+        manager.Update(0.5f);
         Assert.Contains(backend.Played, p => p.Name == "b");         // the swap fires on resume
         Assert.True(manager.IsTransitioning);                        // now fading "b" in
 

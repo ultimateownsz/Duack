@@ -734,3 +734,51 @@ PR, one branch per phase" (`21268b1`).
 
 The verdict clears every phase-01 checkbox; the index row moves to Landed when the PR
 merges (the merge itself is the last acceptance step).
+
+## PR #82 — docs: the preview-breaking rule in AGENTS.md and the UX style contract
+
+- Reviewed: 2026-11-29
+- Head at review: `29eae53` (single-commit PR)
+- Base: `master`
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (the OpenCode `qa`
+  subagent cannot launch in this session; every finding was verified against the live PR
+  diff and the working tree)
+- Scope: docs-only (AGENTS.md, SHARED.md §9, `docs/style-guide.md`, the `docs-writer`
+  brief, `design/ux-law-mapping.md`, CHANGELOG, the phase-02 doc, the plan index); no
+  `src/`, `tests/`, or `tools/` behavior, so no test obligation attaches (initiative
+  caveat C4; the changelog entry states the docs-only scope)
+
+### Findings
+
+**F1 — The backlog note does not enumerate all 30 catalog laws one by one.** Severity:
+low, non-blocking. Rule: the phase-02 box says "full lawsofux.com catalog mapped to
+Duack use cases". Proof: `design/ux-law-mapping.md` names 16 laws and folds the
+remaining catalog pages into one remainder row mapped on demand. Accepted: the
+overview's gap table defines the note's job as "the mapping work is not redone" for
+the seven shipped laws' candidates; a literal 30-row table would violate the same
+cognitive-load law the guide ships. No change required; the remainder row names the
+add-on trigger as the path in.
+
+### Checked and clear
+
+- The preview-breaking rule is stated once, in `AGENTS.md` (the "Preview API
+  discipline" architectural bullet, line 47); the SHARED.md §9 line now points at it
+  (C1); no other surface restates it.
+- The guide holds exactly seven law entries (`grep -c "Citation:" docs/style-guide.md`
+  → 7), grouped by use case, with the add-on trigger stated once and the AGENTS.md
+  already-implements note at the top; its wording is plain English with audio-domain
+  vocabulary only (C3).
+- The `docs-writer` brief cites the guide as its style contract without restating any
+  law (C1).
+- The pinned metric is recorded in the phase doc with its greps; the five boxes are
+  ticked and carry their issue (#81); the index row reads In progress until merge,
+  per the rules of engagement.
+- Deviation, accepted and recorded in the PR body: the plan-index status correction
+  for phase 01 (In progress → Landed, true since PR #80 merged) rides along; it is
+  plan bookkeeping the walk test requires, not phase-02 scope.
+- `python tools/plan_check.py` prints `pass` at the reviewed head; the changelog
+  entry exists, dated, referencing #81.
+
+The verdict clears every phase-02 checkbox; the index row moves to Landed when the
+PR merges (the merge is the last acceptance step).

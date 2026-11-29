@@ -15,9 +15,16 @@ write from the code and its tests, never from memory or intention.
    Fixes record the symptom plus enough reproduction detail to
    re-verify or revert. Reference the PR or issue number so it
    surfaces in the generated release notes.
-2. duack-skills/<topic>/SKILL.md - consumer-copied skills. Update when
-   a change alters how a consumer uses the API (builder surface,
-   conventions, gotchas). Keep the MIT frontmatter intact.
+2. duack-skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
+   consumer-copied skills and their changelog. Update when a change
+   alters how a consumer uses the API (builder surface, conventions,
+   gotchas); when the skill content moves, add the matching dated line
+   to the skills changelog. Keep the MIT frontmatter intact.
+   Every SKILL.md frontmatter carries `metadata.duack`: the package
+   version its samples were last verified against; refresh it when a
+   package version verifies the samples. A diff touching public API
+   surface must touch the matching skill and skills-changelog line, or
+   state why not in the changelog entry.
 3. docs/ and README.md - published documentation. Update when the API
    or its workflows moved.
 4. .opencode/audit-log.md is a historical archive; new entries do not

@@ -32,7 +32,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   the transition meter gains a stopped state (empty bars, "stopped" label) - after Stop it no
   longer shows a full steady bar that reads like a crossfade still applied, and the playlist's
   active-row highlight follows the live track (playing or paused), so a stopped mix reads as
-  stopped in every visual surface. Dogfooded report:
+  stopped in every visual surface. The status line now shows elapsed - total duration (the
+  paused state too), the transport row fits four buttons in one row on desktop and stacks
+  vertically on mobile, and a brief `↻ looped` badge marks each Repeat=Track restart so
+  unattended looping is visible (the README documents that mobile browsers are not supported
+  yet). Dogfooded report:
   the core's Stop-mid-crossfade telemetry is pinned clean (MusicManagerFadeTests), the meter
   rendering was the leftover. Web pause is the element's own pause (position readback is the
   element's real clock); desktop pause freezes the clip clock with the instance; pausing

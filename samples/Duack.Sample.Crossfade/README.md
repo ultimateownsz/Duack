@@ -17,3 +17,15 @@ position readback is the element's real clock; on desktop the clip clock freezes
 instance. Pausing mid-crossfade pauses the active track in place; the fade continues on resume.
 
 The legend overlay explains the controls. Use longer durations (12s/16s) to clearly hear tracks overlapping on the web backend. For a full scripted example with SFX and ducking, see [Duack.Sample.Web](../Duack.Sample.Web) (**Game demo**).
+
+**Unattended playback:** with no interaction, the current track keeps playing forever — every
+restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief
+`↻ looped` badge on the meter (a Von Restorff cue: the one moment that differs from the steady
+state is the one you notice).
+
+## Mobile
+
+Mobile browsers are not supported yet. The page layout stacks vertically on small screens, but
+playback there is untested and may not work: mobile audio needs a user gesture, and the KNI web
+player has not been exercised on touch devices. Desktop browsers are the supported way to run
+this sample.

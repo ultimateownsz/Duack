@@ -61,8 +61,8 @@
                         }
                         else
                         {
-                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds):mm\\:ss})"
-                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds):mm\\:ss})"
+                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds), game.Duration)})"
+                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds), game.Duration)})"
                                 : $"Ready to play: {game.CurrentTrackName}")
                         }
                     </p>
@@ -80,6 +80,10 @@
                 </div>
                 <div class="meter-label">
                     <span>@(game.IsTransitioning ? game.TransitionFromTrack : game.IsPlaying || game.IsPaused ? game.CurrentTrackName : "stopped")</span>
+                    @if (game.ShowRepeatedBadge)
+                    {
+                        <span class="repeated-badge">↻ looped</span>
+                    }
                     <span>@(game.IsTransitioning ? game.TransitionToTrack : game.IsPlaying || game.IsPaused ? "steady" : "—")</span>
                 </div>
             </div>
@@ -88,7 +92,7 @@
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>
                 <p>The selected duration is applied by Duack's <code>MusicManager</code>. Desktop can overlap tracks for an equal-power crossfade; the web backend uses fade-out, track swap, and fade-in because it has one active media player.</p>
-                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Tracks only advance when you pick one (keys 1/2/3 or Space) — this keeps the transition meter focused on one crossfade at a time. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
+                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one (keys 1/2/3 or Space) — this keeps the transition meter focused on one crossfade at a time. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
                 <p>The sample UI only displays state and sends commands to C#. It does not create audio elements or implement fade timing in JavaScript.</p>
                 <p>Further reading: <code>`duack-skills/crossfade`</code> and <code>`duack-skills/playlists`</code> document the full API and sequencing modes.</p>
             </details>
@@ -108,7 +112,7 @@
     }
 
     .crossfade-card {
-        max-width: 820px;
+        max-width: 980px;
         margin: 0 auto;
         padding: 1.25rem;
         color: #1a1a1a;
@@ -132,9 +136,11 @@
     .crossfade-playlist button { display: flex; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: .6rem .75rem; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
     .track-number { color: #5f6368; font-size: .8rem; }
     .transport-controls, .crossfade-controls, .duration-controls, .crossfade-legend { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .transport-controls { flex-wrap: nowrap; }
     .transport-controls button, .duration-controls button { min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid #d0d3d9; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+    .transport-controls button { padding: .55rem .5rem; font-size: .85rem; }
     .transport-controls button.primary, .duration-controls button.selected { background: #2e7d32; color: #fff; border-color: #2e7d32; }
-    .transport-controls button.transport-main { min-width: 8rem; font-weight: 600; }
+    .transport-controls button.transport-main { min-width: 6.5rem; font-weight: 600; }
     .transport-controls button:hover, .duration-controls button:hover { border-color: #2e7d32; }
     .crossfade-controls { margin-top: .9rem; }
     .crossfade-toggle { display: flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
@@ -150,6 +156,7 @@
     .meter-out { height: 100%; background: #ef6c00; transition: width .05s linear; }
     .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .05s linear; }
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
+    .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
     .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }
     .crossfade-details summary { color: #2e7d32; cursor: pointer; font-weight: 600; }

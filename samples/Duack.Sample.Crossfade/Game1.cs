@@ -31,6 +31,7 @@ public class Game1 : Game, IDisposable
     private string[] _tracks = Array.Empty<string>();
     private int _current;
     private KeyboardState _previousKeyboard;
+    private float _repeatedBadgeSeconds;
 
     public IReadOnlyList<string> Tracks => _tracks;
     public int CurrentTrackIndex => _current;
@@ -39,6 +40,11 @@ public class Game1 : Game, IDisposable
     public IReadOnlyList<float> CrossfadePresets => _crossfadePresets;
     public bool IsPlaying => _manager.IsPlaying;
     public bool IsPaused => _manager.IsPaused;
+    public TimeSpan Duration => _manager.Duration;
+
+    /// <summary>Shown briefly after a Repeat=Track restart, so an unattended loop is visible
+    /// (Von Restorff: the one moment that differs from the steady state is the one remembered).</summary>
+    public bool ShowRepeatedBadge => _repeatedBadgeSeconds > 0f;
 
     /// <summary>Whether a track is still the live one (playing or paused) — the playlist
     /// highlight and the meter key off this, so a stopped mix reads as stopped everywhere.</summary>
@@ -110,6 +116,14 @@ public class Game1 : Game, IDisposable
         var backend = new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
         _controller = new MusicPlaylistController(playlists);
         _manager = new MusicManager(backend, _controller, _config.Music, masterVolume: _config.Buses[BusNames.Master].Volume);
+
+        // Every playlist here is single-track Repeat=Track, so any completion that still has a
+        // successor is the track restarting its loop - the moment the badge marks.
+        _controller.TrackCompleted += successor =>
+        {
+            if (successor is not null && _manager.IsPlaying)
+                _repeatedBadgeSeconds = 3f;
+        };
     }
 
     protected override void LoadContent()
@@ -121,6 +135,8 @@ public class Game1 : Game, IDisposable
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
         _manager.Update(dt);
+        if (_repeatedBadgeSeconds > 0f)
+            _repeatedBadgeSeconds -= dt;
 
         var keyboard = Keyboard.GetState();
         for (int i = 0; i < _tracks.Length && i < 9; i++)

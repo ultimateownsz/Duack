@@ -78,6 +78,11 @@ public partial class Index
 
     private void StopPlayback() => CrossfadeGame?.StopPlayback();
 
+    /// <summary>Elapsed - total while the track's duration is known (the element reports it once
+    /// loaded); elapsed alone until then.</summary>
+    private static string Format(TimeSpan elapsed, TimeSpan duration) =>
+        duration > TimeSpan.Zero ? $"{elapsed:mm\\:ss} - {duration:mm\\:ss}" : $"{elapsed:mm\\:ss}";
+
     private void ToggleCrossfade() => CrossfadeGame?.ToggleCrossfade();
 
     private void SelectPreset(int index) => CrossfadeGame?.SelectCrossfadePreset(index);

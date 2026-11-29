@@ -21,7 +21,7 @@
                         @for (var i = 0; i < game.Tracks.Count; i++)
                         {
                             var trackIndex = i;
-                            <li class="@(trackIndex == game.CurrentTrackIndex ? "active" : "")">
+                            <li class="@(game.HasActiveTrack && trackIndex == game.CurrentTrackIndex ? "active" : "")">
                                 <button @onclick="() => SelectTrack(trackIndex)">
                                     <span>@game.Tracks[trackIndex]</span>
                                     <span class="track-number">@(trackIndex + 1)</span>

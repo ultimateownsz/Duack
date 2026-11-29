@@ -19,7 +19,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   state-driven button (▶ Play when stopped → ⏸ Pause while playing → ▶ Resume when paused) with
   a separate Stop button for the full teardown, so both contracts stay testable side by side;
   the transition meter gains a stopped state (empty bars, "stopped" label) - after Stop it no
-  longer shows a full steady bar that reads like a crossfade still applied. Dogfooded report:
+  longer shows a full steady bar that reads like a crossfade still applied, and the playlist's
+  active-row highlight follows the live track (playing or paused), so a stopped mix reads as
+  stopped in every visual surface. Dogfooded report:
   the core's Stop-mid-crossfade telemetry is pinned clean (MusicManagerFadeTests), the meter
   rendering was the leftover. Web pause is the element's own pause (position readback is the
   element's real clock); desktop pause freezes the clip clock with the instance; pausing

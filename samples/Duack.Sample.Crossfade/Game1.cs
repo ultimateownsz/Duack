@@ -39,6 +39,10 @@ public class Game1 : Game, IDisposable
     public IReadOnlyList<float> CrossfadePresets => _crossfadePresets;
     public bool IsPlaying => _manager.IsPlaying;
     public bool IsPaused => _manager.IsPaused;
+
+    /// <summary>Whether a track is still the live one (playing or paused) — the playlist
+    /// highlight and the meter key off this, so a stopped mix reads as stopped everywhere.</summary>
+    public bool HasActiveTrack => _manager.IsPlaying || _manager.IsPaused;
     public float CurrentTrackElapsedSeconds => _manager.CurrentTrackElapsedSeconds;
     public float? CurrentTrackDurationSeconds => _manager.CurrentTrackDurationSeconds;
     public string CurrentTrackName => _tracks.Length == 0 ? "No tracks found" : _tracks[_current];

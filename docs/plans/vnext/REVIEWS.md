@@ -734,3 +734,117 @@ PR, one branch per phase" (`21268b1`).
 
 The verdict clears every phase-01 checkbox; the index row moves to Landed when the PR
 merges (the merge itself is the last acceptance step).
+
+## PR #82 — docs: the preview-breaking rule in AGENTS.md and the UX style contract
+
+- Reviewed: 2026-11-29
+- Head at review: `29eae53` (single-commit PR)
+- Base: `master`
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (the OpenCode `qa`
+  subagent cannot launch in this session; every finding was verified against the live PR
+  diff and the working tree)
+- Scope: docs-only (AGENTS.md, SHARED.md §9, `docs/style-guide.md`, the `docs-writer`
+  brief, `design/ux-law-mapping.md`, CHANGELOG, the phase-02 doc, the plan index); no
+  `src/`, `tests/`, or `tools/` behavior, so no test obligation attaches (initiative
+  caveat C4; the changelog entry states the docs-only scope)
+
+### Findings
+
+**F1 — The backlog note does not enumerate all 30 catalog laws one by one.** Severity:
+low, non-blocking. Rule: the phase-02 box says "full lawsofux.com catalog mapped to
+Duack use cases". Proof: `design/ux-law-mapping.md` names 16 laws and folds the
+remaining catalog pages into one remainder row mapped on demand. Accepted: the
+overview's gap table defines the note's job as "the mapping work is not redone" for
+the seven shipped laws' candidates; a literal 30-row table would violate the same
+cognitive-load law the guide ships. No change required; the remainder row names the
+add-on trigger as the path in.
+
+### Checked and clear
+
+- The preview-breaking rule is stated once, in `AGENTS.md` (the "Preview API
+  discipline" architectural bullet, line 47); the SHARED.md §9 line now points at it
+  (C1); no other surface restates it.
+- The guide holds exactly seven law entries (`grep -c "Citation:" docs/style-guide.md`
+  → 7), grouped by use case, with the add-on trigger stated once and the AGENTS.md
+  already-implements note at the top; its wording is plain English with audio-domain
+  vocabulary only (C3).
+- The `docs-writer` brief cites the guide as its style contract without restating any
+  law (C1).
+- The pinned metric is recorded in the phase doc with its greps; the five boxes are
+  ticked and carry their issue (#81); the index row reads In progress until merge,
+  per the rules of engagement.
+- Deviation, accepted and recorded in the PR body: the plan-index status correction
+  for phase 01 (In progress → Landed, true since PR #80 merged) rides along; it is
+  plan bookkeeping the walk test requires, not phase-02 scope.
+- `python tools/plan_check.py` prints `pass` at the reviewed head; the changelog
+  entry exists, dated, referencing #81.
+
+The verdict clears every phase-02 checkbox; the index row moves to Landed when the
+PR merges (the merge is the last acceptance step).
+
+## PR #82 (second head) — the D21 style-guide trim
+
+- Reviewed: 2026-11-29
+- Head at review: this commit (the trim on top of `29eae53`; the first verdict below
+  remains the snapshot of `29eae53`)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (same session
+  limitation as the first entry; findings verified against the working tree)
+
+### Findings
+
+None. The maintainer's decision D21 trims the guide to the four laws no other rule
+owns; the three trimmed laws (Jakob's Law, Postel's Law, the Peak-End Rule) keep
+their Duack rules as one-line pointers in `design/ux-law-mapping.md`, each naming
+the owning surface, so no rule lost its record — the guide's "only what no rule
+owns" note is now literally true. The deviation is recorded as D21 in the phase-02
+doc with the rationale; the phase box keeps its original text as plan history.
+
+### Checked and clear
+
+- `grep -c "Citation:" docs/style-guide.md` → 4; add-on trigger still stated once;
+  the guide's use-case grouping survives (skills and docs; error messages).
+- The changelog entry was reworded to match the four-entry shape, same date, same
+  issue reference; the phase-02 metric record states both counts (7 at the first
+  head, 4 after D21).
+- `python tools/plan_check.py` prints `pass` at this head.
+
+## PR #84 — feat(skills): the duack version stamp, skills changelog, and migration notes
+
+- Reviewed: 2026-11-30
+- Head at review: this head (the phase-03 commit plus the post-#82 master merge and the
+  F1 fix; the row move for phase 02 rode the merge, recorded as PR #82's acceptance step)
+- Base: `master` (includes merged #82)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (the OpenCode `qa`
+  subagent cannot launch in this session; every finding verified against the working tree)
+
+### Findings
+
+**F1 — A skills-changelog line was dated against its reference.** Severity: low,
+fixed at review. Rule: the phase-03 box says one dated line per skill per change.
+Proof: the `player-settings` line sat under `## 2026-11-25` while referencing #68,
+whose changelog entry is dated 2026-11-28. Fix: the line moved to the 2026-11-28
+section, carrying (#68) only. Status: closed in this review pass.
+
+### Checked and clear
+
+- All 15 `SKILL.md` files carry `metadata.duack: 0.1.0-preview.5`
+  (frontmatter grep summed = 15) and one intro line naming the field and
+  pointing at `MIGRATION.md`; the field rides under the Agent Skills
+  specification's `metadata` map (decision D30), so the consumer-tool
+  acceptance is spec conformance by construction.
+- `duack-skills/CHANGELOG.md` exists, seeded from the flat bus table (#36), the
+  "sfx" duck fold (#36), and the mix-state factor layer (#68), each line
+  referencing the main entry's PR.
+- `duack-skills/MIGRATION.md` exists with old-to-new pairs since 0.1.0-preview.4,
+  linked from `duack-skills/README.md`, whose copy instructions state the
+  changelog and migration notes ship with the copy on purpose.
+- The `docs-writer` brief's surface 2 names the skills and their changelog and
+  states the public-API coupling expectation; nothing restates an `AGENTS.md`
+  rule (C1); skill prose stays plain English (C3).
+- Docs-only scope (C4); the changelog entry exists, dated, referencing #83; the
+  phase-03 boxes are ticked in the same commit as the work, metric recorded.
+- `python tools/plan_check.py` prints `pass` at the reviewed head (also run
+  post-merge-resolution); the plan index carries phase 02 as Landed.

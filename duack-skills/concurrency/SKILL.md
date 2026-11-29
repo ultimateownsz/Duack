@@ -1,7 +1,13 @@
 ---
 name: concurrency
 description: Voice concurrency limiting in Duack - global and per-cue caps, oldest/quietest/priority stealing policies, PlayDetailed refusal reasons, active-voice readback, Update(dt) lifetime, and the Desktop stress sample. Use when bounding simultaneous SFX, choosing a stealing policy, diagnosing silently dropped cues, or reading the active-voice counter.
+metadata:
+  duack: 0.1.0-preview.5
 ---
+
+Version note: the `duack` metadata field above names the Duack package version these
+samples were verified against (0.1.0-preview.5). If your installed package is newer,
+re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Voice Concurrency
 

@@ -35,7 +35,7 @@ checks; `api-reviewer` launched on at least one real public-API diff
 with a recorded verdict. Record the counts and the verdict link here
 when the phase lands.
 
-Landed 2026-11-29 (#85): 4 subagents (`qa`, `api-reviewer`,
+Landed 2026-11-30 (#85): 4 subagents (`qa`, `api-reviewer`,
 `refactoring-specialist`, `docs-writer`), 2 commands (`/pr-review`,
 `/decision`); `qa`'s security section carries the untrusted-JSON
 bounds, the CLI path-traversal check, stream disposal on malformed

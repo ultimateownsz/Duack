@@ -57,9 +57,11 @@
                     <p class="crossfade-status">
                         @if (game.IsTransitioning)
                         {
-                            @(game.TransitionFromTrack is { } from
-                                ? $"Transitioning: {from} → {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
-                                : $"Fading in: {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)")
+                            @(game.TransitionFromTrack is not { } from
+                                ? $"Fading in: {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
+                                : from == game.TransitionToTrack
+                                    ? $"Restarting: {from} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
+                                    : $"Transitioning: {from} → {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)")
                         }
                         else
                         {

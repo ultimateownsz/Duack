@@ -683,3 +683,54 @@ parameter for a `<param>` and every returned value for a `<returns>`, but the bu
 (`SetBus`, `SetMute`, `ApplyState`, `TransitionTo`, the new `SetStateFactor`/`StateFactorOf`)
 documents parameters in prose inside `<summary>`, matching the file's established style. A
 file-wide `<param>`/`<returns>` pass is its own change, not this PR's.
+
+## PR #80 — docs: the 02-working-contract initiative and its phase-01 contributing split
+
+- Reviewed: 2026-11-29
+- Head at review: `21268b19fc3d7a895fb8e2b77f4d922d34553b6c` (findings raised against
+  `9bf2242`, closed in `21268b1` before the verdict)
+- Base: `master`
+- Verdict: **good**, mergeable
+- Reviewer: `qa` per `.opencode/commands/pr-review.md`; every finding verified against the
+  live PR diff and the working tree before the fix landed
+- Scope: docs-only (AGENTS.md, CONTRIBUTING.md, CHANGELOG.md, `plan/`); no `src/`, `tests/`,
+  or `tools/` behavior, so no test obligation attaches (the phase-01 caveat C4 records this
+  and the changelog states the docs-only scope)
+
+### Findings (both closed at `21268b1`)
+
+**F1 — Changelog entry did not cover the PR's trailing commits.** Severity: blocking if
+shipped as-is. Rule: AGENTS.md changelog discipline — one dated entry covering the change.
+Proof: `grep -c worktree CHANGELOG.md` → 0 at `9bf2242` while commit `937a101` adds the
+post-merge worktree cleanup rule and trims the code-first detail. Required fix: extend the
+2026-11-28 entry. Status: closed — the entry now names the trim, the cleanup rule, and the
+moved one-change-per-PR rule (`21268b1`).
+
+**F2 — "One change per PR" lived only in CONTRIBUTING.md.** Severity: medium. Rule: the
+initiative's caveat C1 (every review-enforceable rule terminates in AGENTS.md, the
+reviewer's constraint source). Proof: `grep -c "One change per PR" AGENTS.md` → 0,
+`CONTRIBUTING.md` → 2 at `9bf2242`; the PR restructure moved rule text out of AGENTS.md's
+scope without relocating this one. Required fix: state it in AGENTS.md's commit conventions.
+Status: closed — AGENTS.md commit bullet now reads "Conventional Commits, one change per
+PR, one branch per phase" (`21268b1`).
+
+### Checked and clear
+
+- `python tools/plan_check.py` prints `pass` at every reviewed head.
+- Pinned metric (1) verified 0 by the grep pair recorded in the phase doc (TDD procedure,
+  package-reference ban, `Refs:` rationale each appear once, in AGENTS.md).
+- The circular commit reference is fixed: AGENTS.md owns the convention; CONTRIBUTING.md
+  points one way.
+- No `src/` or package/project reference touched (the BCL rule cannot be violated by a
+  docs diff; verified by the diff's file list).
+- No consumer-facing surface regressed: CONTRIBUTING keeps routes, PR expectations, build
+  commands, license; `plan_check` link resolution covers every new backticked path.
+- Phase-01 boxes ticked in the same commit as the work they describe; the plan index row
+  reads In progress until merge, per the rules of engagement.
+- Deviation, accepted and recorded: boxes were ticked before this verdict (the rules of
+  engagement allow same-commit ticking; the pr-review flow prefers post-verdict ticks).
+  No acceptance item remains open: no human-listening or sample gate applies to a
+  docs-only phase.
+
+The verdict clears every phase-01 checkbox; the index row moves to Landed when the PR
+merges (the merge itself is the last acceptance step).

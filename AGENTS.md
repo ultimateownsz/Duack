@@ -132,9 +132,9 @@ Rules of engagement:
   commit ticking the box and moving its plan index row, ending with the
   usual `Refs: #<issue>` footer. A checkbox whose acceptance items remain
   open (human listening, samples) stays unticked.
-- Commits and branches: Conventional Commits, one branch per phase,
-  named after what it implements. CONTRIBUTING.md is the human entry
-  and points here; the rule lives in this file.
+- Commits and branches: Conventional Commits, one change per PR, one
+  branch per phase, named after what it implements. CONTRIBUTING.md is
+  the human entry and points here; the rule lives in this file.
 
 GitHub issues are an inbox, not state. An initiative records its tracking
 issue number in the index row; status and progress never live in issue

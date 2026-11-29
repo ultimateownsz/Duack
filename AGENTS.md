@@ -44,6 +44,11 @@ A change that ships with no test needs a written reason in the changelog entry.
   persistence and tooling formats: standalone playlists, audio manifests, player settings.
 - The API term is **context** (OBS-style "scene" framing in prose docs only);
   do not rename it to "Scene" in code.
+- **Preview API discipline: additive changes first.** A breaking change needs a
+  written additive-first justification (why no additive shape worked), a CHANGELOG
+  "preview breaking" entry carrying a "What breaks for consumers" paragraph, and
+  matching `duack-skills/` updates. Each breaking surface gets its own changelog
+  entry so it stays an independent revert unit.
 - Playlists have their OWN source-generated context (`Duack.PlaylistJson`), so the AOT web
   head can read standalone playlist files at runtime; a game may author them in code with
   `PlaylistConfigBuilder`. The CLI's `PlaylistFile` delegates to `PlaylistJson`, so tool and
@@ -208,7 +213,7 @@ creation), not by documentation.
 
 ## OpenCode agent
 
-`.opencode/agents/` holds three subagents launched with the `subagent`
+`.opencode/agents/` holds four subagents launched with the `subagent`
 tool. They treat this file as their constraint source and never
 restate its rules. None of them keeps state in memory: verdicts and
 notes land in the PR review or the planning files, re-derivable by a
@@ -216,6 +221,11 @@ fresh session (the walk test applies to agents too).
 
 - `qa` - skeptical reviewer, never fixes. Run it on the working diff
   before opening a PR and on any open PR diff before merge.
+- `api-reviewer` - the public-API lens, read-only like `qa`. Run it on
+  any diff that touches `public` surface in `src/Duack` or the
+  adapters; it audits breaking changes, naming and overload
+  consistency, AOT/source-gen constraints, XML docs, and
+  skills-changelog coupling.
 - `refactoring-specialist` - the only agent that edits code.
   Refactors test-first and runs targeted suites only; the unfiltered
   whole-suite run happens once at phase end, not as a reflex.
@@ -227,6 +237,11 @@ Use `/pr-review <number>` (`.opencode/commands/pr-review.md`) to run the full lo
 PR diff, independent verification of blocking findings, and a dated verdict recorded in
 `docs/plans/vnext/REVIEWS.md`. It reports findings without editing code or posting a GitHub
 review unless asked.
+
+Use `/decision <topic>` (`.opencode/commands/decision.md`) to author a contested decision
+with structure — problem, reality-test classification, options with code and test evidence,
+recommendation — filed in the right place in the plan workspace. Unambiguous placements skip
+the record and route straight to the owning surface.
 
 No agent listens to audio: perceptual verdicts (does the crossfade
 sound right) belong to a human, while numeric ones (curve shape, dB

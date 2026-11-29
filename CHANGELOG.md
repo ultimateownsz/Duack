@@ -170,6 +170,50 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Added
 
 #### 2026-11-29
+- **Breaking preview changes now answer for themselves, and a UX style contract governs the
+  consumer-facing surfaces.** `AGENTS.md` states the preview-breaking rule (additive changes
+  first; a breaking change needs an additive-first justification, a changelog "preview breaking"
+  entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
+  entry per breaking surface so each stays an independent revert unit), and the plan workspace's
+  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
+  entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
+  Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
+  citation, plus the add-on trigger: a new law joins only on a real incident,
+  recorded as an ADR. Laws another rule already owns (Jakob's Law, Postel's Law,
+  the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
+  backlog note, and the `docs-writer` brief cites the guide as its style contract
+  instead of restating the laws. Docs-only change; no library behavior moved. (#81)
+#### 2026-11-30
+- **Copied skills now carry a version stamp, their own changelog, and migration
+  notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
+  field (0.1.0-preview.5, the package version its samples were last verified against;
+  a stale copy against a newer package should be re-copied) plus one intro line telling
+  the consumer what the field means. The field rides under the Agent Skills specification's
+  `metadata` map, so Claude Code and OpenCode accept it by construction instead of hitting an
+  unknown key. `duack-skills/CHANGELOG.md` records one dated line per skill per change, seeded
+  from the recent preview-breaking changes (the flat bus table, the "sfx" duck fold, the
+  mix-state factor layer), and the directory copy now ships it on purpose — a stale-copy
+  consumer lands on the changelog. `duack-skills/MIGRATION.md` collects every breaking change
+  since the last shipped preview as old to new pairs (`AudioConfig.MasterVolume` to
+  `config.Buses[BusNames.Master].Volume` and the rest), linked from `duack-skills/README.md`.
+  The `docs-writer` brief names the skills changelog in its surface list and states the
+  coupling expectation: a diff touching public API surface touches the matching skill and
+  skills-changelog line, or says why not. Docs-only change; no library behavior moved. (#83)
+- **Public API surface now gets its own reviewer, contested decisions get a command, and
+  `qa` gets a security section.** `.opencode/agents/api-reviewer.md` joins as a fourth
+  read-only, edit-denied subagent reviewing any diff that touches `public` surface in
+  `src/Duack` or the adapters: breaking-change audit against the preview-breaking rule,
+  naming and overload consistency with the builder surface, AOT/source-generated
+  constraints for the web head, XML doc completeness on new public members, matching
+  `duack-skills/` changelog line, and trust-boundary flagging for input that outlives the
+  caller's trust. `.opencode/commands/decision.md` (`/decision`) routes contested decision
+  authoring into the plan workspace with a reality-test classification first (would perfect
+  documentation prevent this failure, or is the API the problem?) and an auto-approve
+  pre-filter (unambiguous placements skip the record). `qa`'s brief gains the untrusted-input
+  checklist (crafted-playlist collection growth, CLI path traversal, stream disposal on
+  malformed input, Postel's trust-boundary wording). `AGENTS.md`'s agent list covers all four
+  subagents and both commands with their launch conditions; no brief restates an `AGENTS.md`
+  rule. Docs-only change; no library behavior moved. (#85)
 - **The plan workspace now checks its own hygiene, mechanically.** `tools/plan_check.py` gains
   three checks with stdlib regression tests under `tools/tests/`: a plan part whose boxes
   are all ticked can no longer read "in progress" in the plan index (the drift the

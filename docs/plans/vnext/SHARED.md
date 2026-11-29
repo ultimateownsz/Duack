@@ -100,7 +100,7 @@ Gate 2 — Routing model (blocks slice C implementation). Decide how a cue gets 
 - The core stays pure BCL. Platform APIs enter only through adapters.
 - No mixer engine, no sample-data ownership, no runtime per-voice DSP (ADR-2). If a task seems to require them, escalate in the status report instead of building.
 - No new declarative config files (ADR-4). C# authoring only.
-- Preview API discipline: additive changes first; breaking changes require a CHANGELOG "preview breaking" note and matching skills updates.
+- Preview API discipline: the rule lives in `AGENTS.md` (additive first; breaking changes need a changelog "preview breaking" entry and matching skills updates) — this line points at it.
 - Keep `duackcli` build-time only; nothing it produces ships as a runtime dependency.
 - Update the README's "What it's not" sentence when slices C/D land: "no mixer graph" stays true (buses are arithmetic, effects are baked), but "none are planned" must be revised to reference this plan.
 

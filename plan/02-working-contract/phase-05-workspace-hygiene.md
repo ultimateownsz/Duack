@@ -46,7 +46,7 @@ exists with a regression test that fails without it. Record the audit
 findings and the check's failure-count on the current tree here when
 the phase lands.
 
-Landed 2026-11-29 (#87): the three stale instances are gone — the
+Landed 2026-11-30 (#87): the three stale instances are gone — the
 `design/deferred.md` template sentence deleted; all five
 `design/TODOS.md` items deleted (each named an issue from PR #22's
 review findings, #25 through #29, all closed and recorded resolved in

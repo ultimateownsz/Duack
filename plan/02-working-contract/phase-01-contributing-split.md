@@ -65,6 +65,18 @@ number, created before the work starts: `- [ ] <step> (#N)`.
   section: issue number as the cross-artifact key, repo-relative link
   as the durable citation, no hardcoded forge URLs in planning or
   decision docs. (#79)
+- [x] Trim the stale code-first detail in `AGENTS.md` (the
+  `audio-config.json`/`legacy/pre-refactor` compatibility sentences; the
+  code-first rule and the active-JSON list stay) and add the post-merge
+cleanup rule: what the merge consumed is disposed of like the branch
+(`design/TODOS.md` lines closed by the work, scratch files); the
+record files stay (phase docs, slice files, `REVIEWS.md`) because
+`plan_check.py` resolves their paths and the citations rule points at
+them. Also spot-checked docs against the current API: `MasterMuted`,
+`DuckRatioFor`, and the `With*MasterVolume` builders referenced in the
+README and skills all still exist (slice F kept them compiling), and
+the removed members (`AudioConfig.MasterVolume`, `SfxConfig.Buses`)
+appear nowhere. (#79)
 - [x] Record the pinned-metric grep pair in this doc and tick the
   boxes in the same commit as the work. (#79)
 

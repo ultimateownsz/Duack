@@ -124,6 +124,7 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
             _host.Volume = initialVolume;
             _host.Play($"{_contentRoot}/{trackName}{_extension}");
             _end.Started();
+            _paused = false;
             _elapsed = 0f;
         }
         catch (Exception ex)

@@ -171,8 +171,10 @@ the active track, preserving the exact position:
   paused. A resume seek that fires while the element is loading its `src` (e.g. at a swap) is
   refused once and retried by the backend's verify loop until it sticks.
 - **Pause vs Stop**: pausing preserves the exact position; `Stop()` is the full teardown (clears
-  transition state). Keep the two controls distinct in UI - pausing a mid-crossfade pauses the
-  active track in place and the fade continues on resume.
+  transition state). Keep the two controls distinct in UI. Pausing mid-crossfade freezes the
+  WHOLE state machine - the fade holds at the pause intersection (both instances on desktop, the
+  element plus the sequencer on web), `IsTransitioning` stays true with a frozen elapsed, and
+  `Resume()` continues the fade from there; a paused mix's transition meter freezes with it.
 
 The crossfade sample demos this with ONE state-driven transport button (`P` key): ▶ Play when
 stopped → ⏸ Pause while playing (preserves position) → ▶ Resume while paused, next to a separate

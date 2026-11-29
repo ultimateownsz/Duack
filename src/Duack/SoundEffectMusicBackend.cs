@@ -139,6 +139,7 @@ public sealed class SoundEffectMusicBackend : IMusicBackend
         _active.Pitch = pitch;
         _active.Play();
         _activeStarted = true;
+        _paused = false;
         _elapsed = 0f;
     }
 
@@ -183,6 +184,7 @@ public sealed class SoundEffectMusicBackend : IMusicBackend
         if (_active is { IsPlaying: true })
         {
             _active.Pause();
+            _outgoing?.Pause();
             _paused = true;
         }
     }
@@ -193,6 +195,7 @@ public sealed class SoundEffectMusicBackend : IMusicBackend
         if (_paused && _active != null)
         {
             _active.Play();
+            _outgoing?.Play();
             _paused = false;
         }
     }

@@ -12,6 +12,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Fixed
 
 #### 2026-11-28
+- **Pausing mid-crossfade froze only the audio, not the transition.** Symptom (dogfooded in the
+  crossfade sample): pausing during a crossfade kept the sequencer running - the transition meter
+  kept advancing, the swap fired while nothing was audible, and on desktop the outgoing track kept
+  audibly fading behind the paused active one. Cause: `MusicManager.Pause`/`Resume` were a pure
+  backend passthrough, so `Update` kept advancing duck easing, the stop fade and the sequencer
+  over a paused player. Fix: `Pause` freezes the whole playback state machine at the pause
+  intersection (`IsTransitioning` stays true with a frozen elapsed; the desktop backend pauses
+  the outgoing instance with the active one) and `Resume` continues the frozen fade from there;
+  any new playback intent (`Play`/`Next`/`Stop`) clears the pause, and both backends clear their
+  own paused flag on `PlayTrack`. Pinned by four `MusicManagerFadeTests` (freeze, resume
+  continues, overlap fade writes stop, stop-resets-pause).
 - **The crossfade web sample now dogfeeds pause/resume (Duack #67) head-to-head with the
   crossfade**, so pause/resume no longer relies on a downstream game (monsterprojectweb) for
   its audible test: `P` key / Pause button pauses the active track preserving its exact

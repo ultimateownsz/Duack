@@ -42,6 +42,11 @@ public class MusicManager
     private float _crossfadeElapsed;
 
     private bool _stoppingWithFade;
+
+    /// <summary>Set by <see cref="Pause"/>, cleared by <see cref="Resume"/> and by any new
+    /// playback intent (Play/Next/Stop): while set, <see cref="Update"/> holds the director's
+    /// machinery - fades, the swap, duck easing - frozen at the pause intersection.</summary>
+    private bool _paused;
     private float _stopFadeElapsed;
     private float _stopFadeDuration;
     private float? _fadeInDurationOverride;
@@ -206,6 +211,7 @@ public class MusicManager
         _stoppingWithFade = false;
         _stopFadeElapsed = 0f;
         _stopFadeDuration = 0f;
+        _paused = false;
 
         // A call-level fade is the consumer's runtime intent and outranks the track's authored
         // FadeInSeconds; assigning unconditionally also drops any stale call fade from an earlier
@@ -285,7 +291,11 @@ public class MusicManager
     }
 
     /// <summary>Skips to the next track (honours the playlist's repeat mode).</summary>
-    public void Next() => _playlist.Next();
+    public void Next()
+    {
+        _paused = false;
+        _playlist.Next();
+    }
 
     /// <summary>Ducks the named source for its configured hold (or <paramref name="holdSeconds"/>).</summary>
     public void Pulse(string source, float holdSeconds = -1f) => _duck.Pulse(source, holdSeconds);
@@ -315,11 +325,30 @@ public class MusicManager
     /// <summary>Ends one <see cref="BeginDuck"/> hold (see <see cref="DuckMixer.EndDuck"/>).</summary>
     public void EndDuck(string source) => _duck.EndDuck(source);
 
-    /// <summary>Stops playback and clears all transition state.</summary>
-    /// <param name="fadeOutSeconds">Optional fade out duration in seconds.</param>
-    public void Pause() => _backend.Pause();
-    public void Resume() => _backend.Resume();
-    public bool IsPaused => _backend.IsPaused;
+    /// <summary>
+    /// Pauses playback without tearing down the active track. This freezes the WHOLE playback
+    /// state machine, not just the audio: the transition sequencer, the duck easing and the
+    /// stop-fade all hold at the pause intersection (<see cref="IsTransitioning"/> stays true
+    /// with a frozen elapsed) and <see cref="Resume"/> continues them from there.
+    /// </summary>
+    public void Pause()
+    {
+        if (!_backend.IsTrackPlaying && !_isCrossfading)
+            return;
+        _backend.Pause();
+        _paused = true;
+    }
+
+    /// <summary>Resumes a paused track; a frozen transition continues from the paused spot.</summary>
+    public void Resume()
+    {
+        if (!_paused)
+            return;
+        _backend.Resume();
+        _paused = false;
+    }
+
+    public bool IsPaused => _paused;
 
     /// <summary>Current playback position of the active track (backend clock; zero if unsupported).</summary>
     public TimeSpan Position => _backend.Position;
@@ -353,6 +382,7 @@ public class MusicManager
             ?? 0f;
         if (duration > 0f && (_active != null || _outgoing != null || _backend.IsTrackPlaying))
         {
+            _paused = false;
             _stoppingWithFade = true;
             _stopFadeDuration = duration;
             _stopFadeElapsed = 0f;
@@ -368,6 +398,7 @@ public class MusicManager
         _stoppingWithFade = false;
         _stopFadeElapsed = 0f;
         _stopFadeDuration = 0f;
+        _paused = false;
         _fadeInDurationOverride = null;
         _fadeOutDurationOverride = null;
         _playlist.Stop();
@@ -387,6 +418,13 @@ public class MusicManager
     public void Update(float deltaSeconds)
     {
         _backend.Update(deltaSeconds);
+
+        // Paused: the backend keeps its own bookkeeping (clock is frozen, a paused seek verify
+        // still settles) but the director's machinery - duck easing, stop fade, sequencer and
+        // the swap - holds, so a mid-crossfade pause freezes the fade at its intersection.
+        if (_paused)
+            return;
+
         _duck.Update(deltaSeconds);
 
         if (_stoppingWithFade)
@@ -413,6 +451,7 @@ public class MusicManager
                 _stoppingWithFade = false;
                 _stopFadeElapsed = 0f;
                 _stopFadeDuration = 0f;
+                _paused = false;
                 _fadeInDurationOverride = null;
                 _fadeOutDurationOverride = null;
                 _playlist.Stop();

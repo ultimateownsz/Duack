@@ -469,4 +469,118 @@ public class MusicManagerFadeTests
         Assert.False(manager.IsTransitioning);
         Assert.False(backend.IsTrackPlaying);
     }
+
+    private static PlaylistConfig TwoSingleTrackPlaylists() => new()
+    {
+        Playlists =
+        {
+            ["first"] = new PlaylistDefinition
+            {
+                Tracks = { new PlaylistTrack { Name = "a", Context = "Overworld" } },
+                Repeat = PlaylistRepeatMode.Track,
+            },
+            ["second"] = new PlaylistDefinition
+            {
+                Tracks = { new PlaylistTrack { Name = "b", Context = "Overworld" } },
+                Repeat = PlaylistRepeatMode.Track,
+            },
+        },
+    };
+
+    [Fact]
+    public void Pause_mid_crossfade_freezes_the_transition()
+    {
+        // Dogfooded in the crossfade sample: pausing mid-crossfade kept the sequencer running -
+        // the meter kept advancing and the swap fired while nothing was audible. Pause freezes
+        // the whole playback state machine: the fade holds at the pause intersection.
+        var backend = new FakeMusicBackend(supportsOverlap: false);
+        var manager = new MusicManager(backend, new MusicPlaylistController(TwoSingleTrackPlaylists()), new MusicConfig { CrossfadeSeconds = 2f });
+
+        manager.Play("first");
+        manager.Update(3f);           // steady
+        manager.Play("second");       // sequenced: fade-out 1s -> swap -> fade-in 1s
+        manager.Update(0.4f);         // mid fade-out
+        Assert.True(manager.IsTransitioning);
+
+        manager.Pause();
+        var elapsedAtPause = manager.TransitionElapsedSeconds;
+
+        manager.Update(0.5f);
+        manager.Update(0.5f);
+        manager.Update(0.5f);         // the fade-out would have completed here
+
+        Assert.True(manager.IsTransitioning);                        // frozen, not finished
+        Assert.Equal(elapsedAtPause, manager.TransitionElapsedSeconds); // holds at the intersection
+        Assert.Equal("a", Assert.Single(backend.Played).Name);       // no swap while paused
+        Assert.True(manager.IsPaused);
+    }
+
+    [Fact]
+    public void Resume_mid_crossfade_continues_the_frozen_fade()
+    {
+        var backend = new FakeMusicBackend(supportsOverlap: false);
+        var manager = new MusicManager(backend, new MusicPlaylistController(TwoSingleTrackPlaylists()), new MusicConfig { CrossfadeSeconds = 2f });
+
+        manager.Play("first");
+        manager.Update(3f);
+        manager.Play("second");
+        manager.Update(0.4f);
+        manager.Pause();
+        manager.Update(0.5f);
+        manager.Update(0.5f);
+
+        manager.Resume();
+
+        manager.Update(0.5f);         // the frozen fade-out continues and completes
+        Assert.Contains(backend.Played, p => p.Name == "b");         // the swap fires on resume
+        Assert.True(manager.IsTransitioning);                        // now fading "b" in
+
+        manager.Update(1.5f);
+        Assert.False(manager.IsTransitioning);                       // steady again
+        Assert.False(manager.IsPaused);
+    }
+
+    [Fact]
+    public void Pause_mid_crossfade_on_overlap_freezes_the_fade_volumes()
+    {
+        var backend = new FakeMusicBackend(supportsOverlap: true);
+        var manager = new MusicManager(backend, new MusicPlaylistController(TwoSingleTrackPlaylists()), new MusicConfig { CrossfadeSeconds = 2f });
+
+        manager.Play("first");
+        manager.Update(3f);
+        manager.Play("second");
+        manager.Update(0.4f);         // mid overlap crossfade
+        Assert.True(manager.IsTransitioning);
+
+        manager.Pause();
+        var activeWrites = backend.ActiveVolumes.Count;
+        var outgoingWrites = backend.OutgoingVolumes.Count;
+
+        manager.Update(0.5f);
+        manager.Update(0.5f);
+
+        // No fade writes while paused: the outgoing track must not keep fading audibly
+        // behind a paused active one.
+        Assert.Equal(activeWrites, backend.ActiveVolumes.Count);
+        Assert.Equal(outgoingWrites, backend.OutgoingVolumes.Count);
+        Assert.True(manager.IsTransitioning);
+    }
+
+    [Fact]
+    public void Stop_while_paused_resets_the_pause_state()
+    {
+        var backend = new FakeMusicBackend(supportsOverlap: false);
+        var manager = new MusicManager(backend, new MusicPlaylistController(TwoSingleTrackPlaylists()), new MusicConfig { CrossfadeSeconds = 2f });
+
+        manager.Play("first");
+        manager.Update(3f);
+        manager.Pause();
+        Assert.True(manager.IsPaused);
+
+        manager.Stop();
+
+        Assert.False(manager.IsPaused);
+        Assert.False(manager.IsPlaying);
+        Assert.False(manager.IsTransitioning);
+    }
 }

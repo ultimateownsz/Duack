@@ -651,6 +651,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Changed
 
+#### 2026-11-28
+- **The crossfade web sample now authors its playlists through the playlist skill's auto-build
+  API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
+  over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,
+  context = track name), all-tracks bag skipped so the sample's 1/2/3 addressing is unchanged.
+  Together with the pause/resume integration (P key / Pause button) the sample now exercises
+  the playlist skill's current authoring API and the #67 pause/resume surface head-to-head with
+  the crossfade, without a downstream game. Sample-only; no library behavior change.
+
 #### 2026-10-28
 
 - **Removed authored `audio-config.json` compatibility from master.** `AudioConfigJson`,

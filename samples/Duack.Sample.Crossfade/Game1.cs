@@ -82,14 +82,17 @@ public class Game1 : Game, IDisposable
         _library = AudioLibrary.FromManifest(manifest);
         _tracks = _library.Tracks.ToArray();
 
-        // One single-track playlist per discovered track. Repeat=Track keeps the current
-        // track looping so it does NOT stop abruptly between manual switches; the sample
-        // is a manual crossfade showcase, so tracks only advance when keys 1/2/3 or
-        // Space trigger a Play() (which crossfades into the chosen track).
-        var builder = new PlaylistConfigBuilder();
-        foreach (var currentTrackPlaying in _tracks)
-            builder = builder.WithPlaylist(currentTrackPlaying, p => p.Track(currentTrackPlaying, currentTrackPlaying).Repeat(PlaylistRepeatMode.Track));
-        var playlists = builder.Build();
+        // One single-track playlist per discovered track, via the playlist skill's auto-build:
+        // Repeat=Track keeps the current track looping so it does NOT stop abruptly between
+        // manual switches; the sample is a manual crossfade showcase, so tracks only advance
+        // when keys 1/2/3 or Space trigger a Play() (which crossfades into the chosen track).
+        // Context is the track name and the all-tracks bag is skipped, so the sample's
+        // 1/2/3 addressing is unchanged.
+        var playlists = _library.BuildPlaylists(new AudioLibraryPlaylistOptions
+        {
+            AllTracksPlaylistName = null,
+            ContextForTrack = name => name,
+        });
 
         _config = new AudioConfigBuilder()
             .WithMasterVolume(1f)

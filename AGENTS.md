@@ -40,10 +40,10 @@ A change that ships with no test needs a written reason in the changelog entry.
   engine/XNA/MonoGame/KNI package present. Never add a package or project reference to it.
 - Backend glue (engine, XNA, browser interop) lives in adapter packages, not the core.
 - **This preview is code-first.** The configuration surface is the C# API
-  (`AudioConfigBuilder`, `PlaylistConfigBuilder`, model objects). Authored audio configuration
-  has no `audio-config.json` compatibility layer in master; the old implementation remains on
-  `legacy/pre-refactor`. JSON remains only for active persistence/tooling formats such as
-  standalone playlists, audio manifests, and player settings.
+  (`AudioConfigBuilder`, `PlaylistConfigBuilder`, model objects). JSON remains only for active
+  persistence and tooling formats: standalone playlists, audio manifests, player settings.
+- The API term is **context** (OBS-style "scene" framing in prose docs only);
+  do not rename it to "Scene" in code.
 - Playlists have their OWN source-generated context (`Duack.PlaylistJson`), so the AOT web
   head can read standalone playlist files at runtime; a game may author them in code with
   `PlaylistConfigBuilder`. The CLI's `PlaylistFile` delegates to `PlaylistJson`, so tool and
@@ -132,8 +132,9 @@ Rules of engagement:
   commit ticking the box and moving its plan index row, ending with the
   usual `Refs: #<issue>` footer. A checkbox whose acceptance items remain
   open (human listening, samples) stays unticked.
-- Commits and branches follow CONTRIBUTING.md: Conventional Commits,
-  one branch per phase, named after what it implements.
+- Commits and branches: Conventional Commits, one change per PR, one
+  branch per phase, named after what it implements. CONTRIBUTING.md is
+  the human entry and points here; the rule lives in this file.
 
 GitHub issues are an inbox, not state. An initiative records its tracking
 issue number in the index row; status and progress never live in issue
@@ -154,6 +155,21 @@ turns out to be a bug or a misunderstanding. Post evidence (review
 verdicts, listening results, commit links) to the issue as comments, never
 status. Issue templates for work items and bugs live in
 `.github/ISSUE_TEMPLATE/`.
+
+After a phase's PR merges, delete what the merge consumed, the way the
+branch itself is deleted: the branch (GitHub does it), the git worktree
+the phase was worked in (`git worktree remove`, plus its directory if
+git leaves it behind), and any scratch files the PR created. A worktree
+is per-branch working state, not a record: it does not outlive its
+merge. `design/TODOS.md` lines the work closed are deleted, per that
+file's rule.
+
+Citations: the durable record is a repo-relative markdown link —
+`docs/plans/vnext/SHARED.md`, a slice's `slice.md`, `REVIEWS.md` —
+never a hardcoded forge URL in planning or decision docs. The issue
+number is the cross-artifact key (plan box, `Refs:` footer, changelog
+entry): it stays grep-able in git history wherever the repo is hosted,
+so plain numbers and relative paths outlive any platform.
 
 Provenance: this workspace is built on the primitives of Interpretable
 Context Methodology (ICM: sequence, shelf, catalog; folder structure as

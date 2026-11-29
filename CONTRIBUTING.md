@@ -40,8 +40,7 @@ the finish line gets close.
 
 ## Pull requests
 
-1. An agreed issue first, except typos and tiny doc fixes. Cite it on the
-   plan checkbox and in commit footers.
+1. An agreed issue first, except typos and tiny doc fixes.
 2. One change per PR.
 3. A test that fails before your bug fix and passes after it.
 4. Run it on at least one target (desktop or web) and say which.
@@ -50,17 +49,11 @@ the finish line gets close.
 
 ## Test-driven development
 
-Any refactor of existing behavior and any creation of new behavior is
-written test-first:
-
-1. **Red** — write a failing test that pins the expected behavior. Run it
-   and confirm it fails for the reason you expect.
-2. **Green** — implement the minimum production change to make it pass.
-3. **Refactor** — clean up, then re-run the whole suite, not just the
-   new test.
-
-A change that ships with no test needs a written reason in the changelog
-entry.
+We work test-first: a bug fix ships with a test that failed before it,
+and a new behavior ships with a test that pins it. A change with no
+test needs a written reason in the changelog entry. The working
+procedure (red, green, refactor) and which suites to run live in
+`AGENTS.md` — the same file your AI assistant should read.
 
 ## AI-assisted work
 
@@ -69,19 +62,22 @@ test it, and be able to explain it in review. Say in the PR
 description if a substantial part was AI-generated. PRs nobody is
 responsible for close without review.
 
+If you use an AI assistant, hand it the working briefs before it
+writes anything: `AGENTS.md` is the contract every reviewer measures
+diffs against, and `.opencode/agents/` holds the reviewer briefs our
+own reviewers use. OpenCode and Claude Code users can also copy
+`duack-skills/` into their skills folder for Duack domain context
+(see `duack-skills/README.md`). Giving your tool the same contract
+upfront is how a PR passes review the first time.
+
 ## Commits
 
 Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`,
 `chore:`); breaking changes use the `!` suffix or a `BREAKING CHANGE:`
 footer. If your tooling does not set them, the maintainer sets the
-type in the squash-merge title. The changelog is generated from commits;
-that is the only reason this rule exists. Issue titles use the same
-Conventional Commits form (`type(scope): summary`, e.g.
-`fix(concurrency): ...`) and name the shipped change, not the plan slice
-they came from. Commits implementing a planned
-checkbox end with a `Refs: #<issue>` footer; the issue number is already
-on the box, and `git log --grep '#<issue>'` gives the exact set to review
-or revert.
+type in the squash-merge title. The changelog is generated from
+commits. The commit and issue-title conventions in full (including the
+`Refs:` footer for planned work) live in `AGENTS.md`.
 
 ## Scope, provisionally
 
@@ -114,15 +110,8 @@ dotnet test tests/Duack.Tests
   `MusicPlaylistController` is the single sequencing path for both backends.
 - **Mobile is out of scope** until further notice. Desktop (MonoGame DesktopGL) and web
   (KNI/WASM) are first-class.
-- The core (`src/Duack`) is pure BCL (`System.Text.Json` only). Never add a package or
-  project reference to it; backend glue lives in adapter packages.
-
-## Naming
-
-- Core package ID: `Duack`. Adapters: `Duack.MonoGame`, `Duack.KNI`. Tool: `DuackCli`.
-- Root namespace: `Duack` (core), `Duack.MonoGame` / `Duack.KNI` (adapters).
-- The API term is **context** (OBS-style "scene" framing in docs only). Do not rename it
-  to "Scene" in code.
+- The core (`src/Duack`) is pure BCL; the architectural rules in `AGENTS.md` say
+  what that forbids. Package naming and namespaces are listed in the README.
 
 ## License
 

@@ -169,7 +169,21 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
-#### 2026-11-27
+#### 2026-11-28
+- **The working contract has one rule source (`AGENTS.md`) and one human entry
+  (`CONTRIBUTING.md`).** CONTRIBUTING.md keeps the contributor experience (routes, PR
+  expectations, build commands, license) and points at `AGENTS.md` for every rule a reviewer
+  enforces; the duplicated TDD, commit, and naming rule statements are gone, the circular
+  commit-reference is fixed (AGENTS.md owns the convention), the "context, not Scene" API-term
+  rule moved into `AGENTS.md`'s architectural rules, and a citations rule lands there too:
+  issue number as the cross-artifact key, repo-relative link as the durable record, no
+  hardcoded forge URLs in planning docs. AI-assisted contributors get a pointer at the
+  working briefs so their tool works from the same contract the reviewers use. The stale
+  `audio-config.json`/`legacy/pre-refactor` compatibility sentences are trimmed from AGENTS.md
+  (the code-first rule and the active-JSON list stay), a post-merge cleanup rule lands there
+  (the per-phase git worktree is deleted after its PR merges, the way the branch is), and
+  "one change per PR" moves into the commit conventions so the reviewer's constraint source
+  owns it. (#79)
 - **Desktop music seek: decode-from-offset (#70).** PR #67's contract reports seek per backend
   (the web head seeks via the browser player; clip backends reported false). But a desktop
   `SoundEffect` holds the whole decoded PCM buffer in memory, so seek is implementable there

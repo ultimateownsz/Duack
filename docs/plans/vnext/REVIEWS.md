@@ -812,7 +812,7 @@ doc with the rationale; the phase box keeps its original text as plan history.
 
 ## PR #84 — feat(skills): the duack version stamp, skills changelog, and migration notes
 
-- Reviewed: 2026-11-29
+- Reviewed: 2026-11-30
 - Head at review: this head (the phase-03 commit plus the post-#82 master merge and the
   F1 fix; the row move for phase 02 rode the merge, recorded as PR #82's acceptance step)
 - Base: `master` (includes merged #82)

@@ -33,7 +33,7 @@ carried over from plan time); the check is a frontmatter grep recorded
 in this doc. Record the actual count, the value, and the grep here when
 the phase lands.
 
-Landed 2026-11-29 (#83): 15 of 15. Grep: `grep -c 'duack:'
+Landed 2026-11-30 (#83): 15 of 15. Grep: `grep -c 'duack:'
 duack-skills/*/SKILL.md` summed over the 15 files = 15. Value:
 `0.1.0-preview.5` (the `Version` in `Directory.Build.props`, the first
 preview after 0.1.0-preview.4). The field rides under the spec-defined

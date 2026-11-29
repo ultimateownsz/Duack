@@ -6,7 +6,7 @@ details live there, not here. If your copied skill folder is stale,
 this file (copied alongside the skills) tells you what changed since
 your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
-## 2026-11-29
+## 2026-11-30
 
 - all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)
 

@@ -183,6 +183,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
   backlog note, and the `docs-writer` brief cites the guide as its style contract
   instead of restating the laws. Docs-only change; no library behavior moved. (#81)
+#### 2026-11-30
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

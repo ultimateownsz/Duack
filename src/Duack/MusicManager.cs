@@ -42,6 +42,11 @@ public class MusicManager
     private float _crossfadeElapsed;
 
     private bool _stoppingWithFade;
+
+    /// <summary>Set by <see cref="Pause"/>, cleared by <see cref="Resume"/> and by any new
+    /// playback intent (Play/Next/Stop): while set, <see cref="Update"/> holds the director's
+    /// machinery - fades, the swap, duck easing - frozen at the pause intersection.</summary>
+    private bool _paused;
     private float _stopFadeElapsed;
     private float _stopFadeDuration;
     private float? _fadeInDurationOverride;
@@ -57,6 +62,7 @@ public class MusicManager
     private const float FastFadeOutSeconds = 0.2f;
 
     private float _fadeOutDuration = FastFadeOutSeconds;
+    private (string Playlist, int StartIndex, TimeSpan Position)? _pendingResume;
 
     /// <summary>Raised after the playlist advanced: carries the track that just completed.</summary>
     public event Action<PlaylistTrack>? TrackCompleted;
@@ -103,8 +109,9 @@ public class MusicManager
     public float TransitionDurationSeconds =>
         !_isCrossfading ? 0f : _backend.SupportsOverlap ? _transitionDuration : _fadeOutDuration + _transitionDuration;
 
-    /// <summary>Track being faded out, if a transition is active.</summary>
-    public string? TransitionFromTrack => _outgoing?.Name ?? (_isCrossfading ? (_transitionFrom ?? _active)?.Name : null);
+    /// <summary>Track being faded out, if a transition is active; null when the transition has
+    /// no outgoing track (a fresh fade-in starts from silence, not from another track).</summary>
+    public string? TransitionFromTrack => _outgoing?.Name ?? (_isCrossfading ? _transitionFrom?.Name : null);
 
     /// <summary>Track being faded in, if a transition is active.</summary>
     public string? TransitionToTrack => _pending?.Name ?? (_isCrossfading ? _active?.Name : null);
@@ -205,6 +212,7 @@ public class MusicManager
         _stoppingWithFade = false;
         _stopFadeElapsed = 0f;
         _stopFadeDuration = 0f;
+        _paused = false;
 
         // A call-level fade is the consumer's runtime intent and outranks the track's authored
         // FadeInSeconds; assigning unconditionally also drops any stale call fade from an earlier
@@ -221,17 +229,31 @@ public class MusicManager
         _fadeInDurationOverride = null;
 
         // A resume position needs the track to EXIST before it can be sought, so it rides after
-        // the transition start. On a backend that cannot seek (clip instances), report instead of
-        // pretending: the caller still gets the track+index resume, and knows the position was
-        // dropped. Console (not Debug) so it survives Release.
+        // the transition start. On an overlap backend the new track is already the active one
+        // (BeginTransition played it), so the seek lands on the right track here. On a
+        // non-overlap backend the transition is still fading the OLD track out - the new track
+        // starts only when that fade completes - so the seek is DEFERRED to the swap: seeking
+        // now would move the still-playing old track (audible glitch mid-fade-out) and the new
+        // track would still start from its top. On a backend that cannot seek (clip instances),
+        // report instead of pretending: the caller still gets the track+index resume, and knows
+        // the position was dropped. Console (not Debug) so it survives Release.
         if (startPosition is { } resume)
         {
-            if (_backend.SupportsSeek)
-                _backend.Seek(resume);
+            if (_backend.SupportsOverlap)
+            {
+                if (_backend.SupportsSeek)
+                    _backend.Seek(resume);
+                else
+                    Console.WriteLine($"[Duack] Play resuming '{playlistName}' at track {startIndex}; the " +
+                                      "backend cannot seek, so the track plays from its start (check " +
+                                      "MusicManager.SupportsSeek before relying on a resume position).");
+            }
             else
-                Console.WriteLine($"[Duack] Play resuming '{playlistName}' at track {startIndex}; the " +
-                                  "backend cannot seek, so the track plays from its start (check " +
-                                  "MusicManager.SupportsSeek before relying on a resume position).");
+            {
+                _pendingResume = (playlistName, startIndex, resume);
+                if (!_isCrossfading)
+                    ApplyPendingResume();
+            }
         }
 
         // If this is the first track (or starting fresh), force a fade-in from silence
@@ -270,7 +292,11 @@ public class MusicManager
     }
 
     /// <summary>Skips to the next track (honours the playlist's repeat mode).</summary>
-    public void Next() => _playlist.Next();
+    public void Next()
+    {
+        _paused = false;
+        _playlist.Next();
+    }
 
     /// <summary>Ducks the named source for its configured hold (or <paramref name="holdSeconds"/>).</summary>
     public void Pulse(string source, float holdSeconds = -1f) => _duck.Pulse(source, holdSeconds);
@@ -300,11 +326,30 @@ public class MusicManager
     /// <summary>Ends one <see cref="BeginDuck"/> hold (see <see cref="DuckMixer.EndDuck"/>).</summary>
     public void EndDuck(string source) => _duck.EndDuck(source);
 
-    /// <summary>Stops playback and clears all transition state.</summary>
-    /// <param name="fadeOutSeconds">Optional fade out duration in seconds.</param>
-    public void Pause() => _backend.Pause();
-    public void Resume() => _backend.Resume();
-    public bool IsPaused => _backend.IsPaused;
+    /// <summary>
+    /// Pauses playback without tearing down the active track. This freezes the WHOLE playback
+    /// state machine, not just the audio: the transition sequencer, the duck easing and the
+    /// stop-fade all hold at the pause intersection (<see cref="IsTransitioning"/> stays true
+    /// with a frozen elapsed) and <see cref="Resume"/> continues them from there.
+    /// </summary>
+    public void Pause()
+    {
+        if (!_backend.IsTrackPlaying && !_isCrossfading)
+            return;
+        _backend.Pause();
+        _paused = true;
+    }
+
+    /// <summary>Resumes a paused track; a frozen transition continues from the paused spot.</summary>
+    public void Resume()
+    {
+        if (!_paused)
+            return;
+        _backend.Resume();
+        _paused = false;
+    }
+
+    public bool IsPaused => _paused;
 
     /// <summary>Current playback position of the active track (backend clock; zero if unsupported).</summary>
     public TimeSpan Position => _backend.Position;
@@ -338,6 +383,7 @@ public class MusicManager
             ?? 0f;
         if (duration > 0f && (_active != null || _outgoing != null || _backend.IsTrackPlaying))
         {
+            _paused = false;
             _stoppingWithFade = true;
             _stopFadeDuration = duration;
             _stopFadeElapsed = 0f;
@@ -345,6 +391,7 @@ public class MusicManager
             _isCrossfading = false;
             _crossfadeElapsed = 0f;
             _pending = null;
+            _pendingResume = null;
             _fadeOutDurationOverride = null;
             return;
         }
@@ -352,6 +399,7 @@ public class MusicManager
         _stoppingWithFade = false;
         _stopFadeElapsed = 0f;
         _stopFadeDuration = 0f;
+        _paused = false;
         _fadeInDurationOverride = null;
         _fadeOutDurationOverride = null;
         _playlist.Stop();
@@ -361,6 +409,7 @@ public class MusicManager
         _active = null;
         _outgoing = null;
         _pending = null;
+        _pendingResume = null;
         _transitionFrom = null;
         _backend.Stop();
         _backend.StopOutgoing();
@@ -370,6 +419,13 @@ public class MusicManager
     public void Update(float deltaSeconds)
     {
         _backend.Update(deltaSeconds);
+
+        // Paused: the backend keeps its own bookkeeping (clock is frozen, a paused seek verify
+        // still settles) but the director's machinery - duck easing, stop fade, sequencer and
+        // the swap - holds, so a mid-crossfade pause freezes the fade at its intersection.
+        if (_paused)
+            return;
+
         _duck.Update(deltaSeconds);
 
         if (_stoppingWithFade)
@@ -396,6 +452,7 @@ public class MusicManager
                 _stoppingWithFade = false;
                 _stopFadeElapsed = 0f;
                 _stopFadeDuration = 0f;
+                _paused = false;
                 _fadeInDurationOverride = null;
                 _fadeOutDurationOverride = null;
                 _playlist.Stop();
@@ -485,6 +542,7 @@ public class MusicManager
                 _active.Name,
                 Compose(_sequencer.InGain, _active.Context),
                 NextCuePitch());
+            ApplyPendingResume();
         }
 
         if (_sequencer.Phase == MusicFadePhase.Steady)
@@ -503,6 +561,23 @@ public class MusicManager
         {
             ApplyVolumes(fadeIn: _sequencer.InGain, fadeOut: 0f);
         }
+    }
+
+    /// <summary>
+    /// Applies a deferred resume position (non-overlap backends: the seek must wait until the
+    /// sequencer swaps to the new track, so it lands on the track that is actually audible).
+    /// A backend that cannot seek gets the same drop report as the immediate path.
+    /// </summary>
+    private void ApplyPendingResume()
+    {
+        if (_pendingResume is not { } pending) return;
+        _pendingResume = null;
+        if (_backend.SupportsSeek)
+            _backend.Seek(pending.Position);
+        else
+            Console.WriteLine($"[Duack] Play resuming '{pending.Playlist}' at track {pending.StartIndex}; the " +
+                              "backend cannot seek, so the track plays from its start (check " +
+                              "MusicManager.SupportsSeek before relying on a resume position).");
     }
 
     private void BeginTransition(PlaylistTrack desired)

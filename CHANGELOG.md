@@ -169,6 +169,23 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+#### 2026-11-29
+- **The plan workspace now checks its own hygiene, mechanically.** `tools/plan_check.py` gains
+  three checks with stdlib regression tests under `tools/tests/`: a plan part whose boxes
+  are all ticked can no longer read "in progress" in the plan index (the drift the
+  2026-11-22 review caught), a `design/TODOS.md` item naming an issue whose plan checkbox is
+  ticked is flagged
+  (done items are deleted, not kept), and consumer-facing prose (README, skills, changelog)
+  can no longer use the plan workspace's working vocabulary — the jargon and naming rules the
+  reviewer enforced by eye are now a script. A `docs-check` CI workflow runs the workspace
+  checks on docs-path changes (including `design/` and `tools/`), and the dotnet CI now
+  ignores the `tools/` tree so Python-only changes stop launching it. The one-time hygiene
+  pass: the workspace-kit template sentence is gone from `design/deferred.md`, all five landed
+  `design/TODOS.md` items are deleted with the verification recorded (issues #25–#29, closed
+  with PR #22's findings), six planning-jargon hits in the changelog and one in the spatial
+  skill are reworded, and `plan/_templates/phase.md` gains the adopted "Do not load" and
+  "Check" stage-contract patterns, cited in `AGENTS.md`'s provenance section. (#87)
+
 #### 2026-11-28
 - **The working contract has one rule source (`AGENTS.md`) and one human entry
   (`CONTRIBUTING.md`).** CONTRIBUTING.md keeps the contributor experience (routes, PR
@@ -533,7 +550,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 - Every plan checkbox now names its issue (`- [ ] <step> (#N)`), created before work starts, and implementing commits carry a `Refs: #N` footer. `git log --grep '#N'` lists the exact commits behind a box so a change can be reviewed, documented or reverted as a unit. Added matching human/agent issue templates under `.github/ISSUE_TEMPLATE/` and documented the convention in `AGENTS.md`, `CONTRIBUTING.md`, `plan/plan.md`, `design/TODOS.md` and both plan templates. (#24)
 
 #### 2026-11-22
-- **Plan splitter, per-slice vNext workspace, and PR-review loop.** `tools/plan_split.py` turns a monolithic markdown plan into `README.md`, `SHARED.md` and one `<slug>/PLAN.md` per slice, with 12 stdlib tests under `tools/tests/`. `docs/plans/vnext/` is now in that shape. `AGENTS.md` documents the splitter and the new `/pr-review <number>` OpenCode command, which launches the `qa` agent, verifies blocking findings and records a dated verdict in `docs/plans/vnext/REVIEWS.md` — the first entry covers this PR. Python bytecode is gitignored. (#22)
+- **Plan splitter, the split vNext workspace, and PR-review loop.** `tools/plan_split.py` turns a monolithic markdown plan into `README.md`, `SHARED.md` and one `<slug>/PLAN.md` per part, with 12 stdlib tests under `tools/tests/`. `docs/plans/vnext/` is now in that shape. `AGENTS.md` documents the splitter and the new `/pr-review <number>` OpenCode command, which launches the `qa` agent, verifies blocking findings and records a dated verdict in `docs/plans/vnext/REVIEWS.md` — the first entry covers this PR. Python bytecode is gitignored. (#22)
 
 #### 2026-11-19
 - SFX voice concurrency limiting. `AudioConfigBuilder.WithVoiceLimit(...)` and
@@ -686,15 +703,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   inside a fenced code block as a section (regression test:
   `test_fenced_heading_is_not_a_section`; repro was a plan example line
   `## 9. Slice Z — Fake` producing a `fake/` folder and vanishing from `SHARED.md`).
-  `AGENTS.md` now names the per-slice shape (`README.md` index, `SHARED.md`, one
-  `<slug>/PLAN.md` per slice) instead of pointing at "the shape above".
+  `AGENTS.md` now names the split shape (`README.md` index, `SHARED.md`, one
+  `<slug>/PLAN.md` per part) instead of pointing at "the shape above".
   `plan/01-vnext/` gains `phase-01-vnext-slices.md` (the phase that was advertised
   without a doc) and `tools/plan_check.py` now link-checks `docs/plans/` too, so the
   vNext workspace is no longer invisible to the walk-test check.
-  The slice-folder convention is stated identically in `docs/plans/vnext/README.md`,
+  The folder convention is stated identically in `docs/plans/vnext/README.md`,
   `SHARED.md` and `plan/01-vnext/overview.md` (folder with `PLAN.md` from the split;
-  `STATUS.md`/`slice.md` when the slice starts), matching the shipped tree.
-  Slice A's status in `docs/plans/vnext/README.md` and its `STATUS.md` now states the
+  `STATUS.md`/`slice.md` when its work starts), matching the shipped tree.
+  voice-concurrency's status in `docs/plans/vnext/README.md` and its `STATUS.md` now states the
   code lives on the unmerged `feat/voice-concurrency` branch (pushed at `29aa0c6b`),
   not merged into `master`.
 

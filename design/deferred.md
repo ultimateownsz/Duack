@@ -15,8 +15,6 @@ Format:
     - Why not built: <one line>
     - Reopens when: <concrete issue/repro/user report> | "never" (say why)
 
-Entries below are examples of the register's tone; replace them with the
-real backlog.
 
 ### Native audio backends (desktop)
 - What: bypass SoundEffectInstance with a native (e.g. miniaudio)

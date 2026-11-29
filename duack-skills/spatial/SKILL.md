@@ -121,7 +121,7 @@ game — a page that builds it on load stays silent. And the world-unit scale is
 choose — pixels, meters, anything; the config's distances are in the same units your
 `PlayAt` positions are.
 
-One correctness rule that touches this slice: every per-frame `Update` (voice aging, ducks,
+One correctness rule that touches this feature: every per-frame `Update` (voice aging, ducks,
 fades, mix-state transitions) takes **unscaled** delta time, so positional mixes keep their
 timing while the game clock is paused or slowed.
 

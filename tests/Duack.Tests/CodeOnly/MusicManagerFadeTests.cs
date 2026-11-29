@@ -384,4 +384,89 @@ public class MusicManagerFadeTests
             $"the outgoing track must still be near full volume one frame into its fast fade, " +
             $"was {backend.OutgoingVolumes[^1]}");
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Stop_mid_crossfade_ends_the_transition_immediately(bool supportsOverlap)
+    {
+        // Dogfooded in the crossfade sample: Stop pressed mid-crossfade must freeze the
+        // transition telemetry at that intersection - the meter kept running to completion.
+        var backend = new FakeMusicBackend(supportsOverlap);
+        var config = new PlaylistConfig
+        {
+            Playlists =
+            {
+                ["first"] = new PlaylistDefinition
+                {
+                    Tracks = { new PlaylistTrack { Name = "a", Context = "Overworld" } },
+                    Repeat = PlaylistRepeatMode.Track,
+                },
+                ["second"] = new PlaylistDefinition
+                {
+                    Tracks = { new PlaylistTrack { Name = "b", Context = "Overworld" } },
+                    Repeat = PlaylistRepeatMode.Track,
+                },
+            },
+        };
+        var manager = new MusicManager(backend, new MusicPlaylistController(config), new MusicConfig { CrossfadeSeconds = 1f });
+
+        manager.Play("first");
+        manager.Update(2f);           // steady
+        manager.Play("second");       // crossfade begins
+        manager.Update(0.3f);         // mid-transition
+        Assert.True(manager.IsTransitioning);
+
+        manager.Stop();
+
+        Assert.False(manager.IsTransitioning);
+        Assert.Equal(0f, manager.TransitionElapsedSeconds);
+        Assert.Equal(0f, manager.TransitionDurationSeconds);
+
+        // It stays ended: no phase keeps advancing and no pending swap fires afterwards.
+        manager.Update(0.5f);
+        manager.Update(0.5f);
+        manager.Update(0.5f);
+        Assert.False(manager.IsTransitioning);
+        Assert.False(backend.IsTrackPlaying);
+        Assert.False(manager.IsPlaying);
+    }
+
+    [Fact]
+    public void Stop_mid_sequenced_fadeout_never_swaps_to_the_pending_track()
+    {
+        var backend = new FakeMusicBackend(supportsOverlap: false);
+        var config = new PlaylistConfig
+        {
+            Playlists =
+            {
+                ["first"] = new PlaylistDefinition
+                {
+                    Tracks = { new PlaylistTrack { Name = "a", Context = "Overworld" } },
+                    Repeat = PlaylistRepeatMode.Track,
+                },
+                ["second"] = new PlaylistDefinition
+                {
+                    Tracks = { new PlaylistTrack { Name = "b", Context = "Overworld" } },
+                    Repeat = PlaylistRepeatMode.Track,
+                },
+            },
+        };
+        var manager = new MusicManager(backend, new MusicPlaylistController(config), new MusicConfig { CrossfadeSeconds = 2f });
+
+        manager.Play("first");
+        manager.Update(3f);           // steady
+        manager.Play("second");       // sequenced: fade-out 1s, the swap waits for it
+        manager.Update(0.4f);         // mid fade-out; the pending track has not started
+        Assert.Equal(1, backend.Played.Count);
+
+        manager.Stop();
+        manager.Update(1f);           // the fade-out would have completed here
+        manager.Update(1f);
+
+        // The pending track must never start: the stop retired the whole transition.
+        Assert.Equal(1, backend.Played.Count);
+        Assert.False(manager.IsTransitioning);
+        Assert.False(backend.IsTrackPlaying);
+    }
 }

@@ -458,14 +458,14 @@ public class MusicManagerFadeTests
         manager.Update(3f);           // steady
         manager.Play("second");       // sequenced: fade-out 1s, the swap waits for it
         manager.Update(0.4f);         // mid fade-out; the pending track has not started
-        Assert.Equal(1, backend.Played.Count);
+        Assert.Equal("a", Assert.Single(backend.Played).Name);
 
         manager.Stop();
         manager.Update(1f);           // the fade-out would have completed here
         manager.Update(1f);
 
         // The pending track must never start: the stop retired the whole transition.
-        Assert.Equal(1, backend.Played.Count);
+        Assert.Equal("a", Assert.Single(backend.Played).Name);
         Assert.False(manager.IsTransitioning);
         Assert.False(backend.IsTrackPlaying);
     }

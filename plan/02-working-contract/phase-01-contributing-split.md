@@ -72,7 +72,9 @@ cleanup rule: what the merge consumed is disposed of like the branch
 (`design/TODOS.md` lines closed by the work, scratch files); the
 record files stay (phase docs, slice files, `REVIEWS.md`) because
 `plan_check.py` resolves their paths and the citations rule points at
-them. Also spot-checked docs against the current API: `MasterMuted`,
+them. The cleanup rule itself: the git worktree a phase was worked in
+is removed after merge (`git worktree remove`), the way the branch is
+deleted. Also spot-checked docs against the current API: `MasterMuted`,
 `DuckRatioFor`, and the `With*MasterVolume` builders referenced in the
 README and skills all still exist (slice F kept them compiling), and
 the removed members (`AudioConfig.MasterVolume`, `SfxConfig.Buses`)

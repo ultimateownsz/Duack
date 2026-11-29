@@ -156,12 +156,13 @@ verdicts, listening results, commit links) to the issue as comments, never
 status. Issue templates for work items and bugs live in
 `.github/ISSUE_TEMPLATE/`.
 
-After a phase's PR merges, dispose of what the merge consumed, the way the
-branch itself is deleted: the branch (GitHub does it), `design/TODOS.md`
-lines the work closed, and any scratch files the PR created. The record
-files stay — phase docs, slice files, `REVIEWS.md`: `plan_check.py`
-resolves their paths and the citations rule points at them. Working state
-is disposable; the record is not.
+After a phase's PR merges, delete what the merge consumed, the way the
+branch itself is deleted: the branch (GitHub does it), the git worktree
+the phase was worked in (`git worktree remove`, plus its directory if
+git leaves it behind), and any scratch files the PR created. A worktree
+is per-branch working state, not a record: it does not outlive its
+merge. `design/TODOS.md` lines the work closed are deleted, per that
+file's rule.
 
 Citations: the durable record is a repo-relative markdown link —
 `docs/plans/vnext/SHARED.md`, a slice's `slice.md`, `REVIEWS.md` —

@@ -63,7 +63,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   first refusal arms the verify loop like any other not-yet-stuck state and a refused re-apply is
   retried on the following frames instead of ending the verify (only the frame bound ends it, and
   the give-up stays reported); the bound is raised 30 -> 300 frames because a cold src load can
-  outlast 0.5 s. (#76)
+  outlast 0.5 s. A pending seek is also cancelled by `Stop` (no re-applying a position to a
+  stopped element for the rest of the frame budget, no spurious "did not stick" line) and by
+  `PlayTrack` (a stale target from the previous track must not yank the new track to the old
+  spot). Pinned by `Stop_cancels_a_pending_seek` and
+  `PlayTrack_cancels_the_stale_seek_of_the_previous_track`. (#76)
 - **The desktop clip clock kept advancing while paused, so the readback position drifted by the
   pause duration (#67 defect).** Symptom (dogfooded alongside the #75 resume work): on the desktop
   build, pausing and later resuming context with `Play(name, index, startPosition)` restarted ahead

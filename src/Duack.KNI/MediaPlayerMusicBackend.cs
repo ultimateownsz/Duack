@@ -125,6 +125,8 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
             _host.Play($"{_contentRoot}/{trackName}{_extension}");
             _end.Started();
             _paused = false;
+            _pendingSeek = null;
+            _seekVerifyFrames = 0;
             _elapsed = 0f;
         }
         catch (Exception ex)
@@ -156,6 +158,8 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
     {
         _end.StoppedByUs();
         _host.Stop();
+        _pendingSeek = null;
+        _seekVerifyFrames = 0;
         _elapsed = 0f;
         _paused = false;
     }

@@ -280,6 +280,42 @@ public class MediaPlayerMusicBackendTests
     }
 
     [Fact]
+    public void Stop_cancels_a_pending_seek()
+    {
+        // A seek issued and then stopped: the verify must not spend its frame budget
+        // re-applying a position to a stopped element and then report a confusing
+        // "did not stick" line.
+        var (backend, host) = Create();
+        backend.PlayTrack("overworld", 0.5f, 0f);
+
+        backend.Seek(TimeSpan.FromSeconds(11.17));
+        backend.Stop();
+        backend.Update(0.016f);
+        backend.Update(0.016f);
+        backend.Update(0.016f);
+
+        Assert.Equal(1, host.SeekCount); // applied once, never re-applied after the stop
+    }
+
+    [Fact]
+    public void PlayTrack_cancels_the_stale_seek_of_the_previous_track()
+    {
+        // A seek issued on the old track, then the playlist advances: the stale target must
+        // not be re-applied onto the NEW track (it would yank the new track to the old spot).
+        var (backend, host) = Create();
+        backend.PlayTrack("overworld", 0.5f, 0f);
+
+        backend.Seek(TimeSpan.FromSeconds(11.17));
+        backend.PlayTrack("battle", 0.5f, 0f);
+        backend.Update(0.016f);
+        backend.Update(0.016f);
+        backend.Update(0.016f);
+
+        Assert.Equal(1, host.SeekCount); // applied once on the old track, never re-applied
+        Assert.Equal("Content/Audio/battle.ogg", host.LastUri);
+    }
+
+    [Fact]
     public void Seek_that_never_sticks_is_reported_and_stops_reapplying()
     {
         // The platform keeps accepting the seek (no exception) but the position never moves

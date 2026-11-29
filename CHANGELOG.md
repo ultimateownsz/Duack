@@ -199,6 +199,21 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   The `docs-writer` brief names the skills changelog in its surface list and states the
   coupling expectation: a diff touching public API surface touches the matching skill and
   skills-changelog line, or says why not. Docs-only change; no library behavior moved. (#83)
+- **Public API surface now gets its own reviewer, contested decisions get a command, and
+  `qa` gets a security section.** `.opencode/agents/api-reviewer.md` joins as a fourth
+  read-only, edit-denied subagent reviewing any diff that touches `public` surface in
+  `src/Duack` or the adapters: breaking-change audit against the preview-breaking rule,
+  naming and overload consistency with the builder surface, AOT/source-generated
+  constraints for the web head, XML doc completeness on new public members, matching
+  `duack-skills/` changelog line, and trust-boundary flagging for input that outlives the
+  caller's trust. `.opencode/commands/decision.md` (`/decision`) routes contested decision
+  authoring into the plan workspace with a reality-test classification first (would perfect
+  documentation prevent this failure, or is the API the problem?) and an auto-approve
+  pre-filter (unambiguous placements skip the record). `qa`'s brief gains the untrusted-input
+  checklist (crafted-playlist collection growth, CLI path traversal, stream disposal on
+  malformed input, Postel's trust-boundary wording). `AGENTS.md`'s agent list covers all four
+  subagents and both commands with their launch conditions; no brief restates an `AGENTS.md`
+  rule. Docs-only change; no library behavior moved. (#85)
 
 #### 2026-11-28
 - **The working contract has one rule source (`AGENTS.md`) and one human entry

@@ -210,7 +210,7 @@ creation), not by documentation.
 
 ## OpenCode agent
 
-`.opencode/agents/` holds three subagents launched with the `subagent`
+`.opencode/agents/` holds four subagents launched with the `subagent`
 tool. They treat this file as their constraint source and never
 restate its rules. None of them keeps state in memory: verdicts and
 notes land in the PR review or the planning files, re-derivable by a
@@ -218,6 +218,11 @@ fresh session (the walk test applies to agents too).
 
 - `qa` - skeptical reviewer, never fixes. Run it on the working diff
   before opening a PR and on any open PR diff before merge.
+- `api-reviewer` - the public-API lens, read-only like `qa`. Run it on
+  any diff that touches `public` surface in `src/Duack` or the
+  adapters; it audits breaking changes, naming and overload
+  consistency, AOT/source-gen constraints, XML docs, and
+  skills-changelog coupling.
 - `refactoring-specialist` - the only agent that edits code.
   Refactors test-first and runs targeted suites only; the unfiltered
   whole-suite run happens once at phase end, not as a reflex.
@@ -229,6 +234,11 @@ Use `/pr-review <number>` (`.opencode/commands/pr-review.md`) to run the full lo
 PR diff, independent verification of blocking findings, and a dated verdict recorded in
 `docs/plans/vnext/REVIEWS.md`. It reports findings without editing code or posting a GitHub
 review unless asked.
+
+Use `/decision <topic>` (`.opencode/commands/decision.md`) to author a contested decision
+with structure — problem, reality-test classification, options with code and test evidence,
+recommendation — filed in the right place in the plan workspace. Unambiguous placements skip
+the record and route straight to the owning surface.
 
 No agent listens to audio: perceptual verdicts (does the crossfade
 sound right) belong to a human, while numeric ones (curve shape, dB

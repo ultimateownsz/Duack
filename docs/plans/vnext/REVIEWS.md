@@ -848,3 +848,62 @@ section, carrying (#68) only. Status: closed in this review pass.
   phase-03 boxes are ticked in the same commit as the work, metric recorded.
 - `python tools/plan_check.py` prints `pass` at the reviewed head (also run
   post-merge-resolution); the plan index carries phase 02 as Landed.
+
+## PR #86 — docs: the api-reviewer subagent, the /decision command, and qa's security section
+
+- Reviewed: 2026-11-30
+- Head at review: this head (the phase-04 commit plus the post-#84 master merge and the
+  F1 fix; the phase-03 index row rode the merge as PR #84's acceptance step)
+- Base: `master` (includes merged #82 and #84)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md` (the OpenCode `qa`
+  subagent cannot launch in this session; every finding verified against the working tree)
+
+### Findings
+
+**F1 — `qa`'s security section cited a guide page the D21 trim had emptied.**
+Severity: medium, fixed at review. Rule: C1 — a cited rule statement must exist where
+the citation points. Proof: `.opencode/agents/qa.md` said the trust-boundary wording
+"is Postel's Law as `docs/style-guide.md` states it", but after the maintainer's D21
+decision (PR #82, second head) the guide no longer carries a Postel entry — the guide
+itself now points at `qa`'s security section as the owner. Fix: the brief states the
+wording itself (liberal within a format version, strict at the boundary) and owns it;
+the mapping note remains the law's other citation. Status: closed in this review pass.
+
+### Checked and clear
+
+- `.opencode/agents/api-reviewer.md` exists, read-only with edit denied exactly like
+  `qa`'s permissions block, carrying the six required checks (breaking-change audit
+  against the preview-breaking rule, naming/overload consistency, AOT/source-gen
+  constraints, XML doc completeness, skills-changelog coupling, trust-boundary
+  flagging); it states it is a second lens, not a gate replacement (D40).
+- `.opencode/commands/decision.md` exists with the reality-test classification, the
+  auto-approve pre-filter, options-with-evidence, one filing place, and C5 citations;
+  both FlatRedBall2 patterns adopted by citation.
+- `AGENTS.md`'s agent list covers four subagents and two commands with launch
+  conditions, without restating brief content (C1).
+- The phase-04 metric is recorded (4 subagents, 2 commands, security section
+  present) with gotcha G40 keeping the first `api-reviewer` verdict honestly
+  open; the dated references read 2026-11-30, the landing day.
+- Docs-only scope (C4); the changelog entry exists under the 2026-11-30 subsection,
+  referencing #85; `python tools/plan_check.py` prints `pass` at the reviewed head.
+
+
+## PR #86 (final pass) - re-verify at `6b0c4bb` before merge
+
+- Reviewed: 2026-11-30
+- Head at review: `6b0c4bb` (the two post-verdict commits: the qa.md F1 fix and the
+  phase-04 record's docs-writer pass)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md`
+
+The full diff against current master (8 files, +199/-14) re-read top to bottom:
+`api-reviewer.md` (edit-denied, six required checks, second-lens scope), the
+`/decision` command (reality-test classification, auto-approve pre-filter, C5
+citations), `qa`'s security section (owning the Postel wording), the
+four-subagent/two-command list in `AGENTS.md` without restating brief content (C1),
+the phase-04 doc (metric recorded, D40/G40, dates on 2026-11-30, the Landed record
+naming the wording's true owner), the changelog entry under the 2026-11-30
+subsection, and the plan index (03 Landed, 04 In progress).
+`python tools/plan_check.py` prints `pass`; tools tests OK; the PR is
+MERGEABLE/CLEAN at `6b0c4bb`. No new findings.

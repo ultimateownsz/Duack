@@ -38,6 +38,14 @@ against its rules rather than restating them.
   instances, stream lifetime.
 - Regression risk: search for every other caller of a changed public
   surface before calling the change safe.
+- Security (untrusted input): playlist, manifest and settings JSON is
+  untrusted — check deserialization bounds (collection growth from a
+  crafted playlist, depth and property-count sanity), that CLI file
+  arguments cannot traverse paths outside the audio root, and that
+  streams are disposed when malformed input aborts a read. The trust
+  boundary wording is Postel's Law: liberal within a format version,
+  strict at the boundary (this brief owns the wording; the law's other
+  citations live in `design/ux-law-mapping.md`).
 
 # Plan-phase PR gate
 

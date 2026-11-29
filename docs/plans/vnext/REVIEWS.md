@@ -907,3 +907,54 @@ naming the wording's true owner), the changelog entry under the 2026-11-30
 subsection, and the plan index (03 Landed, 04 In progress).
 `python tools/plan_check.py` prints `pass`; tools tests OK; the PR is
 MERGEABLE/CLEAN at `6b0c4bb`. No new findings.
+
+
+## PR #88 - feat(tools): workspace hygiene pass and mechanical drift checks in plan_check
+
+- Reviewed: 2026-11-30
+- Head at review: this head (the phase-05 commit plus the post-#86 master merge and
+  this verdict; the phase-04 index row rode the merge as PR #86's acceptance step)
+- Base: `master` (includes merged #82, #84, #86)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md`, with the
+  phase-04 additions applied: the security section of `qa`'s brief on this diff, the
+  `api-reviewer` launch condition checked, and the `/decision` discipline verified on
+  the phase's recorded decisions
+- Scope: docs plus Python tooling (`tools/plan_check.py`, `tools/tests/`, the
+  workflows, the plan/design/template/AGENTS files); the tool behavior is test-first
+  per C4 - the red run (11 errors, checks absent) precedes the green run (24 tests
+  OK) in this PR
+
+### Findings
+
+None. The D50/D51/G50 scoping decisions are contested items handled per the
+`/decision` discipline: each carries its evidence and is filed in the phase doc's
+decisions section, the right place for phase-scoped deviations; the jargon rewords
+were unambiguous placements routed straight to the owning surface without records
+(the auto-approve pre-filter). The api-reviewer did not launch: the diff touches no
+`public` surface (`grep 'public'` over the changed tool files returns nothing),
+exactly the launch condition `AGENTS.md` states; gotcha G40 stays open until a
+real public-API diff lands.
+
+### Checked and clear
+
+- Security section (`qa`'s new lens): `plan_check.py` is stdlib-only, reads only
+  repo files resolved from the checkout root, takes no CLI arguments, deserializes
+  no JSON, opens no streams, and touches no network - the untrusted-input surface
+  is empty; the workflow runs only the two named Python commands on a read
+  checkout.
+- Hygiene: `design/deferred.md` template sentence gone; all five `TODOS.md` items
+  deleted with per-line verification recorded (issues #25-#29, resolving commit
+  `b425f90`); the six vnext index rows audited, no row/tick mismatch, the audit
+  recorded.
+- The three checks exist in `tools/plan_check.py` (slice-row/tick drift, TODOS
+  staleness, jargon) with 11 regression tests in `tools/tests/test_plan_check.py`;
+  the red run precedes the green run; `plan_check.py` prints `pass` and the tools
+  tests print OK on the merged tree.
+- `plan/_templates/phase.md` carries the adopted "Do not load" and "Check" lines;
+  `AGENTS.md`'s provenance section cites both adoptions (survived the master merge).
+- `.github/workflows/docs-check.yml` runs `plan_check.py` and the tools tests on
+  docs-path changes; both `paths-ignore` lists in `ci.yml` carry `tools/**`; the
+  changelog and phase-05 record read 2026-11-30.
+- The jargon rewords (six changelog, one spatial skill) are in the same commit as
+  the check (gotcha G50).

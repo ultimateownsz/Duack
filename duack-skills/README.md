@@ -28,6 +28,12 @@ Windows (PowerShell or cmd):
 xcopy /E /I duack-skills .claude\skills
 ```
 
+The copy ships `CHANGELOG.md` (one line per skill per change) and
+`MIGRATION.md` (old to new pairs for every breaking change since the
+last shipped preview) alongside the skills, on purpose: if your copy
+is older than the package you installed, the changelog tells you what
+changed and [`MIGRATION.md`](MIGRATION.md) tells you what to rewrite.
+
 Other AI tools — point the tool at `duack-skills/`, or paste the relevant
 `duack-skills/<topic>/SKILL.md` into your context window before starting a task.
 

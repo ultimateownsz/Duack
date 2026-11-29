@@ -169,6 +169,23 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+#### 2026-11-29
+- **Copied skills now carry a version stamp, their own changelog, and migration
+  notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
+  field (0.1.0-preview.5, the package version its samples were last verified against;
+  a stale copy against a newer package should be re-copied) plus one intro line telling
+  the consumer what the field means. The field rides under the Agent Skills specification's
+  `metadata` map, so Claude Code and OpenCode accept it by construction instead of hitting an
+  unknown key. `duack-skills/CHANGELOG.md` records one dated line per skill per change, seeded
+  from the recent preview-breaking changes (the flat bus table, the "sfx" duck fold, the
+  mix-state factor layer), and the directory copy now ships it on purpose — a stale-copy
+  consumer lands on the changelog. `duack-skills/MIGRATION.md` collects every breaking change
+  since the last shipped preview as old to new pairs (`AudioConfig.MasterVolume` to
+  `config.Buses[BusNames.Master].Volume` and the rest), linked from `duack-skills/README.md`.
+  The `docs-writer` brief names the skills changelog in its surface list and states the
+  coupling expectation: a diff touching public API surface touches the matching skill and
+  skills-changelog line, or says why not. Docs-only change; no library behavior moved. (#83)
+
 #### 2026-11-28
 - **The working contract has one rule source (`AGENTS.md`) and one human entry
   (`CONTRIBUTING.md`).** CONTRIBUTING.md keeps the contributor experience (routes, PR

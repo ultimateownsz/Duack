@@ -1,7 +1,13 @@
 ---
 name: buses
 description: Duack bus mixing — the flat bus table in AudioConfig.Buses with the pre-registered master/music/sfx entries and BusNames, authoring buses with AudioConfigBuilder.WithBus, routing cues per play, runtime volume/mute/pause/master mute on BusMixer, the unified Views readback (per-bus Volume, Muted, Paused, EffectiveGain, DuckRatio), and the no-silent-failure reports (BusFellBack, ZeroEffectiveGain). Use when wiring ambience/UI buses, mixing on the fixed music/SFX buses, or setting up per-bus volume and mute.
+metadata:
+  duack: 0.1.0-preview.5
 ---
+
+Version note: the `duack` metadata field above names the Duack package version these
+samples were verified against (0.1.0-preview.5). If your installed package is newer,
+re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Bus Mixing
 

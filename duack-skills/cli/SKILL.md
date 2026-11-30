@@ -3,6 +3,8 @@ name: cli
 description: Duack CLI (tools/DuackCli) — duackcli convert, scan, normalize commands, NAudio/OggVorbisEncoder (desktop-only tooling). Use when converting WAV to OGG, scanning audio manifests, or normalizing loudness.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [DuackCli]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +12,14 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack CLI
+
+**Where this works**: Desktop-only tooling (NAudio/OggVorbisEncoder) - it converts and scans your content files at build time, not at runtime.
+
+Install the tool this feature needs:
+
+```sh
+dotnet tool install --global DuackCli
+```
 
 `tools/DuackCli` is desktop-only .NET. NAudio and OggVorbisEncoder live here only — never
 referenced by `src/` or `samples/`. Ships commands: `convert`, `scan`, `normalize`.

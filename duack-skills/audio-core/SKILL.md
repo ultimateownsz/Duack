@@ -3,6 +3,8 @@ name: audio-core
 description: "Duack audio library — core types, namespaces, quick reference. Use when working with Duack's audio mixing, ducking, crossfades, playlists, SFX variation, player settings, or the two-directory audio convention. Triggers on: Duack, DuckMixer, MusicManager, MusicVolumeMath, AudioConfig, SfxManager, MarbleBag, AudioLibrary, ISfxBackend, IMusicBackend, PlayerSettings."
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -19,6 +21,9 @@ variation. Duack owns the mix and produces numbers; the user's engine owns playb
 **Status**: preview. Verified against 0.1.0-preview.5 (see CHANGELOG for the current
 version). API may change between preview versions; check CHANGELOG's migration notes
 before applying skill snippets to a newer package.
+
+**Where this works**: desktop and browser/WASM - the core package is engine-free; the
+adapter packages (below, in Getting started) put it on your platform.
 
 ## Hard architectural rules
 

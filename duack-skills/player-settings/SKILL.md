@@ -3,6 +3,8 @@ name: player-settings
 description: Player audio settings in Duack — PlayerAudioSettings, PlayerSettings layering, persistence stores (file/web/in-memory), PlayerSettingsStoreSelector, VolumeCurve perceptual sliders, save/load/clear overrides. Use when adding a settings overlay, volume sliders, persisting player preferences, or choosing a storage backend.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +12,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Player Settings
+
+**Where this works**: Desktop and browser/WASM - the settings overlay runs in the core; the web head ships a `localStorage` store (`Duack.KNI`), desktop hosts pass their own storage.
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 Authored code config stays source of truth; the store only carries the handful of
 values the settings overlay exposes. Re-exporting/hot-reloading authored config never

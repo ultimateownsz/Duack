@@ -1243,3 +1243,53 @@ None at this head.
   (the razor/`Game1` surface has no headless test surface; the manager contract is pinned
   by `Fresh_start_fade_in_has_no_from_track` on both backend shapes).
 - `python tools/plan_check.py` prints `pass`.
+
+## PR #101 - the marketplace skills pass (phase-02 of 03-preview6-release)
+
+- Reviewed: 2026-11-30
+- Head at review: `ae9d90c` (work commits `5a81464`, `4bc126c`; `3797a0e` merges
+  master's #102/#103; `ae9d90c` is the changelog-convention fix this review forced)
+- Base: `master` (`5537628`)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: the phase-02 contract
+  (`plan/03-preview6-release/phase-02-marketplace-skills.md`); docs-only - install
+  sections, availability lines, `metadata.packages` frontmatter across the 15 skills,
+  the `skills.sh.json` discovery contract, the README one-liner, both changelogs, and
+  the phase doc; no `src/` changes
+
+### Findings
+
+1. **Fixed at this head.** The skills-changelog line sat under a dated
+   `## 2026-11-30` section while #103 (merged mid-phase) made the release workflow
+   date the `## Unreleased` section at release time. Rule: the changelog discipline's
+   current shape (main `CHANGELOG.md` contract, AGENTS.md). Proof: the pre-fix head's
+   `duack-skills/CHANGELOG.md` dated the #100 line. Required fix, landed in
+   `ae9d90c`: the line now heads the `## Unreleased` list with #102's entries.
+   Status: fixed.
+
+### Checked and clear
+
+- The diff implements exactly the phase contract's five boxes; no unplanned scope
+  (the `skills.sh.json` box was added to the phase doc in the same commit it shipped,
+  per the discovered-work rule, with D21 recorded).
+- Availability claims verified against `src/` at this head: web seek is real but
+  duration reads zero (`src/Duack.KNI/MediaPlayerMusicBackend.cs:63,75`), the web
+  settings store is `LocalStorageKeyValueStorage`
+  (`src/Duack.KNI/LocalStorageKeyValueStorage.cs:7`), both SFX backends implement the
+  positional seam (`src/Duack.MonoGame/SoundEffectSfxBackend.cs`,
+  `src/Duack.KNI/WebAudioSfxBackend.cs`).
+- The `skills.sh.json` custom-paths contract verified against the skills CLI source
+  (`vercel-labs/skills`: `docs/creating-skills.md`, `src/skills-sh-config.ts`): entries
+  start `./`, stay inside the repo, and the container walk depth covers
+  `duack-skills/<name>/SKILL.md`. The frontmatter needs only `name` (all 15 already
+  lowercase-hyphen) and `description`; `metadata.duack`/`metadata.packages` ride as
+  inert YAML keys.
+- Changelog discipline: one entry in the main changelog's `### Changed` with the
+  who-notices/what-to-do shape, `(#100)` reference, no slice or phase names; C2
+  honored (stamps untouched at 0.1.0-preview.5); skills line in the one-line-per-skill
+  format.
+- Docs-only scope: no library behavior change, no test obligation (C1), the no-test
+  reason stated in the entry.
+- Box ticks and the plan index row to Landed landed in the work commits on this PR
+  branch (`Refs: #100` on each); `python tools/plan_check.py` prints `pass`.

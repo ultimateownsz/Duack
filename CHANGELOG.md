@@ -341,6 +341,23 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Changed
 
+- **Every skill now says what to install and where the feature works.** Who notices: a
+  consumer picking one `duack-skills/` guide — before, only the audio-core guide carried
+  `dotnet add package` lines, so the ducking or spatial skill never told them which
+  packages that feature needs or whether it works on desktop, the browser/WASM head, or
+  both. What they need to do: re-copy the skills. Each of the 15 skills now carries a
+  "Where this works" line verified against the code (the cli skill is desktop-only
+  tooling, installed as a dotnet tool; the web head reports no track duration; desktop
+  crossfades overlap while the web head sequences), an install block naming exactly the
+  packages the feature needs, and a `metadata.packages` frontmatter list so tooling can
+  match a skill to the installed packages. The repository also carries the skills.sh
+  discovery contract now (`skills.sh.json` declaring `./duack-skills`), so the one-liner
+  `npx skills add ultimateownsz/Duack` installs the skills with any agent in the open
+  skills ecosystem — before, the installer only found them through an undocumented
+  fallback. The `duack-skills/` README leads with the one-liner. Every skill also declares
+  `license: MIT` in its frontmatter, so a consumer copying `duack-skills/` into their project
+  carries the license with it instead of leaving it behind in the repository's root `LICENSE`
+  file. Docs-only; no library behavior change. (#100)
 - **The crossfade web sample now authors its playlists through the playlist skill's auto-build
   API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
   over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,

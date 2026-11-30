@@ -3,6 +3,8 @@ name: adapters
 description: Duack adapters — Duack (core: SoundEffectMusicBackend, SoundEffectSfxBackend, IAudioClip seams), Duack.MonoGame (SoundEffectClipLibrary, SoundEffectAudioClip), and Duack.KNI (MediaPlayerMusicBackend, WebAudioSfxBackend, localStorage store). Use when wiring Duack to MonoGame/KNI, implementing IMusicBackend/ISfxBackend, or handling web autoplay and completion races.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +12,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Adapters
+
+**Where this works**: Desktop and browser/WASM - Duack's core is engine-free; the adapter packages put it on a platform.
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 Adapters are thin: no mixing logic. If logic is needed in two adapters, it belongs in core.
 

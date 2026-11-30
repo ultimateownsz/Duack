@@ -3,6 +3,8 @@ name: concurrency
 description: Voice concurrency limiting in Duack - global and per-cue caps, oldest/quietest/priority stealing policies, PlayDetailed refusal reasons, active-voice readback, Update(dt) lifetime, and the Desktop stress sample. Use when bounding simultaneous SFX, choosing a stealing policy, diagnosing silently dropped cues, or reading the active-voice counter.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +12,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Voice Concurrency
+
+**Where this works**: Desktop and browser/WASM - voice limits and stealing run in the core, ahead of the backend.
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 Duack caps **SFX voices only**. Music is already bounded at two tracks by the crossfade design.
 A cap is opt-in: `GlobalMaxVoices = 0` (the default) means unlimited. When a cap is reached the

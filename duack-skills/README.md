@@ -14,7 +14,19 @@ audio code. Desktop builds already use C# and do not involve HTML/JS.
 
 ## Add the skill files to your project
 
-Run from your project's root folder (e.g. `YourGame/`):
+The one-liner, if your tool supports the open agent skills ecosystem
+(skills.sh):
+
+```
+npx skills add ultimateownsz/Duack
+```
+
+The repository's `skills.sh.json` points the installer at
+`duack-skills/`; you pick the skills and the agent, and the CLI copies
+them into the folder your agent reads (`.claude/skills/`,
+`.opencode/skills/`, and so on).
+
+Or copy by hand. Run from your project's root folder (e.g. `YourGame/`):
 
 Claude Code / OpenCode — copy into `.claude/skills/` so they are picked up automatically:
 
@@ -33,6 +45,9 @@ The copy ships `CHANGELOG.md` (one line per skill per change) and
 last shipped preview) alongside the skills, on purpose: if your copy
 is older than the package you installed, the changelog tells you what
 changed and [`MIGRATION.md`](MIGRATION.md) tells you what to rewrite.
+
+Licensing: the skills are MIT, like the library (each `SKILL.md`
+declares `license: MIT` in its frontmatter). Copy them freely.
 
 Other AI tools — point the tool at `duack-skills/`, or paste the relevant
 `duack-skills/<topic>/SKILL.md` into your context window before starting a task.

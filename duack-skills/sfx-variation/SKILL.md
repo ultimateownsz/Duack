@@ -3,6 +3,8 @@ name: sfx-variation
 description: SFX variation in Duack — MarbleBag<T> draw-without-replacement randomizer, CueVariation pitch/volume jitter, CuePlay, and SfxManager cue playback with auto-ducking. Use when adding footstep/hit variation, avoiding back-to-back repeats, per-play pitch randomization, or one-shot SFX that duck music.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +12,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — SFX Variation
+
+**Where this works**: Desktop and browser/WASM - variation draws run in the core, ahead of the backend.
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 ## MarbleBag<T>
 

@@ -29,7 +29,19 @@ lines, frontmatter package lists), then the docs-ship phase
 (`GenerateDocumentationFile`), then release prep. Each phase's ID line
 is added when its doc is written, just before it starts.
 
+Recorded for release prep (phase-04), so it is not lost as a
+post-release afterthought: after the stamp refresh and once the
+preview.6 tag is live, the maintainer creates the skills.sh pack from
+the freshly stamped `duack-skills/` tree in the skills.sh web UI
+(Vercel sign-in; packs pin a tree hash, so build it once after the
+refresh, never before), records the pack link in
+`duack-skills/README.md` next to the `npx skills add` one-liner, and
+that box lands in the phase-04 doc when it is written. Marketplace
+marketing waits for it; installing by repo URL works from the #101
+merge regardless.
+
 - phase-01: D10 to D19, G10 to G19
+- phase-02: D20 to D29, G20 to G29
 - (one line per phase, added when the phase doc is written)
 
 ## Cross-cutting caveats

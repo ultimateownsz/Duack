@@ -8,6 +8,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- all skills — every SKILL.md gains a where-this-works line, a per-skill install section, and a `metadata.packages` frontmatter list; the repo gains the `skills.sh.json` discovery contract and the README gains the `npx skills add ultimateownsz/Duack` one-liner (#100)
+- all skills — every SKILL.md declares `license: MIT` in its frontmatter, so a copied skill carries its license without the repository's root `LICENSE` file (#100)
 - adapters — the wiring examples compile now: `SoundEffectClipLibrary(library)` (not `(content, library)`), `KniMediaPlayerHost` spelling, and the web example wires `WebAudioSfxBackend` instead of claiming music-only (#102)
 - player-settings — the overlay flow passes `sfxBusVolume` to `SfxManager`, where the parameter actually lives, not to `MusicManager` (#102)
 - sfx-variation — the backends list names `WebAudioSfxBackend` (Duack.KNI) instead of "no SFX backend on web" (#102)

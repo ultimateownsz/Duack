@@ -3,6 +3,8 @@ name: buses
 description: Duack bus mixing — the flat bus table in AudioConfig.Buses with the pre-registered master/music/sfx entries and BusNames, authoring buses with AudioConfigBuilder.WithBus, routing cues per play, runtime volume/mute/pause/master mute on BusMixer, the unified Views readback (per-bus Volume, Muted, Paused, EffectiveGain, DuckRatio), and the no-silent-failure reports (BusFellBack, ZeroEffectiveGain). Use when wiring ambience/UI buses, mixing on the fixed music/SFX buses, or setting up per-bus volume and mute.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +12,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Bus Mixing
+
+**Where this works**: Desktop and browser/WASM - bus mixing runs in the core; the adapter only plays the result.
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 ## What a bus is
 

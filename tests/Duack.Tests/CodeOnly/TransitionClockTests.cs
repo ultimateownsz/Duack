@@ -114,8 +114,16 @@ public class TransitionClockTests
         var (manager, _) = SequencedManager(crossfade);
 
         manager.Play("main");
-        var warmup = Tick(manager, dt, frames: 90);
-        Assert.DoesNotContain(warmup, s => s >= 0f); // steady before the crossfade starts
+
+        // The fresh fade-in is itself a transition; tick until it reaches steady state
+        // (the crossfade below must start from steady, not mid-fade-in).
+        var steady = false;
+        for (var i = 0; i < 300 && !steady; i++)
+        {
+            manager.Update(dt);
+            steady = !manager.IsTransitioning;
+        }
+        Assert.True(steady, "the fresh fade-in must reach steady state before the crossfade");
 
         // Crossfade to the other track: fade-out (half) then fade-in (half) = the full duration.
         manager.Play("main", startIndex: 1);

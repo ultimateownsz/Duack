@@ -27,6 +27,7 @@ public sealed class SoundEffectMusicBackend : IMusicBackend
     /// <summary>Raised when the active track plays to its natural end.</summary>
     public event EventHandler? TrackEnded;
 
+    /// <summary>Resolves tracks through the game's <paramref name="clips"/> library.</summary>
     public SoundEffectMusicBackend(IAudioClipLibrary clips) =>
         _clips = clips ?? throw new ArgumentNullException(nameof(clips));
 

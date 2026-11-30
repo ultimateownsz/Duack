@@ -28,6 +28,7 @@ public sealed class MediaEndState
     private readonly float _settleSeconds;
     private float _settleRemaining;
 
+    /// <summary>Creates the detector with a settle window of <paramref name="settleSeconds"/> (how long after an explicit start a stop signal is swallowed as our own echo).</summary>
     public MediaEndState(float settleSeconds = 0.25f)
     {
         if (settleSeconds < 0f)

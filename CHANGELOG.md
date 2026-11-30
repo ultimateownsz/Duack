@@ -378,10 +378,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `MusicManager.IsPaused`/`Stop(float?)`, `KniMediaPlayerHost`, `WebPlayerSettingsStore`,
   `FilePlayerSettingsStore.Save/Clear`, `InMemoryPlayerSettingsStore`, and the
   `SoundEffectAudioInstance` members - carry their contracts now, `<inheritdoc/>` where the
-  owning interface has the prose. The pre-existing `<param>`/`<returns>` prose-style drift
-  across older members is deliberately out of scope (a separate change, per the docs-writer
-  pass). No runtime behavior change: comments and build flags only; the CI check is the
-  failing-first evidence (it errors on a package with no XML file). (#104)
+  owning interface has the prose. Turning the compiler on also surfaced the members the
+  audit's sample didn't enumerate — the full CS1591 list (31 members: the WebAudio interop
+  surface, backend ctors, `CuePlay`, `MediaEndState`, the settings-selector branch, the
+  diagnostics sinks, and the sequencer readbacks) is closed too, so the 0-undocumented
+  metric holds mechanically, not by sampling. The pre-existing `<param>`/`<returns>`
+  prose-style drift and the stale/ambiguous crefs (CS1573, CS1584, CS0419) are deliberately
+  out of scope (a separate change, per the docs-writer pass). No runtime behavior change:
+  comments and build flags only; the CI check is the failing-first evidence (it errors on a
+  package with no XML file). (#104)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

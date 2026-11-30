@@ -69,6 +69,11 @@ evidence go in issue comments as evidence, never as status.
       owning interface carries the contract (#104)
 - [x] Record the CI build/pack evidence on the issue (C3) and tick the
       boxes, with the changelog entry landing in the same commit (#104)
+- [x] Close the compiler's full CS1591 list (31 members the audit's
+      sample didn't enumerate — the WebAudio interop surface, backend
+      ctors, `CuePlay`, `MediaEndState`, the settings-selector branch,
+      the diagnostics sinks, and the readbacks), so the pinned metric's
+      0-undocumented holds mechanically, not by sampling (#104)
 
 ## Decisions and gotchas
 

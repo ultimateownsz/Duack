@@ -69,6 +69,7 @@ How it is worked:
 | 03-preview6-release | 01 | plan/03-preview6-release/phase-01-skill-contract-audit.md | Landed |
 | 03-preview6-release | 02 | plan/03-preview6-release/phase-02-marketplace-skills.md | Landed |
 | 03-preview6-release | 03 | plan/03-preview6-release/phase-03-docs-ship.md | Landed |
+| 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
 AI assistant at Duack now hands it one working contract - `AGENTS.md`

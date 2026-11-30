@@ -14,6 +14,8 @@ the session there, per the ICM check rule.
 """
 
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -246,6 +248,30 @@ def check_jargon(root=ROOT):
                 fail(where, f"planning jargon '{m.group(0)}' in consumer-facing prose (line {i})")
 
 
+SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")
+
+
+def check_skill_frontmatter(root=ROOT):
+    """Every duack-skills/*/ directory validates against the Agent Skills
+    spec when the reference validator is installed; skipped-when-absent
+    keeps local doc edits tool-free, the way the BCL-only core check
+    treats its empty package cache."""
+    skills = root / "duack-skills"
+    if not skills.exists():
+        return
+    exe = next((n for n in SKILL_VALIDATOR_NAMES if shutil.which(n)), None)
+    if exe is None:
+        return
+    for d in sorted(p for p in skills.iterdir() if p.is_dir()):
+        proc = subprocess.run(
+            [exe, "validate", str(d)], capture_output=True, text=True
+        )
+        if proc.returncode != 0:
+            detail = (proc.stdout + proc.stderr).strip().splitlines()
+            fail(str(d.relative_to(ROOT)),
+                 f"{exe} validate rejected the skill: {detail[-1] if detail else 'exit ' + str(proc.returncode)}")
+
+
 def scan_workspace_docs():
     """Link-check every planning doc, including subsystem write-ups an
     agent adds later under design/ and the per-slice workspaces under
@@ -270,6 +296,7 @@ def main():
     check_slice_rows(ROOT)
     check_todos(ROOT)
     check_jargon(ROOT)
+    check_skill_frontmatter(ROOT)
     scan_workspace_docs()
     if PROBLEMS:
         print("\n".join(PROBLEMS))

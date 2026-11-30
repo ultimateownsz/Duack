@@ -53,6 +53,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The skills' frontmatter now validates against the Agent Skills spec, and every skill names
+  the shipping package version.** Symptom: all 15 `duack-skills/` skills failed the spec's
+  reference validator — the `adapters` skill's description carried an unquoted `core:` (a bare
+  `key: value` inside the prose, which YAML reads as a nested mapping), and every skill's
+  `metadata.packages` was a flow-style list (`[Duack, ...]`), which the validator's strict YAML
+  parser rejects. Who notices: skill consumers re-copying after upgrading — the `metadata.duack`
+  stamp now names 0.1.0-preview.6, and any tool with a strict YAML parser can read the
+  frontmatter. What to do: re-copy the skills (the stamp is how you know your copy is current).
+  The check now runs mechanically in `tools/plan_check.py` when the validator is installed, and
+  skips cleanly when it is not. (#119)
 - **Preview breaking has one shape: removal.** The preview-discipline rule in `AGENTS.md` now
   states that `[Obsolete]` is never used during preview — an unused surface is removed (a
   preview break with its own changelog entry) or kept with a stated reason, because deprecation

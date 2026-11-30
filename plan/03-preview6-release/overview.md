@@ -44,7 +44,7 @@ merge regardless.
 
 Also recorded for phase-04: wire the Agent Skills spec's reference
 validator (`skills-ref validate`, the check that caught the adapters
-skill's unquoted `core:` description — G20) into the mechanical
+skill's unquoted `core:` description — G40) into the mechanical
 checks, so no future frontmatter edit breaks strict YAML parsers
 silently. Shape: `tools/plan_check.py` runs the validator over every
 duack-skills/*/ directory when it is on PATH (a skipped-when-absent
@@ -56,6 +56,7 @@ lands when the doc is written.
 - phase-01: D10 to D19, G10 to G19
 - phase-02: D20 to D29, G20 to G29
 - phase-03: D30 to D39, G30 to G39
+- phase-04: D40 to D49, G40 to G49
 - (one line per phase, added when the phase doc is written)
 
 ## Cross-cutting caveats

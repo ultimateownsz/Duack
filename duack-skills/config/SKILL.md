@@ -2,13 +2,14 @@
 name: config
 description: Duack configuration — AudioConfig/AudioConfigBuilder, SchemaVersion, Sanitize clamping, source-generated contexts, host-driven hot reload (no built-in file watcher). Use when authoring config in code, configuring buses/contexts/duck sources, or setting player settings.
 metadata:
-  duack: 0.1.0-preview.5
-  packages: [Duack]
+  duack: 0.1.0-preview.6
+  packages:
+    - Duack
 license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.5). If your installed package is newer,
+samples were verified against (0.1.0-preview.6). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Configuration

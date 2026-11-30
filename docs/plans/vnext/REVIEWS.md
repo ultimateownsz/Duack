@@ -1335,3 +1335,62 @@ red half of the red/green pair.
   failing-first-test reason stated.
 - Boxes 1-3 ticked in the work commit, box 4 (evidence) ticked in this completion pass with
   the metric's landed line; index row moved to Landed, per the plan-phase PR gate.
+
+## 2026-11-30 — api-reviewer surface audit (is the public surface too big?)
+
+- Reviewed: 2026-11-30, tree `1122e48` (PR #105 branch; src identical to master plus
+  doc comments)
+- Reviewer: the `api-reviewer` lens per `.opencode/agents/api-reviewer.md`, run over the
+  full public surface of the four shipped projects at the maintainer's request
+- Verdict: **good** - the core's size is proportionate; the outliers are deliberate,
+  documented, and none is a release blocker
+
+### Surface census
+
+| Project | Public member-lines | Files | Dominant contributors |
+|---|---|---|---|
+| src/Duack | 412 | 43 | `MusicManager` 39, `AudioConfig` 31, `DuckMixer` 24, `AudioLibrary` 22 |
+| src/Duack.MonoGame | 24 | 4 | `SoundEffectAudioInstance` 10 |
+| src/Duack.KNI | 71 | 7 | `MediaPlayerMusicBackend` 21, interop seams |
+| tools/DuackCli | 170 | 8 | `LoudnessAliases` 110, `LoudnessAnalyzer` 39 |
+
+### Findings
+
+1. **Medium - the CLI loudness alias wall is a second-name surface.**
+   `tools/DuackCli/LoudnessAliases.cs:4-221`: five facades (`LoudnessMeter`, `Loudness`,
+   `TrackLoudnessAnalyzer`, `AudioLoudness`, `LoudnessComparer`), each ~22 public
+   methods delegating 1:1 to the same-named `LoudnessAnalyzer` member - which itself
+   carries ~13 in-type aliases (`LoudnessAnalyzer.cs:189` names them "Extra aliases
+   for discoverability"). One operation (`Measure`) has up to seven public names.
+   Criterion: naming consistency ("flag a second name for one concept").
+   Mitigations: it is the tool package (consumers run `duackcli`, they do not
+   reference the types), the intent is stated in the code, and no skill teaches these
+   APIs. Not blocking. Disposition: registered as a decision item in
+   `design/TODOS.md` (keep with a stated reason, or `[Obsolete]` the facades in a
+   later preview - a preview break with its own entry).
+2. **Low - a second record for one concept.** `LoudnessAnalyzer.cs:10-22`:
+   `TrackLoudness` and `LoudnessMeasurement` are identical shapes bridged by implicit
+   conversions both ways. Same criterion; mitigated by the conversions and the
+   stated docs. Same disposition (fold into finding 1's decision).
+3. **Low - stated aliases in the core sequencer.** `MusicTransitionSequencer.cs:67,85,101`
+   (`IsFadingDown`, the FadeIn/FadeOut method aliases, each documented "Studio alias").
+   Three members with a stated OBS-vocabulary reason. Accepted.
+4. **Low - the transitional dual readback.** `IMusicBackend.cs:72` /
+   `MusicManager.cs:193`: the legacy float `CurrentTrackElapsedSeconds` /
+   `CurrentTrackDurationSeconds` coexists with the `TimeSpan` surface
+   (`Position`/`Duration`). Documented as legacy in the track-duration skill; a
+   deprecation candidate for a later preview, not a blocker (removal is a preview
+   break needing its own entry).
+
+### Checked and clear
+
+- The core's 412 lines are proportionate: authored-config model objects
+  (`AudioConfig`, `PlaylistConfig`, builders) are public data carriers by design
+  (the preview is code-first), and the two real controllers (`MusicManager`,
+  `DuckMixer`) are flat readback-plus-command surfaces consistent with the skills'
+  teaching of them.
+- The adapters are thin (24 / 71) - glue over seams, matching the "adapters are thin"
+  rule in the adapters skill.
+- No new second names appeared in the PR #105 diff (doc comments only); the
+  findings above are pre-existing, surfaced now because the request asked for the
+  whole picture.

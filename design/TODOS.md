@@ -12,3 +12,14 @@ phases) or design/deferred.md (it is a parked feature idea).
   fix plus its changelog line; found by the 2026-11-30 api-reviewer audit
   (`docs/plans/vnext/REVIEWS.md`). File the issue when picking it up.
 
+
+- Decide the fate of the CLI loudness alias wall (`tools/DuackCli/LoudnessAliases.cs`):
+  five facades x ~22 methods, 110 public members that 1:1 delegate to `LoudnessAnalyzer`
+  (which carries its own ~13 in-type aliases, `LoudnessAnalyzer.cs:189`), so one
+  operation has up to seven public names. Deliberate AI-discoverability surface
+  (f60f2f2), but it is 65% of the CLI's public lines, multiplies the preview-breaking
+  surface, and now rides the IntelliSense set (D31). Either keep it with a stated
+  reason in the code comment, or deprecate the facades behind `[Obsolete]` in a later
+  preview (a preview break needing its own changelog entry). Found by the 2026-11-30
+  api-reviewer surface audit (`docs/plans/vnext/REVIEWS.md`). File the issue when
+  picking it up.

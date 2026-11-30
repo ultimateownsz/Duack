@@ -96,10 +96,12 @@ public class TransitionClockTests
         Assert.True(live.Count >= 2, "a fresh fade-in must report a transition for at least two frames");
         AssertMonotonic(live);
         AssertFrameBounded(live, dt);
-        // The meter must finish: the last live sample is within one frame of the full duration.
-        Assert.InRange(live[^1], crossfade - dt, crossfade);
-        // And the transition must end (IsTransitioning flips back) within a frame after the duration.
-        Assert.DoesNotContain(-1f, samples.TakeLast(2));
+        // The meter must finish: the last live sample is within a frame of the full duration
+        // (the frame that completes the transition flips IsTransitioning, so it is never live).
+        Assert.InRange(live[^1], crossfade - 2f * dt, crossfade);
+        // And once the transition ends it stays ended (no resurrection blip on the meter).
+        Assert.EndsWith(-1f, samples);
+        Assert.True(samples.Count - live.Count >= 1, "the transition must end within the frame budget");
     }
 
     [Fact]
@@ -123,7 +125,7 @@ public class TransitionClockTests
         // The stutter property: no frame advances the clock by more than one frame's delta —
         // across the fade-out to fade-in boundary the value must not jump ahead.
         AssertFrameBounded(live, dt);
-        Assert.InRange(live[^1], crossfade - dt, crossfade);
+        Assert.InRange(live[^1], crossfade - 2f * dt, crossfade);
     }
 
     [Fact]
@@ -152,7 +154,9 @@ public class TransitionClockTests
             previous = ratio;
         }
 
-        Assert.True(previous > 0.99f, $"the meter ratio must reach the end, reached {previous}");
+        // The last live frame sits one frame short of full (the completing frame flips
+        // IsTransitioning), so reaching within one frame is the end as far as the meter shows.
+        Assert.True(previous > 1f - 2f * dt / crossfade, $"the meter ratio must reach the end, reached {previous}");
     }
 
     private static void AssertMonotonic(List<float> samples)

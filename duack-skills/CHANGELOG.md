@@ -24,7 +24,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## 2026-11-25
 
-- concurrency — new skill, riding the voice-limit APIs (`WithVoiceLimit`, `WithCueVoiceLimit`) introduced after 0.1.0-preview.5; its samples need the unreleased package (#33)
+- concurrency — new skill, riding the voice-limit APIs (`WithVoiceLimit`, `WithCueVoiceLimit`) introduced after 0.1.0-preview.5; its samples need the unreleased package (#38)
 - buses — the flat bus table is the one storage for every volume; one resolver owns the whole table; `BusView` gains `DuckRatio` (#36)
 - config — `AudioConfig.MasterVolume` and the per-section `MasterVolume` properties removed; `SfxConfig.Buses` re-typed to the shared `BusConfig` table (#36)
 - audio-core — quick reference updated for the flat bus table and the single resolver (#36)

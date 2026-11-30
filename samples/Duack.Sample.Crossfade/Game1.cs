@@ -40,6 +40,7 @@ public class Game1 : Game, IDisposable
     public IReadOnlyList<float> CrossfadePresets => _crossfadePresets;
     public bool IsPlaying => _manager.IsPlaying;
     public bool IsPaused => _manager.IsPaused;
+    public TimeSpan Position => _manager.Position;
     public TimeSpan Duration => _manager.Duration;
 
     /// <summary>Shown briefly after a Repeat=Track restart, so an unattended loop is visible

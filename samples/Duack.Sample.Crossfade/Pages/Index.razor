@@ -65,8 +65,8 @@
                         }
                         else
                         {
-                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds), game.Duration)})"
-                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds), game.Duration)})"
+                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
+                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
                                 : $"Ready to play: {game.CurrentTrackName}")
                         }
                     </p>

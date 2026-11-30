@@ -189,12 +189,11 @@ public class MusicManager
         remove => _playlist.PlaylistFellBack -= value;
     }
 
-    /// <summary>Seconds since the current track started (0 when nothing is playing).</summary>
-    public float CurrentTrackElapsedSeconds => _backend.IsTrackPlaying ? _backend.CurrentTrackElapsedSeconds : 0f;
-
-    /// <summary>Total length of the current track in seconds, or null when unknown.</summary>
-    public float? CurrentTrackDurationSeconds => _backend.CurrentTrackDurationSeconds;
-
+    /// <summary>Starts <paramref name="playlistName"/> from the top.</summary>
+    /// <param name="playlistName">Name of the playlist to play.</param>
+    /// <param name="fadeInSeconds">Fade in duration in seconds. When given it outranks the
+    /// track's authored <see cref="PlaylistTrack.FadeInSeconds"/>; when null or omitted, the track
+    /// fade applies and falls back to <see cref="AudioConfig.Music"/>.<c>CrossfadeSeconds</c>.</param>
     /// <summary>
     /// Starts the named playlist, optionally resuming: <paramref name="startIndex"/> picks the
     /// track (forwarded to the controller, clamped), <paramref name="startPosition"/> seeks the

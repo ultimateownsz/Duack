@@ -712,6 +712,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Removed
 
+- **The legacy float playback readback is gone from `IMusicBackend`.** Who notices: anyone
+  implementing `IMusicBackend` directly, or reading elapsed/duration as floats. The float pair
+  `CurrentTrackElapsedSeconds`/`CurrentTrackDurationSeconds` is removed from the interface,
+  `MusicManager`, both shipped backends, and the crossfade sample's view-model; `Position`/
+  `Duration` (TimeSpan) and `SupportsSeek`/`Seek` are the one readback, as the track-duration
+  skill has taught all along. **What breaks for consumers:** a custom backend implementer
+  deletes the two members (the interface no longer demands them); a consumer reading them
+  switches to `manager.Position`/`manager.Duration` (see `duack-skills/MIGRATION.md` for the
+  old-to-new pair). Removed, not deprecated, per the preview rule (`[Obsolete]` never ships
+  during preview). Found by the 2026-11-30 api-reviewer surface audit. No new test ships:
+  the removed members were delegating readbacks and every behavior they carried is pinned by
+  the `MusicPositionTests` suite against the `TimeSpan` surface; the nine test fakes lose
+  boilerplate, not coverage. (#107)
 - **The CLI's loudness alias wall and the duplicate loudness record are gone.** Who
   notices: only someone referencing the `DuackCli` tool package's types directly — the
   five alias facade classes (`LoudnessMeter`, `Loudness`, `TrackLoudnessAnalyzer`,

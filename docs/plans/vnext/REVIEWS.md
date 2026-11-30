@@ -1432,13 +1432,16 @@ None at this head.
 - `python tools/plan_check.py` prints `pass` (it also caught the stale TODO path before
   the commit — fixed by deleting the completed item, per that file's contract).
 
-## PR #111 - the MusicManager.Play XML doc fix (#110)
+## PR #109 - the legacy float readback removal (#107)
 
 - Reviewed: 2026-11-30
-- Head at review: `c8c24ed`; base `master` (`407b4ad`)
+- Head at review: `61f300c`; base `master` (`407b4ad`)
 - Verdict: **good**, mergeable
-- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
-- Scope: issue #110 only — one doc comment rewritten, one `### Fixed` entry
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step,
+  plus the api-reviewer lens (an interface-surface removal)
+- Scope: issue #107 only — the removal across the interface, manager, both backends, the
+  sample's two dead view-model properties, the nine test fakes, the matching skill
+  updates, and the changelog/MIGRATION/skills lines
 
 ### Findings
 
@@ -1446,10 +1449,20 @@ None at this head.
 
 ### Checked and clear
 
-- The two stacked `<summary>` blocks are now one coherent doc with all four `<param>`
-  tags; the resume semantics (clamped index, seek dropped on clip backends) match the
-  code's behavior at `src/Duack/MusicManager.cs` (the clamp is the controller's, the
-  seek-drop branch is documented in the body).
-- CI green at this head (run `46521284698`); the CS1573 count in the build log is now **0**
-  — this PR cleared the last of that warning class, not just its own two.
-- Docs-only: no signature or behavior change; `plan_check.py` prints `pass`.
+- The diff removes exactly the pair named in the issue; `Position`/`Duration`/
+  `SupportsSeek`/`Seek` are untouched, and `MusicPositionTests` (which pins the
+  `TimeSpan` surface) required no change — the right evidence that the surviving
+  surface is the pinned one.
+- api-reviewer lens: preview rule honored (removed, not `[Obsolete]`-d); one
+  `### Removed` entry with the "What breaks for consumers" paragraph naming both
+  affected consumers (interface implementers delete members; readers switch to
+  `Position`/`Duration`); own revert unit; `MIGRATION.md` old-to-new pair;
+  skills updated where the removed members were taught (track-duration description +
+  legacy sentence, audio-core quick reference) with skills-changelog lines — the
+  coupling rule's "matching duack-skills update" is real here, not just a line.
+- The sample's two removed properties were dead (no consumer in the sample); the nine
+  fakes lose boilerplate only (grep shows no test asserted the float pair's values).
+- No-test reason stated in the changelog entry; CI green at this head
+  (run `46519262980`: full headless suite, BCL-only check, XML-doc pack check —
+  the doc files in the nupkgs shrink with the removed members).
+- `python tools/plan_check.py` prints `pass`.

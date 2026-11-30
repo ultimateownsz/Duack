@@ -10,11 +10,17 @@ write from the code and its tests, never from memory or intention.
 
 # Surfaces, in priority order
 
-1. CHANGELOG.md - the active log. Entries go under ## Unreleased in
-   the right ### category with a dated #### YYYY-MM-DD subsection.
-   Fixes record the symptom plus enough reproduction detail to
-   re-verify or revert. Reference the PR or issue number so it
-   surfaces in the generated release notes.
+1. CHANGELOG.md - the active log. Entries go under ## [Unreleased] in
+   the right ### category, directly under the version heading (Keep a
+   Changelog structure; the date lives only on the heading, assigned
+   by the release workflow from the tag). Every entry answers three
+   questions for a person upgrading, in order: what changed, who
+   notices, what they need to do - user impact first, implementation
+   detail and the PR/issue reference secondary. Fixes still record the
+   symptom plus enough reproduction detail to re-verify or revert.
+   Contributor and process changes go under ### Internal. Review every
+   entry against the "Changelog entries" contract in
+   docs/style-guide.md; cite it in findings instead of restating it.
 2. duack-skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
    consumer-copied skills and their changelog. Update when a change
    alters how a consumer uses the API (builder surface, conventions,
@@ -44,10 +50,11 @@ write from the code and its tests, never from memory or intention.
   invented names for concepts the code does not use. Audio-domain
   vocabulary (ducking, bus, crossfade) is fine; planning jargon
   ("slice", "phase", "workspace shape") in consumer-facing docs is not.
-- Identify changes by date and PR/issue number only, never by plan
+- Identify changes by PR/issue number only, never by plan
   slice or phase names ("slice F's readback" and the like). The slice
   workspace owns that tracking; the changelog and docs identify the
-  change itself.
+  change itself. Entries carry no dates: the version heading's date is
+  the release date, assigned by the release workflow.
 - Preserve the preview framing: code-first configuration
   (AudioConfigBuilder, PlaylistConfigBuilder, model objects), no
   authored audio-config.json compatibility layer on master.

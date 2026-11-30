@@ -1169,3 +1169,45 @@ None at this head.
   (`Duack.Sample.Crossfade`, the sample behind the crossfade and playlists skills) found
   the sample-side regression recorded as issue #95 (fix up as PR #96); the skills-side
   finding (the playlists skill's removed-API example) is PR #94.
+
+
+## PR #98 - the changelog user-impact contract (Keep a Changelog structure)
+
+- Reviewed: 2026-11-30
+- Head at review: `70affde` (the branch integrated master after #94 and #97 merged; the
+  reviewed diff is against that base)
+- Base: `master`
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: docs-only - `CHANGELOG.md` (structure + entry edits), `AGENTS.md` (the
+  changelog-discipline rule), `docs/style-guide.md` (the "Changelog entries" contract),
+  `.opencode/agents/docs-writer.md` (the review duty); no `src/`, `tests/`, or workflow
+  changes
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The diff is exactly the four intended files; no unplanned scope, no library behavior.
+- Structure: Unreleased carries `### Fixed` / `### Changed` / `### Added` /
+  `### Known Limitations` / `### Internal` directly under the heading, no `#### date`
+  subheadings (13 remain, all in released sections, untouched per the history-preservation
+  constraint). The one reclassification: the `audio-config.json` removal sits under
+  `### Removed` in the preview.5 section, now stating who is affected - content preserved.
+- Entry conservation through the restructure: the duplicate fresh-fade-in entries merged
+  into one (core fix + the sample-wrapper follow-up, one `(#95)` reference); the six
+  process entries moved to `### Internal` intact (nothing deleted - the
+  inconsistent-changes rule holds); KNI spelled out at the reader's first meeting;
+  the breaking entry links `duack-skills/MIGRATION.md`.
+- Rule consistency: `AGENTS.md`'s rewritten discipline (three-question contract, KAC
+  structure, `### Internal`, identify-by-PR/issue) matches the file's actual shape; the
+  release-bookkeeping section's "promotes it into the tagged version's dated section"
+  stays accurate (the version heading carries the tag-date). `release.yml` needs no change:
+  its promotion matches the `## [Unreleased]` heading and passes the body through -
+  verified against the script at `.github/workflows/release.yml:86-97`.
+- `docs/style-guide.md` owns the voice (the three questions + rules); the `docs-writer`
+  brief reviews against it and cites it - no rule restated twice.
+- `python tools/plan_check.py` prints `pass`, including the jargon gate over the
+  restructured changelog.

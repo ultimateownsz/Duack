@@ -11,7 +11,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
-#### 2026-11-30
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
   `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write
   `new AudioConfigBuilder().WithPlaylists(playlists).Build()` - a method removed with the
@@ -22,8 +21,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `MusicPlaylistController` + `MusicManager`. Found by re-checking every API claim across
   the 15 skills against `src/` at HEAD (1 finding, 0 unverified claims remain); evidence is
   recorded on the issue. Docs-only; no library behavior change. (#92)
-
-#### 2026-11-28
 - **A fresh fade-in reported itself as a self-crossfade.** Symptom (dogfooded in the crossfade
   sample): the first `Play` of a track showed the meter as `overworld -> overworld` - a track
   crossfading into itself, which is not what happens (a fresh start fades in from silence; no
@@ -33,9 +30,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   track (real crossfades - overlap demotion and the sequenced fade-out - still report the true
   source); the sample's meter shows a dash on the from side and the status line reads
   `Fading in: {track}`. Pinned by `Fresh_start_fade_in_has_no_from_track` on both backend
-  shapes.
-- **Pausing mid-crossfade froze only the audio, not the transition.** Symptom (dogfooded in the
-  crossfade sample): pausing during a crossfade kept the sequencer running - the transition meter
+  shapes. The sample's own wrapper initially defeated the fix: `Game1` coalesced the
+  manager's null with a never-null `CurrentTrackName`, so the razor's "Fading in"/dash
+  branches were dead code and the first play still read `Restarting: {track}` - the
+  wrapper now returns the manager's readbacks unchanged. No test pins the sample UI (the
+  razor/`Game1` surface has no headless test surface); the manager contract above is the
+  pin. (#95)
+- **Pausing during a crossfade now pauses the transition as well as the audio; resuming
+  continues the frozen fade from where it paused.** Before (dogfooded in the crossfade
+  sample): pausing during a crossfade kept the sequencer running - the transition meter
   kept advancing, the swap fired while nothing was audible, and on desktop the outgoing track kept
   audibly fading behind the paused active one. Cause: `MusicManager.Pause`/`Resume` were a pure
   backend passthrough, so `Update` kept advancing duck easing, the stop fade and the sequencer
@@ -90,8 +93,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   position on `Resume`; the end detection also guards explicitly on the paused state (a paused
   `SoundEffectInstance` reports `IsPlaying == false`), and the duplicated end-detection `if` left
   by the #67/#71 merge in the same method is dropped. (#76)
-
-#### 2026-11-27
 - **The resume seek landed on the wrong track on single-instance (web) backends (#67 defect).**
   Symptom (dogfooded in monsterprojectweb): returning from a battle to the overworld with
   ``Play(name, index, startPosition)`` audibly glitched the still-fading-out battle track to the
@@ -113,7 +114,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   sticks (bounded by `MaxSeekVerifyFrames`; giving up is reported - a wedged element cannot spin
   the per-frame retry forever); tolerance distinguishes a reset (snap to zero) from normal
   playback drift, and a stick is verified once, not reapplied.
-
 - **Preview breaking (audible): mix-state targets are a multiplicative factor layer now,
   not a bus-volume write (#68).** Symptom before: `MixStateManager` applied state targets by
   writing the bus's authored volume (`BusMixer.SetBus`) on every mixer it drives — the same
@@ -138,8 +138,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   keep their current factor (same omit-means-untouched rule, per layer). Symptom of
   staying on the old contract: the state overwrite assertions in `MixStateTests` fail
   (`VolumeOf` stays 1 while `StateFactorOf` carries the target). The mix-states
-  duack-skill documents the new contract. (#68)
-
+  duack-skill documents the new contract; migration pairs and the affected surfaces:
+  `duack-skills/MIGRATION.md`. (#68)
 - **xUnit analyzer warnings cleaned up in `VoiceLimiterTests` (no behavior change).** Symptom:
   `xunit.analyzers` flagged `xUnit2029`/`xUnit2031` at `VoiceLimiterTests.cs:147-148` —
   `Assert.Empty` over a `Where` filter and `Assert.Single` over a `Where` filter. Now uses
@@ -178,8 +178,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   corrected sample shows the bus-table reads the managers actually snapshot. Pinned by
   `PlayerSettingsTests.Diagnostics_default_to_console_so_storage_failures_survive_release` (red
   first). (#46)
-
-#### 2026-11-27
 - **Mix-state transitions now ease each mixer from its own current volume (#46).** Symptom:
   `TransitionTo` captured every target bus's starting volume from the FIRST mixer only (the
   mixers-"seed from the same table so they agree" assumption), then wrote the same eased value to
@@ -193,8 +191,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   the settle-at-duration telemetry are unchanged, and mixers that agree behave exactly as before.
   Found by dogfooding (consumer test `MixStateDogfoodTests` in monsterprojectweb); pinned upstream
   by `MixStateTests.TransitionTo_EasesEachMixerFromItsOwnCurrentVolume`. (#46)
-
-#### 2026-11-27
 - **An interrupted mix-state transition reports its origin instead of null.** Symptom:
   starting `TransitionTo` while another was still running read `FromState = CurrentState`,
   which is null mid-transition, so the interrupting transition's `FromState` was null —
@@ -203,8 +199,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   being left. Repro to re-verify:
   `TransitionTo_InterruptingAnInFlightTransitionReportsTheInterruptedTargetAsFrom` in
   `MixStateTests`. (#60)
-
-#### 2026-11-26
 - Fixed the CS0067 build warning in the mix-state tests: the headless backend fake's
   `TrackEnded` event was declared but never used. The fake now mirrors `MusicManagerTests`
   with a `RaiseTrackEnded` helper that invokes it, so the event a completion test would fire
@@ -233,8 +227,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `Track_fade_in_applies_when_the_call_omits_a_fade`, and
   `A_call_fade_never_leaks_into_a_later_transition` in `MusicManagerFadeTests` (both
   overlap and sequenced backends). (#52)
-
-#### 2026-11-25
 - **Every screen now loads clean — the entry cues land on their own screen too** (maintainer
   ruling, Nov 25, human listening round 2, extending the KO fix to the story's ENTRY
   transitions). Symptom: the same Sfx-over-switch bleed existed at walk→notice (the notice
@@ -289,8 +281,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   (`_sfx!`) the story loop already uses, so the sample head builds warning-clean. Also makes
   `SampleAudio`'s `System.Linq` usage explicit instead of implicit-usings-dependent. No
   library behavior change; sample code only. (#36)
-
-#### 2026-11-22
 - `BusMixer.SetBus` no longer fires the `Changed` event when the volume value is unchanged -
   a per-frame hot-update loop re-notified all subscribers every frame. Creating a bus by the
   first call still notifies (it is a state change). Repro: set the same value twice and
@@ -300,8 +290,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `DuckMixer.ReloadSources` hot-update pattern - while `Resolve` on unknown names falls back
   to SFX and reports via `BusFellBack`; the asymmetry between authoring (creates) and
   routing (falls back loudly) is deliberate. (#31)
-
-#### 2026-11-22
 - **PR #22 review findings (#25–#29).** `tools/plan_split.py` no longer treats a `##` line
   inside a fenced code block as a section (regression test:
   `test_fenced_heading_is_not_a_section`; repro was a plan example line
@@ -320,10 +308,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Changed
 
-#### 2026-11-27
-- **CI skips docs-only changes.** `ci.yml`'s `push` and `pull_request` triggers now carry `paths-ignore` for `**.md`, `docs/`, `plan/`, `duack-skills/` and `.opencode/` — every file under those paths is markdown (verified), so the dotnet build/test run only fires when something code-level changes. The release and Pages workflows keep their tag/dispatch triggers. Caveat: a docs-only PR no longer reports the `build-and-test` check, so that check must not be a required status check for docs-only merges. (#62)
-
-#### 2026-11-28
 - **The crossfade web sample now authors its playlists through the playlist skill's auto-build
   API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
   over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,
@@ -334,39 +318,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
-#### 2026-11-29
-- **Breaking preview changes now answer for themselves, and a UX style contract governs the
-  consumer-facing surfaces.** `AGENTS.md` states the preview-breaking rule (additive changes
-  first; a breaking change needs an additive-first justification, a changelog "preview breaking"
-  entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
-  entry per breaking surface so each stays an independent revert unit), and the plan workspace's
-  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
-  entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
-  Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
-  citation, plus the add-on trigger: a new law joins only on a real incident,
-  recorded as an ADR. Laws another rule already owns (Jakob's Law, Postel's Law,
-  the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
-  backlog note, and the `docs-writer` brief cites the guide as its style contract
-  instead of restating the laws. Docs-only change; no library behavior moved. (#81)
-
-#### 2026-11-30
-- **The changelog regains its 0.1.0-preview.5 section, and the version bookkeeping
-  matches the release flow again.** 0.1.0-preview.5 shipped 2026-11-01 (tag
-  `v0.1.0-preview.5`), but its changelog section was never created: everything since
-  0.1.0-preview.4 kept gathering under `## [Unreleased]` while the package `Version`
-  stayed at preview.5. The entries dated 2026-11-01 and earlier now sit under
-  `## [0.1.0-preview.5] - 2026-11-01` (dated from the release tag); the newer changes
-  stay under `## [Unreleased]`, which the release workflow promotes into the tagged
-  version's dated section on publish (`.github/workflows/release.yml`, "Promote
-  Unreleased changelog into a versioned section"). The package `Version` in
-  `Directory.Build.props` stays at `0.1.0-preview.5` until the release - the bump
-  belongs to the release-prep commit (the `release.yml` packed-version check reads it
-  at tag time, the way PR #20 prepared preview.5); the skills' `metadata.duack` stamps
-  stay at `0.1.0-preview.5` with it, and the release-day refresh covers all 15,
-  including the four skills added after preview.5 shipped (`buses`, `concurrency`,
-  `mix-states`, `spatial` - they did not exist in the .5 package, so their samples
-  verify against the release that first ships them). The migration notes now count
-  breaking changes from the actually-shipped preview.5. (#90)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;
@@ -382,53 +333,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   The `docs-writer` brief names the skills changelog in its surface list and states the
   coupling expectation: a diff touching public API surface touches the matching skill and
   skills-changelog line, or says why not. Docs-only change; no library behavior moved. (#83)
-- **Public API surface now gets its own reviewer, contested decisions get a command, and
-  `qa` gets a security section.** `.opencode/agents/api-reviewer.md` joins as a fourth
-  read-only, edit-denied subagent reviewing any diff that touches `public` surface in
-  `src/Duack` or the adapters: breaking-change audit against the preview-breaking rule,
-  naming and overload consistency with the builder surface, AOT/source-generated
-  constraints for the web head, XML doc completeness on new public members, matching
-  `duack-skills/` changelog line, and trust-boundary flagging for input that outlives the
-  caller's trust. `.opencode/commands/decision.md` (`/decision`) routes contested decision
-  authoring into the plan workspace with a reality-test classification first (would perfect
-  documentation prevent this failure, or is the API the problem?) and an auto-approve
-  pre-filter (unambiguous placements skip the record). `qa`'s brief gains the untrusted-input
-  checklist (crafted-playlist collection growth, CLI path traversal, stream disposal on
-  malformed input, Postel's trust-boundary wording). `AGENTS.md`'s agent list covers all four
-  subagents and both commands with their launch conditions; no brief restates an `AGENTS.md`
-  rule. Docs-only change; no library behavior moved. (#85)
-- **The plan workspace now checks its own hygiene, mechanically.** `tools/plan_check.py` gains
-  three checks with stdlib regression tests under `tools/tests/`: a plan part whose boxes
-  are all ticked can no longer read "in progress" in the plan index (the drift the
-  2026-11-22 review caught), a `design/TODOS.md` item naming an issue whose plan checkbox is
-  ticked is flagged
-  (done items are deleted, not kept), and consumer-facing prose (README, skills, changelog)
-  can no longer use the plan workspace's working vocabulary — the jargon and naming rules the
-  reviewer enforced by eye are now a script. A `docs-check` CI workflow runs the workspace
-  checks on docs-path changes (including `design/` and the Python tooling under `tools/`), and the dotnet CI
-  now ignores only the Python tools (`tools/*.py`, `tools/tests/**`) so Python-only changes
-  stop launching it while the C# CLI under `tools/DuackCli` keeps its dotnet CI. The one-time hygiene
-  pass: the workspace-kit template sentence is gone from `design/deferred.md`, all five landed
-  `design/TODOS.md` items are deleted with the verification recorded (issues #25–#29, closed
-  with PR #22's findings), six planning-jargon hits in the changelog and one in the spatial
-  skill are reworded, and `plan/_templates/phase.md` gains the adopted "Do not load" and
-  "Check" stage-contract patterns, cited in `AGENTS.md`'s provenance section. (#87)
-
-#### 2026-11-28
-- **The working contract has one rule source (`AGENTS.md`) and one human entry
-  (`CONTRIBUTING.md`).** CONTRIBUTING.md keeps the contributor experience (routes, PR
-  expectations, build commands, license) and points at `AGENTS.md` for every rule a reviewer
-  enforces; the duplicated TDD, commit, and naming rule statements are gone, the circular
-  commit-reference is fixed (AGENTS.md owns the convention), the "context, not Scene" API-term
-  rule moved into `AGENTS.md`'s architectural rules, and a citations rule lands there too:
-  issue number as the cross-artifact key, repo-relative link as the durable record, no
-  hardcoded forge URLs in planning docs. AI-assisted contributors get a pointer at the
-  working briefs so their tool works from the same contract the reviewers use. The stale
-  `audio-config.json`/`legacy/pre-refactor` compatibility sentences are trimmed from AGENTS.md
-  (the code-first rule and the active-JSON list stay), a post-merge cleanup rule lands there
-  (the per-phase git worktree is deleted after its PR merges, the way the branch is), and
-  "one change per PR" moves into the commit conventions so the reviewer's constraint source
-  owns it. (#79)
 - **Desktop music seek: decode-from-offset (#70).** PR #67's contract reports seek per backend
   (the web head seeks via the browser player; clip backends reported false). But a desktop
   `SoundEffect` holds the whole decoded PCM buffer in memory, so seek is implementable there
@@ -483,8 +387,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   change, while hand-authored playlists fit the game-side enum adapter the mix-states
   skill documents. Docs only; no behavior change. (follow-up to the mix-states skill,
   PR #47)
-
-#### 2026-11-26
 - **Named mix states (#46), core.** Authored per-bus target vectors with named states —
   the standard game pattern of peace/combat/low-health mix identities over the same buses —
   with no runtime capture: the authored config is the snapshot.
@@ -510,8 +412,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   floor. Completed the `duack-skills/README.md` topic index: it now lists every shipped
   topic, including the previously omitted `track duration` and `concurrency`. Docs only;
   no behavior change. (#34)
-
-#### 2026-11-25
 - **2D positional SFX (#34).** `SfxManager.SetListener(x, y)` + `ListenerPosition` readback
   anchor the listener; `SfxManager.PlayAt(cue, x, y, ...)` places a one-shot in the world and
   returns an `SfxSpatialVoice` whose `SetPosition(x, y)` re-mixes the live voice as it (or the
@@ -533,8 +433,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   mute floor is silenced, not stopped, its slot freed by the limiter lifetime; and a voice's
   remix record is dropped after twice the assumed one-shot lifetime, so a cue longer than
   that keeps sounding but stops following its position.
-
-#### 2026-11-25
 - **Preview breaking (audible): a duck source targeting `"sfx"` now scales the fixed
   (un-routed) SFX path too.** Symptom before: with a duck source authored as
   `Target = "sfx"`, only bus-routed plays dipped; plain `SfxManager.Play(cue)` (the fixed
@@ -548,8 +446,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   tests. Zero-gain interplay: such a play can now compose to zero (e.g. ratio 0) and then
   reports through `ZeroEffectiveGain` like every other silent play instead of playing
   inaudibly. (#36)
-
-#### 2026-11-25
 - **Preview breaking: one resolver — `BusMixer` now owns the whole bus table.**
   `SfxManager.Buses` (the `BusMixer`) seeds the fixed `master`/`music`/`sfx` entries from
   the config table alongside the user buses, and both managers resolve every bus — fixed
@@ -572,8 +468,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   construction, as before. No audible change in this commit: duck sources still scale only
   the buses they target; the `"sfx"` fold lands as its own preview-breaking note with the
   next entry. (#36)
-
-#### 2026-11-25
 - **Preview breaking: volumes now live in one flat bus table.**
   `AudioConfig.Buses` (a `Dictionary<string, BusConfig>` with lowercase, Ordinal-compared
   names) is THE one storage for every bus volume: it comes pre-registered with the
@@ -594,7 +488,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   keep their exact signatures as thin writes into the one
   table (`WithBus("master", v)` replaces the same single entry), and the runtime still
   composes the fixed fields from the table values exactly as before. (#36)
-
 - **The sample heads are non-interactive demos now** (maintainer ruling, Nov 25, human
   listening round 3: the storyline auto-plays, so the keyboard controls were dead surface
   advertising an interaction that does not exist). Removed in both heads: Space
@@ -609,8 +502,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   (`SampleAudio.DescribeBuses`: master/music/sfx + ambience with live gains and duck
   ratios). No library behavior change; `WebAudioSfxBackend.SetBusVolume` remains the web
   seam surface (pinned in the adapter tests) — its sample caller is what was removed. (#36)
-
-#### 2026-11-22
 - `BusMixer.SetBus` change detection compares volumes bit-exactly
   (`BitConverter.SingleToInt32Bits`) instead of `==`: no behavior change (both values pass
   the same clamp, and the warning the change answers is about tolerance, which change
@@ -619,11 +510,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   the existing same-value/different-value `Changed` pin tests. (#31)
 - Skills and code comments are now self-contained descriptions of behavior, without
   references to internal planning artifacts. Docs only; no behavior change. (#31)
-
-#### 2026-11-23
 - Removed `planner` skill from `duack-skills/` — planner is repo tooling for project-specific planning workflow, not marketplace content. Users keep local copy at `.vibe/skills/planner/` or equivalent. No behavior change. (#35)
-
-#### 2026-11-25
 - **The concurrency example is clickable (#38).** `Duack.Sample.Concurrency` grew three
   on-screen buttons — **ONE** (single cue), **BURST** (the 50-cue stress burst), **STOP**
   (silence everything mid-listen) — so the human listening check no longer requires knowing
@@ -632,8 +519,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   deliberately has no content pipeline). Sample-only: no library behavior change, and the
   sample has no headless test surface (MonoGame `Game` needs a real window) — the click path
   is verified by the human listening check itself.
-
-#### 2026-11-25
 - **Audible voice stealing and web voice aging (#38).** A stolen voice is
   now silenced, not just unbookkept: the optional additive `ISfxVoiceControlBackend` seam
   (`PlayTracked` returning a handle, `StopVoice`) is implemented by `SoundEffectSfxBackend`
@@ -652,8 +537,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   frame — previously the web head never aged voices, so a sustained burst would have
   saturated the cap forever. Real-browser listening check for the web head and the desktop
   `Duack.Sample.Concurrency` stress example remain pending (human verification).
-
-#### 2026-11-25
 - **Sample demo: the fixed sfx bus and the user buses through one mixer path.** The demo
   heads now surface the bus unification through the shared storyline: both heads' HUD/debug
   line prints one `SampleAudio.DescribeBuses(_sfx.Buses)` readback (pinned in
@@ -667,8 +550,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   browser while the desktop stays arithmetic-only (applies from the next play), the
   documented cross-backend difference. Bus-targeted ducks stay out of the sample per the
   Nov 22 maintainer call; the `sfx` fold stays pinned in core tests only. (#36)
-
-#### 2026-11-25
 - **Web sample prefetch: no first-play waits after the start gesture** (maintainer ruling,
   Nov 25, human listening round 5: the first music track started with an audible network
   delay on the web head - the desktop loads all Content up front). Investigation found the
@@ -705,8 +586,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   core seam passes the resolved bus per play (a core `ISfxBackend` contract change, out of
   this adapter's scope). Real-browser listening still pending: the headless seam tests pin
   the bridge calls, not the JS audio graph. (#36)
-
-#### 2026-11-22
 - **User-defined buses.** `AudioConfigBuilder.WithBus("ambience", volume)`
   names any number of buses under the existing chain; `SfxManager.Play(..., bus: "ambience")`
   routes a cue by per-play argument; contexts stay music-only.
@@ -737,11 +616,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   AGENTS.md documents when each is used. Ships untested on purpose:
   agent prompts and documentation only, no production code touched. (#23)
 - Every plan checkbox now names its issue (`- [ ] <step> (#N)`), created before work starts, and implementing commits carry a `Refs: #N` footer. `git log --grep '#N'` lists the exact commits behind a box so a change can be reviewed, documented or reverted as a unit. Added matching human/agent issue templates under `.github/ISSUE_TEMPLATE/` and documented the convention in `AGENTS.md`, `CONTRIBUTING.md`, `plan/plan.md`, `design/TODOS.md` and both plan templates. (#24)
-
-#### 2026-11-22
 - **Plan splitter, the split vNext workspace, and PR-review loop.** `tools/plan_split.py` turns a monolithic markdown plan into `README.md`, `SHARED.md` and one `<slug>/PLAN.md` per part, with 12 stdlib tests under `tools/tests/`. `docs/plans/vnext/` is now in that shape. `AGENTS.md` documents the splitter and the new `/pr-review <number>` OpenCode command, which launches the `qa` agent, verifies blocking findings and records a dated verdict in `docs/plans/vnext/REVIEWS.md` — the first entry covers this PR. Python bytecode is gitignored. (#22)
-
-#### 2026-11-19
 - SFX voice concurrency limiting. `AudioConfigBuilder.WithVoiceLimit(...)` and
   `WithCueVoiceLimit(...)` author global/per-cue caps, stealing policies (oldest, quietest, priority),
   and assumed voice lifetimes. `SfxManager.PlayDetailed(...)` and `LastPlayResult` report why a cue
@@ -754,8 +629,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Known Limitations
 
-#### 2026-11-28
-- **The web (KNI) head cannot report a track's duration.** `MusicManager.Duration` reads the
+- **The web (browser) head cannot report a track's duration.** ("KNI" is the web
+  backend's engine - Duack's Blazor/WebAssembly adapter stack; if you ship the web sample
+  or a Blazor/KNI game, this is your head.) `MusicManager.Duration` reads the
   platform player's `Song.Duration`, and KNI's BlazorGL media stack never populates it: the
   `<audio>` element knows its duration after `loadedmetadata`, but none of the chain surfaces
   it - KNI's JS bootstrap has no `nkMedia.GetDuration`, the `WasmDom.HTMLMediaElement` wrapper
@@ -764,6 +640,102 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   web head falls back to elapsed-only (the crossfade sample's status line does); desktop reads
   the real clip duration through `IAudioClip.DurationSeconds`. Reported upstream to nkast
   alongside the managed-seek gap. (#76)
+
+### Internal
+
+- **Changelog entries now lead with what a person upgrading needs: what changed, who
+  notices, what to do.** The format follows Keep a Changelog's structure - categories
+  directly under each version heading, the date only on the heading (assigned at tag time
+  by the release workflow) - so the file's "based on Keep a Changelog" header is now true
+  of its structure; released sections keep their historical shape. Entries separate
+  user-facing changes from contributor/process notes (the latter live under `### Internal`
+  in each section), spell out internal shorthand on first use (e.g. the web head's engine),
+  carry a migration link for breaking or config changes, and describe fixes by their
+  effect. The contract lives in `docs/style-guide.md` ("Changelog entries"); `AGENTS.md`'s
+  changelog-discipline rule points at it, and the `docs-writer` brief reviews entries
+  against it. Unreleased was converted in this change; one mis-filed entry moved from
+  Changed to Removed. No library behavior change.
+- **CI skips docs-only changes.** `ci.yml`'s `push` and `pull_request` triggers now carry `paths-ignore` for `**.md`, `docs/`, `plan/`, `duack-skills/` and `.opencode/` — every file under those paths is markdown (verified), so the dotnet build/test run only fires when something code-level changes. The release and Pages workflows keep their tag/dispatch triggers. Caveat: a docs-only PR no longer reports the `build-and-test` check, so that check must not be a required status check for docs-only merges. (#62)
+
+- **Breaking preview changes now answer for themselves, and a UX style contract governs the
+  consumer-facing surfaces.** `AGENTS.md` states the preview-breaking rule (additive changes
+  first; a breaking change needs an additive-first justification, a changelog "preview breaking"
+  entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
+  entry per breaking surface so each stays an independent revert unit), and the plan workspace's
+  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
+  entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
+  Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
+  citation, plus the add-on trigger: a new law joins only on a real incident,
+  recorded as an ADR. Laws another rule already owns (Jakob's Law, Postel's Law,
+  the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
+  backlog note, and the `docs-writer` brief cites the guide as its style contract
+  instead of restating the laws. Docs-only change; no library behavior moved. (#81)
+
+- **The changelog regains its 0.1.0-preview.5 section, and the version bookkeeping
+  matches the release flow again.** 0.1.0-preview.5 shipped 2026-11-01 (tag
+  `v0.1.0-preview.5`), but its changelog section was never created: everything since
+  0.1.0-preview.4 kept gathering under `## [Unreleased]` while the package `Version`
+  stayed at preview.5. The entries dated 2026-11-01 and earlier now sit under
+  `## [0.1.0-preview.5] - 2026-11-01` (dated from the release tag); the newer changes
+  stay under `## [Unreleased]`, which the release workflow promotes into the tagged
+  version's dated section on publish (`.github/workflows/release.yml`, "Promote
+  Unreleased changelog into a versioned section"). The package `Version` in
+  `Directory.Build.props` stays at `0.1.0-preview.5` until the release - the bump
+  belongs to the release-prep commit (the `release.yml` packed-version check reads it
+  at tag time, the way PR #20 prepared preview.5); the skills' `metadata.duack` stamps
+  stay at `0.1.0-preview.5` with it, and the release-day refresh covers all 15,
+  including the four skills added after preview.5 shipped (`buses`, `concurrency`,
+  `mix-states`, `spatial` - they did not exist in the .5 package, so their samples
+  verify against the release that first ships them). The migration notes now count
+  breaking changes from the actually-shipped preview.5. (#90)
+
+- **Public API surface now gets its own reviewer, contested decisions get a command, and
+  `qa` gets a security section.** `.opencode/agents/api-reviewer.md` joins as a fourth
+  read-only, edit-denied subagent reviewing any diff that touches `public` surface in
+  `src/Duack` or the adapters: breaking-change audit against the preview-breaking rule,
+  naming and overload consistency with the builder surface, AOT/source-generated
+  constraints for the web head, XML doc completeness on new public members, matching
+  `duack-skills/` changelog line, and trust-boundary flagging for input that outlives the
+  caller's trust. `.opencode/commands/decision.md` (`/decision`) routes contested decision
+  authoring into the plan workspace with a reality-test classification first (would perfect
+  documentation prevent this failure, or is the API the problem?) and an auto-approve
+  pre-filter (unambiguous placements skip the record). `qa`'s brief gains the untrusted-input
+  checklist (crafted-playlist collection growth, CLI path traversal, stream disposal on
+  malformed input, Postel's trust-boundary wording). `AGENTS.md`'s agent list covers all four
+  subagents and both commands with their launch conditions; no brief restates an `AGENTS.md`
+  rule. Docs-only change; no library behavior moved. (#85)
+
+- **The plan workspace now checks its own hygiene, mechanically.** `tools/plan_check.py` gains
+  three checks with stdlib regression tests under `tools/tests/`: a plan part whose boxes
+  are all ticked can no longer read "in progress" in the plan index (the drift the
+  2026-11-22 review caught), a `design/TODOS.md` item naming an issue whose plan checkbox is
+  ticked is flagged
+  (done items are deleted, not kept), and consumer-facing prose (README, skills, changelog)
+  can no longer use the plan workspace's working vocabulary — the jargon and naming rules the
+  reviewer enforced by eye are now a script. A `docs-check` CI workflow runs the workspace
+  checks on docs-path changes (including `design/` and the Python tooling under `tools/`), and the dotnet CI
+  now ignores only the Python tools (`tools/*.py`, `tools/tests/**`) so Python-only changes
+  stop launching it while the C# CLI under `tools/DuackCli` keeps its dotnet CI. The one-time hygiene
+  pass: the workspace-kit template sentence is gone from `design/deferred.md`, all five landed
+  `design/TODOS.md` items are deleted with the verification recorded (issues #25–#29, closed
+  with PR #22's findings), six planning-jargon hits in the changelog and one in the spatial
+  skill are reworded, and `plan/_templates/phase.md` gains the adopted "Do not load" and
+  "Check" stage-contract patterns, cited in `AGENTS.md`'s provenance section. (#87)
+
+- **The working contract has one rule source (`AGENTS.md`) and one human entry
+  (`CONTRIBUTING.md`).** CONTRIBUTING.md keeps the contributor experience (routes, PR
+  expectations, build commands, license) and points at `AGENTS.md` for every rule a reviewer
+  enforces; the duplicated TDD, commit, and naming rule statements are gone, the circular
+  commit-reference is fixed (AGENTS.md owns the convention), the "context, not Scene" API-term
+  rule moved into `AGENTS.md`'s architectural rules, and a citations rule lands there too:
+  issue number as the cross-artifact key, repo-relative link as the durable record, no
+  hardcoded forge URLs in planning docs. AI-assisted contributors get a pointer at the
+  working briefs so their tool works from the same contract the reviewers use. The stale
+  `audio-config.json`/`legacy/pre-refactor` compatibility sentences are trimmed from AGENTS.md
+  (the code-first rule and the active-JSON list stay), a post-merge cleanup rule lands there
+  (the per-phase git worktree is deleted after its PR merges, the way the branch is), and
+  "one change per PR" moves into the commit conventions so the reviewer's constraint source
+  owns it. (#79)
 
 ## [0.1.0-preview.5] - 2026-11-01
 
@@ -801,15 +773,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   misspelled name must update to `SfxDirectoryName`. Pins:
   `Convention_directory_constants_have_the_intended_names`. (#2)
 
-### Changed
+### Removed
 
-#### 2026-10-28
 - **Removed authored `audio-config.json` compatibility from master.** `AudioConfigJson`,
   playlist embedding, build-only track metadata, CLI `init`/`validate`/`--config` compatibility,
   and their scaffolding/validation tests are gone from the active codebase. The prior
   implementation remains available on `legacy/pre-refactor`; active configuration is authored
   with `AudioConfigBuilder` and `PlaylistConfigBuilder`. Standalone playlist, audio-manifest,
-  and player-settings JSON remain supported because current CLI and runtime flows use them. (#10)
+  and player-settings JSON remain supported because current CLI and runtime flows use them.
+  Who is affected: anyone loading an `audio-config.json` or calling the removed `AudioConfigJson`
+  / CLI `init`/`validate`/`--config` surface; configuration is authored in C# via
+  `AudioConfigBuilder`/`PlaylistConfigBuilder` instead (the prior implementation remains on
+  `legacy/pre-refactor`). (#10)
 - **README adds a browser/WASM gotcha for copied Duack skills.** If a project targets the
   browser, keep the audio flow in Duack's C# API and adapters instead of re-implementing it in
   vanilla HTML/JS or raw browser audio code. Desktop builds are already C# and do not involve

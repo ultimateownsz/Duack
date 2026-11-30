@@ -8,6 +8,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- track-duration, audio-core — the legacy float readback (`CurrentTrackElapsedSeconds`/`CurrentTrackDurationSeconds`) is removed; `Position`/`Duration` (TimeSpan) are the one readback, and the skills now teach only that (#107)
 - cli — the loudness alias facades and the `LoudnessMeasurement` record are removed from the tool package; the skill's commands and canonical `LoudnessAnalyzer` members are unchanged (#106)
 - all skills — every SKILL.md gains a where-this-works line, a per-skill install section, and a `metadata.packages` frontmatter list; the repo gains the `skills.sh.json` discovery contract and the README gains the `npx skills add ultimateownsz/Duack` one-liner (#100)
 - all skills — every SKILL.md declares `license: MIT` in its frontmatter, so a copied skill carries its license without the repository's root `LICENSE` file (#100)

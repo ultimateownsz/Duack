@@ -8,6 +8,12 @@ update, so re-copying the skills after upgrading covers the prose side.
 
 ## 0.1.0-preview.6 (unreleased)
 
+- `backend.CurrentTrackElapsedSeconds` / `backend.CurrentTrackDurationSeconds`
+  (and the same pair on `MusicManager`)
+  -> `manager.Position` / `manager.Duration` (TimeSpan; `TimeSpan.FromSeconds(x)` for
+  a float display) - the legacy float readback is removed from `IMusicBackend`, so a
+  custom backend implementer deletes the two members instead of implementing them
+  (#107)
 - any `LoudnessMeter`/`Loudness`/`TrackLoudnessAnalyzer`/`AudioLoudness`/
   `LoudnessComparer` facade call, `LoudnessMeasurement`, or an alias like
   `LoudnessAnalyzer.Analyze`/`MeasureTrack`/`Gain`

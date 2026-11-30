@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Duack.Tests.CodeOnly;
@@ -28,8 +28,6 @@ public class BusRoutingTests
     {
         public bool SupportsOverlap => true;
         public bool IsTrackPlaying { get; private set; }
-        public float CurrentTrackElapsedSeconds { get; set; }
-        public float? CurrentTrackDurationSeconds { get; set; }
         public event EventHandler? TrackEnded { add { } remove { } }
         public void PlayTrack(string trackName, float initialVolume, float pitch) => IsTrackPlaying = true;
         public void SetActiveVolume(float volume) { }

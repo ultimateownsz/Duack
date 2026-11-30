@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Duack.Tests.CodeOnly;
@@ -300,8 +300,6 @@ public class MixStateTests
         public int StopOutgoingCalls { get; private set; }
         public int StopCalls { get; private set; }
         public bool IsTrackPlaying { get; private set; }
-        public float CurrentTrackElapsedSeconds { get; set; }
-        public float? CurrentTrackDurationSeconds { get; set; }
         public bool IsPaused { get; private set; }
         public TimeSpan Position { get; set; }
         public TimeSpan Duration { get; set; }
@@ -312,7 +310,6 @@ public class MixStateTests
         {
             Played.Add((trackName, initialVolume, pitch));
             IsTrackPlaying = true;
-            CurrentTrackElapsedSeconds = 0f;
         }
 
         public void SetActiveVolume(float volume) => ActiveVolumes.Add(volume);

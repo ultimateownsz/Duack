@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Duack;
 using Xunit;
@@ -20,8 +20,6 @@ public class MusicPositionTests
         public List<string> PlayedTracks { get; } = new();
         public List<TimeSpan> Seeks { get; } = new();
         public bool IsTrackPlaying { get; private set; }
-        public float CurrentTrackElapsedSeconds { get; set; }
-        public float? CurrentTrackDurationSeconds { get; set; }
         public bool IsPaused { get; private set; }
         public TimeSpan Position { get; set; } = TimeSpan.FromSeconds(7);
         public TimeSpan Duration { get; set; } = TimeSpan.FromSeconds(42);
@@ -32,7 +30,6 @@ public class MusicPositionTests
         {
             PlayedTracks.Add(trackName);
             IsTrackPlaying = true;
-            CurrentTrackElapsedSeconds = 0f;
         }
 
         public void SetActiveVolume(float volume) { }

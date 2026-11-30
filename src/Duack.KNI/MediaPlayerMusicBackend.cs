@@ -59,11 +59,6 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
     public bool IsTrackPlaying => _end.IsRunning && _host.IsPlaying;
 
     /// <inheritdoc />
-    public float CurrentTrackElapsedSeconds => IsTrackPlaying ? _elapsed : 0f;
-
-    /// <inheritdoc />
-    public float? CurrentTrackDurationSeconds => null;
-    /// <inheritdoc />
     public bool IsPaused => _paused;
 
     /// <inheritdoc />

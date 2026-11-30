@@ -308,6 +308,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Changed
 
+- **Every skill now says what to install and where the feature works.** Who notices: a
+  consumer picking one `duack-skills/` guide — before, only the audio-core guide carried
+  `dotnet add package` lines, so the ducking or spatial skill never told them which
+  packages that feature needs or whether it works on desktop, the browser/WASM head, or
+  both. What they need to do: re-copy the skills. Each of the 15 skills now carries a
+  "Where this works" line verified against the code (the cli skill is desktop-only
+  tooling, installed as a dotnet tool; the web head reports no track duration; desktop
+  crossfades overlap while the web head sequences), an install block naming exactly the
+  packages the feature needs, and a `metadata.packages` frontmatter list so tooling can
+  match a skill to the installed packages. Docs-only; no library behavior change. (#100)
 - **The crossfade web sample now authors its playlists through the playlist skill's auto-build
   API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
   over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,

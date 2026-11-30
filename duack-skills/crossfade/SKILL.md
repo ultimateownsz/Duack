@@ -3,6 +3,7 @@ name: crossfade
 description: "Duack crossfades and scene transitions — sequential crossfades between any number of tracks, desktop (overlap) vs web (sequenced) backends, playlists, ducking during transitions, hard-reset vs natural-gate patterns. Triggers on: crossfade, scene transition, MusicManager.Play, ReleaseDucks, IsDuckReady, sound effects (SFX) ducking delay."
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +11,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Crossfades and Scene Transitions
+
+**Where this works**: Desktop and browser/WASM - desktop backends overlap the outgoing and incoming track; the web head fades out, then in (sequenced).
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 ## 1. Overview
 

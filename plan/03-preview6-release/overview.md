@@ -30,6 +30,7 @@ lines, frontmatter package lists), then the docs-ship phase
 is added when its doc is written, just before it starts.
 
 - phase-01: D10 to D19, G10 to G19
+- phase-02: D20 to D29, G20 to G29
 - (one line per phase, added when the phase doc is written)
 
 ## Cross-cutting caveats

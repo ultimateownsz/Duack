@@ -3,6 +3,7 @@ name: config
 description: Duack configuration — AudioConfig/AudioConfigBuilder, SchemaVersion, Sanitize clamping, source-generated contexts, host-driven hot reload (no built-in file watcher). Use when authoring config in code, configuring buses/contexts/duck sources, or setting player settings.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack]
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +11,14 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Configuration
+
+**Where this works**: Desktop and browser/WASM - authoring and sanitizing config is pure core; add an adapter when you also want playback.
+
+Install the package this feature needs:
+
+```sh
+dotnet add package Duack --prerelease
+```
 
 ## Code-First Configuration
 

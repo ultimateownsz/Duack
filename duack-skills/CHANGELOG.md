@@ -8,6 +8,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## 2026-11-30
 
+- all skills — every SKILL.md gains a where-this-works line, a per-skill install section, and a `metadata.packages` frontmatter list (#100)
+
+## 2026-11-30
+
 - all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)
 
 ## 2026-11-30

@@ -3,6 +3,7 @@ name: track-duration
 description: Optional consumer-side pattern for reporting track duration to Duack via MusicManager.CurrentTrackDurationSeconds, since Duack core does not probe audio files. Use when building a now-playing timer UI that needs elapsed/total time.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +11,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Track Duration (consumer-side)
+
+**Where this works**: Desktop and browser/WASM, with different readback: the web head never reports a duration (elapsed-only UI); desktop seek needs the `ISeekableAudioClip` capability in your clip library.
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 Duack core exposes playback position and duration on `MusicManager`:
 

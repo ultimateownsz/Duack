@@ -3,6 +3,7 @@ name: spatial
 description: 2D positional SFX in Duack - SetListener/PlayAt world positioning, saturating pan, distance models with an exact mute floor, SfxSpatialVoice re-mix for moving sources, the additive ISfxPositionalBackend seam, and WithSpatial config. Use when placing one-shot sounds in the world, panning gameplay audio, checking why a distant cue did not play, or wiring moving sources.
 metadata:
   duack: 0.1.0-preview.5
+  packages: [Duack, Duack.MonoGame, Duack.KNI]
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
@@ -10,6 +11,17 @@ samples were verified against (0.1.0-preview.5). If your installed package is ne
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — 2D Positional SFX
+
+**Where this works**: Desktop and browser/WASM - the MonoGame `SoundEffectSfxBackend` and the web `WebAudioSfxBackend` both implement the positional seam (`ISfxPositionalBackend`).
+
+Install the packages this feature needs (add the adapter for your target -
+both adapters only if you ship both heads):
+
+```sh
+dotnet add package Duack --prerelease
+dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease        # browser/WASM
+```
 
 Duack positions **one-shot SFX cues in the world**. Music is untouched: the
 playlist engine plays in stereo as authored, and the mix tools for music stay crossfade and

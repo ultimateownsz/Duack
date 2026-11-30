@@ -11,6 +11,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The crossfade sample's transition meter no longer stutters on the browser head.** Symptom:
+  during a crossfade (and a fresh fade-in from the beginning) the meter bar visibly froze-then-
+  jumped on Firefox, with nothing in the console. Cause: the razor UI re-renders every
+  animation frame, and each frame's width update restarted the bar's 50 ms CSS transition
+  faster than it could complete — on Firefox's uneven WASM render cadence the bar's animation
+  never got to run. Fix: the meter bars' CSS transition is widened to 150 ms, so it rides out
+  render bursts as a low-pass (the bar moves a fraction toward each new width instead of
+  restarting); the transition clock itself is time-correct and untouched. The fix needs eyes
+  on Firefox (the report is the verification path; re-open if the stutter remains). Sample
+  CSS only; no library change, no test (a CSS timing value is not observable headless — the
+  written reason). (#112)
 - **Three skills showed wiring that does not compile or predates the web SFX backend.**
   Symptom: a consumer following the `adapters` skill's desktop example would write
   `new SoundEffectClipLibrary(content, library)` (the constructor takes only the library) and

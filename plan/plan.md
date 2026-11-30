@@ -65,4 +65,17 @@ How it is worked:
 | 02-working-contract | 02 | plan/02-working-contract/phase-02-style-contract.md | Landed |
 | 02-working-contract | 03 | plan/02-working-contract/phase-03-skills-versioning.md | Landed |
 | 02-working-contract | 04 | plan/02-working-contract/phase-04-opencode-enforcement.md | Landed |
-| 02-working-contract | 05 | plan/02-working-contract/phase-05-workspace-hygiene.md | In progress |
+| 02-working-contract | 05 | plan/02-working-contract/phase-05-workspace-hygiene.md | Landed |
+
+02-working-contract, epilogue: a consumer or contributor pointing an
+AI assistant at Duack now hands it one working contract - `AGENTS.md`
+owns every rule a reviewer enforces, `CONTRIBUTING.md` stays the human
+entry, the seven-law style guide trimmed to the four laws no other
+rule owns governs consumer prose, every copied skill carries the
+package version it verifies against with its own changelog and
+migration notes, a fourth read-only reviewer audits public API
+diffs, contested decisions get a command that forces structure, and
+the plan workspace checks its own hygiene mechanically on every
+docs-path change. Nothing breaks silently: the checks fail loudly,
+the agents read the same contract the reviewer enforces, and a stale
+skill copy lands on a changelog that says what to re-copy.

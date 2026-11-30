@@ -317,7 +317,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   tooling, installed as a dotnet tool; the web head reports no track duration; desktop
   crossfades overlap while the web head sequences), an install block naming exactly the
   packages the feature needs, and a `metadata.packages` frontmatter list so tooling can
-  match a skill to the installed packages. Docs-only; no library behavior change. (#100)
+  match a skill to the installed packages. The repository also carries the skills.sh
+  discovery contract now (`skills.sh.json` declaring `./duack-skills`), so the one-liner
+  `npx skills add ultimateownsz/Duack` installs the skills with any agent in the open
+  skills ecosystem — before, the installer only found them through an undocumented
+  fallback. The `duack-skills/` README leads with the one-liner. Docs-only; no library
+  behavior change. (#100)
 - **The crossfade web sample now authors its playlists through the playlist skill's auto-build
   API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
   over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,

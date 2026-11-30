@@ -82,6 +82,10 @@ evidence go in issue comments as evidence, never as status.
 - [x] Record the per-skill package/availability table here and tick
       the boxes, with `duack-skills/CHANGELOG.md` lines and the main
       changelog entry landing in the same commit (#100)
+- [x] Ship the skills.sh discovery contract: a root `skills.sh.json`
+      declaring `./duack-skills` as the skill container, so
+      `npx skills add ultimateownsz/Duack` finds all 15 skills
+      deterministically instead of via the CLI's recursive fallback (#100)
 
 ## Decisions and gotchas
 
@@ -95,3 +99,13 @@ commit as the work the decision describes.
   the `cli` skill lists `DuackCli` (a dotnet tool, not a package
   reference), `config` lists only `Duack` because authoring is pure
   core.
+- D21: the skills ship on skills.sh via the official
+  `skills.sh.json` custom-paths contract (`./duack-skills`), not the
+  CLI's recursive fallback - `duack-skills/` is not one of the
+  standard discovery locations (`skills/`, `.claude/skills/`, and so
+  on), so without the file `npx skills add ultimateownsz/Duack`
+  relied on an undocumented behavior. The skills' frontmatter needs
+  nothing else: `name` (already lowercase-hyphen) and `description`
+  are the only required fields, and `metadata.duack`/`metadata.packages`
+  ride as inert YAML keys (skills.sh only gives `metadata.internal`
+  meaning).

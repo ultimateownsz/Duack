@@ -8,7 +8,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## 2026-11-30
 
-- all skills — every SKILL.md gains a where-this-works line, a per-skill install section, and a `metadata.packages` frontmatter list (#100)
+- all skills — every SKILL.md gains a where-this-works line, a per-skill install section, and a `metadata.packages` frontmatter list; the repo gains the `skills.sh.json` discovery contract and the README gains the `npx skills add ultimateownsz/Duack` one-liner (#100)
 
 ## 2026-11-30
 

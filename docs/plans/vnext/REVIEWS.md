@@ -1431,3 +1431,25 @@ None at this head.
   `duackcli.xml` still ships, now without 110 redundant entries).
 - `python tools/plan_check.py` prints `pass` (it also caught the stale TODO path before
   the commit — fixed by deleting the completed item, per that file's contract).
+
+## PR #111 - the MusicManager.Play XML doc fix (#110)
+
+- Reviewed: 2026-11-30
+- Head at review: `c8c24ed`; base `master` (`407b4ad`)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: issue #110 only — one doc comment rewritten, one `### Fixed` entry
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The two stacked `<summary>` blocks are now one coherent doc with all four `<param>`
+  tags; the resume semantics (clamped index, seek dropped on clip backends) match the
+  code's behavior at `src/Duack/MusicManager.cs` (the clamp is the controller's, the
+  seek-drop branch is documented in the body).
+- CI green at this head (run `46521284698`); the CS1573 count in the build log is now **0**
+  — this PR cleared the last of that warning class, not just its own two.
+- Docs-only: no signature or behavior change; `plan_check.py` prints `pass`.

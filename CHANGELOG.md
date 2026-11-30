@@ -16,7 +16,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   compiler routes to the `Random? random` parameter (`float` does not convert to `Random`) —
   CS1503 for anyone copying the web wiring verbatim; the desktop snippet above it already used
   the named `masterVolume:` form, as do all the samples. Fix: the snippet passes
-  `masterVolume:` by name, matching the desktop example and the real web sample. Docs-only;
+  `masterVolume:` by name, matching the desktop example and the real web sample. The README's
+  `sfx.Play(cue, duck: true)` example is now also pinned by a test: an explicit `duck: true`
+  call pulses the default `sfx` duck source exactly as the comment claims. Docs plus a test;
   no library behavior change. (#117)
 - **The crossfade sample's page did not compile after the float-readback removal.** Symptom:
   building the sample locally fails with CS1061 — `Index.razor` still called the removed

@@ -10,6 +10,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 - all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)
 
+## 2026-11-30
+
+- playlists — the config-embedding example (`AudioConfigBuilder().WithPlaylists(...)`, an API removed with the audio-config.json deprecation) is replaced by the standalone `PlaylistJson` round-trip and the `MusicPlaylistController` wiring (#92)
+
 ## 2026-11-28
 
 - mix-states — state targets are a multiplicative factor layer now, not a bus-volume write; `BusView` gains `StateFactor` (#68)

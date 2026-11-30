@@ -368,6 +368,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+- **The packages ship IntelliSense.** Who notices: anyone installing `Duack`, `Duack.MonoGame`,
+  or `Duack.KNI` - until now no shipped project generated an XML doc file, so the IDE had
+  nothing to show for any public member. What they need to do: nothing; the `.xml` rides
+  beside the assembly inside the nupkg. The three shipped projects set
+  `GenerateDocumentationFile`, a CI step packs each and asserts the nupkg carries a
+  non-empty `<PackageId>.xml` (this is the initiative's pinned metric, now enforced
+  mechanically), and the public members the api-reviewer audit found undocumented -
+  `MusicManager.IsPaused`/`Stop(float?)`, `KniMediaPlayerHost`, `WebPlayerSettingsStore`,
+  `FilePlayerSettingsStore.Save/Clear`, `InMemoryPlayerSettingsStore`, and the
+  `SoundEffectAudioInstance` members - carry their contracts now, `<inheritdoc/>` where the
+  owning interface has the prose. The pre-existing `<param>`/`<returns>` prose-style drift
+  across older members is deliberately out of scope (a separate change, per the docs-writer
+  pass). No runtime behavior change: comments and build flags only; the CI check is the
+  failing-first evidence (it errors on a package with no XML file). (#104)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

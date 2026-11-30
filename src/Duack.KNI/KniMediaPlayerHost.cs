@@ -5,65 +5,82 @@ using Microsoft.Xna.Framework.Media;
 
 namespace Duack.KNI;
 
+/// <summary>
+/// <see cref="IMediaPlayerHost"/> over the static KNI platform <c>MediaPlayer</c>. Every member
+/// wraps its platform call in a try/catch and reports the safe default instead: browser audio
+/// can fail before the pipeline is ready (autoplay policy, missing element), and a dead platform
+/// call must not throw through the game loop.
+/// </summary>
 public sealed class KniMediaPlayerHost : IMediaPlayerHost
 {
+    /// <inheritdoc />
     public event EventHandler<EventArgs>? StateChanged
     {
         add { try { FrameworkDispatcher.Update(); MediaPlayer.MediaStateChanged += value; } catch { } }
         remove { try { MediaPlayer.MediaStateChanged -= value; } catch { } }
     }
 
+    /// <inheritdoc />
     public bool IsStopped
     {
         get { try { FrameworkDispatcher.Update(); return MediaPlayer.State == MediaState.Stopped; } catch { return true; } }
     }
 
+    /// <inheritdoc />
     public bool IsPlaying
     {
         get { try { FrameworkDispatcher.Update(); return MediaPlayer.State == MediaState.Playing; } catch { return false; } }
     }
 
+    /// <inheritdoc />
     public float Volume
     {
         get { try { FrameworkDispatcher.Update(); return MediaPlayer.Volume; } catch { return 1f; } }
         set { try { FrameworkDispatcher.Update(); MediaPlayer.Volume = value; } catch { } }
     }
 
+    /// <inheritdoc />
     public bool IsRepeating
     {
         get { try { FrameworkDispatcher.Update(); return MediaPlayer.IsRepeating; } catch { return false; } }
         set { try { FrameworkDispatcher.Update(); MediaPlayer.IsRepeating = value; } catch { } }
     }
 
+    /// <inheritdoc />
     public void Play(string relativeUri)
     {
         try { FrameworkDispatcher.Update(); MediaPlayer.Play(Song.FromUri(relativeUri, new Uri(relativeUri, UriKind.Relative))); }
         catch { }
     }
 
+    /// <inheritdoc />
     public void Stop()
     {
         try { FrameworkDispatcher.Update(); MediaPlayer.Stop(); }
         catch { }
     }
 
+    /// <inheritdoc />
     public void Pause()
     {
         try { FrameworkDispatcher.Update(); MediaPlayer.Pause(); }
         catch { }
     }
 
+    /// <inheritdoc />
     public void Resume()
     {
         try { FrameworkDispatcher.Update(); MediaPlayer.Resume(); }
         catch { }
     }
 
+    /// <inheritdoc />
     public TimeSpan Position
     {
         get { try { FrameworkDispatcher.Update(); return MediaPlayer.PlayPosition; } catch { return TimeSpan.Zero; } }
     }
 
+    /// <inheritdoc />
     public TimeSpan Duration
     {
         get

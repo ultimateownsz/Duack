@@ -40,8 +40,20 @@ that box lands in the phase-04 doc when it is written. Marketplace
 marketing waits for it; installing by repo URL works from the #101
 merge regardless.
 
+Also recorded for phase-04: wire the Agent Skills spec's reference
+validator (`skills-ref validate`, the check that caught the adapters
+skill's unquoted `core:` description — G20) into the mechanical
+checks, so no future frontmatter edit breaks strict YAML parsers
+silently. Shape: `tools/plan_check.py` runs the validator over every
+duack-skills/*/ directory when it is on PATH (a skipped-when-absent
+soft gate keeps local doc edits tool-free, the way the BCL-only core
+check treats its empty package cache), or a small CI step runs it
+against all 15 skills; the phase-04 doc picks the shape and its box
+lands when the doc is written.
+
 - phase-01: D10 to D19, G10 to G19
 - phase-02: D20 to D29, G20 to G29
+- phase-03: D30 to D39, G30 to G39
 - (one line per phase, added when the phase doc is written)
 
 ## Cross-cutting caveats

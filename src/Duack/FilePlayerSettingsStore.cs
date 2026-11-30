@@ -80,6 +80,7 @@ public class FilePlayerSettingsStore : IPlayerSettingsStore
         }
     }
 
+    /// <inheritdoc />
     public bool Save(PlayerAudioSettings settings)
     {
         try
@@ -105,6 +106,7 @@ public class FilePlayerSettingsStore : IPlayerSettingsStore
         }
     }
 
+    /// <inheritdoc />
     public void Clear()
     {
         try

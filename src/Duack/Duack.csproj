@@ -13,6 +13,8 @@
     <PackageId>Duack</PackageId>
     <Description>Backend-agnostic audio config, ducking, crossfade, and player-settings core.</Description>
     <IsPackable>true</IsPackable>
+    <!-- Ships IntelliSense: the XML doc file is generated, packed, and CI asserts it is non-empty. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>

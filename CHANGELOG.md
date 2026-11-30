@@ -12,6 +12,21 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Fixed
 
 #### 2026-11-30
+- **The crossfade sample still reported a fresh fade-in as a self-crossfade.** Symptom:
+  running `samples/Duack.Sample.Crossfade`, the first play of a track showed the status line
+  as `Restarting: {track}` and the meter's from-side as the track name - the exact
+  mislabel the fresh-fade-in fix below was supposed to have removed from the sample. Cause:
+  the sample fix changed the razor's null branches and the manager, but `Game1` still
+  coalesced the manager's nullable readbacks with a never-null `CurrentTrackName`
+  (`TransitionFromTrack => _manager.TransitionFromTrack ?? CurrentTrackName`), so the
+  razor's "Fading in"/dash branches were dead code. Fix: `Game1.TransitionFromTrack` and
+  `TransitionToTrack` return the manager's nullable readbacks unchanged; every razor
+  consumer already handles null (fresh fade-in shows `Fading in: {track}` + from-side dash,
+  a loop restart still shows `Restarting: {track}`, a real crossfade still shows
+  `Transitioning: A → B`). No new test pins the sample UI: the razor/`Game1` surface has no
+  headless test surface (same written reason as the earlier overlay work); the manager
+  contract itself is pinned by `Fresh_start_fade_in_has_no_from_track` on both backend
+  shapes. (#95)
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
   `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write
   `new AudioConfigBuilder().WithPlaylists(playlists).Build()` - a method removed with the

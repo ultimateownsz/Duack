@@ -65,8 +65,8 @@
                         }
                         else
                         {
-                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds), game.Duration)})"
-                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(TimeSpan.FromSeconds(game.CurrentTrackElapsedSeconds), game.Duration)})"
+                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
+                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
                                 : $"Ready to play: {game.CurrentTrackName}")
                         }
                     </p>
@@ -157,8 +157,8 @@
     .transition-dot { background: #ef6c00; }
     .crossfade-meter { margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
     .meter-track { display: flex; height: 24px; overflow: hidden; border-radius: 4px; background: #c9cdd3; }
-    .meter-out { height: 100%; background: #ef6c00; transition: width .05s linear; }
-    .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .05s linear; }
+    .meter-out { height: 100%; background: #ef6c00; transition: width .15s linear; }
+    .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .15s linear; }
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }

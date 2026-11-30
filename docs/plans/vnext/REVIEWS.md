@@ -1466,3 +1466,34 @@ None at this head.
   (run `46519262980`: full headless suite, BCL-only check, XML-doc pack check —
   the doc files in the nupkgs shrink with the removed members).
 - `python tools/plan_check.py` prints `pass`.
+## PR #113 - the transition meter fix (#112)
+
+- Reviewed: 2026-11-30
+- Head at review: final head (CSS fix `2e20d34` line + the `TransitionClockTests` commits)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: issue #112 — the sample CSS fix and the headless clock pins; no library change
+
+### Findings
+
+None at the final head. The TDD loop is recorded honestly: the first red was the test's own
+expectation (the completing frame flips `IsTransitioning`, so the last live meter sample is
+one frame short of full duration — 0.9833 = 1.0 - 1/60), the second red was a test-authoring
+error (the fresh fade-in is itself a live transition, so a warmup cannot assume zero live
+frames), and the third was a compile fix (xUnit's `Assert.EndsWith` is string-only). After
+each, the pin was corrected, not the core: the clock was already monotonic, frame-bounded,
+and boundary-continuous — which is the assertion the issue needed, since the reported
+stutter was presentation-side.
+
+### Checked and clear
+
+- The behavior report: the reporter verified the CSS fix in Firefox ("the stuttering is
+  gone"), recorded here and on the issue.
+- `TransitionClockTests` (three tests): fresh fade-in and sequenced crossfade clocks are
+  monotonic and frame-bounded across the phase boundary; the meter ratio (`clamp(elapsed /
+  duration)`, the sample's exact expression) never goes backwards and reaches within one
+  frame of the end; an ended transition stays ended.
+- CI green at the final head (run `46525703090`); the core `src/` diff is empty — sample CSS
+  and tests only; `plan_check.py` prints `pass`.
+- The changelog entry's no-test reason was replaced by the tests' story when the tests
+  landed in the same PR.

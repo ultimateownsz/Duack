@@ -11,11 +11,35 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The crossfade sample's page did not compile after the float-readback removal.** Symptom:
+  building the sample locally fails with CS1061 — `Index.razor` still called the removed
+  `Game1.CurrentTrackElapsedSeconds` (the #107 sweep covered `.cs` and `.md` but never
+  `.razor`), and CI never saw it because the crossfade and web samples are not in
+  `Duack.slnx`, so the solution build skips their pages. Fix: the page reads
+  `game.Position` (`Game1` gains the `Position` readback beside `Duration`) and the sample
+  is now in the solution so CI compiles its razor pages. The sample-gap lesson is recorded
+  in `design/TODOS.md`. (#115)
 - **`MusicManager.Play`'s IntelliSense showed a half-finished contract.** Symptom: the XML doc
   comment carried two stacked `<summary>` blocks (an older one-name summary, then the resume
   variant's), so the compiler warned CS1573 that `startIndex` and `startPosition` had no
   `<param>` tags and NuGet consumers saw a mangled summary. Fix: one coherent doc block with
   the resume summary and all four `<param>` tags. Docs-only; no behavior change. (#110)
+- **The crossfade sample's transition meter no longer stutters on the browser head.** Symptom:
+  during a crossfade (and a fresh fade-in from the beginning) the meter bar visibly froze-then-
+  jumped on Firefox, with nothing in the console. Cause: the razor UI re-renders every
+  animation frame, and each frame's width update restarted the bar's 50 ms CSS transition
+  faster than it could complete — on Firefox's uneven WASM render cadence the bar's animation
+  never got to run. Fix: the meter bars' CSS transition is widened to 150 ms, so it rides out
+  render bursts as a low-pass (the bar moves a fraction toward each new width instead of
+  restarting); the transition clock itself is time-correct and untouched. The fix was verified in Firefox by the reporter. Sample CSS only; no library change.
+  The half of the behavior that IS observable headless is pinned by tests
+  (`TransitionClockTests`): on the sequenced (web) path the meter's clock —
+  `MusicManager.TransitionElapsedSeconds` — is monotonic, advances by at most one frame's
+  delta per tick (no jump can move the bar more than the frame it belongs to), is continuous
+  across the fade-out to fade-in boundary, and the ratio the meter renders never goes
+  backwards. The red run also documented the reporting contract: the frame that completes a
+  transition flips `IsTransitioning`, so the meter's last live sample is one frame short of
+  the full duration — the tests pin that too. (#112)
 - **Three skills showed wiring that does not compile or predates the web SFX backend.**
   Symptom: a consumer following the `adapters` skill's desktop example would write
   `new SoundEffectClipLibrary(content, library)` (the constructor takes only the library) and

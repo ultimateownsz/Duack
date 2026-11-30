@@ -11,6 +11,39 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **Three skills showed wiring that does not compile or predates the web SFX backend.**
+  Symptom: a consumer following the `adapters` skill's desktop example would write
+  `new SoundEffectClipLibrary(content, library)` (the constructor takes only the library) and
+  `new KnMediaPlayerHost()` (the class is `KniMediaPlayerHost`); its web example still claimed
+  "no SFX backend on web (music-only)", as does the `sfx-variation` skill's backends list, while
+  `WebAudioSfxBackend` ships and the web sample uses it; and the `player-settings` skill passed
+  `sfxBusVolume:` to `MusicManager`, which has no such parameter (it is an `SfxManager`
+  argument). Fix: the snippets now match the real constructors and the shipped web SFX backend,
+  validated against the desktop and web samples' wiring at HEAD. Docs-only; no library
+  behavior change. (#102)
+
+### Internal
+
+- **CI can now be run on demand against any branch.** Decision: the CI workflow's
+  `paths-ignore` list deliberately skips doc-only diffs (`**.md`, `duack-skills/**`), so a
+  docs-only PR never compiles the solution even when the PR exists to validate API claims
+  in those docs. Instead of widening what CI runs on (doc-only pushes stay cheap), the
+  workflow gains a `workflow_dispatch` trigger: a maintainer can trigger the build + test
+  run against any branch, including doc-only PR branches whose API claims need a compile
+  check. Push and pull_request behavior are unchanged. (#102)
+
+- **The release workflow now dates the skills changelog's Unreleased section too.**
+  Decision: `release.yml` promotes `CHANGELOG.md`'s `## [Unreleased]` into the tagged
+  version's dated section automatically, but nothing dated `duack-skills/CHANGELOG.md`'s
+  `## Unreleased` heading — the release-time skills refresh had to date it by hand. The
+  promote step now rewrites that heading into a dated section (per-change dates are that
+  file's purpose) and leaves a fresh empty `## Unreleased` in place, the same rhythm as the
+  main changelog; both files are committed and pushed by the one release commit.
+  Ships untested on purpose: the promote step runs only on tag pushes, which CI cannot
+  exercise; the rewrite logic was verified by local simulation against a copy of the
+  skills changelog (with entries and with an empty section), and a missing file now logs
+  and leaves the changelog untouched instead of failing the release job. (#103)
+
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
   `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write
   `new AudioConfigBuilder().WithPlaylists(playlists).Build()` - a method removed with the

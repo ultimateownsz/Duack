@@ -78,7 +78,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           DATE="$(date -u +%Y-%m-%d)"
           python3 - "$VERSION" "$DATE" <<'PY'
-          import re, sys
+          import os, re, sys
           version, date = sys.argv[1], sys.argv[2]
           path = "CHANGELOG.md"
           text = open(path).read()
@@ -86,17 +86,31 @@ jobs:
           m = re.search(r"^## \[Unreleased\]\s*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
           if not m:
               print("No ## [Unreleased] section found; leaving changelog untouched.")
-              sys.exit(0)
+              sys.exit(0)  # the skills changelog below rides this step: no main changelog section, no release promotion
           body = m.group(1).strip("\n")
           # Replace Unreleased header with empty Unreleased + new versioned section.
           new_header = "## [Unreleased]\n\n## [" + version + "] - " + date + "\n"
           text = text[:m.start()] + new_header + ("\n" + body + "\n" if body else "\n") + text[m.end():]
           open(path, "w").write(text)
           print("Promoted Unreleased ->", version)
+
+          # The skills changelog keeps its per-change dates on purpose; its Unreleased
+          # heading gets the tag's date the same way, so skill consumers can diff their
+          # copied folder against a dated section.
+          skills_path = "duack-skills/CHANGELOG.md"
+          stext = open(skills_path).read() if os.path.exists(skills_path) else None
+          ms = re.search(r"^## Unreleased\s*\n(.*?)(?=^## |\Z)", stext, re.M | re.S) if stext is not None else None
+          if ms:
+              sbody = ms.group(1).strip("\n")
+              snew = "## Unreleased\n\n## " + date + "\n" + ("\n" + sbody + "\n" if sbody else "\n") + stext[ms.end():]
+              open(skills_path, "w").write(snew)
+              print("Dated skills changelog Unreleased ->", date)
+          else:
+              print("No ## Unreleased section in the skills changelog; leaving it untouched.")
           PY
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add CHANGELOG.md
+          git add CHANGELOG.md duack-skills/CHANGELOG.md
           git commit -m "chore: promote Unreleased changelog to $VERSION" || echo "nothing to commit"
           git push origin HEAD:master || true
 

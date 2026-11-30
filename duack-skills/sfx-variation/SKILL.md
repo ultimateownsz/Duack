@@ -2,11 +2,11 @@
 name: sfx-variation
 description: SFX variation in Duack — MarbleBag<T> draw-without-replacement randomizer, CueVariation pitch/volume jitter, CuePlay, and SfxManager cue playback with auto-ducking. Use when adding footstep/hit variation, avoiding back-to-back repeats, per-play pitch randomization, or one-shot SFX that duck music.
 metadata:
-  duack: 0.1.0-preview.6
+  duack: 0.1.0-preview.5
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.6). If your installed package is newer,
+samples were verified against (0.1.0-preview.5). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — SFX Variation

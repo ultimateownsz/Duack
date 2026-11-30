@@ -9,7 +9,6 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 ## 2026-11-30
 
 - all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)
-- all skills — the version stamp and its intro line now read 0.1.0-preview.6: the last shipped preview is 0.1.0-preview.5 (2026-11-01), and the accumulating release ships as preview.6 (#90)
 
 ## 2026-11-28
 

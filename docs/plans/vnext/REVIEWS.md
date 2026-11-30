@@ -1023,3 +1023,49 @@ the fourth reviewer, the mechanical checks) and `REVIEWS.md` (this PR's own
 verdict records, including the SHA correction). `plan_check.py` prints `pass`;
 tools tests OK; the PR is MERGEABLE/CLEAN, not a draft, and carries `Closes #78`.
 No new findings.
+
+
+## PR #93 - start of the 03-preview6-release initiative
+
+- Reviewed: 2026-11-30
+- Head at review: `1b019c3` (findings raised against `cb3b820`, closed in `1b019c3`
+  before the verdict; the working diff is unchanged - the fix is the commit message's
+  `Refs:` footer)
+- Base: `master`
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: plan-workspace docs only (`plan/03-preview6-release/overview.md`,
+  `plan/03-preview6-release/phase-01-skill-contract-audit.md`, one `plan/plan.md` row);
+  no `src/`, `tests/`, or `tools/` changes, so no test obligation attaches
+
+### Findings (closed at `1b019c3`)
+
+- **Low - commit footer convention.** The start commit (`cb3b820`) ended its body with
+  `Issue: #92` instead of the `Refs: #92` footer AGENTS.md requires so
+  `git log --grep '#92'` lists exactly the commits behind the box (precedent: the
+  02-working-contract start commit `ea90a9f` ends `Refs: #78`). Closed by amending the
+  message; the diff is untouched. Verified: `git log --grep '#92' --oneline` now lists
+  the start commit.
+
+### Checked and clear
+
+- The diff implements exactly the agreed phase order (skill contract audit ->
+  marketplace skills -> docs-ship -> release prep) with the overview's pinned metric
+  (undocumented public members in packed output = 0, CI-enforced in the docs-ship
+  phase) and caveats C1-C3; no unplanned scope, no code changes.
+- `python tools/plan_check.py` prints `pass` on the head; the first attempt had failed
+  it (ID ranges and index rows reserved for phases without docs) and was fixed in the
+  files before the commit, matching the checker's range/doc agreement rule.
+- Issue #92 was filed before the boxes naming it (created 2026-11-30, head pushed
+  after); its title follows Conventional Commits and names no slice or phase
+  (`docs(skills): verify every skill's API contract, behavior claims, and style
+  against the code`); its acceptance criteria match the phase doc's Done list.
+- The index row reads In progress for a phase that is starting, with its issue filed -
+  not a ticked box or a premature Landed.
+- Plan-start changelog precedent: the 02-working-contract start commit touched only
+  `plan/` files and carried no changelog entry (`ea90a9f`); this PR matches.
+- `Tracking: none` in the overview is a template-allowed shape (each phase's issue
+  carries its work), consistent with the row/issue conventions.
+
+The phase-01 boxes stay unticked: nothing but the initiative start has landed; the
+audit itself is the next work on this branch.

@@ -33,6 +33,14 @@ this phase: 0 undocumented public members in packed output, enforced by
 the new CI step asserting each of the three nupkgs carries a non-empty
 `<PackageId>.xml`. Record the actual effect here when the phase lands.
 
+Landed 2026-11-30 (#104, PR #105): all three nupkgs carry a non-empty
+XML doc file (CI run `46506591963`, evidence recorded on the issue per
+C3); the audit's finding-2 list is closed; the api-reviewer audit's
+blocker (XML doc completeness) is resolved. On the way the check
+itself failed twice honestly: once on a workflow-YAML quoting bug in
+the step name, once on the multi-TFM `lib/<tfm>/` path — both fixed and
+logged on the issue.
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work
@@ -59,7 +67,7 @@ evidence go in issue comments as evidence, never as status.
       `FilePlayerSettingsStore.Save/Clear`, `InMemoryPlayerSettingsStore`,
       `SoundEffectAudioInstance` members — `<inheritdoc/>` where the
       owning interface carries the contract (#104)
-- [ ] Record the CI build/pack evidence on the issue (C3) and tick the
+- [x] Record the CI build/pack evidence on the issue (C3) and tick the
       boxes, with the changelog entry landing in the same commit (#104)
 
 ## Decisions and gotchas
@@ -68,4 +76,9 @@ Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- G30: a multi-TFM nupkg stores the XML doc file per target at
+  `lib/<tfm>/<PackageId>.xml`, not at the package root — a CI check
+  extracting `<PackageId>.xml` from the root misses it and fails
+  green code; the check accepts both locations. And the same phase-02
+  lesson bit a workflow file: a colon-plus-space inside an unquoted
+  YAML step name breaks the whole workflow before any job starts.

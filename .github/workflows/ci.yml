@@ -60,7 +60,8 @@ jobs:
           dotnet pack src/Duack.KNI/Duack.KNI.csproj --no-build -c Release -o artifacts-docs
           for pkg in Duack Duack.MonoGame Duack.KNI; do
             nupkg=$(ls artifacts-docs/${pkg}.*.nupkg | head -1)
-            if ! unzip -p "$nupkg" "${pkg}.xml" | grep -q '<'; then
+            # Multi-TFM packages store the XML per target: lib/<tfm>/<pkg>.xml (or at the root for single-TFM).
+            if ! unzip -p "$nupkg" "${pkg}.xml" "*/${pkg}.xml" 2>/dev/null | grep -q '<'; then
               echo "ERROR: $nupkg carries no non-empty ${pkg}.xml - the package ships no IntelliSense."
               ls -la artifacts-docs/
               exit 1

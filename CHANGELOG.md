@@ -347,11 +347,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   stay under `## [Unreleased]`, which the release workflow promotes into the tagged
   version's dated section on publish (`.github/workflows/release.yml`, "Promote
   Unreleased changelog into a versioned section"). The package `Version` in
-  `Directory.Build.props` bumps to `0.1.0-preview.6` so the workflow's packed-version
-  check passes when `v0.1.0-preview.6` is tagged; the skills' `metadata.duack` stamps
-  stay at `0.1.0-preview.5` - the last shipped package - and refresh to preview.6 at
-  release time, when the package exists to verify the samples against; the migration
-  notes now count breaking changes from the actually-shipped preview.5. (#90)
+  `Directory.Build.props` stays at `0.1.0-preview.5` until the release - the bump
+  belongs to the release-prep commit (the `release.yml` packed-version check reads it
+  at tag time, the way PR #20 prepared preview.5); the skills' `metadata.duack` stamps
+  stay at `0.1.0-preview.5` with it, and the release-day refresh covers all 15,
+  including the four skills added after preview.5 shipped (`buses`, `concurrency`,
+  `mix-states`, `spatial` - they did not exist in the .5 package, so their samples
+  verify against the release that first ships them). The migration notes now count
+  breaking changes from the actually-shipped preview.5. (#90)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

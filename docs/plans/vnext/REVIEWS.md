@@ -1211,3 +1211,35 @@ None at this head.
   brief reviews against it and cites it - no rule restated twice.
 - `python tools/plan_check.py` prints `pass`, including the jargon gate over the
   restructured changelog.
+
+
+## PR #96 - the crossfade sample's fresh fade-in reads as Fading in, not Restarting
+
+- Reviewed: 2026-11-30
+- Head at review: `bd79a81` (the branch integrated master after #98 merged; the conform
+  dropped the PR's own changelog entry - master's merged fresh-fade-in entry already tells
+  the full story including the sample-wrapper fix, so the entry would have been the
+  duplicate the changelog contract forbids)
+- Base: `master`
+- Verdict: **good**, mergeable - closes #95
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: the two-line `Game1.cs` fix only; the changelog/documentation side landed with #98
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The fix: `Game1.TransitionFromTrack`/`TransitionToTrack` return the manager's nullable
+  readbacks unchanged (`samples/Duack.Sample.Crossfade/Game1.cs:61-62`) - the coalescing
+  with the never-null `CurrentTrackName` that dead-coded the razor's "Fading in"/dash
+  branches is gone.
+- All five razor consumers of the two properties handle null
+  (`samples/Duack.Sample.Crossfade/Pages/Index.razor:60-64,86,91`); verified during the
+  audit that only `Duack.Sample.Crossfade` carried the pattern (checked
+  `Duack.Sample.Web`, `Duack.Sample.Desktop`).
+- No test pins the sample UI - the written reason is already in master's changelog entry
+  (the razor/`Game1` surface has no headless test surface; the manager contract is pinned
+  by `Fresh_start_fade_in_has_no_from_track` on both backend shapes).
+- `python tools/plan_check.py` prints `pass`.

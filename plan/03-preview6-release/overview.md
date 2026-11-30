@@ -10,8 +10,10 @@
 - Tracking: none — each phase's issue carries its work; the phase docs
   name their issue on every box.
 - Pinned metric: undocumented public members in packed output — 0.
-  Enforced by a CI check (added in phase-03) that packs the three
-  shipped projects and asserts each emits a non-empty `.xml`; the
+  Enforced by a CI check (added in phase-03) that packs the shipped
+  projects and asserts each emits a non-empty `.xml` (three library
+  projects at first; the CLI tool package joined the set in the same
+  phase, D31); the
   skill-side half (zero unverified API claims) is enforced by the
   claim table phase-01 records and `tools/plan_check.py`'s existing
   jargon gate.

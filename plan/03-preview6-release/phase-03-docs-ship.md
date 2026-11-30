@@ -5,9 +5,10 @@
   never compiler-checked and the api-reviewer audit is blocked on exactly
   this (findings 1 and 2, recorded 2026-11-30 in
   `docs/plans/vnext/REVIEWS.md`).
-- Shape: `GenerateDocumentationFile` on the three shipped projects, a CI
+- Shape: `GenerateDocumentationFile` on the shipped projects (the three
+  library packages; the CLI tool package joins the set, D31), a CI
   step that packs them and asserts each nupkg carries a non-empty
-  `<PackageId>.xml` (the initiative's pinned metric made mechanical), and
+  assembly-named `.xml` (the initiative's pinned metric made mechanical), and
   the audit's missing-doc list closed with `<inheritdoc/>` where the owning
   interface carries the contract, real prose where none does.
 - Caveats: C3 (this environment lacks the .NET SDK — build, pack and trim
@@ -83,6 +84,12 @@ Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
+- D31: the CLI package joins the IntelliSense set — the tool ships on
+  NuGet too (release-cli.yml), its public surface (loudness analyzer,
+  alias facades) is real API, and any consumer referencing the tool
+  package gets IntelliSense. The pinned metric's denominator grows
+  from three shipped projects to four; the CI check asserts the tool's
+  assembly-named `duackcli.xml` under the PackAsTool layout.
 - G30: a multi-TFM nupkg stores the XML doc file per target at
   `lib/<tfm>/<PackageId>.xml`, not at the package root — a CI check
   extracting `<PackageId>.xml` from the root misses it and fails

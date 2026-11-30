@@ -58,6 +58,7 @@ jobs:
           dotnet pack src/Duack/Duack.csproj --no-build -c Release -o artifacts-docs
           dotnet pack src/Duack.MonoGame/Duack.MonoGame.csproj --no-build -c Release -o artifacts-docs
           dotnet pack src/Duack.KNI/Duack.KNI.csproj --no-build -c Release -o artifacts-docs
+          dotnet pack tools/DuackCli/DuackCli.csproj --no-build -c Release -o artifacts-docs
           for pkg in Duack Duack.MonoGame Duack.KNI; do
             nupkg=$(ls artifacts-docs/${pkg}.*.nupkg | head -1)
             # Multi-TFM packages store the XML per target: lib/<tfm>/<pkg>.xml (or at the root for single-TFM).
@@ -67,4 +68,11 @@ jobs:
               exit 1
             fi
           done
+          # The CLI tool package: assembly-named duackcli.xml under tools/<tfm>/any/ (PackAsTool layout).
+          cli_nupkg=$(ls artifacts-docs/DuackCli.*.nupkg | head -1)
+          if ! unzip -p "$cli_nupkg" "duackcli.xml" "*/duackcli.xml" 2>/dev/null | grep -q '<'; then
+            echo "ERROR: $cli_nupkg carries no non-empty duackcli.xml - the tool package ships no IntelliSense."
+            ls -la artifacts-docs/
+            exit 1
+          fi
           echo "All three shipped packages carry a non-empty XML doc file."

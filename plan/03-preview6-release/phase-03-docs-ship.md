@@ -35,11 +35,13 @@ the new CI step asserting each of the three nupkgs carries a non-empty
 
 Landed 2026-11-30 (#104, PR #105): all three nupkgs carry a non-empty
 XML doc file (CI run `46506591963`, evidence recorded on the issue per
-C3); the audit's finding-2 list is closed; the api-reviewer audit's
-blocker (XML doc completeness) is resolved. On the way the check
-itself failed twice honestly: once on a workflow-YAML quoting bug in
-the step name, once on the multi-TFM `lib/<tfm>/` path — both fixed and
-logged on the issue.
+C3), and the CS1591 count in the build log is 0 at the final head
+(run `46508485178`) — 0 undocumented public members holds
+mechanically, not by sampling; the audit's blocker (XML doc
+completeness) is resolved. On the way the check itself failed twice
+honestly: once on a workflow-YAML quoting bug in the step name, once
+on the multi-TFM `lib/<tfm>/` path — both fixed and logged on the
+issue.
 
 ## Work
 

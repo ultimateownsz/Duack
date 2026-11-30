@@ -16,6 +16,8 @@ var config = new AudioConfigBuilder()
     .WithCrossfadeSeconds(1.5f)
     .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
     .Build();
+
+// Buses, contexts, duck sources, voice limits, hot reload: duack-skills/config/SKILL.md
 ```
 
 ---

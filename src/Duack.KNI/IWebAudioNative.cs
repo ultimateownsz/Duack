@@ -10,9 +10,13 @@ namespace Duack.KNI;
 /// </summary>
 public interface IWebAudioNative
 {
+    /// <summary>Initializes the JS-side WebAudio graph; the backend calls this before its first play.</summary>
     void InitAudioContext();
+    /// <summary>Fetches and decodes each URL into a JS-side buffer, so its first play needs no network wait.</summary>
     void PreloadBuffers(string[] urls);
+    /// <summary>True when the URL was preloaded and is ready to play.</summary>
     bool HasBuffer(string url);
+    /// <summary>Plays a one-shot buffer at the given pitch and volume; untracked, so it cannot be stopped or re-mixed later.</summary>
     void PlaySource(string bufferUrl, float pitch, float volume);
 
     /// <summary>
@@ -41,6 +45,7 @@ public interface IWebAudioNative
     /// <summary>Stops the playing source with the given id; a no-op for unknown or finished ids.</summary>
     void StopSource(long id);
 
+    /// <summary>Stops every playing source, tracked or not.</summary>
     void StopAll();
 
     /// <summary>
@@ -109,16 +114,28 @@ public sealed partial class WebAudioNative : IWebAudioNative
     [JSImport("globalThis.DuackWebAudio.releaseAllBuffers")]
     private static partial void ReleaseAllBuffersImpl();
 
+    /// <inheritdoc />
     public void InitAudioContext() => InitAudioContextImpl();
+    /// <inheritdoc />
     public void PreloadBuffers(string[] urls) => PreloadBuffersImpl(urls);
+    /// <inheritdoc />
     public bool HasBuffer(string url) => HasBufferImpl(url);
+    /// <inheritdoc />
     public void PlaySource(string bufferUrl, float pitch, float volume) => PlaySourceImpl(bufferUrl, pitch, volume);
+    /// <inheritdoc />
     public long PlaySourceTracked(string bufferUrl, float pitch, float volume) => PlaySourceTrackedImpl(bufferUrl, pitch, volume);
+    /// <inheritdoc />
     public long PlaySourceTrackedAt(string bufferUrl, float pan, float pitch, float volume) => PlaySourceTrackedAtImpl(bufferUrl, pan, pitch, volume);
+    /// <inheritdoc />
     public void SetVoiceMix(long id, float volume, float pan) => SetVoiceMixImpl(id, volume, pan);
+    /// <inheritdoc />
     public void StopSource(long id) => StopSourceImpl(id);
+    /// <inheritdoc />
     public void StopAll() => StopAllImpl();
+    /// <inheritdoc />
     public void SetBusVolume(string bus, float volume) => SetBusVolumeImpl(bus, volume);
+    /// <inheritdoc />
     public void WarmHttpCache(string[] urls) => WarmHttpCacheImpl(urls);
+    /// <inheritdoc />
     public void ReleaseAllBuffers() => ReleaseAllBuffersImpl();
 }

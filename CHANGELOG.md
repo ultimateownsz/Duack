@@ -24,6 +24,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **Preview breaking has one shape: removal.** The preview-discipline rule in `AGENTS.md` now
+  states that `[Obsolete]` is never used during preview — an unused surface is removed (a
+  preview break with its own changelog entry) or kept with a stated reason, because deprecation
+  attributes only accumulate noise while the API still churns. First applied to the
+  loudness-alias (#106) and legacy-readback (#107) removal decisions from the api-reviewer
+  surface audit; nothing breaks for consumers in this change itself. (#106)
 - **CI can now be run on demand against any branch.** Decision: the CI workflow's
   `paths-ignore` list deliberately skips doc-only diffs (`**.md`, `duack-skills/**`), so a
   docs-only PR never compiles the solution even when the PR exists to validate API claims
@@ -368,6 +374,28 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+- **The packages ship IntelliSense.** Who notices: anyone installing `Duack`, `Duack.MonoGame`,
+  or `Duack.KNI` - until now no shipped project generated an XML doc file, so the IDE had
+  nothing to show for any public member. What they need to do: nothing; the `.xml` rides
+  beside the assembly inside the nupkg. The three shipped projects set
+  `GenerateDocumentationFile`, a CI step packs each and asserts the nupkg carries a
+  non-empty `<PackageId>.xml` (this is the initiative's pinned metric, now enforced
+  mechanically), and the public members the api-reviewer audit found undocumented -
+  `MusicManager.IsPaused`/`Stop(float?)`, `KniMediaPlayerHost`, `WebPlayerSettingsStore`,
+  `FilePlayerSettingsStore.Save/Clear`, `InMemoryPlayerSettingsStore`, and the
+  `SoundEffectAudioInstance` members - carry their contracts now, `<inheritdoc/>` where the
+  owning interface has the prose. Turning the compiler on also surfaced the members the
+  audit's sample didn't enumerate — the full CS1591 list (31 members: the WebAudio interop
+  surface, backend ctors, `CuePlay`, `MediaEndState`, the settings-selector branch, the
+  diagnostics sinks, and the sequencer readbacks) is closed too, so the 0-undocumented
+  metric holds mechanically, not by sampling. The pre-existing `<param>`/`<returns>`
+  prose-style drift and the stale/ambiguous crefs (CS1573, CS1584, CS0419) are deliberately
+  out of scope (a separate change, per the docs-writer pass). The CLI tool package joins the
+  set too: `DuackCli` generates its XML (`duackcli.xml`, assembly-named), the CI check covers
+  it, and its public surface — the loudness analyzer operations, the five alias facades, and
+  the loudness records — carries its contracts. No runtime behavior change: comments and
+  build flags only; the CI check is the failing-first evidence (it errors on a package with
+  no XML file). (#104)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

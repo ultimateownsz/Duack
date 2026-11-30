@@ -15,6 +15,7 @@ public sealed class VoiceLimiter
     private readonly List<ActiveVoice> _active = new();
     private long _sequence;
 
+    /// <summary>Builds the limiter from <paramref name="config"/> (zero caps mean unlimited; the stealing policy applies once a cap is reached).</summary>
     public VoiceLimiter(VoiceLimitConfig config)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));

@@ -12,6 +12,8 @@
     <ToolCommandName>duackcli</ToolCommandName>
     <Description>Offline Duack tooling: convert WAV masters to OGG for web builds, scan audio manifests, and normalize track loudness.</Description>
     <IsPackable>true</IsPackable>
+    <!-- Ships IntelliSense: the XML doc file is generated, packed, and CI asserts it is non-empty. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Invoked from build targets; keep startup cheap and never emit build noise (logo off). -->
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>

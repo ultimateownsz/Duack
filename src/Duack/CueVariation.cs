@@ -54,6 +54,7 @@ public readonly struct CueVariation
 /// <summary>The one-shot pitch/volume an audio cue should play with, produced by <see cref="CueVariation.Resolve"/>.</summary>
 public readonly struct CuePlay
 {
+    /// <summary>Wraps a resolved draw: <paramref name="pitch"/> and <paramref name="volumeScale"/> as <see cref="CueVariation.Resolve"/> produced them.</summary>
     public CuePlay(float pitch, float volumeScale)
     {
         Pitch = pitch;

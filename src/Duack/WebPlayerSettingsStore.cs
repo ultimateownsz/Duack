@@ -22,14 +22,18 @@ public interface IKeyValueStorage
 /// The core logic of the browser store, independent of JS interop. It only deals with JSON and
 /// clamping, so tests can exercise every failure path by swapping <see cref="IKeyValueStorage"/>.
 /// </summary>
+/// <summary><see cref="IPlayerSettingsStore"/> over a browser-style key-value storage
+/// (the <c>localStorage</c> adapter ships in Duack.KNI; the store itself is core so tests run headless).</summary>
 public class WebPlayerSettingsStore : IPlayerSettingsStore
 {
+    /// <summary>Storage key used when the constructor's <paramref name="key"/> is not given.</summary>
     public const string DefaultKey = "duack:playerAudioSettings";
 
     private readonly IKeyValueStorage _storage;
     private readonly string _key;
     private readonly IPlayerSettingsDiagnostics? _diagnostics;
 
+    /// <summary>Wraps <paramref name="storage"/>; <paramref name="key"/> defaults to <see cref="DefaultKey"/>, <paramref name="diagnostics"/> to none.</summary>
     public WebPlayerSettingsStore(IKeyValueStorage storage, string? key = null, IPlayerSettingsDiagnostics? diagnostics = null)
     {
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
@@ -37,6 +41,7 @@ public class WebPlayerSettingsStore : IPlayerSettingsStore
         _diagnostics = diagnostics;
     }
 
+    /// <inheritdoc />
     public bool TryLoad(out PlayerAudioSettings? settings)
     {
         settings = null;
@@ -69,6 +74,7 @@ public class WebPlayerSettingsStore : IPlayerSettingsStore
         }
     }
 
+    /// <inheritdoc />
     public bool Save(PlayerAudioSettings settings)
     {
         try
@@ -96,6 +102,7 @@ public class WebPlayerSettingsStore : IPlayerSettingsStore
         }
     }
 
+    /// <inheritdoc />
     public void Clear()
     {
         try

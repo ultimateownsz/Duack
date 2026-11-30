@@ -349,6 +349,7 @@ public class MusicManager
         _paused = false;
     }
 
+    /// <summary>True while playback is held by <see cref="Pause"/>; <see cref="Resume"/> continues the frozen state machine from the paused spot.</summary>
     public bool IsPaused => _paused;
 
     /// <summary>Current playback position of the active track (backend clock; zero if unsupported).</summary>
@@ -374,6 +375,11 @@ public class MusicManager
         return true;
     }
 
+    /// <summary>
+    /// Stops playback, fading the active track out first when a positive fade-out duration
+    /// exists: <paramref name="fadeOutSeconds"/> wins over the active track's authored fade-out,
+    /// then the playlist's current track; no positive duration anywhere means an immediate stop.
+    /// </summary>
     public void Stop(float? fadeOutSeconds = null)
     {
         var duration = fadeOutSeconds 

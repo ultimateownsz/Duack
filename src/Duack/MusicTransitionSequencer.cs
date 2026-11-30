@@ -43,6 +43,7 @@ public enum MusicFadePhase
 /// </summary>
 public sealed class MusicTransitionSequencer
 {
+    /// <summary>Current fade phase of the sequencer (Steady when nothing is moving).</summary>
     public MusicFadePhase Phase { get; private set; } = MusicFadePhase.Steady;
 
     /// <summary>Progress through the current phase, 0..1.</summary>
@@ -54,6 +55,7 @@ public sealed class MusicTransitionSequencer
     /// <summary>Outgoing gain to apply to the track being replaced.</summary>
     public float OutGain { get; private set; }
 
+    /// <summary>True while a fade-out is in progress (the outgoing track is still audible).</summary>
     public bool IsFadingOut => Phase == MusicFadePhase.FadingOut;
 
     /// <summary>Duration of the fade-out phase (seconds). Set by the caller before <see cref="BeginFadeOut"/>.</summary>

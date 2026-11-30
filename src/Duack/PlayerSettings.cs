@@ -122,6 +122,7 @@ public static class PlayerSettings
 /// </summary>
 public static class PlayerSettingsStoreSelector
 {
+    /// <summary>The pure branch: the browser store when <paramref name="isBrowser"/>, the file store otherwise.</summary>
     public static IPlayerSettingsStore Select(
         bool isBrowser,
         IPlayerSettingsStore fileStore,

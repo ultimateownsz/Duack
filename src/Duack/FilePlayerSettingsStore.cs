@@ -15,6 +15,7 @@ public class FilePlayerSettingsStore : IPlayerSettingsStore
 
     private const string TempSuffix = ".tmp";
 
+    /// <summary>Stores under <paramref name="rootDirectory"/>, defaulting to <see cref="DefaultRootDirectory"/>().</summary>
     public FilePlayerSettingsStore(string? rootDirectory = null)
     {
         RootDirectory = rootDirectory ?? DefaultRootDirectory();
@@ -54,6 +55,7 @@ public class FilePlayerSettingsStore : IPlayerSettingsStore
     private static string ResolveApplicationName() =>
         Assembly.GetEntryAssembly()?.GetName().Name ?? "Duack";
 
+    /// <summary>Loads the settings file when it exists and parses; false leaves <paramref name="settings"/> null, so authored defaults apply (a corrupt or half-written file never throws).</summary>
     public bool TryLoad(out PlayerAudioSettings? settings)
     {
         settings = null;
@@ -80,6 +82,7 @@ public class FilePlayerSettingsStore : IPlayerSettingsStore
         }
     }
 
+    /// <inheritdoc />
     public bool Save(PlayerAudioSettings settings)
     {
         try
@@ -105,6 +108,7 @@ public class FilePlayerSettingsStore : IPlayerSettingsStore
         }
     }
 
+    /// <inheritdoc />
     public void Clear()
     {
         try

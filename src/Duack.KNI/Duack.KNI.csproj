@@ -11,6 +11,8 @@
     <PackageId>Duack.KNI</PackageId>
     <Description>KNI/browser IMusicBackend adapter for Duack (platform MediaPlayer plus localStorage settings storage).</Description>
     <IsPackable>true</IsPackable>
+    <!-- Ships IntelliSense: the XML doc file is generated, packed, and CI asserts it is non-empty. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>

@@ -1293,3 +1293,104 @@ None at this head.
   reason stated in the entry.
 - Box ticks and the plan index row to Landed landed in the work commits on this PR
   branch (`Refs: #100` on each); `python tools/plan_check.py` prints `pass`.
+
+## PR #105 - IntelliSense docs ship with the packages (phase-03 of 03-preview6-release)
+
+- Reviewed: 2026-11-30
+- Head at review: `dd03d24` line of work (`50c49e6` work, `b4dc078` YAML fix, the multi-TFM path fix);
+  the review pass records the verdict
+- Base: `master` (`a28e98b`)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: the phase-03 contract (`plan/03-preview6-release/phase-03-docs-ship.md`); build flags
+  (`GenerateDocumentationFile` on the three shipped projects), the CI pack check, XML doc
+  comments closing the api-reviewer audit's finding-2 list, the changelog entry, and the plan
+  files
+
+### Findings
+
+None at this head. Two CI iterations were fixed in-pass on the branch (workflow-YAML quoting
+in the step name; the multi-TFM `lib/<tfm>/` XML path) and are recorded as G30 with the
+failing-first evidence on issue #104 — the check's first failure on a green package is the
+red half of the red/green pair.
+
+### Checked and clear
+
+- The `src/` diff is XML doc comments and csproj build flags only — no signature, no
+  behavior; `git diff origin/master...HEAD -- src/` filtered of `///` lines shows only the
+  three `GenerateDocumentationFile` additions.
+- The finding-2 list is closed exactly: `MusicManager.IsPaused`/`Stop(float?)` carry real
+  prose in sibling style; `KniMediaPlayerHost` documents the class and inherits members from
+  `IMediaPlayerHost` (which owns the contracts, verified in
+  `src/Duack.KNI/IMediaPlayerHost.cs`); the stores inherit from `IPlayerSettingsStore`;
+  `SoundEffectAudioInstance` inherits from `IAudioInstance`/`IPanningVoice`. No `<inheritdoc/>`
+  points at an interface lacking the prose.
+- Architecture: no package or project reference added anywhere; `src/Duack` stays pure BCL;
+  the BCL-only empty-cache check still runs in CI and passed.
+- CI is the C3 evidence: run `46506045951` (fail, honest red), run `46506591963` (pass,
+  37s, ends "All three shipped packages carry a non-empty XML doc file") — recorded on the
+  issue; `python tools/plan_check.py` prints `pass`.
+- Changelog: `### Added` entry under `## [Unreleased]` with who-notices/what-to-do shape,
+  `(#104)` reference, no slice/phase names, and the no-runtime-change plus
+  failing-first-test reason stated.
+- Boxes 1-3 ticked in the work commit, box 4 (evidence) ticked in this completion pass with
+  the metric's landed line; index row moved to Landed, per the plan-phase PR gate.
+
+## 2026-11-30 — api-reviewer surface audit (is the public surface too big?)
+
+- Reviewed: 2026-11-30, tree `1122e48` (PR #105 branch; src identical to master plus
+  doc comments)
+- Reviewer: the `api-reviewer` lens per `.opencode/agents/api-reviewer.md`, run over the
+  full public surface of the four shipped projects at the maintainer's request
+- Verdict: **good** - the core's size is proportionate; the outliers are deliberate,
+  documented, and none is a release blocker
+
+### Surface census
+
+| Project | Public member-lines | Files | Dominant contributors |
+|---|---|---|---|
+| src/Duack | 412 | 43 | `MusicManager` 39, `AudioConfig` 31, `DuckMixer` 24, `AudioLibrary` 22 |
+| src/Duack.MonoGame | 24 | 4 | `SoundEffectAudioInstance` 10 |
+| src/Duack.KNI | 71 | 7 | `MediaPlayerMusicBackend` 21, interop seams |
+| tools/DuackCli | 170 | 8 | `LoudnessAliases` 110, `LoudnessAnalyzer` 39 |
+
+### Findings
+
+1. **Medium - the CLI loudness alias wall is a second-name surface.**
+   `tools/DuackCli/LoudnessAliases.cs:4-221`: five facades (`LoudnessMeter`, `Loudness`,
+   `TrackLoudnessAnalyzer`, `AudioLoudness`, `LoudnessComparer`), each ~22 public
+   methods delegating 1:1 to the same-named `LoudnessAnalyzer` member - which itself
+   carries ~13 in-type aliases (`LoudnessAnalyzer.cs:189` names them "Extra aliases
+   for discoverability"). One operation (`Measure`) has up to seven public names.
+   Criterion: naming consistency ("flag a second name for one concept").
+   Mitigations: it is the tool package (consumers run `duackcli`, they do not
+   reference the types), the intent is stated in the code, and no skill teaches these
+   APIs. Not blocking. Disposition: registered as a decision item in
+   `design/TODOS.md` (keep with a stated reason, or `[Obsolete]` the facades in a
+   later preview - a preview break with its own entry).
+2. **Low - a second record for one concept.** `LoudnessAnalyzer.cs:10-22`:
+   `TrackLoudness` and `LoudnessMeasurement` are identical shapes bridged by implicit
+   conversions both ways. Same criterion; mitigated by the conversions and the
+   stated docs. Same disposition (fold into finding 1's decision).
+3. **Low - stated aliases in the core sequencer.** `MusicTransitionSequencer.cs:67,85,101`
+   (`IsFadingDown`, the FadeIn/FadeOut method aliases, each documented "Studio alias").
+   Three members with a stated OBS-vocabulary reason. Accepted.
+4. **Low - the transitional dual readback.** `IMusicBackend.cs:72` /
+   `MusicManager.cs:193`: the legacy float `CurrentTrackElapsedSeconds` /
+   `CurrentTrackDurationSeconds` coexists with the `TimeSpan` surface
+   (`Position`/`Duration`). Documented as legacy in the track-duration skill; a
+   deprecation candidate for a later preview, not a blocker (removal is a preview
+   break needing its own entry).
+
+### Checked and clear
+
+- The core's 412 lines are proportionate: authored-config model objects
+  (`AudioConfig`, `PlaylistConfig`, builders) are public data carriers by design
+  (the preview is code-first), and the two real controllers (`MusicManager`,
+  `DuckMixer`) are flat readback-plus-command surfaces consistent with the skills'
+  teaching of them.
+- The adapters are thin (24 / 71) - glue over seams, matching the "adapters are thin"
+  rule in the adapters skill.
+- No new second names appeared in the PR #105 diff (doc comments only); the
+  findings above are pre-existing, surfaced now because the request asked for the
+  whole picture.

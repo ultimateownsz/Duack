@@ -63,6 +63,7 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
 
     /// <inheritdoc />
     public float? CurrentTrackDurationSeconds => null;
+    /// <inheritdoc />
     public bool IsPaused => _paused;
 
     /// <inheritdoc />

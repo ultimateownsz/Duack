@@ -118,17 +118,4 @@ public class LoudnessAnalyzerTests : IDisposable
         Assert.InRange(rmsValues.Max() - rmsValues.Min(), 0, 0.05);
     }
 
-    [Fact]
-    public void Aliases_delegate_to_primary()
-    {
-        var wav = WriteSine("tone.wav", 0.5f);
-        var a = LoudnessAnalyzer.Measure(wav);
-        var b = LoudnessMeter.Measure(wav);
-        var c = Loudness.Measure(wav);
-
-        Assert.Equal(a.Rms, b.Rms);
-        Assert.Equal(a.Rms, c.Rms);
-    }
 }
-
-

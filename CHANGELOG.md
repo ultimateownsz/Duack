@@ -705,6 +705,27 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   limitation: backends are unchanged, so lifetimes are authored, not observed. Tests pin cap
   boundaries, victim selection, policy overrides, refusal results, and lifetime release. (#38)
 
+### Removed
+
+- **The CLI's loudness alias wall and the duplicate loudness record are gone.** Who
+  notices: only someone referencing the `DuackCli` tool package's types directly — the
+  five alias facade classes (`LoudnessMeter`, `Loudness`, `TrackLoudnessAnalyzer`,
+  `AudioLoudness`, `LoudnessComparer`, 110 members), the ~23 in-type aliases on
+  `LoudnessAnalyzer` (`Analyze`, `MeasureTrack`, `GetLoudness`, `Compute`, `Rms`, ...),
+  and the `LoudnessMeasurement` record. **What breaks for consumers:** nothing that used
+  them needs them — the canonical `LoudnessAnalyzer` members (`Measure`, `MeasureAll`,
+  `Loudest`, `GainToMatch`, `GainDbToMatch`, `NormalizeFile`, `NormalizeDirectory`)
+  are exactly what the `duackcli convert`/`scan`/`normalize` commands and every test
+  use; an external caller of an alias swaps the name for its canonical member (one
+  rename per call site, listed in `duack-skills/MIGRATION.md`). One operation had up to
+  seven public names — 65% of the CLI's public surface was aliases, every rename
+  multiplied across seven names, and all of it shipped as IntelliSense. Removed, not
+  deprecated, per the preview rule (`[Obsolete]` never ships during preview). Found by
+  the 2026-11-30 api-reviewer surface audit; zero production references existed.
+  Removal carries no test of its own — the deleted alias-delegation test is replaced
+  by nothing, because the canonical members are the same members it delegated to, and
+  their behavior is pinned by the remaining `LoudnessAnalyzer` tests. (#106)
+
 ### Known Limitations
 
 - **The web (browser) head cannot report a track's duration.** ("KNI" is the web

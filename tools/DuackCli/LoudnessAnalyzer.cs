@@ -16,19 +16,6 @@ public sealed record TrackLoudness(string Name, string Path, double Rms, double 
     public double PeakDb => Peak > 0 ? 20.0 * Math.Log10(Peak) : double.NegativeInfinity;
 }
 
-/// <summary>Loudness measurement with the same shape as <see cref="TrackLoudness"/>; converts implicitly either way, so call sites can use either name.</summary>
-public sealed record LoudnessMeasurement(string Name, string Path, double Rms, double Peak)
-{
-    /// <summary>RMS in decibels (20·log10); -Infinity when the linear RMS is zero.</summary>
-    public double RmsDb => Rms > 0 ? 20.0 * Math.Log10(Rms) : double.NegativeInfinity;
-    /// <summary>Peak in decibels (20·log10); -Infinity when the linear peak is zero.</summary>
-    public double PeakDb => Peak > 0 ? 20.0 * Math.Log10(Peak) : double.NegativeInfinity;
-    /// <summary>Converts the measurement to the <see cref="TrackLoudness"/> shape.</summary>
-    public static implicit operator TrackLoudness(LoudnessMeasurement m) => new(m.Name, m.Path, m.Rms, m.Peak);
-    /// <summary>Converts a <see cref="TrackLoudness"/> to a measurement.</summary>
-    public static implicit operator LoudnessMeasurement(TrackLoudness t) => new(t.Name, t.Path, t.Rms, t.Peak);
-}
-
 /// <summary>The loudness operations behind the CLI's normalize command: RMS/peak measurement of WAV files, gain to match a reference, and gain-applied writes.</summary>
 public static class LoudnessAnalyzer
 {
@@ -66,13 +53,6 @@ public static class LoudnessAnalyzer
         return new TrackLoudness(Path.GetFileNameWithoutExtension(wavPath), wavPath, rms, peak);
     }
 
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness Analyze(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness MeasureTrack(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness GetLoudness(string wavPath) => Measure(wavPath);
-
     /// <summary>Measures every path, preserving order. Throws when the sequence is null.</summary>
     public static IReadOnlyList<TrackLoudness> MeasureAll(IEnumerable<string> wavPaths)
     {
@@ -80,22 +60,12 @@ public static class LoudnessAnalyzer
         return wavPaths.Select(Measure).ToList();
     }
 
-    /// <inheritdoc cref="MeasureAll"/>
-    public static IReadOnlyList<TrackLoudness> MeasureTracks(IEnumerable<string> wavPaths) => MeasureAll(wavPaths);
-    /// <inheritdoc cref="MeasureAll"/>
-    public static IReadOnlyList<TrackLoudness> AnalyzeAll(IEnumerable<string> wavPaths) => MeasureAll(wavPaths);
-
     /// <summary>The track with the highest RMS, or null when the sequence is empty. Ties go to the first.</summary>
     public static TrackLoudness? Loudest(IEnumerable<TrackLoudness> tracks)
     {
         if (tracks is null) throw new ArgumentNullException(nameof(tracks));
         return tracks.OrderByDescending(t => t.Rms).FirstOrDefault();
     }
-
-    /// <inheritdoc cref="Loudest"/>
-    public static TrackLoudness? FindLoudest(IEnumerable<TrackLoudness> tracks) => Loudest(tracks);
-    /// <inheritdoc cref="Loudest"/>
-    public static TrackLoudness? LoudestTrack(IEnumerable<TrackLoudness> tracks) => Loudest(tracks);
 
     /// <summary>Linear gain that brings <paramref name="track"/>'s RMS up to <paramref name="reference"/>'s (1.0 when either RMS is zero, so silence never divides by zero).</summary>
     public static double GainToMatch(TrackLoudness track, TrackLoudness reference)
@@ -113,13 +83,6 @@ public static class LoudnessAnalyzer
         return gain > 0 ? 20.0 * Math.Log10(gain) : 0.0;
     }
 
-    /// <inheritdoc cref="GainToMatch"/>
-    public static double Gain(TrackLoudness track, TrackLoudness reference) => GainToMatch(track, reference);
-    /// <inheritdoc cref="GainDbToMatch"/>
-    public static double GainDb(TrackLoudness track, TrackLoudness reference) => GainDbToMatch(track, reference);
-
-    /// <inheritdoc cref="NormalizeFile"/>
-    public static void Normalize(string inputPath, string outputPath, double gain) => NormalizeFile(inputPath, outputPath, gain);
     /// <summary>Writes <paramref name="inputPath"/> to <paramref name="outputPath"/> with <paramref name="gain"/> applied, clamping samples to [-1, 1] (hard-limited, not normalized again). Creates the output directory; throws when the input is missing or unreadable.</summary>
     public static void NormalizeFile(string inputPath, string outputPath, double gain)
     {
@@ -149,11 +112,6 @@ public static class LoudnessAnalyzer
         }
     }
 
-    /// <inheritdoc cref="NormalizeFile"/>
-    public static void WriteNormalized(string inputPath, string outputPath, double gain) => NormalizeFile(inputPath, outputPath, gain);
-    /// <inheritdoc cref="NormalizeFile"/>
-    public static void ApplyGain(string inputPath, string outputPath, double gain) => NormalizeFile(inputPath, outputPath, gain);
-
     /// <summary>Measures every WAV in <paramref name="inputDir"/>, then writes each to <paramref name="outputDir"/> with the gain that matches the loudest track's RMS (the loudest itself passes through at 1.0). Returns each track with the gain applied; an empty input dir returns an empty list.</summary>
     public static IReadOnlyList<(TrackLoudness Track, double Gain)> NormalizeDirectory(string inputDir, string outputDir)
     {
@@ -181,30 +139,5 @@ public static class LoudnessAnalyzer
         return results;
     }
 
-    /// <inheritdoc cref="NormalizeDirectory"/>
-    public static IReadOnlyList<(TrackLoudness Track, double Gain)> NormalizeAll(string inputDir, string outputDir) => NormalizeDirectory(inputDir, outputDir);
-    /// <inheritdoc cref="NormalizeDirectory"/>
-    public static IReadOnlyList<(TrackLoudness Track, double Gain)> AnalyzeAndNormalize(string inputDir, string outputDir) => NormalizeDirectory(inputDir, outputDir);
-
-    // Extra aliases for discoverability.
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness MeasureRms(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness Rms(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness Compute(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness ComputeLoudness(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness GetRms(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness AnalyzeFile(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="Measure"/>
-    public static TrackLoudness MeasureFile(string wavPath) => Measure(wavPath);
-    /// <inheritdoc cref="NormalizeDirectory"/>
-    public static IReadOnlyList<(TrackLoudness Track, double Gain)> NormalizeTracks(string inputDir, string outputDir) => NormalizeDirectory(inputDir, outputDir);
-    /// <inheritdoc cref="NormalizeDirectory"/>
-    public static IReadOnlyList<(TrackLoudness Track, double Gain)> NormalizeWavs(string inputDir, string outputDir) => NormalizeDirectory(inputDir, outputDir);
 }
-
 

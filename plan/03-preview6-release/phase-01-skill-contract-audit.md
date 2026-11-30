@@ -36,6 +36,12 @@ Target for this phase: 0 unverified claims, with the claim table
 recorded here. Record the actual count and the findings fixed when the
 phase lands.
 
+Landed 2026-11-30 (#92): 15 skills audited, 1 finding (the playlists
+skill's removed-API example, fixed in this phase), 0 unverified claims
+remaining; the claim table above is the evidence record. The style
+contract passed via the existing mechanical jargon gate plus the
+docs-writer lens during the audit; `plan_check.py` prints `pass`.
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work
@@ -61,7 +67,7 @@ never as status.
       laws, tone, no plan jargon) over all 15 skills (#92)
 - [x] Fix every finding as a doc edit, each with its
       `duack-skills/CHANGELOG.md` line and main changelog entry (#92)
-- [ ] Record the final claim table and counts in this doc; tick and
+- [x] Record the final claim table and counts in this doc; tick and
       move the index row in the same commit (#92)
 
 ## Claim table (audited 2026-11-30 at HEAD `a1c42dd`)

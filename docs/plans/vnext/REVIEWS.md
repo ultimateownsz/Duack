@@ -1069,3 +1069,145 @@ No new findings.
 
 The phase-01 boxes stay unticked: nothing but the initiative start has landed; the
 audit itself is the next work on this branch.
+
+
+## PR #94 - the skill contract audit (phase-01 of 03-preview6-release)
+
+- Reviewed: 2026-11-30
+- Head at review: `e869364`
+- Base: `master`
+- Verdict: **good**, mergeable - and the gate that completes the phase's last checkbox
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: the phase-01 contract (`.opencode` contract source:
+  `plan/03-preview6-release/phase-01-skill-contract-audit.md`); docs-only - the playlists
+  skill fix, both changelog entries, and the phase doc's claim table; no `src/` changes
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The diff implements exactly the phase contract's three lenses and fix box; no unplanned
+  scope. The claim table covers all 15 skills with file:line or test-name evidence per row.
+- The fix's replacement API claims verified against `src/` at this head:
+  `PlaylistJson.Serialize/Parse/TryParse` (`src/Duack/PlaylistJson.cs:39,20,24`),
+  `MusicPlaylistController(PlaylistConfig, Random?)`
+  (`src/Duack/MusicPlaylistController.cs:35`),
+  `MusicManager(IMusicBackend, MusicPlaylistController, MusicConfig?, ...)`
+  (`src/Duack/MusicManager.cs:148`); the "same format the CLI uses" claim rests on
+  `PlaylistFile` delegating to `PlaylistJson` (AGENTS.md's hard rule).
+- Changelog discipline: dated `#### 2026-11-30` subsection under Fixed, symptom + fix +
+  evidence location, `(#92)` reference, no slice/phase names; skills-changelog line in the
+  established format; C2 honored (stamps untouched at 0.1.0-preview.5).
+- Boxes 1-4 ticked in the same commit as the work they describe (`e869364`), with D10/G10
+  recorded in the same commit; `plan_check.py` prints `pass`.
+- Docs-only scope: no library behavior change, no test obligation (C1).
+- The review pass itself lands the completion commit: box 5 ticked, the pinned metric's
+  landed line, and the plan index row to Landed, per the plan-phase PR gate.
+## 2026-11-30 — api-reviewer audit of the public API surface (pre-release sweep)
+
+- Reviewed: 2026-11-30, tree `c07b4a8` (findings re-verified as unchanged at `a1c42dd`:
+  everything since is docs-only)
+- Reviewer: the `api-reviewer` lens per `.opencode/agents/api-reviewer.md`, run over the
+  surface the December preview ships (no open diff; the audit stands in for the review a
+  public-surface diff would get)
+- Verdict at that head: **blocked - XML doc completeness** (the doc contract is unenforced
+  and unshipped on the packages the release publishes; nothing else failed)
+- Disposition: findings 1 and 2 are phase-03 of `plan/03-preview6-release/` (docs-ship),
+  finding 4 is its phase-04 (release prep); their issues are filed when each phase doc is
+  written. Finding 3 is a `design/TODOS.md` one-off.
+
+### Findings
+
+1. **High - published packages ship no XML doc file.** No project sets
+   `GenerateDocumentationFile` (checked every `src/**/*.csproj` plus
+   `Directory.Build.props`), so `dotnet pack` emits no `.xml`: NuGet consumers get no
+   IntelliSense, and the doc contract the docs-writer brief and this audit enforce is never
+   compiler-checked (CS1573/CS1591 cannot fire). Verify: `dotnet pack src/Duack` - no
+   `.xml` beside `Duack.dll`. Criterion: XML doc completeness on shipped surface.
+2. **Medium - public members without the doc contract.** `MusicManager.IsPaused`
+   (`src/Duack/MusicManager.cs:352`) and `MusicManager.Stop(float?)`
+   (`src/Duack/MusicManager.cs:377`) - both ship in the unreleased pause/fade work, and
+   every sibling readback on the type carries a doc; plus the adapter surfaces:
+   `KniMediaPlayerHost` (class and members, `src/Duack.KNI/KniMediaPlayerHost.cs:8`),
+   `WebPlayerSettingsStore` (`src/Duack/WebPlayerSettingsStore.cs:33,40,72,99`),
+   `FilePlayerSettingsStore.Save/Clear` (`src/Duack/FilePlayerSettingsStore.cs:83,108`),
+   `InMemoryPlayerSettingsStore` (`src/Duack/InMemoryPlayerSettingsStore.cs:10,24,40`),
+   `SoundEffectAudioInstance` (`src/Duack.MonoGame/SoundEffectAudioInstance.cs:18-50`).
+   The owning interfaces carry the contracts; IntelliSense does not flow to implementers
+   without `<inheritdoc/>`. Criterion: XML doc completeness on new public members. A
+   prior review (2026-11-28, docs-writer pass above) had already flagged the
+   `<param>`/`<returns>` prose style as a pre-existing, repo-wide, separate-change matter;
+   this finding is the missing-entirely subset.
+3. **Low - AGENTS.md names a source-generated context that does not exist.** The hard
+   rule's text lists `Duack.PlaylistJson`, `AudioLibraryManifestJson`, `PlayerSettingsJson`;
+   the first two exist as public types, the third does not - the settings context is the
+   internal `PlayerAudioSettingsJsonContext` (`src/Duack/PlayerAudioSettings.cs:73`). A
+   reviewer verifying against the rule's own text fails. Criterion: audits check against
+   AGENTS.md; the rule text must name real surface.
+4. **Low - `KniMediaPlayerHost.TrySeek` reflection vs IL trimming**
+   (`src/Duack.KNI/KniMediaPlayerHost.cs:91-118`). The reflection into KNI private fields is
+   a documented, wrapped trade-off ("Revisit if KNI ships a managed seek"), but under IL
+   trimming the probed private fields can be trimmed away: `TrySeek` then returns false
+   forever while `SupportsSeek` (`src/Duack.KNI/MediaPlayerMusicBackend.cs:75`) still
+   reports true - a consumer-visible lie on the trimmed web head. Criterion: AOT and
+   source-generated constraints. Verify: publish the web head trimmed and exercise a seek.
+
+### Checked and clear (at that head)
+
+- AOT/source-gen in the core: all three serialization surfaces ride source-generated
+  contexts (`PlaylistJson`, `AudioLibraryManifest.cs:69`,
+  `PlayerAudioSettings.cs:73`); no hand-rolled JSON in a public path; no reflection in
+  `src/Duack`; the KNI JS interop uses `[JSImport]` source generation.
+- Breaking-change discipline: every recent breaking entry carries its "What breaks for
+  consumers" paragraph as an independent revert unit, with `duack-skills/CHANGELOG.md` and
+  `MIGRATION.md` coupled.
+- Naming and overloads: `With*` authoring, `*Of`/`*For` readbacks, no second-name or
+  reorder-only overloads found.
+- The same-day follow-up audit of the skills' heaviest consumer
+  (`Duack.Sample.Crossfade`, the sample behind the crossfade and playlists skills) found
+  the sample-side regression recorded as issue #95 (fix up as PR #96); the skills-side
+  finding (the playlists skill's removed-API example) is PR #94.
+
+
+## PR #98 - the changelog user-impact contract (Keep a Changelog structure)
+
+- Reviewed: 2026-11-30
+- Head at review: `70affde` (the branch integrated master after #94 and #97 merged; the
+  reviewed diff is against that base)
+- Base: `master`
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: docs-only - `CHANGELOG.md` (structure + entry edits), `AGENTS.md` (the
+  changelog-discipline rule), `docs/style-guide.md` (the "Changelog entries" contract),
+  `.opencode/agents/docs-writer.md` (the review duty); no `src/`, `tests/`, or workflow
+  changes
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The diff is exactly the four intended files; no unplanned scope, no library behavior.
+- Structure: Unreleased carries `### Fixed` / `### Changed` / `### Added` /
+  `### Known Limitations` / `### Internal` directly under the heading, no `#### date`
+  subheadings (13 remain, all in released sections, untouched per the history-preservation
+  constraint). The one reclassification: the `audio-config.json` removal sits under
+  `### Removed` in the preview.5 section, now stating who is affected - content preserved.
+- Entry conservation through the restructure: the duplicate fresh-fade-in entries merged
+  into one (core fix + the sample-wrapper follow-up, one `(#95)` reference); the six
+  process entries moved to `### Internal` intact (nothing deleted - the
+  inconsistent-changes rule holds); KNI spelled out at the reader's first meeting;
+  the breaking entry links `duack-skills/MIGRATION.md`.
+- Rule consistency: `AGENTS.md`'s rewritten discipline (three-question contract, KAC
+  structure, `### Internal`, identify-by-PR/issue) matches the file's actual shape; the
+  release-bookkeeping section's "promotes it into the tagged version's dated section"
+  stays accurate (the version heading carries the tag-date). `release.yml` needs no change:
+  its promotion matches the `## [Unreleased]` heading and passes the body through -
+  verified against the script at `.github/workflows/release.yml:86-97`.
+- `docs/style-guide.md` owns the voice (the three questions + rules); the `docs-writer`
+  brief reviews against it and cites it - no rule restated twice.
+- `python tools/plan_check.py` prints `pass`, including the jargon gate over the
+  restructured changelog.

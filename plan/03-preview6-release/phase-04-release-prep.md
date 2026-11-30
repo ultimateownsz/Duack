@@ -64,6 +64,11 @@ describes.
       overview believed already fixed — G40) and the flow-sequence
       `packages:` lists every skill carried, which the validator's
       strict YAML parser rejects (G41) (#119)
+- [x] Fold in the smaller XML-doc drift fix the core still carried: the
+      invalid `SetMute` cref, the five ambiguous `Play`/`Advance`
+      crefs, the cross-assembly `SoundEffectClipLibrary` reference, and
+      the `paramref` on the `DefaultKey` const, so the build log carries
+      zero XML-doc warnings (#114)
 - [ ] Maintainer, once the preview.6 tag is live: run
       `release.ps1 -Version 0.1.0-preview.6` (bump, build, test, tag,
       push), build the skills.sh pack once from the freshly stamped

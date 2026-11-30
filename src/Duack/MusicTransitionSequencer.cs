@@ -36,7 +36,7 @@ public enum MusicFadePhase
 /// <para>
 /// The caller owns target selection: it points at the newest context and calls
 /// <see cref="BeginFadeOut"/> (a no-op while already fading out, so a re-request does not restart the
-/// ramp). <see cref="Advance"/> returns <c>true</c> exactly once, on the frame the fade-out
+/// ramp). <see cref="Advance(float)"/> returns <c>true</c> exactly once, on the frame the fade-out
 /// completes; at that point the caller stops the old track and starts the new one, and the sequencer
 /// is already in <see cref="MusicFadePhase.FadingIn"/>.
 /// </para>

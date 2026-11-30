@@ -11,6 +11,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The core's XML docs carried the last cref/paramref drift, surfacing as compiler warnings on
+  every doc build.** Symptom: the doc build warned CS1584/CS1658 on `BusMixer.SetMute`'s doc (a
+  cref spelled with argument names, `SetMute(name, false)`, where the compiler needs parameter
+  types), CS0419 on five crefs that point at overloaded methods without naming the overload
+  (`Play` three times on `MusicPlaylistController` and once from `PlaylistConfig`, plus `Advance`
+  on the music transition sequencer), CS1574 on `SoundEffectSfxBackend`'s doc (a `<see>` to
+  `SoundEffectClipLibrary`, which lives in the MonoGame adapter the core assembly cannot see),
+  and CS1734 on the `WebPlayerSettingsStore.DefaultKey` const (a `paramref` naming the
+  constructor's `key` parameter — a const has no parameters). Who notices: IntelliSense readers,
+  who saw warnings in the build log and reference links that could not resolve. Fix: valid,
+  disambiguated crefs, and plain text where the target lives in another assembly or is not a
+  parameter. Docs-only; no behavior change. (#114)
 - **The crossfade sample's page did not compile after the float-readback removal.** Symptom:
   building the sample locally fails with CS1061 — `Index.razor` still called the removed
   `Game1.CurrentTrackElapsedSeconds` (the #107 sweep covered `.cs` and `.md` but never

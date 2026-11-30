@@ -222,8 +222,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   (done items are deleted, not kept), and consumer-facing prose (README, skills, changelog)
   can no longer use the plan workspace's working vocabulary — the jargon and naming rules the
   reviewer enforced by eye are now a script. A `docs-check` CI workflow runs the workspace
-  checks on docs-path changes (including `design/` and `tools/`), and the dotnet CI now
-  ignores the `tools/` tree so Python-only changes stop launching it. The one-time hygiene
+  checks on docs-path changes (including `design/` and the Python tooling under `tools/`), and the dotnet CI
+  now ignores only the Python tools (`tools/*.py`, `tools/tests/**`) so Python-only changes
+  stop launching it while the C# CLI under `tools/DuackCli` keeps its dotnet CI. The one-time hygiene
   pass: the workspace-kit template sentence is gone from `design/deferred.md`, all five landed
   `design/TODOS.md` items are deleted with the verification recorded (issues #25–#29, closed
   with PR #22's findings), six planning-jargon hits in the changelog and one in the spatial

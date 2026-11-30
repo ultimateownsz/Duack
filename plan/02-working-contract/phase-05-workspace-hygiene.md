@@ -140,6 +140,15 @@ assigned in first-come order.
   audio-domain fade/crossfade phases are Duack vocabulary. Issue
   titles are checked at authoring time by the issue-title convention
   and the qa gate, not by the walk-test script. (#87)
+- D52: the workflow paths say tools/*.py and tools/tests/**, not the
+  whole tools/ tree the box text names. The maintainer caught it at
+  review: `tools/` also holds `tools/DuackCli` - the C# CLI that
+  `Duack.slnx` builds and `tests/Duack.Tools.Tests` tests - and a
+  wholesale tools/** glob in `ci.yml`'s paths-ignore would have made the
+  dotnet CI silently skip CLI code changes, the exact class of change
+  the CI exists for. The ignore (and the docs-check trigger) is scoped
+  to the Python tooling the phase is about; the CLI keeps its dotnet
+  CI. The box text stays as plan history. (#87)
 - G50: the changelog's own Unreleased entries carried six slice-word
   hits and the spatial skill one; the mechanical check forced the
   reword in the same commit — without the check the drift the phase

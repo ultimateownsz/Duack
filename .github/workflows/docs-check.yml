@@ -10,7 +10,8 @@ on:
       - 'design/**'
       - 'duack-skills/**'
       - '.opencode/**'
-      - 'tools/**'
+      - 'tools/*.py'
+      - 'tools/tests/**'
       - '.github/workflows/docs-check.yml'
   pull_request:
     branches: [ master ]
@@ -21,7 +22,8 @@ on:
       - 'design/**'
       - 'duack-skills/**'
       - '.opencode/**'
-      - 'tools/**'
+      - 'tools/*.py'
+      - 'tools/tests/**'
       - '.github/workflows/docs-check.yml'
 
 jobs:

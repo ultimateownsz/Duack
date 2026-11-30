@@ -958,3 +958,21 @@ real public-API diff lands.
   changelog and phase-05 record read 2026-11-30.
 - The jargon rewords (six changelog, one spatial skill) are in the same commit as
   the check (gotcha G50).
+
+
+## PR #88 (addendum) - maintainer finding on the workflow paths
+
+- Reviewed: 2026-11-30
+- Head at review: this head (the D52 fix on top of the first verdict)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md`; finding raised by
+  the maintainer
+
+**F2 - a wholesale tools/** glob in the workflow paths ignored the C# CLI.** Severity: blocking if
+shipped as-is. Rule: the dotnet CI exists to build and test `tools/DuackCli`
+(`Duack.slnx` includes it; `tests/Duack.Tools.Tests` pins it). Proof: both
+paths-ignore lists in `ci.yml` carried the wholesale glob, so a change to CLI code would
+have launched nothing; `docs-check` would also have run pointlessly on CLI-only
+changes. Fix: both workflows scope to `tools/*.py` and `tools/tests/**`; decision
+D52 records the deviation from the box's tools-tree wording. Status: closed at
+this head; the CLI keeps its dotnet CI, the Python tooling gets docs-check.

@@ -1069,3 +1069,39 @@ No new findings.
 
 The phase-01 boxes stay unticked: nothing but the initiative start has landed; the
 audit itself is the next work on this branch.
+
+
+## PR #94 - the skill contract audit (phase-01 of 03-preview6-release)
+
+- Reviewed: 2026-11-30
+- Head at review: `e869364`
+- Base: `master`
+- Verdict: **good**, mergeable - and the gate that completes the phase's last checkbox
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step
+- Scope: the phase-01 contract (`.opencode` contract source:
+  `plan/03-preview6-release/phase-01-skill-contract-audit.md`); docs-only - the playlists
+  skill fix, both changelog entries, and the phase doc's claim table; no `src/` changes
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The diff implements exactly the phase contract's three lenses and fix box; no unplanned
+  scope. The claim table covers all 15 skills with file:line or test-name evidence per row.
+- The fix's replacement API claims verified against `src/` at this head:
+  `PlaylistJson.Serialize/Parse/TryParse` (`src/Duack/PlaylistJson.cs:39,20,24`),
+  `MusicPlaylistController(PlaylistConfig, Random?)`
+  (`src/Duack/MusicPlaylistController.cs:35`),
+  `MusicManager(IMusicBackend, MusicPlaylistController, MusicConfig?, ...)`
+  (`src/Duack/MusicManager.cs:148`); the "same format the CLI uses" claim rests on
+  `PlaylistFile` delegating to `PlaylistJson` (AGENTS.md's hard rule).
+- Changelog discipline: dated `#### 2026-11-30` subsection under Fixed, symptom + fix +
+  evidence location, `(#92)` reference, no slice/phase names; skills-changelog line in the
+  established format; C2 honored (stamps untouched at 0.1.0-preview.5).
+- Boxes 1-4 ticked in the same commit as the work they describe (`e869364`), with D10/G10
+  recorded in the same commit; `plan_check.py` prints `pass`.
+- Docs-only scope: no library behavior change, no test obligation (C1).
+- The review pass itself lands the completion commit: box 5 ticked, the pinned metric's
+  landed line, and the plan index row to Landed, per the plan-phase PR gate.

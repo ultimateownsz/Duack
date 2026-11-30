@@ -1,7 +1,7 @@
 # Migration notes
 
 Every breaking change since the last shipped preview
-(0.1.0-preview.4, 2026-10-26), as old to new pairs. One line per
+(0.1.0-preview.5, 2026-11-01), as old to new pairs. One line per
 break; the full story lives in the main `CHANGELOG.md` under the
 referenced issue. Each break ships with its matching `duack-skills/`
 update, so re-copying the skills after upgrading covers the prose side.

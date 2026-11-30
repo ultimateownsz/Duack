@@ -9,8 +9,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
-## [0.1.0-preview.6]
-
 ### Fixed
 
 #### 2026-11-28
@@ -169,6 +167,159 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `PlayerSettingsTests.Diagnostics_default_to_console_so_storage_failures_survive_release` (red
   first). (#46)
 
+#### 2026-11-27
+- **Mix-state transitions now ease each mixer from its own current volume (#46).** Symptom:
+  `TransitionTo` captured every target bus's starting volume from the FIRST mixer only (the
+  mixers-"seed from the same table so they agree" assumption), then wrote the same eased value to
+  every mixer. A real two-manager consumer (the dogfooding game, monsterprojectweb) diverges the
+  mixers on purpose — its settings push writes the player's volumes onto one mixer each (music on
+  the music mixer, sfx on the SFX mixer) — so a transition toward such a bus eased the second
+  mixer from a volume it was never playing: the first frame audibly jumped off the player's
+  setting (observed: the player's 0.6 bus jumped toward the value the authored 1.0 start implies,
+  0.73, instead of easing 0.6 → 0.7). Now the starts are captured per mixer (one start map per
+  `BusMixer`) and each mixer's ease runs from its own baseline; the absolute closed-form curve and
+  the settle-at-duration telemetry are unchanged, and mixers that agree behave exactly as before.
+  Found by dogfooding (consumer test `MixStateDogfoodTests` in monsterprojectweb); pinned upstream
+  by `MixStateTests.TransitionTo_EasesEachMixerFromItsOwnCurrentVolume`. (#46)
+
+#### 2026-11-27
+- **An interrupted mix-state transition reports its origin instead of null.** Symptom:
+  starting `TransitionTo` while another was still running read `FromState = CurrentState`,
+  which is null mid-transition, so the interrupting transition's `FromState` was null —
+  wrong telemetry for debug HUDs or transition-gated logic, with the audio easing
+  unaffected. `FromState` now reports the interrupted transition's target as the state
+  being left. Repro to re-verify:
+  `TransitionTo_InterruptingAnInFlightTransitionReportsTheInterruptedTargetAsFrom` in
+  `MixStateTests`. (#60)
+
+#### 2026-11-26
+- Fixed the CS0067 build warning in the mix-state tests: the headless backend fake's
+  `TrackEnded` event was declared but never used. The fake now mirrors `MusicManagerTests`
+  with a `RaiseTrackEnded` helper that invokes it, so the event a completion test would fire
+  exists without a pragma. Test-only change; no behavior touched. (#46)
+- The README's playlist example no longer teaches the wrong `Repeat` mode. Symptom: the
+  "automatic sequencing (track intro --> loop)" snippet authored a two-track
+  `battle-sequence` with `PlaylistRepeatMode.Track`, but repeat is playlist-level, so the
+  intro looped forever and `battle-loop` never played — the opposite of the comment. The
+  example now matches the playlists skill: a three-track intro -> loop -> victory sequence
+  with `Repeat.Off`. Repro to re-verify: with the old snippet, let `battle-intro` end and
+  hear it restart (the controller's `Advance` early-returns under `Repeat=Track`); with
+  the fixed snippet, the loop track follows the intro. Docs only, no behavior change, so no
+  test ships; the API itself is already pinned by `MusicManagerFadeTests` and the
+  `MusicPlaylistController` sequencing tests. (#51)
+- **A call-level `fadeInSeconds` now outranks the track's authored `FadeInSeconds`.**
+  Symptom: `Play(name, fadeInSeconds: 0.8f)` on a track authored with
+  `FadeInSeconds = 0.4f` faded over 0.4s — `Update` overwrote the call's fade with the
+  track's before `BeginTransition` consumed it, so the consumer's runtime intent was
+  silently discarded (the playlists skill's "overrides track fade" claim was inverted).
+  Precedence is now call-level > track-level > `CrossfadeSeconds`, matching how the call
+  already outranked the config-level default. Also fixed in the same path: a `Play` with
+  a call fade that never started a transition (same-track re-request) leaked its fade
+  into the *next* transition; the call fade is now consumed by its own transition or
+  discarded when `Play` returns. Repro to re-verify:
+  `Call_level_fade_in_overrides_the_track_fade_in`,
+  `Track_fade_in_applies_when_the_call_omits_a_fade`, and
+  `A_call_fade_never_leaks_into_a_later_transition` in `MusicManagerFadeTests` (both
+  overlap and sequenced backends). (#52)
+
+#### 2026-11-25
+- **Every screen now loads clean — the entry cues land on their own screen too** (maintainer
+  ruling, Nov 25, human listening round 2, extending the KO fix to the story's ENTRY
+  transitions). Symptom: the same Sfx-over-switch bleed existed at walk→notice (the notice
+  cue played into the freshly loaded notice screen), notice→dialog (the first line's cue)
+  and dialog→battle-intro (the battle-start sting) — each transition frame carried BOTH the
+  sfx and the scene switch, the same overlap the KO fix removed. Fix: `StoryController` now
+  runs the same beat pattern on every entry — the cue fires while the OLD screen is still up
+  (`NoticeCueBeatSeconds`/`DialogCueBeatSeconds` 0.5 s, `StingBeatSeconds` 0.6 s; the storyline
+  loop is ~1.6 s longer per full pass), and the switch frame one beat later carries the scene
+  change and NO sfx. The battle-music crossfade still starts with the sting (both heads key
+  on `BattleStartCue` itself), firing a beat earlier on the dialog screen; the intro screen
+  keeps its `BattleIntroSeconds` pause. Space still kicks a pace break's exit cue off
+  (skipping the wait), but no beat — entry, ending, or the battle — can be skipped;
+  `Restart()` and a new battle clear all beat state. Pinned headlessly: the full-loop
+  no-mixed-frames pin (no frame ever carries both a cue and a scene/music switch) plus
+  per-beat pins for all three entries. (#36)
+- **Beats let each cue finish instead of clipping it at the switch** (maintainer clarification,
+  Nov 25, human listening round 4: the no-bleed rulings D27–D29 mean "no lingering sound
+  reaches the next screen", NOT truncation; the change should make sounds play the way a
+  player expects, not act as a workaround). Symptom: the battle-start sting's tail was
+  clipped at the dialog→intro switch (the 0.6 s beat equaled the cue, so the switch-frame
+  `Stop()` chopped it) and the notice cue was cut roughly in half at the walk→notice switch
+  (0.5 s beat vs a 1.08 s asset); a drawn 1.73 s hit-2 could also be clipped by the
+  battle-ending beat's 1.2 s. Fix: every beat is sized to its cue's shipped asset plus one
+  named tail margin (`BeatTailSeconds` 0.10 s, documented as covering the Update tick
+  boundary): `NoticeCueBeatSeconds` 0.5 → 1.18 s, `StingBeatSeconds` 0.6 → 0.70 s, and the
+  battle-ending beat gains its own constant `BattleEndingSeconds` = 1.83 s (longest hit
+  draw) instead of reusing `BattleRoundSeconds`. `ISfxBackend` exposes no completion
+  telemetry, so the beats are sized from the shipped WAVs (event-driven switching needs
+  per-playback handles — the deferred experiment). The storyline loop grows ~1.41 s
+  (~24.5 s); heads' `Stop()` on scene change stays and now cuts nothing. Pinned headlessly
+  against the shipped WAV durations (`Every_beat_outlasts_its_cue...`). Pre-existing,
+  confirmed, not fixed here (out of scope): the `dialog` cue has no shipped asset, so it
+  silently plays nothing. (#36)
+- **The KO hit no longer bleeds over the walk screen** (maintainer ruling from human
+  listening, Nov 25: no cue from a finished gameplay screen may survive into the next
+  screen). Symptom: play either sample head through a battle; on the KO, the fainting
+  "hit" cue played over the freshly loaded walk screen while the music crossfaded back to
+  the overworld — the classic XNA/MonoGame forum complaint about one-shots overlapping a
+  freshly loaded screen. Fix: `StoryController` gains a battle-ending beat — the fainting
+  tick returns the plain hit frame (the battle screen stays up and the music is still the
+  battle track, so the KO is heard on the battle screen), and only the NEXT round tick
+  (~1.2 s later) returns the walk-switch frame carrying the overworld music and NO sfx.
+  The ending beat resets on `Restart()` and `EnterBattle()` and, like the battle itself,
+  cannot be skipped by Space. Entry stings are untouched. The heads' dead
+  "duck only when no music switch" exception in `ApplyFrame` (no frame carries both an sfx
+  and a music switch anymore) was simplified away: every story cue now ducks. Pinned
+  headlessly in `Duack.Sample.Tests` (KO-on-battle-screen, clean walk switch, no skip,
+  mid-ending restart). (#36)
+- The web sample's (`M`/`N`) no longer rely on nullable-dereference
+  suppression of `CS8602` warnings: they use the same post-initialization idiom
+  (`_sfx!`) the story loop already uses, so the sample head builds warning-clean. Also makes
+  `SampleAudio`'s `System.Linq` usage explicit instead of implicit-usings-dependent. No
+  library behavior change; sample code only. (#36)
+
+#### 2026-11-22
+- `BusMixer.SetBus` no longer fires the `Changed` event when the volume value is unchanged -
+  a per-frame hot-update loop re-notified all subscribers every frame. Creating a bus by the
+  first call still notifies (it is a state change). Repro: set the same value twice and
+  assert one event (BusMixerTests.SetBus_SameValueOnKnownBus_SecondCallDoesNotRaiseChanged). (#32)
+- Documented (no behavior change, pinned by test): `BusMixer.SetBus` on an unknown name
+  intentionally creates the bus - it is the authoring surface, matching the
+  `DuckMixer.ReloadSources` hot-update pattern - while `Resolve` on unknown names falls back
+  to SFX and reports via `BusFellBack`; the asymmetry between authoring (creates) and
+  routing (falls back loudly) is deliberate. (#31)
+
+#### 2026-11-22
+- **PR #22 review findings (#25–#29).** `tools/plan_split.py` no longer treats a `##` line
+  inside a fenced code block as a section (regression test:
+  `test_fenced_heading_is_not_a_section`; repro was a plan example line
+  `## 9. Slice Z — Fake` producing a `fake/` folder and vanishing from `SHARED.md`).
+  `AGENTS.md` now names the split shape (`README.md` index, `SHARED.md`, one
+  `<slug>/PLAN.md` per part) instead of pointing at "the shape above".
+  `plan/01-vnext/` gains `phase-01-vnext-slices.md` (the phase that was advertised
+  without a doc) and `tools/plan_check.py` now link-checks `docs/plans/` too, so the
+  vNext workspace is no longer invisible to the walk-test check.
+  The folder convention is stated identically in `docs/plans/vnext/README.md`,
+  `SHARED.md` and `plan/01-vnext/overview.md` (folder with `PLAN.md` from the split;
+  `STATUS.md`/`slice.md` when its work starts), matching the shipped tree.
+  voice-concurrency's status in `docs/plans/vnext/README.md` and its `STATUS.md` now states the
+  code lives on the unmerged `feat/voice-concurrency` branch (pushed at `29aa0c6b`),
+  not merged into `master`.
+
+### Changed
+
+#### 2026-11-27
+- **CI skips docs-only changes.** `ci.yml`'s `push` and `pull_request` triggers now carry `paths-ignore` for `**.md`, `docs/`, `plan/`, `duack-skills/` and `.opencode/` — every file under those paths is markdown (verified), so the dotnet build/test run only fires when something code-level changes. The release and Pages workflows keep their tag/dispatch triggers. Caveat: a docs-only PR no longer reports the `build-and-test` check, so that check must not be a required status check for docs-only merges. (#62)
+
+#### 2026-11-28
+- **The crossfade web sample now authors its playlists through the playlist skill's auto-build
+  API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
+  over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,
+  context = track name), all-tracks bag skipped so the sample's 1/2/3 addressing is unchanged.
+  Together with the pause/resume integration (P key / Pause button) the sample now exercises
+  the playlist skill's current authoring API and the #67 pause/resume surface head-to-head with
+  the crossfade, without a downstream game. Sample-only; no library behavior change.
+
 ### Added
 
 #### 2026-11-29
@@ -185,15 +336,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   the Peak-End Rule) stay as one-line pointers in the `design/ux-law-mapping.md`
   backlog note, and the `docs-writer` brief cites the guide as its style contract
   instead of restating the laws. Docs-only change; no library behavior moved. (#81)
+
 #### 2026-11-30
-- **The accumulating release is 0.1.0-preview.6.** 0.1.0-preview.5 never shipped (the
-  last released preview is 0.1.0-preview.4, 2026-10-26), so every change gathered under
-  Unreleased now groups under a `## [0.1.0-preview.6]` section with a fresh, empty
-  `## [Unreleased]` above it; the section carries no date until it ships. The package
-  `Version` in `Directory.Build.props` bumps to `0.1.0-preview.6` to match, and every
-  copied skill's `metadata.duack` stamp refreshes to the same value - a stamp claiming
-  a version that will never exist is the exact staleness the stamp exists to flag.
-  (#90)
+- **The changelog regains its 0.1.0-preview.5 section.** 0.1.0-preview.5 shipped
+  2026-11-01 (tag `v0.1.0-preview.5`), but its changelog section was never created:
+  everything since 0.1.0-preview.4 kept gathering under `## [Unreleased]` while the
+  package `Version` stayed at preview.5. The entries dated 2026-11-01 and earlier now
+  sit under `## [0.1.0-preview.5] - 2026-11-01` (dated from the release tag); the
+  newer changes stay in `## [Unreleased]`, the section the new version accumulates in
+  (the package `Version` already bumped to `0.1.0-preview.6` names it). Every copied
+  skill's `metadata.duack` stamp refreshes to the same value, and the migration notes
+  now count breaking changes from the actually-shipped preview.5. (#90)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;
@@ -450,43 +603,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 #### 2026-11-23
 - Removed `planner` skill from `duack-skills/` — planner is repo tooling for project-specific planning workflow, not marketplace content. Users keep local copy at `.vibe/skills/planner/` or equivalent. No behavior change. (#35)
 
-#### 2026-11-01
-- Added a separate `.github/workflows/release-cli.yml` that publishes `DuackCli` as its own optional NuGet .NET tool (triggered by `cli-v*` tags), plus a README install note and CLI skill install instructions. (#11)
-
-#### 2026-10-29
-- Player-settings diagnostics are now silent by default and opt-in via an injectable `IPlayerSettingsDiagnostics` sink (`PlayerSettings.Diagnostics`); consumers enable them by assigning `ConsolePlayerSettingsDiagnostics` or a custom sink. Web store read/save failure messages route through the sink. Removed the per-play `"[WebAudioSfxBackend] Playing ..."` success log line.
-
-#### 2026-10-29
-- Clarified docs that "configuration-driven" means ducking/crossfades/playlists/volumes are driven by config objects authored in C# via `AudioConfigBuilder`/`PlaylistConfigBuilder`. Updated README and audio-core/crossfade skill docs to remove the apparent "config-driven (code-only)" contradiction.
-
-
-### Fixed
-
-#### 2026-11-27
-- **Mix-state transitions now ease each mixer from its own current volume (#46).** Symptom:
-  `TransitionTo` captured every target bus's starting volume from the FIRST mixer only (the
-  mixers-"seed from the same table so they agree" assumption), then wrote the same eased value to
-  every mixer. A real two-manager consumer (the dogfooding game, monsterprojectweb) diverges the
-  mixers on purpose — its settings push writes the player's volumes onto one mixer each (music on
-  the music mixer, sfx on the SFX mixer) — so a transition toward such a bus eased the second
-  mixer from a volume it was never playing: the first frame audibly jumped off the player's
-  setting (observed: the player's 0.6 bus jumped toward the value the authored 1.0 start implies,
-  0.73, instead of easing 0.6 → 0.7). Now the starts are captured per mixer (one start map per
-  `BusMixer`) and each mixer's ease runs from its own baseline; the absolute closed-form curve and
-  the settle-at-duration telemetry are unchanged, and mixers that agree behave exactly as before.
-  Found by dogfooding (consumer test `MixStateDogfoodTests` in monsterprojectweb); pinned upstream
-  by `MixStateTests.TransitionTo_EasesEachMixerFromItsOwnCurrentVolume`. (#46)
-
-### Changed
-
-#### 2026-11-27
-- **CI skips docs-only changes.** `ci.yml`'s `push` and `pull_request` triggers now carry `paths-ignore` for `**.md`, `docs/`, `plan/`, `duack-skills/` and `.opencode/` — every file under those paths is markdown (verified), so the dotnet build/test run only fires when something code-level changes. The release and Pages workflows keep their tag/dispatch triggers. Caveat: a docs-only PR no longer reports the `build-and-test` check, so that check must not be a required status check for docs-only merges. (#62)
-
-
-### Added
-
 #### 2026-11-25
-
 - **The concurrency example is clickable (#38).** `Duack.Sample.Concurrency` grew three
   on-screen buttons — **ONE** (single cue), **BURST** (the 50-cue stress burst), **STOP**
   (silence everything mid-listen) — so the human listening check no longer requires knowing
@@ -517,8 +634,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `Duack.Sample.Concurrency` stress example remain pending (human verification).
 
 #### 2026-11-25
-#### 2026-11-25
-
 - **Sample demo: the fixed sfx bus and the user buses through one mixer path.** The demo
   heads now surface the bus unification through the shared storyline: both heads' HUD/debug
   line prints one `SampleAudio.DescribeBuses(_sfx.Buses)` readback (pinned in
@@ -532,8 +647,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   browser while the desktop stays arithmetic-only (applies from the next play), the
   documented cross-backend difference. Bus-targeted ducks stay out of the sample per the
   Nov 22 maintainer call; the `sfx` fold stays pinned in core tests only. (#36)
-#### 2026-11-25
 
+#### 2026-11-25
 - **Web sample prefetch: no first-play waits after the start gesture** (maintainer ruling,
   Nov 25, human listening round 5: the first music track started with an audible network
   delay on the web head - the desktop loads all Content up front). Investigation found the
@@ -572,7 +687,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   the bridge calls, not the JS audio graph. (#36)
 
 #### 2026-11-22
-
 - **User-defined buses.** `AudioConfigBuilder.WithBus("ambience", volume)`
   names any number of buses under the existing chain; `SfxManager.Play(..., bus: "ambience")`
   routes a cue by per-play argument; contexts stay music-only.
@@ -618,171 +732,58 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   limitation: backends are unchanged, so lifetimes are authored, not observed. Tests pin cap
   boundaries, victim selection, policy overrides, refusal results, and lifetime release. (#38)
 
-#### 2026-10-31
-- `MusicManager.CurrentTrackElapsedSeconds` reports elapsed playback time for the current track on both backends; `CurrentTrackDurationSeconds` is nullable for consumer-provided resolvers.
+### Known Limitations
 
-#### 2026-10-28
+#### 2026-11-28
+- **The web (KNI) head cannot report a track's duration.** `MusicManager.Duration` reads the
+  platform player's `Song.Duration`, and KNI's BlazorGL media stack never populates it: the
+  `<audio>` element knows its duration after `loadedmetadata`, but none of the chain surfaces
+  it - KNI's JS bootstrap has no `nkMedia.GetDuration`, the `WasmDom.HTMLMediaElement` wrapper
+  has no `Duration` property, and `Platforms/Media/Blazor/ConcreteMediaPlayer.cs` never maps a
+  duration into the managed `Song` - so the managed readback is zero. A now-playing UI on the
+  web head falls back to elapsed-only (the crossfade sample's status line does); desktop reads
+  the real clip duration through `IAudioClip.DurationSeconds`. Reported upstream to nkast
+  alongside the managed-seek gap. (#76)
 
-- **GitHub Pages workflow for the web sample.** New `.github/workflows/pages.yml` builds and
-  publishes `samples/Duack.Sample.Web` (WASM workload) to GitHub Pages on push to `master` or
-  manual dispatch, so the crossfade + ducking demo is viewable in a browser without a local
-  build. Autoplay requires a click ("Start story") — documented up front. (#3)
-- Added MusicManager transition telemetry: IsTransitioning, elapsed/duration seconds, and source/target track names for UI, diagnostics, and progress indicators.
-
-
-#### 2026-10-29
-
-- **`MusicManager` no longer reports a stale fade-out duration in transition telemetry on
-  non-overlapping (web/KNI) backends.** `TransitionDurationSeconds` is `_fadeOutDuration +
-  _transitionDuration` there, but the two standalone fade-in paths (first play with no track
-  playing, and a `Repeat=Track` restart after a completed crossfade) never reset
-  `_fadeOutDuration`, so first play reported `8.2s` instead of `8s` and a repeat-track
-  fade-in reported `12s` (progress started at ~33%). Both paths now set `_fadeOutDuration = 0f`,
-  matching the overlap backend. Regression tests:
-  `Non_overlap_first_play_reports_only_the_fade_in_duration`,
-  `Non_overlap_repeat_track_fade_in_does_not_inherit_the_previous_fade_out`.
-  Also made `MusicTransitionSequencer.Advance` consume a delta across phase boundaries so a
-  single large `Update()` can complete a multi-phase transition. (#7)
+## [0.1.0-preview.5] - 2026-11-01
 
 ### Fixed
 
-#### 2026-11-27
-- **An interrupted mix-state transition reports its origin instead of null.** Symptom:
-  starting `TransitionTo` while another was still running read `FromState = CurrentState`,
-  which is null mid-transition, so the interrupting transition's `FromState` was null —
-  wrong telemetry for debug HUDs or transition-gated logic, with the audio easing
-  unaffected. `FromState` now reports the interrupted transition's target as the state
-  being left. Repro to re-verify:
-  `TransitionTo_InterruptingAnInFlightTransitionReportsTheInterruptedTargetAsFrom` in
-  `MixStateTests`. (#60)
-
-#### 2026-11-26
-- Fixed the CS0067 build warning in the mix-state tests: the headless backend fake's
-  `TrackEnded` event was declared but never used. The fake now mirrors `MusicManagerTests`
-  with a `RaiseTrackEnded` helper that invokes it, so the event a completion test would fire
-  exists without a pragma. Test-only change; no behavior touched. (#46)
-- The README's playlist example no longer teaches the wrong `Repeat` mode. Symptom: the
-  "automatic sequencing (track intro --> loop)" snippet authored a two-track
-  `battle-sequence` with `PlaylistRepeatMode.Track`, but repeat is playlist-level, so the
-  intro looped forever and `battle-loop` never played — the opposite of the comment. The
-  example now matches the playlists skill: a three-track intro -> loop -> victory sequence
-  with `Repeat.Off`. Repro to re-verify: with the old snippet, let `battle-intro` end and
-  hear it restart (the controller's `Advance` early-returns under `Repeat=Track`); with
-  the fixed snippet, the loop track follows the intro. Docs only, no behavior change, so no
-  test ships; the API itself is already pinned by `MusicManagerFadeTests` and the
-  `MusicPlaylistController` sequencing tests. (#51)
-- **A call-level `fadeInSeconds` now outranks the track's authored `FadeInSeconds`.**
-  Symptom: `Play(name, fadeInSeconds: 0.8f)` on a track authored with
-  `FadeInSeconds = 0.4f` faded over 0.4s — `Update` overwrote the call's fade with the
-  track's before `BeginTransition` consumed it, so the consumer's runtime intent was
-  silently discarded (the playlists skill's "overrides track fade" claim was inverted).
-  Precedence is now call-level > track-level > `CrossfadeSeconds`, matching how the call
-  already outranked the config-level default. Also fixed in the same path: a `Play` with
-  a call fade that never started a transition (same-track re-request) leaked its fade
-  into the *next* transition; the call fade is now consumed by its own transition or
-  discarded when `Play` returns. Repro to re-verify:
-  `Call_level_fade_in_overrides_the_track_fade_in`,
-  `Track_fade_in_applies_when_the_call_omits_a_fade`, and
-  `A_call_fade_never_leaks_into_a_later_transition` in `MusicManagerFadeTests` (both
-  overlap and sequenced backends). (#52)
-
-#### 2026-11-25
-- **Every screen now loads clean — the entry cues land on their own screen too** (maintainer
-  ruling, Nov 25, human listening round 2, extending the KO fix to the story's ENTRY
-  transitions). Symptom: the same Sfx-over-switch bleed existed at walk→notice (the notice
-  cue played into the freshly loaded notice screen), notice→dialog (the first line's cue)
-  and dialog→battle-intro (the battle-start sting) — each transition frame carried BOTH the
-  sfx and the scene switch, the same overlap the KO fix removed. Fix: `StoryController` now
-  runs the same beat pattern on every entry — the cue fires while the OLD screen is still up
-  (`NoticeCueBeatSeconds`/`DialogCueBeatSeconds` 0.5 s, `StingBeatSeconds` 0.6 s; the storyline
-  loop is ~1.6 s longer per full pass), and the switch frame one beat later carries the scene
-  change and NO sfx. The battle-music crossfade still starts with the sting (both heads key
-  on `BattleStartCue` itself), firing a beat earlier on the dialog screen; the intro screen
-  keeps its `BattleIntroSeconds` pause. Space still kicks a pace break's exit cue off
-  (skipping the wait), but no beat — entry, ending, or the battle — can be skipped;
-  `Restart()` and a new battle clear all beat state. Pinned headlessly: the full-loop
-  no-mixed-frames pin (no frame ever carries both a cue and a scene/music switch) plus
-  per-beat pins for all three entries. (#36)
-- **Beats let each cue finish instead of clipping it at the switch** (maintainer clarification,
-  Nov 25, human listening round 4: the no-bleed rulings D27–D29 mean "no lingering sound
-  reaches the next screen", NOT truncation; the change should make sounds play the way a
-  player expects, not act as a workaround). Symptom: the battle-start sting's tail was
-  clipped at the dialog→intro switch (the 0.6 s beat equaled the cue, so the switch-frame
-  `Stop()` chopped it) and the notice cue was cut roughly in half at the walk→notice switch
-  (0.5 s beat vs a 1.08 s asset); a drawn 1.73 s hit-2 could also be clipped by the
-  battle-ending beat's 1.2 s. Fix: every beat is sized to its cue's shipped asset plus one
-  named tail margin (`BeatTailSeconds` 0.10 s, documented as covering the Update tick
-  boundary): `NoticeCueBeatSeconds` 0.5 → 1.18 s, `StingBeatSeconds` 0.6 → 0.70 s, and the
-  battle-ending beat gains its own constant `BattleEndingSeconds` = 1.83 s (longest hit
-  draw) instead of reusing `BattleRoundSeconds`. `ISfxBackend` exposes no completion
-  telemetry, so the beats are sized from the shipped WAVs (event-driven switching needs
-  per-playback handles — the deferred experiment). The storyline loop grows ~1.41 s
-  (~24.5 s); heads' `Stop()` on scene change stays and now cuts nothing. Pinned headlessly
-  against the shipped WAV durations (`Every_beat_outlasts_its_cue...`). Pre-existing,
-  confirmed, not fixed here (out of scope): the `dialog` cue has no shipped asset, so it
-  silently plays nothing. (#36)
-- **The KO hit no longer bleeds over the walk screen** (maintainer ruling from human
-  listening, Nov 25: no cue from a finished gameplay screen may survive into the next
-  screen). Symptom: play either sample head through a battle; on the KO, the fainting
-  "hit" cue played over the freshly loaded walk screen while the music crossfaded back to
-  the overworld — the classic XNA/MonoGame forum complaint about one-shots overlapping a
-  freshly loaded screen. Fix: `StoryController` gains a battle-ending beat — the fainting
-  tick returns the plain hit frame (the battle screen stays up and the music is still the
-  battle track, so the KO is heard on the battle screen), and only the NEXT round tick
-  (~1.2 s later) returns the walk-switch frame carrying the overworld music and NO sfx.
-  The ending beat resets on `Restart()` and `EnterBattle()` and, like the battle itself,
-  cannot be skipped by Space. Entry stings are untouched. The heads' dead
-  "duck only when no music switch" exception in `ApplyFrame` (no frame carries both an sfx
-  and a music switch anymore) was simplified away: every story cue now ducks. Pinned
-  headlessly in `Duack.Sample.Tests` (KO-on-battle-screen, clean walk switch, no skip,
-  mid-ending restart). (#36)
-- The web sample's (`M`/`N`) no longer rely on nullable-dereference
-  suppression of `CS8602` warnings: they use the same post-initialization idiom
-  (`_sfx!`) the story loop already uses, so the sample head builds warning-clean. Also makes
-  `SampleAudio`'s `System.Linq` usage explicit instead of implicit-usings-dependent. No
-  library behavior change; sample code only. (#36)
-
-#### 2026-11-22
-- `BusMixer.SetBus` no longer fires the `Changed` event when the volume value is unchanged -
-  a per-frame hot-update loop re-notified all subscribers every frame. Creating a bus by the
-  first call still notifies (it is a state change). Repro: set the same value twice and
-  assert one event (BusMixerTests.SetBus_SameValueOnKnownBus_SecondCallDoesNotRaiseChanged). (#32)
-- Documented (no behavior change, pinned by test): `BusMixer.SetBus` on an unknown name
-  intentionally creates the bus - it is the authoring surface, matching the
-  `DuckMixer.ReloadSources` hot-update pattern - while `Resolve` on unknown names falls back
-  to SFX and reports via `BusFellBack`; the asymmetry between authoring (creates) and
-  routing (falls back loudly) is deliberate. (#31)
-
-#### 2026-11-22
-- **PR #22 review findings (#25–#29).** `tools/plan_split.py` no longer treats a `##` line
-  inside a fenced code block as a section (regression test:
-  `test_fenced_heading_is_not_a_section`; repro was a plan example line
-  `## 9. Slice Z — Fake` producing a `fake/` folder and vanishing from `SHARED.md`).
-  `AGENTS.md` now names the split shape (`README.md` index, `SHARED.md`, one
-  `<slug>/PLAN.md` per part) instead of pointing at "the shape above".
-  `plan/01-vnext/` gains `phase-01-vnext-slices.md` (the phase that was advertised
-  without a doc) and `tools/plan_check.py` now link-checks `docs/plans/` too, so the
-  vNext workspace is no longer invisible to the walk-test check.
-  The folder convention is stated identically in `docs/plans/vnext/README.md`,
-  `SHARED.md` and `plan/01-vnext/overview.md` (folder with `PLAN.md` from the split;
-  `STATUS.md`/`slice.md` when its work starts), matching the shipped tree.
-  voice-concurrency's status in `docs/plans/vnext/README.md` and its `STATUS.md` now states the
-  code lives on the unmerged `feat/voice-concurrency` branch (pushed at `29aa0c6b`),
-  not merged into `master`.
+#### 2026-10-28
+- **Web player settings now propagate a storage rejection.** `WebPlayerSettingsStore.Save`
+  previously returned success whenever `IKeyValueStorage.Set` returned normally, even when the
+  storage adapter explicitly returned `false`; the settings UI could therefore report "Saved!"
+  although the new values were not persisted. A regression test now covers this path. (#9)
+- **Added an HTML/Blazor control overlay to the Crossfade sample.** The overlay now mirrors the
+  former two-column player layout with track list, previous/play/next controls, status, meter,
+  crossfade toggle, and 4s/8s/12s/16s presets. All actions invoke the running C# `Game1` and
+  Duack `MusicManager`; the canvas and browser/KNI audio path remain unchanged. No separate audio
+  behavior test was added because this is a thin UI event bridge; existing `MusicManager` tests
+  cover the delegated transition behavior. (#3)
+- **Removed the legacy Crossfade canvas UI and static HTML legend.** The Blazor overlay is now the
+  only visible control surface, avoiding duplicate track panels and conflicting mouse hit areas. (#3)
+- **Made the Crossfade transition meter live.** It now reads transition phase, source/target tracks,
+  elapsed seconds, total duration, and progress from `MusicManager` through C#; no browser audio
+  timing or vanilla-JavaScript fade logic is involved. (#3)
+- **Fixed the Crossfade sample's duration presets.** Per-track `FadeInSeconds = 0.4f`
+  accidentally overrode `MusicManager`'s configured crossfade duration, making the 4s/8s/12s/16s
+  controls switch tracks after only 0.4 seconds. Removing those per-track overrides restores the
+  configured transition durations. (#2)
+- **GitHub Pages now deploys the actual Blazor/KNI Crossfade sample at
+  `/crossfade-demo/`.** The workflow previously published only the Story sample, so the
+  documented Crossfade route was missing and the `.html` link opened the separate standalone
+  vanilla-JavaScript showcase instead. The Blazor sample is now published as its own directory,
+  preserving the configured 4s/8s/12s/16s Duack crossfade controls. (#3)
+- **Renamed `AudioLibrary.SfxManageryName` to `AudioLibrary.SfxDirectoryName`.** The
+  director→manager rename pass had accidentally rewritten the `SfxDirectoryName` constant
+  (no "Director" substring intended) into `SfxManageryName`. Value (`"SFX"`) and behavior
+  unchanged; the public constant now has the intended name. Any consumer referencing the
+  misspelled name must update to `SfxDirectoryName`. Pins:
+  `Convention_directory_constants_have_the_intended_names`. (#2)
 
 ### Changed
 
-#### 2026-11-28
-- **The crossfade web sample now authors its playlists through the playlist skill's auto-build
-  API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
-  over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,
-  context = track name), all-tracks bag skipped so the sample's 1/2/3 addressing is unchanged.
-  Together with the pause/resume integration (P key / Pause button) the sample now exercises
-  the playlist skill's current authoring API and the #67 pause/resume surface head-to-head with
-  the crossfade, without a downstream game. Sample-only; no library behavior change.
-
 #### 2026-10-28
-
 - **Removed authored `audio-config.json` compatibility from master.** `AudioConfigJson`,
   playlist embedding, build-only track metadata, CLI `init`/`validate`/`--config` compatibility,
   and their scaffolding/validation tests are gone from the active codebase. The prior
@@ -815,53 +816,39 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 - **Added `crossfade-demo.html`** standalone WebAudio page (slider + play buttons) under the
   web sample's wwwroot for a lightweight feature showcase. (#3)
 
-### Fixed
+### Added
+
+#### 2026-11-01
+- Added a separate `.github/workflows/release-cli.yml` that publishes `DuackCli` as its own optional NuGet .NET tool (triggered by `cli-v*` tags), plus a README install note and CLI skill install instructions. (#11)
+
+#### 2026-10-29
+- Player-settings diagnostics are now silent by default and opt-in via an injectable `IPlayerSettingsDiagnostics` sink (`PlayerSettings.Diagnostics`); consumers enable them by assigning `ConsolePlayerSettingsDiagnostics` or a custom sink. Web store read/save failure messages route through the sink. Removed the per-play `"[WebAudioSfxBackend] Playing ..."` success log line.
+
+#### 2026-10-29
+- Clarified docs that "configuration-driven" means ducking/crossfades/playlists/volumes are driven by config objects authored in C# via `AudioConfigBuilder`/`PlaylistConfigBuilder`. Updated README and audio-core/crossfade skill docs to remove the apparent "config-driven (code-only)" contradiction.
+
+#### 2026-10-31
+- `MusicManager.CurrentTrackElapsedSeconds` reports elapsed playback time for the current track on both backends; `CurrentTrackDurationSeconds` is nullable for consumer-provided resolvers.
 
 #### 2026-10-28
+- **GitHub Pages workflow for the web sample.** New `.github/workflows/pages.yml` builds and
+  publishes `samples/Duack.Sample.Web` (WASM workload) to GitHub Pages on push to `master` or
+  manual dispatch, so the crossfade + ducking demo is viewable in a browser without a local
+  build. Autoplay requires a click ("Start story") — documented up front. (#3)
+- Added MusicManager transition telemetry: IsTransitioning, elapsed/duration seconds, and source/target track names for UI, diagnostics, and progress indicators.
 
-- **Web player settings now propagate a storage rejection.** `WebPlayerSettingsStore.Save`
-  previously returned success whenever `IKeyValueStorage.Set` returned normally, even when the
-  storage adapter explicitly returned `false`; the settings UI could therefore report "Saved!"
-  although the new values were not persisted. A regression test now covers this path. (#9)
-- **Added an HTML/Blazor control overlay to the Crossfade sample.** The overlay now mirrors the
-  former two-column player layout with track list, previous/play/next controls, status, meter,
-  crossfade toggle, and 4s/8s/12s/16s presets. All actions invoke the running C# `Game1` and
-  Duack `MusicManager`; the canvas and browser/KNI audio path remain unchanged. No separate audio
-  behavior test was added because this is a thin UI event bridge; existing `MusicManager` tests
-  cover the delegated transition behavior. (#3)
-- **Removed the legacy Crossfade canvas UI and static HTML legend.** The Blazor overlay is now the
-  only visible control surface, avoiding duplicate track panels and conflicting mouse hit areas. (#3)
-- **Made the Crossfade transition meter live.** It now reads transition phase, source/target tracks,
-  elapsed seconds, total duration, and progress from `MusicManager` through C#; no browser audio
-  timing or vanilla-JavaScript fade logic is involved. (#3)
-- **Fixed the Crossfade sample's duration presets.** Per-track `FadeInSeconds = 0.4f`
-  accidentally overrode `MusicManager`'s configured crossfade duration, making the 4s/8s/12s/16s
-  controls switch tracks after only 0.4 seconds. Removing those per-track overrides restores the
-  configured transition durations. (#2)
-- **GitHub Pages now deploys the actual Blazor/KNI Crossfade sample at
-  `/crossfade-demo/`.** The workflow previously published only the Story sample, so the
-  documented Crossfade route was missing and the `.html` link opened the separate standalone
-  vanilla-JavaScript showcase instead. The Blazor sample is now published as its own directory,
-  preserving the configured 4s/8s/12s/16s Duack crossfade controls. (#3)
-- **Renamed `AudioLibrary.SfxManageryName` to `AudioLibrary.SfxDirectoryName`.** The
-  director→manager rename pass had accidentally rewritten the `SfxDirectoryName` constant
-  (no "Director" substring intended) into `SfxManageryName`. Value (`"SFX"`) and behavior
-  unchanged; the public constant now has the intended name. Any consumer referencing the
-  misspelled name must update to `SfxDirectoryName`. Pins:
-  `Convention_directory_constants_have_the_intended_names`. (#2)
-
-### Known Limitations
-
-#### 2026-11-28
-- **The web (KNI) head cannot report a track's duration.** `MusicManager.Duration` reads the
-  platform player's `Song.Duration`, and KNI's BlazorGL media stack never populates it: the
-  `<audio>` element knows its duration after `loadedmetadata`, but none of the chain surfaces
-  it - KNI's JS bootstrap has no `nkMedia.GetDuration`, the `WasmDom.HTMLMediaElement` wrapper
-  has no `Duration` property, and `Platforms/Media/Blazor/ConcreteMediaPlayer.cs` never maps a
-  duration into the managed `Song` - so the managed readback is zero. A now-playing UI on the
-  web head falls back to elapsed-only (the crossfade sample's status line does); desktop reads
-  the real clip duration through `IAudioClip.DurationSeconds`. Reported upstream to nkast
-  alongside the managed-seek gap. (#76)
+#### 2026-10-29
+- **`MusicManager` no longer reports a stale fade-out duration in transition telemetry on
+  non-overlapping (web/KNI) backends.** `TransitionDurationSeconds` is `_fadeOutDuration +
+  _transitionDuration` there, but the two standalone fade-in paths (first play with no track
+  playing, and a `Repeat=Track` restart after a completed crossfade) never reset
+  `_fadeOutDuration`, so first play reported `8.2s` instead of `8s` and a repeat-track
+  fade-in reported `12s` (progress started at ~33%). Both paths now set `_fadeOutDuration = 0f`,
+  matching the overlap backend. Regression tests:
+  `Non_overlap_first_play_reports_only_the_fade_in_duration`,
+  `Non_overlap_repeat_track_fade_in_does_not_inherit_the_previous_fade_out`.
+  Also made `MusicTransitionSequencer.Advance` consume a delta across phase boundaries so a
+  single large `Update()` can complete a multi-phase transition. (#7)
 
 ## [0.1.0-preview.4] - 2026-10-26
 

@@ -38,6 +38,43 @@ the owned laws and where each lives, is `design/ux-law-mapping.md`.
   quieter message the caller will miss.
   Citation: https://lawsofux.com/von-restorff-effect/
 
+## Changelog entries
+
+Every changelog entry answers three questions for a person upgrading,
+in this order:
+
+- **What changed?** The user-visible difference, first sentence,
+  effect-first: "Pausing during a crossfade now pauses the transition
+  as well as the audio" - not "the sequencer kept running".
+- **Who notices?** Which head, platform, or setup sees it ("web head
+  only", "only configs with user buses"). Internal shorthand is
+  spelled out on first use: KNI is the web backend's engine, so a
+  reader meets "the web (browser) head" before the acronym.
+- **What do they need to do?** Nothing, re-listen, or migrate;
+  breaking and configuration changes link `duack-skills/MIGRATION.md`
+  instead of making the reader infer the old-to-new move.
+
+Rules that implement the three questions:
+
+- User impact leads; implementation detail and the `(#N)` reference
+  are secondary (the reference surfaces in the auto-generated release
+  notes).
+- Fixes keep the symptom plus enough reproduction detail to re-verify
+  or revert (AGENTS.md's rule), but the headline states the effect,
+  not the bug.
+- One entry per surface; two entries telling one story get merged
+  into one.
+- Contributor and process changes (CI, review tooling, the plan
+  workspace) go under `### Internal`; the user-facing categories carry
+  only what a person upgrading needs.
+- Structure follows Keep a Changelog: categories sit directly under
+  the version heading and the date lives only on that heading,
+  assigned by the release workflow from the tag. `AGENTS.md` owns the
+  rule; this section owns the voice.
+- `duack-skills/CHANGELOG.md` keeps its per-change dates on purpose:
+  it is a "what changed since your copy" index for skill consumers,
+  not a version changelog.
+
 ## Add-on trigger
 
 A new law joins this guide only when a real incident maps to it: a

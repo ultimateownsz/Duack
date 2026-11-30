@@ -5,18 +5,33 @@ settings) extracted from a production game and published as preview NuGet packag
 
 ## Changelog discipline
 
-Every code change is recorded in `CHANGELOG.md` under `## Unreleased`, in the appropriate
-`### Added` / `### Changed` / `### Fixed` / `### Known Limitations` category and a dated
-`#### YYYY-MM-DD` subsection before it lands. For fixes, record the symptom plus enough
-reproduction detail to re-verify or revert. Reference the related PR/issue (e.g. `(#123)`)
-so it surfaces in the auto-generated release notes. Do not edit code without reflecting it there.
+Every code change is recorded in `CHANGELOG.md` under `## [Unreleased]`, in the appropriate
+`### Added` / `### Changed` / `### Deprecated` / `### Removed` / `### Fixed` /
+`### Known Limitations` category, before it lands. The format follows Keep a Changelog:
+categories sit directly under the version heading and the date lives only on that heading -
+the release workflow assigns it from the tag (`release.yml` promotes `## [Unreleased]` on
+publish); entries carry no date subheadings. Released sections written before this
+convention keep their historical shape.
 
-Identify changes by date and PR/issue number only — never by plan-slice or
-phase names ("slice F's readback", "phase 02 work", and so on). The dated
-subsection and the issue reference already say everything a reader needs;
-slice names rot: every entry that names a slice is a manual fix-up none of
-the tooling can keep consistent. Slice/phase tracking belongs where it is
-maintained automatically: the plan workspace (`docs/plans/vnext/`, `plan/`).
+Every entry answers three questions for a person upgrading, in this order: what changed,
+who notices, what they need to do. Lead with the user impact; keep implementation detail
+and the PR/issue reference (`(#123)`, which surfaces in the auto-generated release notes)
+secondary. Describe fixes by their effect, keep enough technical context to recognize the
+fix, spell out internal shorthand on first use, and link `duack-skills/MIGRATION.md` from
+breaking or configuration changes. Contributor and process changes (CI, review tooling,
+plan-workspace work) go under `### Internal` so the user-facing categories stay clean. For
+fixes, still record the symptom plus enough reproduction detail to re-verify or revert. Do
+not edit code without reflecting it there. The entry contract's full form is
+`docs/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
+entries against it.
+
+Identify changes by PR/issue number only — never by plan-slice or
+phase names ("slice F's readback", "phase 02 work", and so on). The issue
+reference already says everything a reader needs; the release date is the
+version heading's. Slice names rot: every entry that names a slice is a
+manual fix-up none of the tooling can keep consistent. Slice/phase tracking
+belongs where it is maintained automatically: the plan workspace
+(`docs/plans/vnext/`, `plan/`).
 
 Documentation itself (plain-English tone, minimal why-only comments, the
 XML doc contract for public API) is the `docs-writer` agent's brief; consult

@@ -4,6 +4,7 @@ description: 2D positional SFX in Duack - SetListener/PlayAt world positioning, 
 metadata:
   duack: 0.1.0-preview.5
   packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these

@@ -46,6 +46,9 @@ last shipped preview) alongside the skills, on purpose: if your copy
 is older than the package you installed, the changelog tells you what
 changed and [`MIGRATION.md`](MIGRATION.md) tells you what to rewrite.
 
+Licensing: the skills are MIT, like the library (each `SKILL.md`
+declares `license: MIT` in its frontmatter). Copy them freely.
+
 Other AI tools — point the tool at `duack-skills/`, or paste the relevant
 `duack-skills/<topic>/SKILL.md` into your context window before starting a task.
 

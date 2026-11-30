@@ -4,6 +4,7 @@ description: "Duack crossfades and scene transitions — sequential crossfades b
 metadata:
   duack: 0.1.0-preview.5
   packages: [Duack, Duack.MonoGame, Duack.KNI]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these

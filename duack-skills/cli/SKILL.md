@@ -4,6 +4,7 @@ description: Duack CLI (tools/DuackCli) — duackcli convert, scan, normalize co
 metadata:
   duack: 0.1.0-preview.5
   packages: [DuackCli]
+license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these

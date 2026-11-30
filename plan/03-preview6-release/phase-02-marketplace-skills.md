@@ -86,6 +86,9 @@ evidence go in issue comments as evidence, never as status.
       declaring `./duack-skills` as the skill container, so
       `npx skills add ultimateownsz/Duack` finds all 15 skills
       deterministically instead of via the CLI's recursive fallback (#100)
+- [x] Declare `license: MIT` in every skill's frontmatter, so a copied
+      skill carries its license without the repository's root `LICENSE`
+      file (#100)
 
 ## Decisions and gotchas
 

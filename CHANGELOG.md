@@ -354,8 +354,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   discovery contract now (`skills.sh.json` declaring `./duack-skills`), so the one-liner
   `npx skills add ultimateownsz/Duack` installs the skills with any agent in the open
   skills ecosystem — before, the installer only found them through an undocumented
-  fallback. The `duack-skills/` README leads with the one-liner. Docs-only; no library
-  behavior change. (#100)
+  fallback. The `duack-skills/` README leads with the one-liner. Every skill also declares
+  `license: MIT` in its frontmatter, so a consumer copying `duack-skills/` into their project
+  carries the license with it instead of leaving it behind in the repository's root `LICENSE`
+  file. Docs-only; no library behavior change. (#100)
 - **The crossfade web sample now authors its playlists through the playlist skill's auto-build
   API** (`AudioLibrary.BuildPlaylists`) instead of hand-rolling a `PlaylistConfigBuilder` loop
   over the discovered tracks: same one-single-track-playlist-per-track shape (Repeat=Track,

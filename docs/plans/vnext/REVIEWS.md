@@ -981,7 +981,8 @@ this head; the CLI keeps its dotnet CI, the Python tooling gets docs-check.
 ## PR #89 - docs: the 02-working-contract epilogue; the initiative is landed
 
 - Reviewed: 2026-11-30
-- Head at review: `2a1ad50` (single-commit PR)
+- Head at review: `71b8f89` (single-commit PR; this entry's own record commit is
+  `42eaee5`, the verdict-record pattern every PR here used)
 - Base: `master` (includes merged #88)
 - Verdict: **good**, mergeable
 - Reviewer: orchestrator session following `.opencode/agents/qa.md`

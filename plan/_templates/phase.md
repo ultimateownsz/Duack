@@ -6,6 +6,16 @@
 - Caveats: <cite C1, C2, and so on from ../overview.md, or "none">
 - Done: <what must be true for the index row to say Landed>
 
+## Context
+
+- Do not load: other phases' plan files, superseded slices' history, or
+  the whole `docs/plans/vnext/` tree — this doc plus `../overview.md`
+  is the contract; pulling in more drags stale state into the work.
+- Check: <the phase's checking act, named concretely — the `qa` verdict
+  on the PR diff, `python tools/plan_check.py` printing `pass`, human
+  listening on a named sample — and where the verdict record lands:
+  `docs/plans/vnext/REVIEWS.md`>.
+
 ## Pinned metric
 
 Before: <value, and where it comes from>. Target for this phase:

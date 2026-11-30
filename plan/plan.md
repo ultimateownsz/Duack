@@ -64,5 +64,5 @@ How it is worked:
 | 02-working-contract | 01 | plan/02-working-contract/phase-01-contributing-split.md | Landed |
 | 02-working-contract | 02 | plan/02-working-contract/phase-02-style-contract.md | Landed |
 | 02-working-contract | 03 | plan/02-working-contract/phase-03-skills-versioning.md | Landed |
-| 02-working-contract | 04 | plan/02-working-contract/phase-04-opencode-enforcement.md | In progress |
-| 02-working-contract | 05 | plan/02-working-contract/phase-05-workspace-hygiene.md | Not started |
+| 02-working-contract | 04 | plan/02-working-contract/phase-04-opencode-enforcement.md | Landed |
+| 02-working-contract | 05 | plan/02-working-contract/phase-05-workspace-hygiene.md | In progress |

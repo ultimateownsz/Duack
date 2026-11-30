@@ -182,7 +182,10 @@ agent architecture, plain files as state). It is not a stock ICM form:
 the plan conventions follow FlatRedBall2's public plan workspace, and
 the deferred register and experiment protocol are Duack's own. In this
 workspace the phase doc serves as the stage contract and its checkbox
-tick as the check; every other ICM invariant holds as written.
+tick as the check; every other ICM invariant holds as written. Two
+ICM-architect stage-CONTEXT patterns are adopted by citation in
+`plan/_templates/phase.md`: the "Do not load" anti-context clause and
+the "Check" line naming one concrete checking act per phase.
 
 Walk test you must pass: given only this repo, answer, without any
 conversation history: what initiatives are active, which phase is next,

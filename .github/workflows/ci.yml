@@ -9,6 +9,8 @@ on:
       - 'plan/**'
       - 'duack-skills/**'
       - '.opencode/**'
+      - 'tools/*.py'
+      - 'tools/tests/**'
   pull_request:
     branches: [ master ]
     paths-ignore:
@@ -17,6 +19,8 @@ on:
       - 'plan/**'
       - 'duack-skills/**'
       - '.opencode/**'
+      - 'tools/*.py'
+      - 'tools/tests/**'
 
 env:
   DOTNET_NOLOGO: true

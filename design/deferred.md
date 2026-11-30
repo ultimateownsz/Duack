@@ -77,3 +77,17 @@ Format:
 - Why not built: in preview, the whole API is blanket-deprecated; the
   compiler instrument adds nothing until there are users to warn.
 - Reopens when: the first 1.0 release is scheduled.
+
+### Small playable sample games
+- What: replace the scripted storyline samples as the showcase with small
+  games users can play and tweak in one sitting — the crossfade demo's
+  "play with the knobs" shape, but game-like, covering playlist,
+  crossfade, ducking and SFX variation together.
+- Why not built: the storyline samples (desktop + web) exist and carry
+  sample tests, but they demonstrate features rather than showcase the
+  library well; the showcase game-sample needs a design the maintainer
+  wants to think through, not rush before the next preview.
+- Reopens when: 0.1.0-preview.6 ships and the game-sample idea is
+  proposed (a real issue with the sample's scope and the features it
+  showcases). The storyline csprojs stay in the tree meanwhile — their
+  code is the refactor source for whatever replaces them.

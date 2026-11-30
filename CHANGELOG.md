@@ -11,6 +11,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The README's web (KNI/WASM) getting-started snippet now compiles.** Symptom: the example
+  constructed `MusicManager` with the master volume as a fourth positional argument, which the
+  compiler routes to the `Random? random` parameter (`float` does not convert to `Random`) —
+  CS1503 for anyone copying the web wiring verbatim; the desktop snippet above it already used
+  the named `masterVolume:` form, as do all the samples. Fix: the snippet passes
+  `masterVolume:` by name, matching the desktop example and the real web sample. Docs-only;
+  no library behavior change. (#117)
+- **The README's `sfx.Play(cue, duck: true)` example is pinned by a test.** The suite covered
+  the default play and the explicit `duck: false` skip, but never the named-argument call the
+  README shows. The new test plays with `duck: true` and pins the 0.3x dip of the default
+  `sfx` duck source, exactly as the example's comment claims. Test-only; no library behavior
+  change. (#117)
 - **The crossfade sample's page did not compile after the float-readback removal.** Symptom:
   building the sample locally fails with CS1061 — `Index.razor` still called the removed
   `Game1.CurrentTrackElapsedSeconds` (the #107 sweep covered `.cs` and `.md` but never

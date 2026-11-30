@@ -976,3 +976,32 @@ have launched nothing; `docs-check` would also have run pointlessly on CLI-only
 changes. Fix: both workflows scope to `tools/*.py` and `tools/tests/**`; decision
 D52 records the deviation from the box's tools-tree wording. Status: closed at
 this head; the CLI keeps its dotnet CI, the Python tooling gets docs-check.
+
+
+## PR #89 - docs: the 02-working-contract epilogue; the initiative is landed
+
+- Reviewed: 2026-11-30
+- Head at review: `2a1ad50` (single-commit PR)
+- Base: `master` (includes merged #88)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/agents/qa.md`
+
+### Findings
+
+None.
+
+### Checked and clear
+
+- The diff is exactly the two remaining plan-index conventions for a landed
+  initiative: the phase-05 row moves from In progress to Landed (true since #88
+  merged), and the epilogue paragraph lands under the row block, in the
+  user's-perspective voice the conventions require. No other file touched.
+- All five rows now read Landed, each backed by a merged PR (#80, #82, #84,
+  #86, #88) with its qa verdict in this file; the overview's gap table was
+  already filled; the index keeps the initiative's folders as the "why is this
+  the way it is" record.
+- The epilogue names the finished contract's surfaces accurately, including
+  the D21 trim (four laws) and the phase-05 mechanical checks; it stays
+  plan-facing prose, so the jargon exemption for internal files applies.
+- `python tools/plan_check.py` prints `pass`; tools tests OK. The PR carries
+  `Closes #78`, so the initiative's tracking issue closes on merge.

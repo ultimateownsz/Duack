@@ -84,7 +84,7 @@ dotnet add package Duack --prerelease
 dotnet add package Duack.MonoGame --prerelease   # desktop (Duack.KNI for browser/WASM)
 ```
 
-Put your audio files in two folders; that's the whole setup. No cue registration, no content pipeline step (case-senstive: `SFX`/`Tracks`, lowercase extensions):
+Put your audio files in two folders; that's the whole setup. No cue registration, no content pipeline step (case-sensitive: `SFX`/`Tracks`, lowercase extensions):
 ```
 Content/Audio/
   SFX/       # one-shots (wav preferred)

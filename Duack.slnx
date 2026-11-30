@@ -11,5 +11,7 @@
   <Project Path="samples/Duack.Sample.Desktop/Duack.Sample.Desktop.csproj" />
   <Project Path="samples/Duack.Sample.Concurrency/Duack.Sample.Concurrency.csproj" />
   <Project Path="samples/Duack.Sample.Core/Duack.Sample.Core.csproj" />
+  <Project Path="samples/Duack.Sample.Crossfade/Duack.Sample.Crossfade.csproj" />
+  <Project Path="samples/Duack.Sample.Web/Duack.Sample.Web.csproj" />
 </Solution>
 

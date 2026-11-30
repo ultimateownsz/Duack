@@ -12,3 +12,9 @@ phases) or design/deferred.md (it is a parked feature idea).
   fix plus its changelog line; found by the 2026-11-30 api-reviewer audit
   (`docs/plans/vnext/REVIEWS.md`). File the issue when picking it up.
 
+- A sweep that removes public API must cover every compiled extension, not just `.cs` and
+  `.md`: the #107 removal missed `.razor` (`Index.razor` kept calling the removed member,
+  #115) and CI was blind to it because the web samples were not in `Duack.slnx`. They are
+  now; if a Blazor-workload gap shows up in CI, the workload install becomes part of CI.
+  Check any future removal against all sample extensions (`.razor` included).
+

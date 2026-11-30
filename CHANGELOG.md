@@ -11,6 +11,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The crossfade sample's page did not compile after the float-readback removal.** Symptom:
+  building the sample locally fails with CS1061 — `Index.razor` still called the removed
+  `Game1.CurrentTrackElapsedSeconds` (the #107 sweep covered `.cs` and `.md` but never
+  `.razor`), and CI never saw it because the crossfade and web samples are not in
+  `Duack.slnx`, so the solution build skips their pages. Fix: the page reads
+  `game.Position` (`Game1` gains the `Position` readback beside `Duration`) and the sample
+  is now in the solution so CI compiles its razor pages. The sample-gap lesson is recorded
+  in `design/TODOS.md`. (#115)
 - **`MusicManager.Play`'s IntelliSense showed a half-finished contract.** Symptom: the XML doc
   comment carried two stacked `<summary>` blocks (an older one-name summary, then the resume
   variant's), so the compiler warned CS1573 that `startIndex` and `startPosition` had no

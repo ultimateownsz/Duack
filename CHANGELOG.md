@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log.md).
 
-## [Unreleased]
+## [0.1.0-preview.6]
 
 ### Fixed
 
@@ -338,15 +338,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   instead of restating the laws. Docs-only change; no library behavior moved. (#81)
 
 #### 2026-11-30
-- **The changelog regains its 0.1.0-preview.5 section.** 0.1.0-preview.5 shipped
-  2026-11-01 (tag `v0.1.0-preview.5`), but its changelog section was never created:
-  everything since 0.1.0-preview.4 kept gathering under `## [Unreleased]` while the
-  package `Version` stayed at preview.5. The entries dated 2026-11-01 and earlier now
-  sit under `## [0.1.0-preview.5] - 2026-11-01` (dated from the release tag); the
-  newer changes stay in `## [Unreleased]`, the section the new version accumulates in
-  (the package `Version` already bumped to `0.1.0-preview.6` names it). Every copied
-  skill's `metadata.duack` stamp refreshes to the same value, and the migration notes
-  now count breaking changes from the actually-shipped preview.5. (#90)
+- **The changelog regains its 0.1.0-preview.5 section, and the new preview is named
+  before it ships.** 0.1.0-preview.5 shipped 2026-11-01 (tag `v0.1.0-preview.5`), but
+  its changelog section was never created: everything since 0.1.0-preview.4 kept
+  gathering under `## [Unreleased]` while the package `Version` stayed at preview.5.
+  The entries dated 2026-11-01 and earlier now sit under
+  `## [0.1.0-preview.5] - 2026-11-01` (dated from the release tag); the newer changes
+  group under `## [0.1.0-preview.6]`, the new preview's section, named before release
+  and dated when it ships. The package `Version` in `Directory.Build.props` bumps to
+  the same `0.1.0-preview.6`, every copied skill's `metadata.duack` stamp refreshes
+  with it, and the migration notes now count breaking changes from the actually-shipped
+  preview.5. (#90)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

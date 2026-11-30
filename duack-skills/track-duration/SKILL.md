@@ -2,11 +2,11 @@
 name: track-duration
 description: Optional consumer-side pattern for reporting track duration to Duack via MusicManager.CurrentTrackDurationSeconds, since Duack core does not probe audio files. Use when building a now-playing timer UI that needs elapsed/total time.
 metadata:
-  duack: 0.1.0-preview.5
+  duack: 0.1.0-preview.6
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.5). If your installed package is newer,
+samples were verified against (0.1.0-preview.6). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Track Duration (consumer-side)

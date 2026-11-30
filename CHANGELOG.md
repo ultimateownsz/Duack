@@ -9,6 +9,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+## [0.1.0-preview.6]
+
 ### Fixed
 
 #### 2026-11-28
@@ -184,6 +186,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   backlog note, and the `docs-writer` brief cites the guide as its style contract
   instead of restating the laws. Docs-only change; no library behavior moved. (#81)
 #### 2026-11-30
+- **The accumulating release is 0.1.0-preview.6.** 0.1.0-preview.5 never shipped (the
+  last released preview is 0.1.0-preview.4, 2026-10-26), so every change gathered under
+  Unreleased now groups under a `## [0.1.0-preview.6]` section with a fresh, empty
+  `## [Unreleased]` above it; the section carries no date until it ships. The package
+  `Version` in `Directory.Build.props` bumps to `0.1.0-preview.6` to match, and every
+  copied skill's `metadata.duack` stamp refreshes to the same value - a stamp claiming
+  a version that will never exist is the exact staleness the stamp exists to flag.
+  (#90)
 - **Copied skills now carry a version stamp, their own changelog, and migration
   notes.** Every `duack-skills/<topic>/SKILL.md` gains a `metadata.duack` frontmatter
   field (0.1.0-preview.5, the package version its samples were last verified against;

@@ -2,11 +2,11 @@
 name: spatial
 description: 2D positional SFX in Duack - SetListener/PlayAt world positioning, saturating pan, distance models with an exact mute floor, SfxSpatialVoice re-mix for moving sources, the additive ISfxPositionalBackend seam, and WithSpatial config. Use when placing one-shot sounds in the world, panning gameplay audio, checking why a distant cue did not play, or wiring moving sources.
 metadata:
-  duack: 0.1.0-preview.5
+  duack: 0.1.0-preview.6
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.5). If your installed package is newer,
+samples were verified against (0.1.0-preview.6). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — 2D Positional SFX

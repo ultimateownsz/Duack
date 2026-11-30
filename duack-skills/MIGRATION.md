@@ -6,7 +6,7 @@ break; the full story lives in the main `CHANGELOG.md` under the
 referenced issue. Each break ships with its matching `duack-skills/`
 update, so re-copying the skills after upgrading covers the prose side.
 
-## 0.1.0-preview.5 (unreleased)
+## 0.1.0-preview.6 (unreleased)
 
 - `config.MasterVolume` (on `AudioConfig`, `MusicConfig`, `SfxConfig`)
   -> `config.Buses[BusNames.Master].Volume` (one flat bus table;

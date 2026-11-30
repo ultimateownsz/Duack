@@ -8,6 +8,13 @@ update, so re-copying the skills after upgrading covers the prose side.
 
 ## 0.1.0-preview.6 (unreleased)
 
+- any `LoudnessMeter`/`Loudness`/`TrackLoudnessAnalyzer`/`AudioLoudness`/
+  `LoudnessComparer` facade call, `LoudnessMeasurement`, or an alias like
+  `LoudnessAnalyzer.Analyze`/`MeasureTrack`/`Gain`
+  -> the canonical member: `LoudnessAnalyzer.Measure`/`MeasureAll`/`Loudest`/
+  `GainToMatch`/`GainDbToMatch`/`NormalizeFile`/`NormalizeDirectory`, and
+  `TrackLoudness` for the record (the alias facades and the duplicate record are
+  removed, not deprecated) (#106)
 - `config.MasterVolume` (on `AudioConfig`, `MusicConfig`, `SfxConfig`)
   -> `config.Buses[BusNames.Master].Volume` (one flat bus table;
   `Music`/`Sfx` likewise) (#36)

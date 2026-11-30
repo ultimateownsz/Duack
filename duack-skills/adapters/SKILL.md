@@ -87,7 +87,7 @@ semantics must not be assumed on web).
 
 Desktop:
 ```csharp
-var clips = new SoundEffectClipLibrary(content, library);
+var clips = new SoundEffectClipLibrary(library);
 var musicBackend = new SoundEffectMusicBackend(clips);
 var sfxBackend = new SoundEffectSfxBackend(clips);
 var manager = new MusicManager(musicBackend, controller, config.Music);
@@ -96,10 +96,11 @@ var sfx = new SfxManager(library, sfxBackend, manager, sfxConfig: config.Sfx);
 
 Web:
 ```csharp
-var host = new KnMediaPlayerHost();
-var musicBackend = new MediaPlayerMusicBackend(host);
+var host = new KniMediaPlayerHost();
+var musicBackend = new MediaPlayerMusicBackend(host, contentRoot: "Content/Audio/Tracks");
 var manager = new MusicManager(musicBackend, controller, config.Music);
-// no SFX backend on web (music-only); duck via manager.Pulse
+// one-shot SFX ride WebAudio: new WebAudioSfxBackend(new WebAudioNative(), sfxUrls),
+// with cue URLs relative to the app root (see the audio-core skill's web wiring)
 ```
 
 ## Rules

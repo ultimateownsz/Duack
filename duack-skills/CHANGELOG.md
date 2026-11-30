@@ -6,6 +6,12 @@ details live there, not here. If your copied skill folder is stale,
 this file (copied alongside the skills) tells you what changed since
 your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
+## Unreleased
+
+- adapters — the wiring examples compile now: `SoundEffectClipLibrary(library)` (not `(content, library)`), `KniMediaPlayerHost` spelling, and the web example wires `WebAudioSfxBackend` instead of claiming music-only (#102)
+- player-settings — the overlay flow passes `sfxBusVolume` to `SfxManager`, where the parameter actually lives, not to `MusicManager` (#102)
+- sfx-variation — the backends list names `WebAudioSfxBackend` (Duack.KNI) instead of "no SFX backend on web" (#102)
+
 ## 2026-11-30
 
 - all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)

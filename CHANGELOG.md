@@ -21,6 +21,27 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **Three skills showed wiring that does not compile or predates the web SFX backend.**
+  Symptom: a consumer following the `adapters` skill's desktop example would write
+  `new SoundEffectClipLibrary(content, library)` (the constructor takes only the library) and
+  `new KnMediaPlayerHost()` (the class is `KniMediaPlayerHost`); its web example still claimed
+  "no SFX backend on web (music-only)", as does the `sfx-variation` skill's backends list, while
+  `WebAudioSfxBackend` ships and the web sample uses it; and the `player-settings` skill passed
+  `sfxBusVolume:` to `MusicManager`, which has no such parameter (it is an `SfxManager`
+  argument). Fix: the snippets now match the real constructors and the shipped web SFX backend,
+  validated against the desktop and web samples' wiring at HEAD. Docs-only; no library
+  behavior change. (#102)
+
+### Internal
+
+- **CI can now be run on demand against any branch.** Decision: the CI workflow's
+  `paths-ignore` list deliberately skips doc-only diffs (`**.md`, `duack-skills/**`), so a
+  docs-only PR never compiles the solution even when the PR exists to validate API claims
+  in those docs. Instead of widening what CI runs on (doc-only pushes stay cheap), the
+  workflow gains a `workflow_dispatch` trigger: a maintainer can trigger the build + test
+  run against any branch, including doc-only PR branches whose API claims need a compile
+  check. Push and pull_request behavior are unchanged. (#102)
+
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
   `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write
   `new AudioConfigBuilder().WithPlaylists(playlists).Build()` - a method removed with the

@@ -87,8 +87,12 @@ Human loudness is closer to logarithmic; quadratic makes midpoint noticeably qui
 // table at construction, so a later layering needs an explicit push):
 var effective = PlayerSettings.ApplyOverrides(authoredConfig);
 manager = new MusicManager(backend, controller, effective.Music,
+    masterVolume: effective.Buses[BusNames.Master].Volume);
+// sfxBusVolume is an SfxManager argument, not a MusicManager one:
+sfxManager = new SfxManager(library, sfxBackend, manager,
     masterVolume: effective.Buses[BusNames.Master].Volume,
-    sfxBusVolume: effective.Buses[BusNames.Sfx].Volume);
+    sfxBusVolume: effective.Buses[BusNames.Sfx].Volume,
+    sfxConfig: effective.Sfx);
 
 // Save (the overlay's save button; returns the store's verdict)
 PlayerSettings.SaveOverrides(effectiveConfig);   // fields: MasterVolume,

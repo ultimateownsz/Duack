@@ -81,7 +81,8 @@ sfx.Play("hit", pitch: pitches.Draw());
 
 - Desktop: `SoundEffectSfxBackend` (IAudioClipLibrary) — non-looping instance per cue, pitch/volume
   clamped to engine ranges, finished instances reaped on next play, `Dispose` stops everything.
-- Web: no SFX backend yet (music-only); use `director.Pulse("sfx")` for ducking.
+- Web: `WebAudioSfxBackend` (Duack.KNI) over WebAudio `AudioBufferSourceNode`; one-shots overlap
+  the music while `DuckMixer` dips the mix (see the web sample's wiring).
 
 ## ISfxBackend
 

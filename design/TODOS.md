@@ -18,16 +18,15 @@ phases) or design/deferred.md (it is a parked feature idea).
   (which carries its own ~13 in-type aliases, `LoudnessAnalyzer.cs:189`), so one
   operation has up to seven public names. Deliberate AI-discoverability surface
   (f60f2f2), but it is 65% of the CLI's public lines, multiplies the preview-breaking
-  surface, and now rides the IntelliSense set (D31). Either keep it with a stated
-  reason in the code comment, or deprecate the facades behind `[Obsolete]` in a later
-  preview (a preview break needing its own changelog entry). Found by the 2026-11-30
-  api-reviewer surface audit (`docs/plans/vnext/REVIEWS.md`). Filed as #106 — picked
-  up as a follow-up PR after #105 lands.
+  surface, and now rides the IntelliSense set (D31). The facades and the duplicate
+  record are removed, not deprecated (`[Obsolete]` is never used during preview).
+  Found by the 2026-11-30 api-reviewer surface audit
+  (`docs/plans/vnext/REVIEWS.md`). Filed as #106 — picked up as a follow-up PR
+  after #105 lands.
 
-- Decide the legacy float readback's deprecation (`IMusicBackend.CurrentTrackElapsedSeconds`/
+- The legacy float readback (`IMusicBackend.CurrentTrackElapsedSeconds`/
   `CurrentTrackDurationSeconds`, `src/Duack/IMusicBackend.cs:72`): the `TimeSpan`
   surface (`Position`/`Duration`) is the taught one, but the floats are interface
-  members every backend implementer (and every test fake) must provide, so removal is a
-  real interface break for a later preview — deprecate with `[Obsolete]` first or
-  leave until the API stabilizes past preview. Also from the 2026-11-30 api-reviewer
-  surface audit. File the issue when picking it up.
+  members every backend implementer (and every test fake) must provide. Removal is the
+  preview-shaped fix (no `[Obsolete]` during preview). Also from the 2026-11-30
+  api-reviewer surface audit. Filed as #107 — picked up after #106 lands.

@@ -24,6 +24,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **Preview breaking has one shape: removal.** The preview-discipline rule in `AGENTS.md` now
+  states that `[Obsolete]` is never used during preview — an unused surface is removed (a
+  preview break with its own changelog entry) or kept with a stated reason, because deprecation
+  attributes only accumulate noise while the API still churns. First applied to the
+  loudness-alias (#106) and legacy-readback (#107) removal decisions from the api-reviewer
+  surface audit; nothing breaks for consumers in this change itself. (#106)
 - **CI can now be run on demand against any branch.** Decision: the CI workflow's
   `paths-ignore` list deliberately skips doc-only diffs (`**.md`, `duack-skills/**`), so a
   docs-only PR never compiles the solution even when the PR exists to validate API claims

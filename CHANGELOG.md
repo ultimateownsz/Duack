@@ -17,7 +17,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `## Unreleased` heading — the release-time skills refresh had to date it by hand. The
   promote step now rewrites that heading into a dated section (per-change dates are that
   file's purpose) and leaves a fresh empty `## Unreleased` in place, the same rhythm as the
-  main changelog; both files are committed and pushed by the one release commit.
+  main changelog; both files are committed and pushed by the one release commit. (#103)
 
 ### Fixed
 

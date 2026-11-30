@@ -63,10 +63,10 @@ A change that ships with no test needs a written reason in the changelog entry.
   written additive-first justification (why no additive shape worked), a CHANGELOG
   "preview breaking" entry carrying a "What breaks for consumers" paragraph, and
   matching `duack-skills/` updates. Each breaking surface gets its own changelog
-  entry so it stays an independent revert unit. `[Obsolete]` is never used during
+  entry so it stays an independent revert unit. `[Obsolete]` never ships during
   preview: an unused surface is removed (a preview break with its own entry) or kept
-  with a stated reason — deprecation attributes only accumulate noise while the API
-  still churns.
+  with a stated reason. A deprecation attribute is one more thing a consumer reads
+  past on an API that is still moving.
 - Playlists have their OWN source-generated context (`Duack.PlaylistJson`), so the AOT web
   head can read standalone playlist files at runtime; a game may author them in code with
   `PlaylistConfigBuilder`. The CLI's `PlaylistFile` delegates to `PlaylistJson`, so tool and

@@ -11,6 +11,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+#### 2026-11-30
+- **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
+  `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write
+  `new AudioConfigBuilder().WithPlaylists(playlists).Build()` - a method removed with the
+  authored `audio-config.json` compatibility (#10), so the copy-paste example did not compile
+  and named the internal `PlaylistConfigJsonContext` type. Fix: the section now teaches the
+  real shape - playlists travel as standalone files via the source-generated `PlaylistJson`
+  (`Serialize`/`Parse`/`TryParse`, AOT/WASM safe) and wire into playback through
+  `MusicPlaylistController` + `MusicManager`. Found by re-checking every API claim across
+  the 15 skills against `src/` at HEAD (1 finding, 0 unverified claims remain); evidence is
+  recorded on the issue. Docs-only; no library behavior change. (#92)
+
 #### 2026-11-28
 - **A fresh fade-in reported itself as a self-crossfade.** Symptom (dogfooded in the crossfade
   sample): the first `Play` of a track showed the meter as `overworld -> overworld` - a track

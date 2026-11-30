@@ -139,14 +139,21 @@ an all-tracks bag-shuffled playlist (default name "music"). Name collision with 
 
 Also `library.ToPlaylist(context, repeat, shuffle)` for a single looping playlist of all tracks.
 
-## Embedding in config (JSON round-trip)
+## Standalone playlist files (JSON round-trip)
+
+Playlists are not part of `AudioConfig` (the authored config is code-first; the JSON
+config embedding was removed with #10). A playlist travels as its own file, read and
+written through `PlaylistJson` — source-generated, so AOT/WASM safe, and the same
+format the CLI's `duackcli convert` uses:
 
 ```csharp
-new AudioConfigBuilder().WithPlaylists(playlists).Build();
-// emits playlists section; read back via PlaylistJson / PlaylistConfigJsonContext
-```
+var json = PlaylistJson.Serialize(playlists);   // the standalone playlist file format
+var restored = PlaylistJson.Parse(json);        // or TryParse for untrusted input
 
-Playlists have their own source-generated context (`Duack.PlaylistJson`) — AOT/WASM safe.
+// playback wiring: the controller owns sequencing, MusicManager plays it
+var controller = new MusicPlaylistController(restored);
+var music = new MusicManager(backend, controller, musicConfig);
+```
 
 ## Crossfade integration
 

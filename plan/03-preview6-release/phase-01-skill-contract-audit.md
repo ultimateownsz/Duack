@@ -52,17 +52,40 @@ the status. End every implementing commit with a `Refs: #N` footer so
 Review verdicts and audit evidence go in issue comments as evidence,
 never as status.
 
-- [ ] Walk every `SKILL.md`'s API names, signatures, parameter orders,
+- [x] Walk every `SKILL.md`'s API names, signatures, parameter orders,
       and return contracts against `src/` at HEAD; record the claim
       table (skill, claim, evidence or finding) here (#92)
-- [ ] Verify each skill's behavior claims against the tests that pin
+- [x] Verify each skill's behavior claims against the tests that pin
       them; flag claims pinned by nothing (#92)
-- [ ] Run the docs-writer style contract (`docs/style-guide.md` four
+- [x] Run the docs-writer style contract (`docs/style-guide.md` four
       laws, tone, no plan jargon) over all 15 skills (#92)
-- [ ] Fix every finding as a doc edit, each with its
+- [x] Fix every finding as a doc edit, each with its
       `duack-skills/CHANGELOG.md` line and main changelog entry (#92)
 - [ ] Record the final claim table and counts in this doc; tick and
       move the index row in the same commit (#92)
+
+## Claim table (audited 2026-11-30 at HEAD `a1c42dd`)
+
+| Skill | Claims checked | Evidence / finding |
+|---|---|---|
+| adapters | backend/clip class names and seams | all exist in `src/Duack`, `src/Duack.MonoGame`, `src/Duack.KNI` |
+| audio-core | `With*` builder surface, install block, backend split | `AudioConfigBuilder.cs`; overlap claims live in crossfade, verified there |
+| audio-library | `ScanDirectory`, `CandidatePaths`, `SfxDirectoryName` ("SFX"), manifest context | `AudioLibrary.cs`; rename test-pinned (#2) |
+| buses | `SetBus`/`SetMute`, `BusView` fields incl. `DuckRatio`/`StateFactor`, `StateFactorOf`, `DuckRatioFor` | `BusMixer.cs` |
+| cli | `duackcli convert/scan/normalize`, `dotnet tool install --global DuackCli` | `tools/DuackCli` README |
+| concurrency | `WithVoiceLimit`/`WithCueVoiceLimit`, `VoiceStealingPolicy.Oldest`, `SfxPlayResult` members | `VoiceLimitConfig.cs:69-80`, `AudioConfigBuilder.cs` |
+| config | flat bus table; no `MasterVolume` properties | `AudioConfig.cs` (#36) |
+| crossfade | `Pause`/`Resume`/`IsPaused`, `TransitionFromTrack` null on fresh fade-in, `Stop(fadeOutSeconds)` precedence, overlap vs sequenced | `MusicManager.cs:87-114,343,377`; `SoundEffectMusicBackend.cs:34`; `MediaPlayerMusicBackend.cs:56` |
+| ducking | `SetDuck`, `ReleaseDucks`, `IsDuckReady`, `WithDuckSource`, `DuckRatioFor` | `MusicManager.cs:312-318`, `DuckMixer.cs` |
+| mix-states | `WithMixState`/`ApplyState`/`TransitionTo`, factor layer multiplies, per-mixer ease, loud unknown states | `MixState*`; test-pinned (#46, #68) |
+| playlists | `Track(name, context, fadeIn, fadeOut)`, enum members, `ToPlaylist(context, repeat, shuffle)`, `PlaylistFellBack` | `PlaylistConfigBuilder.cs:38`, `PlaylistConfig.cs:6-30`, `AudioLibrary.cs:160`, `MusicManager.cs:186` — **FINDING: the config-embedding section showed `WithPlaylists`, removed with #10 (fixed) |
+| player-settings | stores, `ApplyOverrides`/`SaveOverrides`/`ClearOverrides`, diagnostics console by default | `PlayerSettings.cs:27` (default restored by `d9c4c3d`; the skill matches HEAD, the superseded 2026-10-29 entry documents the shipped preview.5 state) |
+| sfx-variation | `CueVariation`, `MarbleBag<T>`, `SfxManager.Play` | `CueVariation.cs` |
+| spatial | `SetListener`/`PlayAt`/`SfxSpatialVoice`, both backends implement `ISfxPositionalBackend`, panner-vs-`Pan` difference | `SfxSpatialVoice.cs`, `WebAudioSfxBackend.cs:31`, `SoundEffectSfxBackend.cs` |
+| track-duration | `SupportsSeek`/`Seek` false-means-dropped, web duration zero, `ISeekableAudioClip` | `MediaPlayerMusicBackend.cs:75`, `SoundEffectMusicBackend.cs:55`; Known Limitations entry |
+
+Counts: 15 skills audited, 1 finding (fixed in this phase), 0
+unverified claims remaining.
 
 ## Decisions and gotchas
 
@@ -70,4 +93,12 @@ Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- G10: skill samples are markdown, never compiled - a wrong contract
+  survives until a pass checks signatures by hand (the one finding sat
+  in the storefront through the #10 removal). The claim table above is
+  the re-derivable evidence record.
+- D10: the `WithPlaylists` config embedding is not restored - #10
+  removed JSON config embedding deliberately (this preview is
+  code-first); the playlists skill now teaches the standalone
+  `PlaylistJson` round-trip and the `MusicPlaylistController` wiring
+  instead.

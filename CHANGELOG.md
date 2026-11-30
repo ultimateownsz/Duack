@@ -11,6 +11,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **`MusicManager.Play`'s IntelliSense showed a half-finished contract.** Symptom: the XML doc
+  comment carried two stacked `<summary>` blocks (an older one-name summary, then the resume
+  variant's), so the compiler warned CS1573 that `startIndex` and `startPosition` had no
+  `<param>` tags and NuGet consumers saw a mangled summary. Fix: one coherent doc block with
+  the resume summary and all four `<param>` tags. Docs-only; no behavior change. (#110)
 - **Three skills showed wiring that does not compile or predates the web SFX backend.**
   Symptom: a consumer following the `adapters` skill's desktop example would write
   `new SoundEffectClipLibrary(content, library)` (the constructor takes only the library) and

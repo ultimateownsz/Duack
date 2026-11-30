@@ -195,11 +195,6 @@ public class MusicManager
     /// <summary>Total length of the current track in seconds, or null when unknown.</summary>
     public float? CurrentTrackDurationSeconds => _backend.CurrentTrackDurationSeconds;
 
-    /// <summary>Starts <paramref name="playlistName"/> from the top.</summary>
-    /// <param name="playlistName">Name of the playlist to play.</param>
-    /// <param name="fadeInSeconds">Fade in duration in seconds. When given it outranks the
-    /// track's authored <see cref="PlaylistTrack.FadeInSeconds"/>; when null or omitted, the track
-    /// fade applies and falls back to <see cref="AudioConfig.Music"/>.<c>CrossfadeSeconds</c>.</param>
     /// <summary>
     /// Starts the named playlist, optionally resuming: <paramref name="startIndex"/> picks the
     /// track (forwarded to the controller, clamped), <paramref name="startPosition"/> seeks the
@@ -207,6 +202,12 @@ public class MusicManager
     /// <see cref="SupportsSeek"/> is true; on a clip backend the position is reported and
     /// dropped (the track+index resume still works, the audio restarts from the track top).
     /// </summary>
+    /// <param name="playlistName">Name of the playlist to play.</param>
+    /// <param name="startIndex">Index of the track to start from, clamped to the playlist.</param>
+    /// <param name="startPosition">Position to seek the started track to (dropped and reported when the backend cannot seek).</param>
+    /// <param name="fadeInSeconds">Fade in duration in seconds. When given it outranks the
+    /// track's authored <see cref="PlaylistTrack.FadeInSeconds"/>; when null or omitted, the track
+    /// fade applies and falls back to <see cref="AudioConfig.Music"/>.<c>CrossfadeSeconds</c>.</param>
     public void Play(string playlistName, int startIndex = 0, TimeSpan? startPosition = null, float? fadeInSeconds = null)
     {
         _stoppingWithFade = false;

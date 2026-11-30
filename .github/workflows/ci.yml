@@ -53,7 +53,7 @@ jobs:
           export NUGET_PACKAGES="$TEMP/duack-empty-cache"
           dotnet test tests/Duack.Tests/Duack.Tests.csproj --no-build -c Release
 
-      - name: Verify XML docs ship in packed output (pinned metric: non-empty .xml per package)
+      - name: Verify XML docs ship in packed output (pinned metric — non-empty .xml per package)
         run: |
           dotnet pack src/Duack/Duack.csproj --no-build -c Release -o artifacts-docs
           dotnet pack src/Duack.MonoGame/Duack.MonoGame.csproj --no-build -c Release -o artifacts-docs

@@ -1394,3 +1394,40 @@ red half of the red/green pair.
 - No new second names appeared in the PR #105 diff (doc comments only); the
   findings above are pre-existing, surfaced now because the request asked for the
   whole picture.
+
+## PR #108 - the CLI loudness alias wall removal (#106)
+
+- Reviewed: 2026-11-30
+- Head at review: `f4bf08f`; base `master` (`ca1e0c6`)
+- Verdict: **good**, mergeable
+- Reviewer: orchestrator session following `.opencode/commands/pr-review.md`'s qa step,
+  plus the api-reviewer lens (the diff is a public-surface removal)
+- Scope: issue #106 only — the removal, its changelog/MIGRATION/skills entries, and the
+  completed decision item leaving `design/TODOS.md`
+
+### Findings
+
+None at this head.
+
+### Checked and clear
+
+- The diff is pure removal plus the required records: 330 deletions, 29 insertions, and
+  every insertion is a changelog, skills-changelog, MIGRATION, or TODO edit — no behavior
+  change, no signature kept behind a new name.
+- api-reviewer lens (breaking-change audit): the preview rule is honored — removed, not
+  `[Obsolete]`-d; one `### Removed` entry with the "What breaks for consumers" paragraph
+  (honest: zero production references; external alias callers do one rename per call
+  site); own revert unit (the alias wall + entries are one atomic revert); matching
+  `duack-skills/` update present (skills-changelog line; the cli skill's content needed
+  none — it teaches the commands, stated in the entry); `MIGRATION.md` old-to-new pair
+  present. Additive-first justification: the additive shape existed and was the problem
+  (seven names for one operation); the surface audit and issue #106 record it.
+- The canonical members the `duackcli` path uses (`Cli.cs:244-260`) are untouched;
+  no reference to any removed symbol remains anywhere (`src/`, `samples/`, `tools/`,
+  `tests/` — grep-verified after the removal).
+- No-test reason stated in the changelog entry (the aliases delegated to members pinned
+  by their own tests); CI green at this head (run `46517617705`: build, full headless
+  suite including `Duack.Tools.Tests`, BCL-only check, XML-doc pack check — the CLI's
+  `duackcli.xml` still ships, now without 110 redundant entries).
+- `python tools/plan_check.py` prints `pass` (it also caught the stale TODO path before
+  the commit — fixed by deleting the completed item, per that file's contract).

@@ -9,6 +9,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Internal
+
+- **The release workflow now dates the skills changelog's Unreleased section too.**
+  Decision: `release.yml` promotes `CHANGELOG.md`'s `## [Unreleased]` into the tagged
+  version's dated section automatically, but nothing dated `duack-skills/CHANGELOG.md`'s
+  `## Unreleased` heading — the release-time skills refresh had to date it by hand. The
+  promote step now rewrites that heading into a dated section (per-change dates are that
+  file's purpose) and leaves a fresh empty `## Unreleased` in place, the same rhythm as the
+  main changelog; both files are committed and pushed by the one release commit.
+
 ### Fixed
 
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following

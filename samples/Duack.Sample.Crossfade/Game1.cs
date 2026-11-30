@@ -58,8 +58,8 @@ public class Game1 : Game, IDisposable
         : Math.Clamp(_manager.TransitionElapsedSeconds / _manager.TransitionDurationSeconds, 0f, 1f);
     public float TransitionElapsedSeconds => _manager.TransitionElapsedSeconds;
     public float TransitionDurationSeconds => _manager.TransitionDurationSeconds;
-    public string TransitionFromTrack => _manager.TransitionFromTrack ?? CurrentTrackName;
-    public string TransitionToTrack => _manager.TransitionToTrack ?? CurrentTrackName;
+    public string? TransitionFromTrack => _manager.TransitionFromTrack;
+    public string? TransitionToTrack => _manager.TransitionToTrack;
 
     public Game1()
     {

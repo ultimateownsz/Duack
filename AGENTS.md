@@ -211,6 +211,23 @@ Maintainer release notes: `git-cliff --tag <version>` (conventional commits).
 Release authority is enforced by repository permissions (write access + tag
 creation), not by documentation.
 
+## Release bookkeeping
+
+- The changelog's `## [Unreleased]` section accumulates the upcoming version's
+  changes; `.github/workflows/release.yml` promotes it into the tagged version's
+  dated section on the tag push. A version section is never hand-created before the
+  tag, and a shipped release never goes without one - the section's date comes from
+  the release tag.
+- The `<Version>` in `Directory.Build.props` stays at the last shipped package;
+  bumping it belongs to the release-prep commit, because `release.yml` verifies the
+  packed version matches the tag and refuses to publish otherwise.
+- The skills' `metadata.duack` stamps read the last shipped package and refresh at
+  release time, when the new package exists to verify the samples against; the
+  refresh covers every skill, the ones added since the previous release first.
+  `duack-skills/MIGRATION.md` counts breaking changes since the last shipped
+  package; the skills changelog records every skill change, additions included,
+  naming the additive APIs they ride.
+
 ## OpenCode agent
 
 `.opencode/agents/` holds four subagents launched with the `subagent`

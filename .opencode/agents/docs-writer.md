@@ -21,8 +21,8 @@ write from the code and its tests, never from memory or intention.
    gotchas); when the skill content moves, add the matching dated line
    to the skills changelog. Keep the MIT frontmatter intact.
    Every SKILL.md frontmatter carries `metadata.duack`: the package
-   version its samples were last verified against; refresh it when a
-   package version verifies the samples. A diff touching public API
+   version its samples were last verified against; the release-bookkeeping
+   rule in `AGENTS.md` owns when it refreshes (release time, every skill). A diff touching public API
    surface must touch the matching skill and skills-changelog line, or
    state why not in the changelog entry.
 3. docs/ and README.md - published documentation. Update when the API

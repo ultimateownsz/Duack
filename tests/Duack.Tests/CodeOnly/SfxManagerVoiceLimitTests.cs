@@ -1,4 +1,4 @@
-using Duack;
+﻿using Duack;
 
 namespace Duack.Tests.CodeOnly;
 
@@ -23,8 +23,6 @@ public class SfxManagerVoiceLimitTests
     {
         public bool SupportsOverlap => true;
         public bool IsTrackPlaying => false;
-        public float CurrentTrackElapsedSeconds { get; set; }
-        public float? CurrentTrackDurationSeconds { get; set; }
         public event EventHandler? TrackEnded { add { } remove { } }
         public void PlayTrack(string trackName, float initialVolume, float pitch) { }
         public void SetActiveVolume(float volume) { }

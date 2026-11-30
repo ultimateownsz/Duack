@@ -1,6 +1,6 @@
 ---
 name: track-duration
-description: Optional consumer-side pattern for reporting track duration to Duack via MusicManager.CurrentTrackDurationSeconds, since Duack core does not probe audio files. Use when building a now-playing timer UI that needs elapsed/total time.
+description: Optional consumer-side pattern for reporting track duration to Duack via MusicManager.Duration and MusicManager.Position, since Duack core does not probe audio files. Use when building a now-playing timer UI that needs elapsed/total time.
 metadata:
   duack: 0.1.0-preview.5
   packages: [Duack, Duack.MonoGame, Duack.KNI]
@@ -32,9 +32,6 @@ public TimeSpan Duration { get; }     // zero when unknown
 public bool SupportsSeek { get; }     // can Seek move the audible position on this backend?
 public bool Seek(TimeSpan position);  // false = dropped, nothing changed
 ```
-
-Legacy float readback (`CurrentTrackElapsedSeconds` / `CurrentTrackDurationSeconds?`) still exists;
-prefer the TimeSpan surface.
 
 ## Backend capabilities
 

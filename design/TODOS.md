@@ -12,10 +12,3 @@ phases) or design/deferred.md (it is a parked feature idea).
   fix plus its changelog line; found by the 2026-11-30 api-reviewer audit
   (`docs/plans/vnext/REVIEWS.md`). File the issue when picking it up.
 
-
-- The legacy float readback (`IMusicBackend.CurrentTrackElapsedSeconds`/
-  `CurrentTrackDurationSeconds`, `src/Duack/IMusicBackend.cs:72`): the `TimeSpan`
-  surface (`Position`/`Duration`) is the taught one, but the floats are interface
-  members every backend implementer (and every test fake) must provide. Removal is the
-  preview-shaped fix (no `[Obsolete]` during preview). Also from the 2026-11-30
-  api-reviewer surface audit. Filed as #107 — picked up after #106 lands.

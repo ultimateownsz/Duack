@@ -21,8 +21,6 @@ public class TransitionClockTests
         public List<(string Name, float InitialVolume)> Played { get; } = new();
         public List<float> ActiveVolumes { get; } = new();
         public bool IsTrackPlaying { get; private set; }
-        public float CurrentTrackElapsedSeconds { get; set; }
-        public float? CurrentTrackDurationSeconds { get; set; }
         public event EventHandler? TrackEnded;
 
         public void PlayTrack(string trackName, float initialVolume = 1f, float pitch = 0f)

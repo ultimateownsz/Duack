@@ -11,6 +11,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **`MusicManager.Play`'s IntelliSense showed a half-finished contract.** Symptom: the XML doc
+  comment carried two stacked `<summary>` blocks (an older one-name summary, then the resume
+  variant's), so the compiler warned CS1573 that `startIndex` and `startPosition` had no
+  `<param>` tags and NuGet consumers saw a mangled summary. Fix: one coherent doc block with
+  the resume summary and all four `<param>` tags. Docs-only; no behavior change. (#110)
 - **The crossfade sample's transition meter no longer stutters on the browser head.** Symptom:
   during a crossfade (and a fresh fade-in from the beginning) the meter bar visibly froze-then-
   jumped on Firefox, with nothing in the console. Cause: the razor UI re-renders every
@@ -723,6 +728,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Removed
 
+- **The legacy float playback readback is gone from `IMusicBackend`.** Who notices: anyone
+  implementing `IMusicBackend` directly, or reading elapsed/duration as floats. The float pair
+  `CurrentTrackElapsedSeconds`/`CurrentTrackDurationSeconds` is removed from the interface,
+  `MusicManager`, both shipped backends, and the crossfade sample's view-model; `Position`/
+  `Duration` (TimeSpan) and `SupportsSeek`/`Seek` are the one readback, as the track-duration
+  skill has taught all along. **What breaks for consumers:** a custom backend implementer
+  deletes the two members (the interface no longer demands them); a consumer reading them
+  switches to `manager.Position`/`manager.Duration` (see `duack-skills/MIGRATION.md` for the
+  old-to-new pair). Removed, not deprecated, per the preview rule (`[Obsolete]` never ships
+  during preview). Found by the 2026-11-30 api-reviewer surface audit. No new test ships:
+  the removed members were delegating readbacks and every behavior they carried is pinned by
+  the `MusicPositionTests` suite against the `TimeSpan` surface; the nine test fakes lose
+  boilerplate, not coverage. (#107)
 - **The CLI's loudness alias wall and the duplicate loudness record are gone.** Who
   notices: only someone referencing the `DuackCli` tool package's types directly — the
   five alias facade classes (`LoudnessMeter`, `Loudness`, `TrackLoudnessAnalyzer`,

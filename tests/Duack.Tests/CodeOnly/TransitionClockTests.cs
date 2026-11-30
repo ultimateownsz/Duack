@@ -99,9 +99,11 @@ public class TransitionClockTests
         // The meter must finish: the last live sample is within a frame of the full duration
         // (the frame that completes the transition flips IsTransitioning, so it is never live).
         Assert.InRange(live[^1], crossfade - 2f * dt, crossfade);
-        // And once the transition ends it stays ended (no resurrection blip on the meter).
-        Assert.EndsWith(-1f, samples);
-        Assert.True(samples.Count - live.Count >= 1, "the transition must end within the frame budget");
+        // And once the transition ends it stays ended (no resurrection blip on the meter):
+        // after the first -1, every later sample is -1 too.
+        var firstEnded = samples.IndexOf(-1f);
+        Assert.True(firstEnded >= 0, "the transition must end within the frame budget");
+        Assert.DoesNotContain(samples.Skip(firstEnded + 1), s => s >= 0f);
     }
 
     [Fact]

@@ -17,11 +17,21 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 - audio-core — readback shapes updated for the state-factor layer (`BusView.StateFactor`) (#68)
 - player-settings — slider writes survive an in-flight mix-state transition; both layers compose multiplicatively (#68)
 
+## 2026-11-26
+
+- spatial — new skill, riding the 2D positional APIs (`SetListener`, `PlayAt`, `SfxSpatialVoice`) introduced after 0.1.0-preview.5; its samples need the unreleased package (#34)
+- mix-states — new skill, riding the named mix-state APIs (`WithMixState`, `MixStateManager`) introduced after 0.1.0-preview.5; its samples need the unreleased package (#46)
+
 ## 2026-11-25
 
+- concurrency — new skill, riding the voice-limit APIs (`WithVoiceLimit`, `WithCueVoiceLimit`) introduced after 0.1.0-preview.5; its samples need the unreleased package (#33)
 - buses — the flat bus table is the one storage for every volume; one resolver owns the whole table; `BusView` gains `DuckRatio` (#36)
 - config — `AudioConfig.MasterVolume` and the per-section `MasterVolume` properties removed; `SfxConfig.Buses` re-typed to the shared `BusConfig` table (#36)
 - audio-core — quick reference updated for the flat bus table and the single resolver (#36)
 - ducking — a duck source targeting `sfx` now scales the fixed (un-routed) SFX path too (#36)
 - sfx-variation — plain `SfxManager.Play` cues now resolve on the `sfx` bus entry; `ZeroEffectiveGain` reports silent fixed-path plays (#36)
-- audio-library, crossfade, playlists, concurrency, spatial, adapters, cli, track-duration — unchanged by the bus-table unification; re-copy only for the version stamp (#36)
+- audio-library, crossfade, playlists, adapters, cli, track-duration — unchanged by the bus-table unification; re-copy only for the version stamp (#36)
+
+## 2026-11-22
+
+- buses — new skill, riding the user-bus APIs (`WithBus`, `BusMixer`, the unified `Views`) introduced after 0.1.0-preview.5; its samples need the unreleased package (#36)

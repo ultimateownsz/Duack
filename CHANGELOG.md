@@ -18,10 +18,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   faster than it could complete — on Firefox's uneven WASM render cadence the bar's animation
   never got to run. Fix: the meter bars' CSS transition is widened to 150 ms, so it rides out
   render bursts as a low-pass (the bar moves a fraction toward each new width instead of
-  restarting); the transition clock itself is time-correct and untouched. The fix needs eyes
-  on Firefox (the report is the verification path; re-open if the stutter remains). Sample
-  CSS only; no library change, no test (a CSS timing value is not observable headless — the
-  written reason). (#112)
+  restarting); the transition clock itself is time-correct and untouched. The fix was verified in Firefox by the reporter. Sample CSS only; no library change.
+  The half of the behavior that IS observable headless is pinned by tests
+  (`TransitionClockTests`): on the sequenced (web) path the meter's clock —
+  `MusicManager.TransitionElapsedSeconds` — is monotonic, advances by at most one frame's
+  delta per tick (no jump can move the bar more than the frame it belongs to), is continuous
+  across the fade-out to fade-in boundary, and the ratio the meter renders never goes
+  backwards. The red run also documented the reporting contract: the frame that completes a
+  transition flips `IsTransitioning`, so the meter's last live sample is one frame short of
+  the full duration — the tests pin that too. (#112)
 - **Three skills showed wiring that does not compile or predates the web SFX backend.**
   Symptom: a consumer following the `adapters` skill's desktop example would write
   `new SoundEffectClipLibrary(content, library)` (the constructor takes only the library) and

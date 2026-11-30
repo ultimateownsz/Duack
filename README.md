@@ -77,7 +77,7 @@ Each sample is a complete runnable game/tool built on the library — open the s
 | Sample | Description | Play                                                                          |
 |--------|-------------|-------------------------------------------------------------------------------|
 | [Duack.Sample.Concurrency](samples/Duack.Sample.Concurrency) | **Voice-limit demo** (MonoGame DesktopGL): clickable PLAY / MANY / STOP buttons fire one or fifty overlapping SFX cues against a cap of 8 voices with oldest-voice stealing; a two-digit counter and eight slot bars show the capped active-voice count, so the cap is visible without listening. | —                                                                             |
-| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade demo** (Blazor WASM / KNI): minimal showcase to A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off, and hear hard cut vs equal-power ramp. | [▶ Play crossfade demo](https://ultimateownsz.github.io/Duack/crossfade-demo/) |
+| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade demo** (Blazor WASM / KNI): minimal showcase to A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off, and hear hard cut vs equal-power ramp. | [▶ Play crossfade demo](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need a click before sound plays — browsers suspend audio until a real user gesture on the screen.

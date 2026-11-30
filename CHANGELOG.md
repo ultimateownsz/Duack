@@ -65,6 +65,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The story demo is offline; the crossfade demo is the Pages root.** The GitHub Pages site
+  (https://ultimateownsz.github.io/Duack/) no longer publishes the scripted web story demo —
+  it demonstrated features rather than showcasing the library, and small playable game samples
+  are planned to replace it after 0.1.0-preview.6 (see `design/deferred.md`). The crossfade
+  demo, which needs no path changes (relative base href), moves from `/crossfade-demo/` to the
+  site root; the old link updates to https://ultimateownsz.github.io/Duack/. The sample's
+  project and code stay in `samples/` untouched. Workflow-only; no library change. (#121)
+
 - **Preview breaking has one shape: removal.** The preview-discipline rule in `AGENTS.md` now
   states that `[Obsolete]` is never used during preview — an unused surface is removed (a
   preview break with its own changelog entry) or kept with a stated reason, because deprecation

@@ -159,7 +159,7 @@ var playlists = library.BuildPlaylists();    // same auto playlists as desktop
 var music = new MusicManager(
     // contentRoot must point at Tracks/ — the backend default predates the two-directory convention and 404s under the standard layout
     new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks"),
-    new MusicPlaylistController(playlists), config.Music, config.Buses[BusNames.Master].Volume);
+    new MusicPlaylistController(playlists), config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
 
 // One-shot cues: WebAudio, URLs relative to the app root
 var sfxUrls = library.Sfx.Select(cue => new KeyValuePair<string, string>(cue, $"Content/Audio/SFX/{cue}.wav"));

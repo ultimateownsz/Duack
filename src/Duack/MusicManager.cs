@@ -190,7 +190,6 @@ public class MusicManager
     }
 
     /// <summary>Starts <paramref name="playlistName"/> from the top.</summary>
-    /// <param name="playlistName">Name of the playlist to play.</param>
     /// <param name="fadeInSeconds">Fade in duration in seconds. When given it outranks the
     /// track's authored <see cref="PlaylistTrack.FadeInSeconds"/>; when null or omitted, the track
     /// fade applies and falls back to <see cref="AudioConfig.Music"/>.<c>CrossfadeSeconds</c>.</param>

@@ -6,6 +6,18 @@ Not duck, not quack. Duack.
 
 An audio library that supports crossfades, ducking and playlists for MonoGame, KNI, and FlatRedBall 2 games — configured in code.
 
+The whole mix is code. This is the authoring surface:
+
+```csharp
+using Duack;
+
+var config = new AudioConfigBuilder()
+    .WithMasterVolume(0.9f)
+    .WithCrossfadeSeconds(1.5f)
+    .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
+    .Build();
+```
+
 ---
 
 [![NuGet](https://img.shields.io/nuget/vpre/Duack?style=social&logo=nuget&label=Duack)](https://www.nuget.org/packages/Duack)

@@ -22,6 +22,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   validated against the desktop and web samples' wiring at HEAD. Docs-only; no library
   behavior change. (#102)
 
+### Internal
+
+- **CI can now be run on demand against any branch.** Decision: the CI workflow's
+  `paths-ignore` list deliberately skips doc-only diffs (`**.md`, `duack-skills/**`), so a
+  docs-only PR never compiles the solution even when the PR exists to validate API claims
+  in those docs. Instead of widening what CI runs on (doc-only pushes stay cheap), the
+  workflow gains a `workflow_dispatch` trigger: a maintainer can trigger the build + test
+  run against any branch, including doc-only PR branches whose API claims need a compile
+  check. Push and pull_request behavior are unchanged. (#102)
+
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
   `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write
   `new AudioConfigBuilder().WithPlaylists(playlists).Build()` - a method removed with the

@@ -20,7 +20,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `sfxBusVolume:` to `MusicManager`, which has no such parameter (it is an `SfxManager`
   argument). Fix: the snippets now match the real constructors and the shipped web SFX backend,
   validated against the desktop and web samples' wiring at HEAD. Docs-only; no library
-  behavior change.
+  behavior change. (#102)
 
 - **The playlists skill showed an API that no longer exists.** Symptom: a consumer following
   `duack-skills/playlists/SKILL.md`'s "Embedding in config" section would write

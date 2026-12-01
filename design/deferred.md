@@ -91,3 +91,29 @@ Format:
   proposed (a real issue with the sample's scope and the features it
   showcases). The storyline csprojs stay in the tree meanwhile — their
   code is the refactor source for whatever replaces them.
+
+### Gemini CLI skill archive
+- What: ship the skills as a Gemini CLI extension via a release-attached
+  archive (`duack-gemini.tar.gz` with real skill copies plus a Gemini
+  manifest), as obsidianmd/obsidian-skills does.
+- Why not built: Gemini CLI installs from a GitHub release asset, which
+  needs a packaging workflow and one release file per tag; no such
+  workflow exists in this repo and the plugin packaging (#131) covered
+  the agents consumers actually asked about.
+- Reopens when: a Gemini CLI user asks to install the Duack skills and
+  the release workflow can attach exactly one archive per release
+  (multiple assets make the CLI fall back to the source archive, which
+  carries no manifest).
+
+### ChatGPT store plugin extension
+- What: an `extensions.com.openai` block in the plugin manifest so the
+  Duack skills list in the ChatGPT plugin directory (with display
+  metadata, prompts, and review fields).
+- Why not built: the store surface needs curated review prompts,
+  privacy/terms URLs, and a review process this one-maintainer preview
+  cannot staff; the manifest pattern it would ride (#131) exists, the
+  commerce surface does not.
+- Reopens when: the library has a stable (non-preview) release and a
+  user base that asks for ChatGPT install support, with the required
+  store metadata (support, privacy, terms pages) published on a real
+  site.

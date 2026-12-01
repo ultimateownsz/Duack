@@ -74,6 +74,13 @@ describes.
       push), build the skills.sh pack once from the freshly stamped
       tree, and record the pack link in `duack-skills/README.md` beside
       the `npx skills add` one-liner
+- [ ] Extend the release-time stamp refresh to the agent-plugin
+      manifests: the `version` fields in `duack-skills/.claude-plugin/`,
+      `duack-skills/.cursor-plugin/`, `duack-skills/.antigravity-plugin/`
+      and the `.claude-plugin/` + `.cursor-plugin/` marketplace files
+      join the `metadata.duack` stamps in the same release ritual, so
+      they always name the shipping package version (stamped
+      0.1.0-preview.6 today; this covers every release after it) (#133)
 
 ## Decisions and gotchas
 

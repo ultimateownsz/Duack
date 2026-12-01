@@ -23,6 +23,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `npx skills add ultimateownsz/Duack` keeps working. If you copied the skills before, the
   copy still works; re-copy from the new path when you next update. (#131)
 
+### Internal
+
+- **The plugin-packaging follow-ups are registered where the workspace keeps them.**
+  The two integrations #131 deliberately skipped (the Gemini CLI release archive and the
+  ChatGPT store extension) now live in `design/deferred.md`, each with a concrete
+  reopening condition, and the release-prep phase gains a checkbox extending the
+  release-time stamp refresh to the agent-plugin manifests' `version` fields, so they
+  cannot drift from the shipping package after preview.6 (#133)
+
 ### Fixed
 
 - **`MusicManager.Play`'s IntelliSense is one coherent doc block again.** Symptom: the XML doc

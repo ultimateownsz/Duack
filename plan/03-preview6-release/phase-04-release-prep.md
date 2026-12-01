@@ -96,6 +96,17 @@ commit as the work the decision describes.
   flow-style collections — every skill's `packages: [Duack, ...]`
   frontmatter line failed validation. Block-style lists are the only
   portable form; write frontmatter lists as `- ` items, never `[...]`.
+- D42: the skills' `metadata.duack` stamps stay ahead at the shipping
+  version and are never rewound to the released package to rehearse a
+  release bump. The stamp claims "samples verified against", and the
+  skills teach only the post-#107/#106/#36/#68 APIs, so a preview.5
+  stamp would falsify that claim and contradict the Unreleased
+  skills-changelog entry that records the refresh (#119). The bump
+  itself is `tools/update_skill_versions.py` (#130) — manual
+  post-verification bookkeeping, pinned by
+  `tools/tests/test_update_skill_versions.py`, rehearsed with
+  `--dry-run` (or on a scratch branch), and never wired into
+  `release.ps1`/`release.yml`, which keep owning the package version.
 - D41: the skills.sh pack's form copy, settled against the style
   contract (lead with what the user gets; seven named topic chunks;
   only claims the records back — the #92 audit's claim table and the

@@ -1497,3 +1497,50 @@ stutter was presentation-side.
   and tests only; `plan_check.py` prints `pass`.
 - The changelog entry's no-test reason was replaced by the tests' story when the tests
   landed in the same PR.
+## PR #120 - the preview.6 release prep (#119, #114)
+
+- Reviewed: 2026-11-30 (second pass)
+- Head at review: `595e2da` (release-prep commits + the master merge) with the QA
+  fix commit on top
+- Verdict: **good**, mergeable (CI confirmation pending on the QA-fix head; the
+  28 stdlib tool tests and `plan_check.py` pass locally)
+- Reviewer: orchestrator session following `.opencode/agents/qa.md`
+- Scope: phase-04 of `03-preview6-release` — the C2 stamp refresh, the
+  skill-frontmatter validator gate, and the #114 XML-doc drift fix; no library
+  behavior change
+
+### Findings (both fixed in this PR)
+
+- **Blocking: the new `check_skill_frontmatter` crashed on the test
+  convention it must support.** The check called `d.relative_to(ROOT)`, but the
+  existing tests (and any reuse) call the checks with a root other than the
+  process cwd — every failing-skill scenario raised `ValueError` instead of
+  recording a problem. Found by writing the check's tests (red), fixed with the
+  same `try/except ValueError` fallback `check_slice_rows` already uses (green).
+- **High: the check shipped with no tests** — the only `plan_check.py` behavior
+  in the diff without a pin, against AGENTS.md's test-first rule. Four tests
+  added (`tools/tests/test_plan_check.py`): absent-validator skip, valid skill
+  clean, invalid skill flagged with its path and the validator's last output
+  line, and empty validator output still flagged with `exit 1`.
+
+### Checked and clear
+
+- All six #114 sites: every disambiguated cref names a real overload
+  (`Play(string)` on `MusicPlaylistController`, `Advance(float)` on the
+  sequencer, `SetMute(string, bool)` on `BusMixer`); the cross-assembly and
+  const-doc sites are plain text. No remaining invalid or overload-ambiguous
+  cref pattern in `src/` (grepped). Zero-XML-doc-warnings evidence comes from
+  the CI build log (C3).
+- The 15 skills' frontmatter validates clean with the reference validator
+  (0.1.1); the stamp/version-note claims now name 0.1.0-preview.6 consistently;
+  `MIGRATION.md`'s last-shipped anchor deliberately stays at preview.5 until
+  the tag lands.
+- Changelog entries match the style contract (effect-first headline, who
+  notices, what to do; coupling entries in both changelogs; no slice or phase
+  names).
+- The merged changelog keeps both sides' entries (#117, #121 from master; #114,
+  #119 from this branch).
+- Architecture: `plan_check.py` gained stdlib imports only; `src/Duack` gained
+  doc-comment edits only — no package or project reference moved.
+- `python tools/plan_check.py` prints `pass`; `python -m unittest discover
+  -s tools/tests` runs 28 tests, all green.

@@ -1,11 +1,14 @@
 """Behavior tests for the workspace-hygiene checks in tools/plan_check.py
 (stdlib only, no external deps): slice-row/tick drift, TODOS staleness,
-and the consumer-facing jargon scan."""
+the consumer-facing jargon scan, and the skill-frontmatter validator
+gate."""
 
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -140,6 +143,51 @@ class HygieneCheckTests(unittest.TestCase):
         )
         plan_check.check_jargon(self.root)
         self.assertEqual(len(plan_check.PROBLEMS), 2)
+
+class SkillFrontmatterTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.saved_problems = plan_check.PROBLEMS
+        plan_check.PROBLEMS = []
+        self.saved_names = plan_check.SKILL_VALIDATOR_NAMES
+        skill = self.root / "duack-skills" / "demo"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            "---\nname: demo\ndescription: a demo skill\n---\n\nbody\n",
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        plan_check.PROBLEMS = self.saved_problems
+        plan_check.SKILL_VALIDATOR_NAMES = self.saved_names
+
+    def run_check(self, returncode, output=""):
+        proc = mock.Mock(returncode=returncode, stdout=output, stderr="")
+        with mock.patch.object(plan_check.shutil, "which", return_value="agentskills"), \
+                mock.patch.object(plan_check.subprocess, "run", return_value=proc):
+            plan_check.check_skill_frontmatter(self.root)
+
+    def test_validator_absent_skips_cleanly(self):
+        with mock.patch.object(plan_check.shutil, "which", return_value=None):
+            plan_check.check_skill_frontmatter(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_valid_skill_reports_nothing(self):
+        self.run_check(0)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_invalid_skill_flagged_with_skill_path(self):
+        self.run_check(1, "Validation failed for duack-skills/demo:\n  - Bad YAML")
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("duack-skills" + os.sep + "demo", plan_check.PROBLEMS[0])
+        self.assertIn("Bad YAML", plan_check.PROBLEMS[0])
+
+    def test_validator_output_empty_still_flagged(self):
+        self.run_check(1, "")
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("exit 1", plan_check.PROBLEMS[0])
 
 
 if __name__ == "__main__":

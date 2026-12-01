@@ -23,8 +23,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   README shows. The new test plays with `duck: true` and pins the 0.3x dip of the default
   `sfx` duck source, exactly as the example's comment claims. Test-only; no library behavior
   change. (#117)
-- **The core's XML docs carried the last cref/paramref drift, surfacing as compiler warnings on
-  every doc build.** Symptom: the doc build warned CS1584/CS1658 on `BusMixer.SetMute`'s doc (a
+- **The core's XML doc builds are now warning-clean: the last cref/paramref drift is fixed.**
+  Symptom: the doc build warned CS1584/CS1658 on `BusMixer.SetMute`'s doc (a
   cref spelled with argument names, `SetMute(name, false)`, where the compiler needs parameter
   types), CS0419 on five crefs that point at overloaded methods without naming the overload
   (`Play` three times on `MusicPlaylistController` and once from `PlaylistConfig`, plus `Advance`

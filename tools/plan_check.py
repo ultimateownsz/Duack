@@ -268,7 +268,11 @@ def check_skill_frontmatter(root=ROOT):
         )
         if proc.returncode != 0:
             detail = (proc.stdout + proc.stderr).strip().splitlines()
-            fail(str(d.relative_to(ROOT)),
+            try:
+                where = str(d.relative_to(ROOT))
+            except ValueError:
+                where = str(d)
+            fail(where,
                  f"{exe} validate rejected the skill: {detail[-1] if detail else 'exit ' + str(proc.returncode)}")
 
 

@@ -84,6 +84,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The session audit log, the skills changelog, and the migration notes follow the main changelog's shape now.**
+  `.opencode/audit-log.md` — which had kept a pre-release copy of the changelog in the old dated-subsection
+  format — becomes a real audit log: one `## YYYY-MM-DD` heading per working day (a date never appears
+  twice), Keep a Changelog categories beneath it, the historical October entries preserved verbatim with
+  their original dates and recategorized against their content, and this session's work recorded as the
+  first entry. Review verdicts gain a durable in-repo home: `/pr-review` now appends a one-line verdict
+  entry per review, so the audit trail survives independent of any hosting platform. In
+  `duack-skills/CHANGELOG.md`, same-date entries share one date heading (the two hand-dated 2026-11-30
+  sections were drift; the release workflow's promote step already writes exactly one dated section per
+  release), and `duack-skills/MIGRATION.md` lists every break as a Before / After / issue table row. No
+  library behavior change; entries' content is unchanged. (#129)
+
 - **The vNext plan workspace now lives in `plan/` and its statuses match the shipped code.**
   The retired `docs/plans/vnext/` per-feature tree (index, shared doc, per-section `PLAN.md`/
   `STATUS.md`/`slice.md`, review verdicts) was converted into the `plan/01-vnext/` initiative

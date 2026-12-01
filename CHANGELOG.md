@@ -9,6 +9,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Added
+
+- **The skills install as an agent plugin, not just via skills.sh.** Consumers on Claude
+  Code, Codex, Cursor, and Antigravity previously had to copy `duack-skills/` in by hand;
+  `npx skills add` was the only scripted path. The repository now ships the plugin packaging
+  those agents' installers read, mirroring obsidianmd/obsidian-skills: the skills moved to
+  `duack-skills/skills/<topic>/SKILL.md` (the layout the plugin specs require; the content is
+  unchanged, only the `MIGRATION.md` links gained one level), marketplace manifests at
+  `.claude-plugin/`, `.cursor-plugin/` and `.agents/plugins/` point at `duack-skills/` as the
+  plugin root, and `duack-skills/README.md` is rewritten as the storefront with a skills
+  index and a per-agent install matrix. `skills.sh.json` follows the moved tree, so
+  `npx skills add ultimateownsz/Duack` keeps working. If you copied the skills before, the
+  copy still works; re-copy from the new path when you next update. (#131)
+
 ### Fixed
 
 - **`MusicManager.Play`'s IntelliSense is one coherent doc block again.** Symptom: the XML doc

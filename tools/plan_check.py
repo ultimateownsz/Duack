@@ -216,17 +216,19 @@ SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")
 
 
 def check_skill_frontmatter(root=ROOT):
-    """Every duack-skills/*/ directory validates against the Agent Skills
-    spec when the reference validator is installed; skipped-when-absent
-    keeps local doc edits tool-free, the way the BCL-only core check
-    treats its empty package cache."""
+    """Every directory under duack-skills/ that holds a SKILL.md
+    validates against the Agent Skills spec when the reference
+    validator is installed; skipped-when-absent keeps local doc edits
+    tool-free, the way the BCL-only core check treats its empty package
+    cache. The skills live in duack-skills/skills/<topic>/, but any
+    SKILL.md under the tree is checked, so a stray copy cannot hide."""
     skills = root / "duack-skills"
     if not skills.exists():
         return
     exe = next((n for n in SKILL_VALIDATOR_NAMES if shutil.which(n)), None)
     if exe is None:
         return
-    for d in sorted(p for p in skills.iterdir() if p.is_dir()):
+    for d in sorted(p.parent for p in skills.rglob("SKILL.md")):
         proc = subprocess.run(
             [exe, "validate", str(d)], capture_output=True, text=True
         )

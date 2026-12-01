@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "duack",
+  "displayName": "Duack",
+  "version": "0.1.0-preview.6",
+  "description": "Teach your agent the Duack audio library: ducking, buses, mix states, crossfades, playlists, SFX variation, spatial audio, player settings, the two-directory audio convention, and the duackcli tool.",
+  "author": {
+    "name": "ultimateownsz",
+    "url": "https://github.com/ultimateownsz"
+  },
+  "homepage": "https://github.com/ultimateownsz/Duack",
+  "repository": "https://github.com/ultimateownsz/Duack",
+  "license": "MIT",
+  "keywords": [
+    "duack",
+    "audio",
+    "gamedev",
+    "monogame",
+    "kni",
+    "flatredball"
+  ],
+  "suggestedPrompts": [
+    "Set up Duack in my MonoGame project with a music bus and an SFX bus.",
+    "Add sidechain ducking so footsteps and gunfire dip the music.",
+    "Build a shuffled battle playlist that crossfades between tracks."
+  ]
+}

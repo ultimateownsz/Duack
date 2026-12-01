@@ -17,7 +17,7 @@ var config = new AudioConfigBuilder()
     .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
     .Build();
 
-// Buses, contexts, duck sources, voice limits, hot reload: duack-skills/config/SKILL.md
+// Buses, contexts, duck sources, voice limits, hot reload: duack-skills/skills/config/SKILL.md
 ```
 
 ---
@@ -83,7 +83,14 @@ Each sample is a complete runnable game/tool built on the library — open the s
 > The web demos need a click before sound plays — browsers suspend audio until a real user gesture on the screen.
 
 ## Documentation
-Each topic is one self-contained Markdown guide in duack-skills/. Read them yourself, or copy the folder into .claude/skills/ so your AI coding assistant works with Duack's real API instead of guessing.
+Each topic is one self-contained Markdown guide in [duack-skills/skills/](duack-skills/skills/). Read them yourself, or install them as agent skills so your AI coding assistant works with Duack's real API instead of guessing:
+
+```
+claude plugin marketplace add ultimateownsz/Duack && claude plugin install duack@duack-skills   # Claude Code
+npx skills add ultimateownsz/Duack                                                                      # any agent
+```
+
+Every agent and the per-skill index: [duack-skills/README.md](duack-skills/README.md).
 
 ## Getting started
 
@@ -103,7 +110,7 @@ Content/Audio/
   Tracks/    # loops and songs (ogg preferred)
 ```
 
-With the mix built in code (the `AudioConfigBuilder` example at the top of this page — the full config surface: duack-skills/config/SKILL.md), wire it in your library/engine (desktop, MonoGame):
+With the mix built in code (the `AudioConfigBuilder` example at the top of this page — the full config surface: duack-skills/skills/config/SKILL.md), wire it in your library/engine (desktop, MonoGame):
 ```csharp
 using Duack;
 using Duack.MonoGame;
@@ -139,7 +146,7 @@ var playlists = new PlaylistConfigBuilder()
         .Track("battle-intro", "Battle")
         .Track("battle-loop",  "Battle")
         .Track("victory",      "Battle")
-        // Repeat/shuffle semantics and per-mode behavior: duack-skills/playlists/SKILL.md
+        // Repeat/shuffle semantics and per-mode behavior: duack-skills/skills/playlists/SKILL.md
         .Repeat(PlaylistRepeatMode.Off))
     .Build();
 ```

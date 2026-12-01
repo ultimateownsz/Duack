@@ -21,7 +21,7 @@ write from the code and its tests, never from memory or intention.
    Contributor and process changes go under ### Internal. Review every
    entry against the "Changelog entries" contract in
    docs/style-guide.md; cite it in findings instead of restating it.
-2. duack-skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
+2. duack-skills/skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
    consumer-copied skills and their changelog. Update when a change
    alters how a consumer uses the API (builder surface, conventions,
    gotchas); when the skill content moves, add the matching dated line

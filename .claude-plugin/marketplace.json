@@ -1,0 +1,16 @@
+{
+  "name": "duack-skills",
+  "description": "Agent skills for the Duack audio library: ducking, buses, mix states, crossfades, playlists, SFX variation, spatial audio, player settings, the audio library, and the duackcli tool.",
+  "owner": {
+    "name": "ultimateownsz",
+    "url": "https://github.com/ultimateownsz"
+  },
+  "plugins": [
+    {
+      "name": "duack",
+      "source": "./duack-skills",
+      "description": "Teach your agent the Duack audio library: ducking, buses, mix states, crossfades, playlists, SFX variation, spatial audio, player settings, the two-directory audio convention, and the duackcli tool.",
+      "version": "0.1.0-preview.6"
+    }
+  ]
+}

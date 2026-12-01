@@ -1,0 +1,20 @@
+{
+  "name": "duack-skills",
+  "interface": {
+    "displayName": "Duack Skills"
+  },
+  "plugins": [
+    {
+      "name": "duack",
+      "source": {
+        "source": "local",
+        "path": "./duack-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "NOT_REQUIRED"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

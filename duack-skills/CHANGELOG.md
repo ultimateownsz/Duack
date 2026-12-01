@@ -8,6 +8,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- all skills — the skills moved to `duack-skills/skills/<topic>/SKILL.md` so the repository can ship them as an installable agent plugin (Claude Code, Codex, Cursor, Antigravity, plus the existing `npx skills add`); the content of every skill is unchanged, so a copy from the old `duack-skills/<topic>/` path still works — re-copy from the new path when you next update (#131)
+
 - all skills — same-date entries share one date heading in this changelog, and `MIGRATION.md` lists each break as a Before / After / issue table row (formatting only; the entries are unchanged, re-copy just for the new shape)
 
 - all skills — the `metadata.duack` stamp names 0.1.0-preview.6 and every skill's frontmatter now

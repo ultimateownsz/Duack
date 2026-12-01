@@ -50,6 +50,12 @@ content; the dates cross-check against git history.
   line endings pinned by `test_rewrite_preserves_crlf_line_endings`, which
   also caught the frontmatter pattern dropping a CRLF line's `\r` — fixed).
   Suites 13/40/plan_check green. Full record: the PR comment on #130.
+- **qa final verdict on PR #130: good — ready to merge** — head `232820b`,
+  base `master`; both earlier findings hold fixed, suites 13/40/plan_check
+  green, real-tree no-op and dry-run verified, diff surface unchanged
+  (5 files, no `src/`). One accepted limitation recorded: no downgrade guard
+  (an older target version rewrites stamps down without complaint), left as
+  a human decision per D42. Full record: the PR comment on #130.
 - **The vNext plan workspace is converted into `plan/` and resynced with the
   shipped code (#128).** The retired `docs/plans/vnext/` per-feature tree
   became the `plan/01-vnext/` initiative (overview plus one phase doc per

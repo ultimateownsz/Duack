@@ -90,7 +90,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `duack-skills/*/SKILL.md` to a given full-semver version, preview suffixes
   included. It warns when `MIGRATION.md` has no section for the target version,
   fails loudly when an old stamp survives the rewrite, is idempotent on re-run,
-  and supports `--dry-run`. Behavior is pinned test-first by
+  and supports `--dry-run`. A run rewrites every skill in memory before it
+  writes any file — a failing run touches nothing — and each file keeps its
+  existing line endings. Behavior is pinned test-first by
   `tools/tests/test_update_skill_versions.py`. It is manual post-verification
   bookkeeping, run only after the samples are re-verified against the target
   version, and it stays out of the release flow: `release.ps1` keeps owning the

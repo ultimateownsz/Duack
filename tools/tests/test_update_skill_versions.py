@@ -97,6 +97,30 @@ class StampUpdaterTests(unittest.TestCase):
         with self.assertRaises(usv.StampError):
             usv.update(self.root, TARGET)
 
+    def test_failed_run_leaves_every_file_untouched(self):
+        clean = self.skill("a-skill")
+        self.migration(TARGET)
+        stray = self.skill("z-skill")
+        stray.write_text(
+            SKILL.format(name="z-skill", version=CURRENT) + f"\nfootnote mentions {CURRENT} elsewhere\n",
+            encoding="utf-8",
+        )
+        clean_before = clean.read_text(encoding="utf-8")
+        stray_before = stray.read_text(encoding="utf-8")
+        with self.assertRaises(usv.StampError):
+            usv.update(self.root, TARGET)
+        self.assertEqual(clean.read_text(encoding="utf-8"), clean_before)
+        self.assertEqual(stray.read_text(encoding="utf-8"), stray_before)
+
+    def test_rewrite_preserves_crlf_line_endings(self):
+        path = self.skill("buses")
+        self.migration(TARGET)
+        path.write_bytes(path.read_text(encoding="utf-8").replace("\n", "\r\n").encode("utf-8"))
+        usv.update(self.root, TARGET)
+        text = path.read_bytes().decode("utf-8")
+        self.assertIn(f"duack: {TARGET}\r\n", text)
+        self.assertNotRegex(text, r"(?<!\r)\n")  # no LF-only line endings remain
+
     def test_already_current_is_idempotent(self):
         path = self.skill("buses", version=TARGET)
         self.migration(TARGET)

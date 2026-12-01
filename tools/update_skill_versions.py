@@ -28,7 +28,7 @@ from pathlib import Path
 log = logging.getLogger("update_skill_versions")
 
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?$")
-FRONTMATTER_RE = re.compile(r"^(\s*duack:\s*)(\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)\s*$", re.M)
+FRONTMATTER_RE = re.compile(r"^(\s*duack:\s*)(\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)(\s*)$", re.M)
 PARENS_RE = re.compile(r"samples were verified against \((\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)\)")
 BARE_RE = re.compile(r"Verified against (\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)")
 
@@ -58,9 +58,10 @@ def update(root, version, dry_run=False):
             version,
         )
 
-    changed = []
+    rewrites = []
     for path in sorted(skills_dir.glob("*/SKILL.md")):
-        text = path.read_text(encoding="utf-8")
+        with path.open(encoding="utf-8", newline="") as f:
+            text = f.read()
         match = FRONTMATTER_RE.search(text)
         if not match:
             raise StampError(f"{path} has no 'duack:' frontmatter stamp.")
@@ -68,7 +69,7 @@ def update(root, version, dry_run=False):
         if old == version:
             continue
 
-        new = FRONTMATTER_RE.sub(lambda m: m.group(1) + version, text)
+        new = FRONTMATTER_RE.sub(lambda m: m.group(1) + version + m.group(3), text)
         new = PARENS_RE.sub(f"samples were verified against ({version})", new)
         new = BARE_RE.sub(f"Verified against {version}", new)
 
@@ -77,10 +78,12 @@ def update(root, version, dry_run=False):
         if version not in new:
             raise StampError(f"{path}: stamp rewrite produced no '{version}' occurrence.")
 
-        if not dry_run:
-            path.write_text(new, encoding="utf-8")
-        changed.append((path.parent.name, old, version))
-    return changed
+        rewrites.append((path, new, path.parent.name, old))
+
+    if not dry_run:
+        for path, new, _, _ in rewrites:
+            path.write_text(new, encoding="utf-8", newline="")
+    return [(name, old, version) for _, _, name, old in rewrites]
 
 
 def main(argv=None):

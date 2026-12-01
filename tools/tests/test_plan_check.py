@@ -4,6 +4,7 @@ the consumer-facing jargon scan, and the skill-frontmatter validator
 gate."""
 
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -188,6 +189,49 @@ class SkillFrontmatterTests(unittest.TestCase):
         self.run_check(1, "")
         self.assertEqual(len(plan_check.PROBLEMS), 1)
         self.assertIn("exit 1", plan_check.PROBLEMS[0])
+
+class SkillFrontmatterIntegrationTests(unittest.TestCase):
+    """The real validator, no mocks: pins the actual CLI argument shape
+    (`<exe> validate <skill-dir>`) and the real parse of real
+    frontmatter, which the mocked tests above cannot. Skipped when no
+    validator is installed, mirroring the gate's own soft design;
+    docs-check installs it, so CI always exercises these."""
+
+    def setUp(self):
+        self.exe = next(
+            (n for n in plan_check.SKILL_VALIDATOR_NAMES if shutil.which(n)), None
+        )
+        if self.exe is None:
+            self.skipTest("no agent-skills validator on PATH")
+        self.saved_problems = plan_check.PROBLEMS
+        plan_check.PROBLEMS = []
+
+    def tearDown(self):
+        plan_check.PROBLEMS = self.saved_problems
+
+    def repo_root(self):
+        return Path(__file__).resolve().parents[2]
+
+    def test_real_validator_accepts_the_checked_in_skills(self):
+        plan_check.check_skill_frontmatter(self.repo_root())
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_real_validator_rejects_broken_frontmatter(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        bad = root / "duack-skills" / "bad"
+        bad.mkdir(parents=True)
+        (bad / "SKILL.md").write_text(
+            "---\n"
+            "name: bad\n"
+            "description: unquoted core: label breaks the YAML parser\n"
+            "---\n\nbody\n",
+            encoding="utf-8",
+        )
+        plan_check.check_skill_frontmatter(root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("duack-skills", plan_check.PROBLEMS[0])
 
 
 if __name__ == "__main__":

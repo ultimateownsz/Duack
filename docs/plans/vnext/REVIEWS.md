@@ -1544,3 +1544,20 @@ stutter was presentation-side.
   doc-comment edits only — no package or project reference moved.
 - `python tools/plan_check.py` prints `pass`; `python -m unittest discover
   -s tools/tests` runs 28 tests, all green.
+## PR #125 - the MusicManager.Play doc block (#123)
+
+- Reviewed: 2026-12-01
+- Head at review: `5a21528`, CI run `46544620376` green
+- Verdict: **good**, mergeable
+- The build log at this head carries **no CS1571** — the duplicate-param site is gone; one
+  coherent summary, one param per parameter. The remaining warnings in its log are the #120 and
+  #126 classes (this PR branched off master before those merge); they clear as those PRs land.
+
+## PR #126 - the clock fake's TrackEnded raiser (#124)
+
+- Reviewed: 2026-12-01
+- Head at review: `a28ba85`, CI run `46544949218` green
+- Verdict: **good**, mergeable
+- The build log at this head carries **no CS0067** — the raiser matches the `MusicManagerTests`
+  precedent (sets `IsTrackPlaying = false`, invokes the event). Same note: the log's remaining
+  warnings belong to the #120 class and clear when that PR lands.

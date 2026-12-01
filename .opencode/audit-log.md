@@ -87,6 +87,24 @@ content; the dates cross-check against git history.
   (`c87fb62`, `ab8a51b`, `8718217`, `cda1fd9`, `a074ca1`), MIGRATION table
   rows match the original seven pairs. Full record: the second PR comment on #129.
 
+- **qa verdict on PR #132 (the agent-plugin packaging): good, 2 findings,
+  both fixed** — head `346320f`, base `master`; a medium missing pin on the
+  `plan_check.py` discovery change (rglob shipped without a test proving a
+  nested `duack-skills/skills/<topic>/SKILL.md` is found — the old iterdir
+  code would have failed it, so it is a real regression guard; pinned by
+  `test_nested_skill_under_skills_is_discovered`) and a low changelog gap
+  (the Codex `Coding` category and `ON_INSTALL` policy fix rode no entry
+  line; folded into the #131 Added entry). Architecture clean (no `src/`
+  in the diff, skills content unchanged by the move), trust boundaries
+  clean (static repo-local manifests; the updater's fixed relative paths
+  cannot traverse), skills-changelog coupling honored, plan bookkeeping
+  correct (register entries with reopening conditions; the #133 box
+  ticked in the same commit as the updater work). Suites 48/plan_check
+  green. api-reviewer not run: the diff touches no public surface.
+  docs-writer lens passed: the storefront README's claims match the
+  shipped manifests. Full record: the PR comment on #132.
+
+
 ## 2026-10-23
 
 ### Added
@@ -763,20 +781,3 @@ ame, description) and focused instructions/examples. No production code
   one that arrives later than the window can still be misread as a natural end. Tracks are
   minutes long and the window is a few frames, so this is not reachable by ordinary
   playback; it has not been verified on a real browser from this environment.
-
-- **qa verdict on PR #132 (the agent-plugin packaging): good, 2 findings,
-  both fixed** — head `346320f`, base `master`; a medium missing pin on the
-  `plan_check.py` discovery change (rglob shipped without a test proving a
-  nested `duack-skills/skills/<topic>/SKILL.md` is found — the old iterdir
-  code would have failed it, so it is a real regression guard; pinned by
-  `test_nested_skill_under_skills_is_discovered`) and a low changelog gap
-  (the Codex `Coding` category and `ON_INSTALL` policy fix rode no entry
-  line; folded into the #131 Added entry). Architecture clean (no `src/`
-  in the diff, skills content unchanged by the move), trust boundaries
-  clean (static repo-local manifests; the updater's fixed relative paths
-  cannot traverse), skills-changelog coupling honored, plan bookkeeping
-  correct (register entries with reopening conditions; the #133 box
-  ticked in the same commit as the updater work). Suites 48/plan_check
-  green. api-reviewer not run: the diff touches no public surface.
-  docs-writer lens passed: the storefront README's claims match the
-  shipped manifests. Full record: the PR comment on #132.

@@ -11,6 +11,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **`MusicManager.Play`'s IntelliSense is one coherent doc block again.** Symptom: the XML doc
+  still carried the stacked structure the #110 fix was meant to remove — an older one-line
+  summary ("starts the playlist from the top"), then a stray `fadeInSeconds` `<param>` tag, then
+  the newer resume summary followed by all four `<param>` tags, with `fadeInSeconds` present
+  twice — so the doc build warned CS1571 (duplicate param tag) on every target framework and
+  IntelliSense readers saw the mangled summary again. Fix: the resume summary stays (it covers
+  the from-the-top default), one `<param>` per parameter. Docs-only; no behavior change. (#123)
 - **The README's web (KNI/WASM) getting-started snippet now compiles.** Symptom: the example
   constructed `MusicManager` with the master volume as a fourth positional argument, which the
   compiler routes to the `Random? random` parameter (`float` does not convert to `Random`) —
@@ -77,6 +84,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The clock-test fake's unused event no longer warns.** Symptom: `TransitionClockTests`
+  declared `IMusicBackend`'s `TrackEnded` event on its fake backend but never raised it, so the
+  build warned CS0067 (event never used) on every run. Fix: a `RaiseTrackEnded()` helper
+  matching the `MusicManagerTests` fake's precedent, available for tests that need to simulate
+  track end. Test-only; no production change. (#124)
 - **The story demo is offline; the crossfade demo is the Pages root.** The GitHub Pages site
   (https://ultimateownsz.github.io/Duack/) no longer publishes the scripted web story demo —
   it demonstrated features rather than showcasing the library, and small playable game samples

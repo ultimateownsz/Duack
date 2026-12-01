@@ -41,6 +41,13 @@ public class TransitionClockTests
         public void Seek(TimeSpan position) { }
         public bool SupportsSeek => false;
         public void Update(float deltaSeconds) { }
+
+        /// <summary>Simulates the active track reaching its end (completion detection).</summary>
+        public void RaiseTrackEnded()
+        {
+            IsTrackPlaying = false;
+            TrackEnded?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private static PlaylistConfig TwoTrackPlaylist() => new()

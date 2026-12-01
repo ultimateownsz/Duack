@@ -94,7 +94,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `duack-skills/CHANGELOG.md`, same-date entries share one date heading (the two hand-dated 2026-11-30
   sections were drift; the release workflow's promote step already writes exactly one dated section per
   release), and `duack-skills/MIGRATION.md` lists every break as a Before / After / issue table row. No
-  library behavior change; entries' content is unchanged.
+  library behavior change; entries' content is unchanged. (#129)
 
 - **The vNext plan workspace now lives in `plan/` and its statuses match the shipped code.**
   The retired `docs/plans/vnext/` per-feature tree (index, shared doc, per-section `PLAN.md`/

@@ -60,6 +60,12 @@ content; the dates cross-check against git history.
   no blocking findings; `plan_check` pass, tools tests 27 OK, all 30 October
   batches preserved exactly once, the release workflow's skills-changelog
   promotion unaffected. Full record: the PR comment on #129.
+- **qa re-pass on PR #129 after the provenance note: good** — head `bfea0f0`;
+  script-checked content fidelity (all 556 historical content lines survive
+  verbatim, only the 8 old header-boilerplate lines replaced), unique date
+  headings, every preamble claim verified against git history
+  (`c87fb62`, `ab8a51b`, `8718217`, `cda1fd9`, `a074ca1`), MIGRATION table
+  rows match the original seven pairs. Full record: the second PR comment on #129.
 
 ## 2026-10-23
 

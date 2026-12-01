@@ -12,9 +12,9 @@
       },
       "policy": {
         "installation": "AVAILABLE",
-        "authentication": "NOT_REQUIRED"
+        "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Coding"
     }
   ]
 }

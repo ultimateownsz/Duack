@@ -232,6 +232,19 @@ public class SfxManagerTests
     }
 
     [Fact]
+    public void An_explicit_duck_true_pulses_the_default_sfx_source()
+    {
+        var backend = new FakeSfxBackend();
+        var music = CreateMusicManager();
+        var sfx = new SfxManager(Library, backend, music);
+
+        Assert.True(sfx.Play("hit", duck: true));
+
+        music.Update(0.016f);
+        Assert.Equal(0.3f, music.DuckRatio, 3);
+    }
+
+    [Fact]
     public void Names_exposes_the_discovered_sfx()
     {
         var sfx = new SfxManager(Library, new FakeSfxBackend(), CreateMusicManager());

@@ -11,6 +11,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The README's web (KNI/WASM) getting-started snippet now compiles.** Symptom: the example
+  constructed `MusicManager` with the master volume as a fourth positional argument, which the
+  compiler routes to the `Random? random` parameter (`float` does not convert to `Random`) —
+  CS1503 for anyone copying the web wiring verbatim; the desktop snippet above it already used
+  the named `masterVolume:` form, as do all the samples. Fix: the snippet passes
+  `masterVolume:` by name, matching the desktop example and the real web sample. Docs-only;
+  no library behavior change. (#117)
+- **The README's `sfx.Play(cue, duck: true)` example is pinned by a test.** The suite covered
+  the default play and the explicit `duck: false` skip, but never the named-argument call the
+  README shows. The new test plays with `duck: true` and pins the 0.3x dip of the default
+  `sfx` duck source, exactly as the example's comment claims. Test-only; no library behavior
+  change. (#117)
 - **The core's XML docs carried the last cref/paramref drift, surfacing as compiler warnings on
   every doc build.** Symptom: the doc build warned CS1584/CS1658 on `BusMixer.SetMute`'s doc (a
   cref spelled with argument names, `SetMute(name, false)`, where the compiler needs parameter
@@ -64,6 +76,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   behavior change. (#102)
 
 ### Internal
+
+- **The story demo is offline; the crossfade demo is the Pages root.** The GitHub Pages site
+  (https://ultimateownsz.github.io/Duack/) no longer publishes the scripted web story demo —
+  it demonstrated features rather than showcasing the library, and small playable game samples
+  are planned to replace it after 0.1.0-preview.6 (see `design/deferred.md`). The crossfade
+  demo, which needs no path changes (relative base href), moves from `/crossfade-demo/` to the
+  site root; the old link updates to https://ultimateownsz.github.io/Duack/. The sample's
+  project and code stay in `samples/` untouched. Workflow-only; no library change. (#121)
 
 - **The skills' frontmatter now validates against the Agent Skills spec, and every skill names
   the shipping package version.** Symptom: all 15 `duack-skills/` skills failed the spec's

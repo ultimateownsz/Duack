@@ -1561,3 +1561,25 @@ stutter was presentation-side.
 - The build log at this head carries **no CS0067** — the raiser matches the `MusicManagerTests`
   precedent (sets `IsTrackPlaying = false`, invokes the event). Same note: the log's remaining
   warnings belong to the #120 class and clear when that PR lands.
+## The skills.sh pack copy — docs-writer review
+
+- Reviewed: 2026-12-01, against `.opencode/agents/docs-writer.md`'s contract
+- Copy under review: the pack form values recorded as D41 in
+  `plan/03-preview6-release/phase-04-release-prep.md`
+- Verdict: **good**, with one claim-backed fix landed in the same pass
+
+### Findings
+
+- **High: "re-checked mechanically on each change" claimed more than the mechanism
+  did.** The brief's rule is to never document what the code does not do, and the
+  validator gate is skipped-when-absent — `docs-check.yml` never installed the
+  validator, so the gate always skipped in CI and the claim was false. Fixed by
+  adding the install step (the overview's recorded alternative shape), so the
+  gate runs on every docs-path change and the copy's claim is true. The #119
+  changelog entry absorbs the workflow change (one story, one entry).
+- The version claim says the exact stamp version (0.1.0-preview.6), matching the
+  skills' `metadata.duack` — the qa lens had already required this; a bare
+  "verified against Duack preview" would be unverifiable.
+- KNI carries its first-use expansion ("KNI (web)"), per the style contract.
+- No marketing tone; topic chunks named six, within Miller's Law; no planning
+  jargon.

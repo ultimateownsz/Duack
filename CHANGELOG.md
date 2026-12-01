@@ -106,7 +106,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   stamp now names 0.1.0-preview.6, and any tool with a strict YAML parser can read the
   frontmatter. What to do: re-copy the skills (the stamp is how you know your copy is current).
   The check now runs mechanically in `tools/plan_check.py` when the validator is installed, and
-  skips cleanly when it is not. (#119)
+  skips cleanly when it is not; the docs-check workflow installs it, so the gate runs on every
+  docs-path change in CI. (#119)
 - **Preview breaking has one shape: removal.** The preview-discipline rule in `AGENTS.md` now
   states that `[Obsolete]` is never used during preview — an unused surface is removed (a
   preview break with its own changelog entry) or kept with a stated reason, because deprecation

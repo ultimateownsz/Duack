@@ -104,6 +104,7 @@ commit as the work the decision describes.
   audio wiring: mixing, buses, ducking, crossfades, mix states,
   playlists, and SFX variation — 15 plain-Markdown skills whose
   snippets are verified against the shipped NuGet packages (MonoGame,
-  KNI web, FlatRedBall 1 & 2)." The pack link still lands in
-  `duack-skills/README.md` beside the `npx skills add` one-liner per
-  the maintainer box above.
+  KNI web, FlatRedBall 1 & 2), re-checked mechanically on each change
+  by the docs-check workflow installing the validator." The pack link
+  still lands in `duack-skills/README.md` beside the `npx skills add`
+  one-liner per the maintainer box above.

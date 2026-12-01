@@ -4,7 +4,21 @@
 
 Not duck, not quack. Duack.
 
-An audio library that supports crossfades, ducking and playlists for MonoGame, KNI, and FlatRedBall 2 games — configured in code.
+An audio library that supports crossfades, ducking and playlists for MonoGame, KNI, and FlatRedBall 1 & 2 games — configured in code.
+
+The whole mix is code. This is the authoring surface:
+
+```csharp
+using Duack;
+
+var config = new AudioConfigBuilder()
+    .WithMasterVolume(0.9f)
+    .WithCrossfadeSeconds(1.5f)
+    .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
+    .Build();
+
+// Buses, contexts, duck sources, voice limits, hot reload: duack-skills/config/SKILL.md
+```
 
 ---
 
@@ -19,7 +33,7 @@ An audio library that supports crossfades, ducking and playlists for MonoGame, K
 
 ## What is Duack
 
-Duack is a simple audio library for MonoGame, KNI and FlatRedBall2 games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it:
+Duack is a simple audio library for MonoGame, KNI and FlatRedBall 1 & 2 games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it:
 
 
 If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:
@@ -62,10 +76,8 @@ Each sample is a complete runnable game/tool built on the library — open the s
 
 | Sample | Description | Play                                                                          |
 |--------|-------------|-------------------------------------------------------------------------------|
-| [Duack.Sample.Desktop](samples/Duack.Sample.Desktop) | MonoGame DesktopGL auto-playing storyline (walk → notice → dialog → battle → loop, ~24–25 s, no controls): each cue rings on its own screen, every screen loads clean, live crossfade behind the battle sting, on-screen duck meter, `SfxManager` auto-duck, marble-bag hit cues, and one bus readback (`master`/`music`/`sfx`/`ambience`) line per scene in the console. | —                                                                             |
 | [Duack.Sample.Concurrency](samples/Duack.Sample.Concurrency) | **Voice-limit demo** (MonoGame DesktopGL): clickable PLAY / MANY / STOP buttons fire one or fifty overlapping SFX cues against a cap of 8 voices with oldest-voice stealing; a two-digit counter and eight slot bars show the capped active-voice count, so the cap is visible without listening. | —                                                                             |
-| [Duack.Sample.Web](samples/Duack.Sample.Web) | **Story demo** (Blazor WASM / KNI): the same auto-playing storyline with SFX, ducking, and crossfades, plus the per-scene bus readback line. Manifest-driven discovery, WebAudio one-shots. | [▶ Play in browser](https://ultimateownsz.github.io/Duack/)                   |
-| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade demo** (Blazor WASM / KNI): minimal showcase to A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off, and hear hard cut vs equal-power ramp. | [▶ Play crossfade demo](https://ultimateownsz.github.io/Duack/crossfade-demo/) |
+| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade demo** (Blazor WASM / KNI): minimal showcase to A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off, and hear hard cut vs equal-power ramp. | [▶ Play crossfade demo](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need a click before sound plays — browsers suspend audio until a real user gesture on the screen.
@@ -77,7 +89,7 @@ Each topic is one self-contained Markdown guide in duack-skills/. Read them your
 
 You need the [.NET 10 SDK.](https://dotnet.microsoft.com/download)
 
-The packages multi-target `net8.0` and `net10.0`, so games still on .NET 8 (e.g. FlatRedBall — `Duack.MonoGame` on desktop, `Duack.KNI` for web builds) can reference them without retargeting.
+The packages multi-target `net8.0` and `net10.0`, so games still on .NET 8 (e.g. FlatRedBall 1 — `Duack.MonoGame` on desktop, `Duack.KNI` for web builds) can reference them without retargeting. FlatRedBall 2 is supported on the current target.
 
 ```sh
 dotnet add package Duack --prerelease

@@ -9,8 +9,8 @@ Review PR $ARGUMENTS. If no number is supplied, use the PR for the current branc
 3. Independently verify every blocking finding with `gh pr diff <n>` and `gh api repos/<owner>/<repo>/contents/<file>?ref=<headSHA>` before relaying it. A reviewer can be wrong.
 4. Record the verdict as evidence, never as plan status: a dated PR comment carrying the head SHA, base, verdict, each finding (severity, rule, proof, required fix, status), and the checked-and-clear list. Keep every finding as a snapshot of that head even after fixes land. If a tracking issue exists, cross-post the verdict there so `gh issue view` shows the evidence trail.
 5. Always post the verdict to the PR as a comment — good or blocked, no exceptions — so the
-   reviewer sees the verdict where the diff lives, with the same finding proof and a pointer
-   to the `REVIEWS.md` record. Then report the verdict to the user. Do not fix findings.
+   reviewer sees the verdict where the diff lives, with the same finding proof. Then report
+   the verdict to the user. Do not fix findings.
 6. When the verdict is good and the PR completes one or more checkboxes in a
    plan phase doc, land a small docs commit on the PR branch in the same pass:
    tick those checkboxes, move their plan index rows (Blocked / In progress /

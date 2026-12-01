@@ -17,12 +17,20 @@ what came back). Every review verdict gets a one-line entry here per
 `.opencode/commands/pr-review.md`, pointing at the PR comment that holds
 the full record.
 
-The entries dated before 2026-12-01 predate this convention: they are the
-pre-0.1.0-preview.4 working log (shipped 2026-10-26), carried over
-verbatim from this file's old changelog-copy shape, regrouped under one
-heading per date and recategorized against their content; their
-consumer-facing summaries live in `CHANGELOG.md`'s released sections,
-cross-checkable against git history from the dates.
+The entries dated before 2026-12-01 predate this convention. Their
+provenance: this repository's history begins 2026-10-16 with the
+extraction of the audio mix core out of the upstream game project
+(`c87fb62`, "feat: Initialize Duack audio library") - before that date
+Duack existed as a smaller integration inside that project, so no
+earlier history lives here. The October entries are that
+extraction-and-first-week working log, kept as a changelog copy in the
+old dated-subsection shape. Their consumer-facing summaries were
+recorded under the changelog's `0.1.0-preview.4` section (created in
+`ab8a51b`, 2026-10-27, which then deferred per-change detail to this
+file), around the release-preparation commits of 2026-10-25/26
+(`8718217`, `cda1fd9`, `a074ca1`). They are carried over verbatim,
+regrouped under one heading per date, and recategorized against their
+content; the dates cross-check against git history.
 
 ## 2026-12-01
 

@@ -2,13 +2,16 @@
 name: audio-core
 description: "Duack audio library — core types, namespaces, quick reference. Use when working with Duack's audio mixing, ducking, crossfades, playlists, SFX variation, player settings, or the two-directory audio convention. Triggers on: Duack, DuckMixer, MusicManager, MusicVolumeMath, AudioConfig, SfxManager, MarbleBag, AudioLibrary, ISfxBackend, IMusicBackend, PlayerSettings."
 metadata:
-  duack: 0.1.0-preview.5
-  packages: [Duack, Duack.MonoGame, Duack.KNI]
+  duack: 0.1.0-preview.6
+  packages:
+    - Duack
+    - Duack.MonoGame
+    - Duack.KNI
 license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.5). If your installed package is newer,
+samples were verified against (0.1.0-preview.6). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Audio Library for XNA-related libraries
@@ -18,7 +21,7 @@ web. It adds what engine audio APIs don't ship: sidechain ducking, per-context m
 crossfades, playlists, player-facing volume settings with persistence, and per-cue SFX
 variation. Duack owns the mix and produces numbers; the user's engine owns playback.
 
-**Status**: preview. Verified against 0.1.0-preview.5 (see CHANGELOG for the current
+**Status**: preview. Verified against 0.1.0-preview.6 (see CHANGELOG for the current
 version). API may change between preview versions; check CHANGELOG's migration notes
 before applying skill snippets to a newer package.
 

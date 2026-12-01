@@ -112,7 +112,7 @@ public sealed class BusMixer
         }
     }
 
-    /// <summary>Silences a bus at zero gain; <see cref="SetMute(name, false)"/> restores it.</summary>
+    /// <summary>Silences a bus at zero gain; <see cref="SetMute(string, bool)"/> restores it.</summary>
     public void SetMute(string name, bool muted)
     {
         if (_buses.TryGetValue(name, out var state))

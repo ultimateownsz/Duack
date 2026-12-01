@@ -18,7 +18,7 @@ public sealed class SoundEffectSfxBackend : ISfxBackend, ISfxVoiceControlBackend
     private readonly IAudioClipLibrary _clips;
     private readonly List<IAudioInstance> _playing = new();
 
-    /// <param name="clips">Clip resolver (a <see cref="SoundEffectClipLibrary"/> in production).</param>
+    /// <param name="clips">Clip resolver (a SoundEffectClipLibrary in production).</param>
     public SoundEffectSfxBackend(IAudioClipLibrary clips) =>
         _clips = clips ?? throw new ArgumentNullException(nameof(clips));
 

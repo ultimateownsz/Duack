@@ -26,7 +26,7 @@ public interface IKeyValueStorage
 /// (the <c>localStorage</c> adapter ships in Duack.KNI; the store itself is core so tests run headless).</summary>
 public class WebPlayerSettingsStore : IPlayerSettingsStore
 {
-    /// <summary>Storage key used when the constructor's <paramref name="key"/> is not given.</summary>
+    /// <summary>Storage key used when the constructor's <c>key</c> parameter is not given.</summary>
     public const string DefaultKey = "duack:playerAudioSettings";
 
     private readonly IKeyValueStorage _storage;

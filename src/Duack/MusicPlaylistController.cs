@@ -41,15 +41,15 @@ public sealed class MusicPlaylistController
     /// <summary>True while a playlist is playing (and therefore <see cref="CurrentTrack"/> is non-null).</summary>
     public bool IsPlaying { get; private set; }
 
-    /// <summary>The name of the playlist started by the last successful <see cref="Play"/>, or null.</summary>
+    /// <summary>The name of the playlist started by the last successful <see cref="Play(string)"/>, or null.</summary>
     public string? CurrentPlaylistName { get; private set; }
 
     /// <summary>
-    /// Raised when <see cref="Play"/> names a playlist that cannot play (unknown name or no tracks),
+    /// Raised when <see cref="Play(string)"/> names a playlist that cannot play (unknown name or no tracks),
     /// carrying the requested name. The controller then stops and stays idle rather than throwing, so
     /// this report is the only signal of the miss — without it a typo silently stops the running
     /// music. Mirrors the SFX path's <see cref="BusMixer.BusFellBack"/> precedent. Not raised by
-    /// <see cref="Stop"/> or by a successful <see cref="Play"/>.
+    /// <see cref="Stop"/> or by a successful <see cref="Play(string)"/>.
     /// </summary>
     public event Action<string>? PlaylistFellBack;
 

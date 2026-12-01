@@ -30,6 +30,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   README shows. The new test plays with `duck: true` and pins the 0.3x dip of the default
   `sfx` duck source, exactly as the example's comment claims. Test-only; no library behavior
   change. (#117)
+- **The core's XML doc builds are now warning-clean: the last cref/paramref drift is fixed.**
+  Symptom: the doc build warned CS1584/CS1658 on `BusMixer.SetMute`'s doc (a
+  cref spelled with argument names, `SetMute(name, false)`, where the compiler needs parameter
+  types), CS0419 on five crefs that point at overloaded methods without naming the overload
+  (`Play` three times on `MusicPlaylistController` and once from `PlaylistConfig`, plus `Advance`
+  on the music transition sequencer), CS1574 on `SoundEffectSfxBackend`'s doc (a `<see>` to
+  `SoundEffectClipLibrary`, which lives in the MonoGame adapter the core assembly cannot see),
+  and CS1734 on the `WebPlayerSettingsStore.DefaultKey` const (a `paramref` naming the
+  constructor's `key` parameter — a const has no parameters). Who notices: IntelliSense readers,
+  who saw warnings in the build log and reference links that could not resolve. Fix: valid,
+  disambiguated crefs, and plain text where the target lives in another assembly or is not a
+  parameter. Docs-only; no behavior change. (#114)
 - **The crossfade sample's page did not compile after the float-readback removal.** Symptom:
   building the sample locally fails with CS1061 — `Index.razor` still called the removed
   `Game1.CurrentTrackElapsedSeconds` (the #107 sweep covered `.cs` and `.md` but never
@@ -85,6 +97,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   site root; the old link updates to https://ultimateownsz.github.io/Duack/. The sample's
   project and code stay in `samples/` untouched. Workflow-only; no library change. (#121)
 
+- **The skills' frontmatter now validates against the Agent Skills spec, and every skill names
+  the shipping package version.** Symptom: all 15 `duack-skills/` skills failed the spec's
+  reference validator — the `adapters` skill's description carried an unquoted `core:` (a bare
+  `key: value` inside the prose, which YAML reads as a nested mapping), and every skill's
+  `metadata.packages` was a flow-style list (`[Duack, ...]`), which the validator's strict YAML
+  parser rejects. Who notices: skill consumers re-copying after upgrading — the `metadata.duack`
+  stamp now names 0.1.0-preview.6, and any tool with a strict YAML parser can read the
+  frontmatter. What to do: re-copy the skills (the stamp is how you know your copy is current).
+  The check now runs mechanically in `tools/plan_check.py` when the validator is installed, and
+  skips cleanly when it is not; the docs-check workflow installs it, so the gate runs on every
+  docs-path change in CI. (#119)
 - **Preview breaking has one shape: removal.** The preview-discipline rule in `AGENTS.md` now
   states that `[Obsolete]` is never used during preview — an unused surface is removed (a
   preview break with its own changelog entry) or kept with a stated reason, because deprecation

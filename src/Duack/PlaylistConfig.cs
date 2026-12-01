@@ -68,7 +68,7 @@ public class PlaylistDefinition
 /// </summary>
 public class PlaylistConfig
 {
-    /// <summary>Named playlists (keys are the names passed to <see cref="MusicPlaylistController.Play"/>).</summary>
+    /// <summary>Named playlists (keys are the names passed to <see cref="MusicPlaylistController.Play(string)"/>).</summary>
     public Dictionary<string, PlaylistDefinition> Playlists { get; set; } = new();
 
     /// <summary>Looks up a playlist by exact name.</summary>

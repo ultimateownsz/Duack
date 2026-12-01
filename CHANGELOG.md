@@ -98,7 +98,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   positional remainder #44. Review verdicts now land as PR/issue comments per the plan
   convention; `tools/plan_check.py` dropped its retired-tree check (tests updated), and
   `AGENTS.md`, `/decision`, `/pr-review`, and the phase template now cite the `plan/` shapes.
-  The retired tree's full text stays in git history.
+  The retired tree's full text stays in git history. (#128)
 
 - **The clock-test fake's unused event no longer warns.** Symptom: `TransitionClockTests`
   declared `IMusicBackend`'s `TrackEnded` event on its fake backend but never raised it, so the

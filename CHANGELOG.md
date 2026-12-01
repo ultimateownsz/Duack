@@ -11,6 +11,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **`MusicManager.Play`'s IntelliSense is one coherent doc block again.** Symptom: the XML doc
+  still carried the stacked structure the #110 fix was meant to remove — an older one-line
+  summary ("starts the playlist from the top"), then a stray `fadeInSeconds` `<param>` tag, then
+  the newer resume summary followed by all four `<param>` tags, with `fadeInSeconds` present
+  twice — so the doc build warned CS1571 (duplicate param tag) on every target framework and
+  IntelliSense readers saw the mangled summary again. Fix: the resume summary stays (it covers
+  the from-the-top default), one `<param>` per parameter. Docs-only; no behavior change. (#123)
 - **The README's web (KNI/WASM) getting-started snippet now compiles.** Symptom: the example
   constructed `MusicManager` with the master volume as a fourth positional argument, which the
   compiler routes to the `Random? random` parameter (`float` does not convert to `Random`) —

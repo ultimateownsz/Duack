@@ -4,7 +4,7 @@
 
 Not duck, not quack. Duack.
 
-An audio library that supports crossfades, ducking and playlists for MonoGame, KNI, and FlatRedBall 1 & 2 games — configured in code.
+An audio library that supports crossfades, ducking and playlists for MonoGame, KNI, and FlatRedBall games — configured in code.
 
 The whole mix is code. This is the authoring surface:
 
@@ -33,7 +33,7 @@ var config = new AudioConfigBuilder()
 
 ## What is Duack
 
-Duack is a simple audio library for MonoGame, KNI and FlatRedBall 1 & 2 games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it:
+Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it:
 
 
 If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:

@@ -48,6 +48,10 @@ cross-checkable against git history from the dates.
   creates exactly one dated section per release, so the two hand-dated
   2026-11-30 headings were drift), and `duack-skills/MIGRATION.md` moves
   its old-to-new pairs into a Before / After / Issue table.
+- **qa verdict on PR #129 (the restructure): good** — head `8a09b56`, base `master`;
+  no blocking findings; `plan_check` pass, tools tests 27 OK, all 30 October
+  batches preserved exactly once, the release workflow's skills-changelog
+  promotion unaffected. Full record: the PR comment on #129.
 
 ## 2026-10-23
 

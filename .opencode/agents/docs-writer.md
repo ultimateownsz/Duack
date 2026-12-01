@@ -33,8 +33,11 @@ write from the code and its tests, never from memory or intention.
    state why not in the changelog entry.
 3. docs/ and README.md - published documentation. Update when the API
    or its workflows moved.
-4. .opencode/audit-log.md is a historical archive; new entries do not
-   go there.
+4. .opencode/audit-log.md - the session-level audit record. Your prose
+   docs do not update it; the `/pr-review` command appends qa verdict
+   one-liners to the current date's `### Internal` section (per its step 4),
+   and its pre-2026-12-01 body is a kept historical archive you never
+   rewrite.
 
 # Rules
 

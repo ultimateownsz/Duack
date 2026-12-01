@@ -28,6 +28,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The docs-writer brief's audit-log line matches the PR-review loop again.** The
+  brief still said `.opencode/audit-log.md` takes no new entries — the pre-restructure
+  rule, contradicting `/pr-review` step 4 (verdict one-liners land in the current date's
+  `### Internal` section) and the #130 verdict entries already sitting there. The brief
+  now states the actual contract: prose docs never touch the log, `/pr-review` appends
+  verdict lines, and the pre-2026-12-01 body stays a kept archive. (#131)
 - **The version-stamp updater now owns the whole tree's version naming: skills and
   agent-plugin manifests together (#133, riding #132).** The skills moved to
   `duack-skills/skills/*/SKILL.md`, so `update_skill_versions.py` discovers any

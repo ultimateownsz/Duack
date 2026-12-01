@@ -8,6 +8,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- all skills — same-date entries share one date heading in this changelog, and `MIGRATION.md` lists each break as a Before / After / issue table row (formatting only; the entries are unchanged, re-copy just for the new shape)
+
 - all skills — the `metadata.duack` stamp names 0.1.0-preview.6 and every skill's frontmatter now
   validates against the Agent Skills spec: `metadata.packages` lists are block-style (the
   validator's strict YAML parser rejects `[...]` flow lists) and the `adapters` description is
@@ -23,11 +25,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## 2026-11-30
 
-- all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)
-
-## 2026-11-30
-
 - playlists — the config-embedding example (`AudioConfigBuilder().WithPlaylists(...)`, an API removed with the audio-config.json deprecation) is replaced by the standalone `PlaylistJson` round-trip and the `MusicPlaylistController` wiring (#92)
+- all skills — every SKILL.md gains the `metadata.duack` version stamp and this changelog ships with the directory copy (#83)
 
 ## 2026-11-28
 

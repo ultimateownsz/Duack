@@ -1,21 +1,57 @@
-# Changelog
+# Audit log
 
-All notable changes to this project are documented in this file.
+Durable, in-repo record of what each working session shipped, decided, and
+verified. It is kept alongside the consumer-facing `CHANGELOG.md` so the
+audit trail survives independent of any hosting platform: git history stays
+the source of truth, and this file is the readable long-term record (the
+copy a self-hosted backup of the repository carries).
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-While the version is `0.x`, the API may change between minor versions.
+Shape, mirroring the main changelog: one `## YYYY-MM-DD` heading per
+working day, newest first - the date lives only on that heading, and a
+date never appears twice. Keep a Changelog categories (`### Added` /
+`### Changed` / `### Fixed` / `### Known Limitations` / `### Internal`)
+sit under the date; entries carry no dates of their own. The
+consumer-facing summary of a change lives in `CHANGELOG.md`; this file
+holds the session-level audit detail (what was touched, what pins it,
+what came back). Every review verdict gets a one-line entry here per
+`.opencode/commands/pr-review.md`, pointing at the PR comment that holds
+the full record.
 
-> **Working agreement:** every change to the codebase is recorded here under
-> `## Unreleased`, within its appropriate category and a dated (`#### YYYY-MM-DD`)
-> subsection before it lands. Fixed entries note the symptom and enough reproduction
-> detail to re-verify (the regression tests guarding it) or recover the previous behavior.
+The entries dated before 2026-12-01 predate this convention: they are the
+pre-0.1.0-preview.4 working log (shipped 2026-10-26), carried over
+verbatim from this file's old changelog-copy shape, regrouped under one
+heading per date and recategorized against their content; their
+consumer-facing summaries live in `CHANGELOG.md`'s released sections,
+cross-checkable against git history from the dates.
 
-## Unreleased
+## 2026-12-01
+
+### Internal
+
+- **The vNext plan workspace is converted into `plan/` and resynced with the
+  shipped code (#128).** The retired `docs/plans/vnext/` per-feature tree
+  became the `plan/01-vnext/` initiative (overview plus one phase doc per
+  feature, decisions renumbered into stable D/G blocks); voice concurrency,
+  2D spatial, user buses, bus unification, and named mix states read Landed
+  against the code at HEAD, the build-time effects experiment reads Blocked
+  with its Gate 0 blocker, and the never-landed mix-state acceptance is
+  filed as #127. qa verdict on the PR: good, one finding (a stale
+  `REVIEWS.md` pointer in `/pr-review` step 5) fixed in-head at `5ffaa50`;
+  the full record is the PR comment. Verification: `python
+  tools/plan_check.py` -> pass; tools tests 27 OK.
+- **This audit log is restructured to the current changelog shape** (one
+  date heading per day, categories beneath it), replacing the old
+  `## Unreleased` + dated-subsection copy of the changelog; the historical
+  October entries keep their original dates and wording. Companion changes
+  riding the same session: `duack-skills/CHANGELOG.md` merges same-date
+  entries under one date heading (the release workflow's promote step
+  creates exactly one dated section per release, so the two hand-dated
+  2026-11-30 headings were drift), and `duack-skills/MIGRATION.md` moves
+  its old-to-new pairs into a Before / After / Issue table.
+
+## 2026-10-23
 
 ### Added
-
-#### 2026-10-23
 
 - **NuGet publishing metadata and release workflow.** The three shipped packages (`Duack`,
   `Duack.MonoGame`, `Duack.KNI`) now carry the MIT license expression, an embedded README, and
@@ -28,8 +64,6 @@ While the version is `0.x`, the API may change between minor versions.
   build-only `tracks` loudnorm targets. Pure helpers live in `LoudnessAnalyzer` (plus
   `LoudnessMeter`/`Loudness`/etc. aliases) in `tools/DuackCli`. Aliases: `loudness`, `analyze`,
   `analyse`, `measure`, `loudnorm`.
-
-#### 2026-10-23
 
 - **Samples stop the previous SFX before playing the next.** `ApplyFrame` now calls
   `_sfx.Stop()` / `_sfx?.Stop()` immediately before every `_sfx.Play(...)`, so a long
@@ -80,7 +114,10 @@ While the version is `0.x`, the API may change between minor versions.
   - Updated skills (`playlists`, `crossfade`) to document the new API.
   - Pins: full test suite passes.
 
-#### 2026-10-22
+
+## 2026-10-22
+
+### Added
 
 - **Gain, fade up/down, and gain reduction audio terminology in code.**
   - Added `Gain` static class (`ToAmplitude`, `ToGain`, `FromSlider`, `ToSlider`) and `VolumeCurve.ToGain` for mixer knob / fader law terminology alongside volume sliders.
@@ -102,7 +139,9 @@ While the version is `0.x`, the API may change between minor versions.
   the caller re-implementing the copy step. Pins: `Convert_copies_a_pre_encoded_ogg_through`,
   `Convert_keeps_a_newer_ogg_output_instead_of_copying_over_it`.
 
-#### 2026-10-22 (code-only)
+### Changed
+
+**code-only**
 
 - **Code-only: the JSON wire format moves to the provisional `Duack.Config` package.**
   The mix is authored in C# via `AudioConfigBuilder` / `PlaylistConfigBuilder` (the core API).
@@ -121,22 +160,9 @@ While the version is `0.x`, the API may change between minor versions.
   `SampleAudio.BuildConfig` now calls `WithPlaylists(playlists)` through `Duack.Config`'s
   extension; the desktop sample prints the serialized playlists via `PlaylistJson`.
 
-### Changed
-
-#### 2026-10-19 (duck diagnostics + hot-reload reload)
-
-- **`MusicManager.DuckSources` / `MusicManager.ReloadDuckSources()`**: the director now exposes the
-  live duck-source snapshot (`IReadOnlyList<DuckSourceView>`, delegating to `DuckMixer.Sources`) and
-  a one-call reload of the sources currently in `MusicConfig.DuckSources`, delegating to
-  `DuckMixer.ReloadSources`. Consumer migration needs both: its automation
-  surface reads `.Duck.EffectiveRatio` / `.Duck.Sources` off a central mix object it no longer owns,
-  and its hot reload mutates the duck-source dictionary in place and must re-apply it without
-  tearing down the director. Pins: 2 new tests (`ReloadDuckSources_preserves_active_state_and_applies_new_params`,
-  `DuckSources_exposes_live_state_for_diagnostics`).
-
 ### Fixed
 
-#### 2026-10-22 (sfx cue variation applied by the director)
+**sfx cue variation applied by the director**
 
 - **`SfxManager` now applies `SfxConfig.CueVariation`; the game no longer resolves it in its own
   facade.** Symptom: the per-play cue jitter was advertised end to end (`AudioConfigBuilder`
@@ -154,31 +180,72 @@ While the version is `0.x`, the API may change between minor versions.
   `Without_sfx_cue_variation_the_cue_plays_at_its_base_pitch_and_volume` (core) alongside the
   unchanged passthrough and bus-composition tests.
 
-#### 2026-10-19 (zero-hold duck pulse latched on forever)
 
-- **A pulse with a resolved hold of 0 stuck the duck on permanently.** Symptom: every sound effect
-  plays through `SfxManager.Play`, which calls `MusicManager.Pulse("sfx")` with no explicit hold -
-  so the hold comes from the `sfx` duck source's `hold_seconds`. With the shipped `hold_seconds: 0`,
-  `DuckMixer.Pulse` set `IsActive = true` and left `PulseRemaining` at 0, and `Update` only releases
-  a source while `PulseRemaining > 0`. The duck therefore never released: music stayed at the ducked
-  ratio for the rest of the session (only a scene switch's `ReleaseDucks()` or `ReleaseAll()` cleared
-  it). Reproduction: `mixer.SetSource("sfx", ratio 0.3, hold 0); mixer.Pulse("sfx"); mixer.Update(0.016f)`
-  used to leave `EffectiveRatio` pinned at 0.3 with `IsActive` true. Fix: a zero-hold pulse is a
-  no-op - it neither ducks nor cancels an explicit `Set(name, true)` hold, since "duck and release
-  immediately" is audible-free anyway once the frame's easing runs. Pins:
-  `Zero_hold_pulse_is_a_no_op`, `Zero_hold_pulse_leaves_an_explicit_hold_alone` (the pre-existing
-  `Pulse_holds_then_releases` / `Pulse_with_explicit_hold_overrides_config` cases are unchanged).
-- **`PlayerSettings.ApplyOverrides` dropped the authored cue variation.** Symptom: an authored
-  `Music.CueVariation` / `Sfx.CueVariation` (the per-play pitch/volume jitter that makes repeated
-  hits and footsteps not sound machine-gunned) vanished as soon as a player had saved any volume
-  setting, because `ApplyOverrides` rebuilds `MusicConfig`/`SfxConfig` from the saved blob and
-  carried over only master/crossfade/contexts/duck sources/tracks/extension data. Cues played dead
-  flat for those players only. Reproduction: author both cue variations, `store.Save(new
-  PlayerAudioSettings { MusicMasterVolume = 0.25f })`, then `ApplyOverrides(authored, store)` -
-  `effective.Music.CueVariation` used to be null. Pins:
-  `ApplyOverrides_preserves_authored_cue_variation`, `ApplyOverrides_leaves_cue_variation_null_when_none_is_authored`.
+## 2026-10-19
 
-#### 2026-10-19 (master bus)
+### Added
+
+**duck diagnostics + hot-reload reload**
+
+- **`MusicManager.DuckSources` / `MusicManager.ReloadDuckSources()`**: the director now exposes the
+  live duck-source snapshot (`IReadOnlyList<DuckSourceView>`, delegating to `DuckMixer.Sources`) and
+  a one-call reload of the sources currently in `MusicConfig.DuckSources`, delegating to
+  `DuckMixer.ReloadSources`. Consumer migration needs both: its automation
+  surface reads `.Duck.EffectiveRatio` / `.Duck.Sources` off a central mix object it no longer owns,
+  and its hot reload mutates the duck-source dictionary in place and must re-apply it without
+  tearing down the director. Pins: 2 new tests (`ReloadDuckSources_preserves_active_state_and_applies_new_params`,
+  `DuckSources_exposes_live_state_for_diagnostics`).
+
+**README + WP6 migration step**
+
+- **`README.md`** — project landing page: positioning statement, "why Duack exists"
+  (MonoGame issues #5472 / #6153 / #6828), code-first quickstart, music-context OBS
+  framing, feature list, scope boundary, and install line. Documents the preview
+  release channel.
+- **The consumer's BlazorGL head now directly references `Duack.KNI`** (WP6 step 2):
+  the browser head gets its own explicit project reference to the KNI adapter, in
+  addition to the transitive one through the consumer's shared KNI project, so the head
+  declares its adapter dependency directly.
+
+**agent skills documentation**
+
+- **Agent Skills for Duack features**: added topic skills under duack-skills/ (the single
+  source of truth) following the agentskills.io format, documenting how to use Duack's
+  features: udio-engine, crossfade, ducking, playlists, sfx-variation,
+  player-settings, udio-library, config, dapters, cli. The duack-getting-started
+  skill was merged into udio-engine to avoid overlap. Skill names no longer carry a
+  duack- prefix; the containing directory (duack-skills/) groups them, matching the
+  FlatRedBall2 
+rb-skills/ convention: duack-skills/ is the single committed source of
+  truth and consumers copy it into .claude/skills/ (or their tool's location) manually,
+  exactly as the FlatRedBall2 README describes. Each skill is a single SKILL.md with YAML
+  frontmatter (
+ame, description) and focused instructions/examples. No production code
+  changed; documentation only.
+
+**crossfade documentation**
+
+- **Added `docs/Crossfades.md`**: comprehensive guide covering sequential crossfades between
+  any number of tracks, desktop (overlap) vs web (sequenced) backends, playlists for automatic
+  sequencing, ducking during transitions, the two complementary patterns (hard reset via
+  `ReleaseDucks()` vs natural gate via `IsDuckReady()`), scene transitions in practice, and
+  the full API quick reference.
+- **Added `.claude/skills/duack/` and `.claude/skills/duack-crossfades/`**: agent skills
+  (SKILL.md with YAML frontmatter) mirroring the markdown documentation for agent consumption.
+  Skills are easier to update than static docs since the library is in preview (0.x) and the
+  documented surface may change between releases. Each skill has `name` and `description`
+  metadata for agent discovery.
+
+**WebAudio SFX backend**
+
+- **WebAudio SFX backend** added to `Duack.KNI` — one-shot cues now play through WebAudio
+  alongside music on the web sample. The previous "no web sfx backend" limitation is resolved
+  for the web sample; SFX still require a user gesture (boot-screen click) before audio plays
+  due to browser autoplay policy.
+
+### Changed
+
+**master bus**
 
 - **Master bus (three-bus terminology)**: the composition chain is now
   `master bus x bus volume x context x duck x player settings`, with the master entering
@@ -204,33 +271,82 @@ While the version is `0.x`, the API may change between minor versions.
   lambda API — the real builder is `new AudioConfigBuilder()` with flat `With*` methods
   (verified against `src/Duack/AudioConfigBuilder.cs`).
 
-#### 2026-10-19 (README + WP6 migration step)
+### Fixed
 
-- **`README.md`** — project landing page: positioning statement, "why Duack exists"
-  (MonoGame issues #5472 / #6153 / #6828), code-first quickstart, music-context OBS
-  framing, feature list, scope boundary, and install line. Documents the preview
-  release channel.
-- **The consumer's BlazorGL head now directly references `Duack.KNI`** (WP6 step 2):
-  the browser head gets its own explicit project reference to the KNI adapter, in
-  addition to the transitive one through the consumer's shared KNI project, so the head
-  declares its adapter dependency directly.
+**zero-hold duck pulse latched on forever**
 
-#### 2026-10-19 (agent skills documentation)
+- **A pulse with a resolved hold of 0 stuck the duck on permanently.** Symptom: every sound effect
+  plays through `SfxManager.Play`, which calls `MusicManager.Pulse("sfx")` with no explicit hold -
+  so the hold comes from the `sfx` duck source's `hold_seconds`. With the shipped `hold_seconds: 0`,
+  `DuckMixer.Pulse` set `IsActive = true` and left `PulseRemaining` at 0, and `Update` only releases
+  a source while `PulseRemaining > 0`. The duck therefore never released: music stayed at the ducked
+  ratio for the rest of the session (only a scene switch's `ReleaseDucks()` or `ReleaseAll()` cleared
+  it). Reproduction: `mixer.SetSource("sfx", ratio 0.3, hold 0); mixer.Pulse("sfx"); mixer.Update(0.016f)`
+  used to leave `EffectiveRatio` pinned at 0.3 with `IsActive` true. Fix: a zero-hold pulse is a
+  no-op - it neither ducks nor cancels an explicit `Set(name, true)` hold, since "duck and release
+  immediately" is audible-free anyway once the frame's easing runs. Pins:
+  `Zero_hold_pulse_is_a_no_op`, `Zero_hold_pulse_leaves_an_explicit_hold_alone` (the pre-existing
+  `Pulse_holds_then_releases` / `Pulse_with_explicit_hold_overrides_config` cases are unchanged).
+- **`PlayerSettings.ApplyOverrides` dropped the authored cue variation.** Symptom: an authored
+  `Music.CueVariation` / `Sfx.CueVariation` (the per-play pitch/volume jitter that makes repeated
+  hits and footsteps not sound machine-gunned) vanished as soon as a player had saved any volume
+  setting, because `ApplyOverrides` rebuilds `MusicConfig`/`SfxConfig` from the saved blob and
+  carried over only master/crossfade/contexts/duck sources/tracks/extension data. Cues played dead
+  flat for those players only. Reproduction: author both cue variations, `store.Save(new
+  PlayerAudioSettings { MusicMasterVolume = 0.25f })`, then `ApplyOverrides(authored, store)` -
+  `effective.Music.CueVariation` used to be null. Pins:
+  `ApplyOverrides_preserves_authored_cue_variation`, `ApplyOverrides_leaves_cue_variation_null_when_none_is_authored`.
 
-- **Agent Skills for Duack features**: added topic skills under duack-skills/ (the single
-  source of truth) following the agentskills.io format, documenting how to use Duack's
-  features: udio-engine, crossfade, ducking, playlists, sfx-variation,
-  player-settings, udio-library, config, dapters, cli. The duack-getting-started
-  skill was merged into udio-engine to avoid overlap. Skill names no longer carry a
-  duack- prefix; the containing directory (duack-skills/) groups them, matching the
-  FlatRedBall2 rb-skills/ convention: duack-skills/ is the single committed source of
-  truth and consumers copy it into .claude/skills/ (or their tool's location) manually,
-  exactly as the FlatRedBall2 README describes. Each skill is a single SKILL.md with YAML
-  frontmatter (
-ame, description) and focused instructions/examples. No production code
-  changed; documentation only.
+**duck release on scene switch**
 
-#### 2026-10-18 (two-directory audio convention)
+- **Fixed delayed ducking on scene switch**: when transitioning between scenes (overworld→battle),
+  any lingering duck from the previous scene's SFX (e.g., a dialog cue still playing) was bleeding
+  into the incoming track's crossfade, making the ducking feel delayed. Added `DuckMixer.ReleaseAll()`
+  and `MusicManager.ReleaseDucks()` to immediately reset all duck sources (no easing tail) on scene
+  switches. Both desktop and web samples now call `ReleaseDucks()` when `frame.SceneChanged` is true
+  OR `frame.Music` is not null (covers the BattleStart cue, which has no Music switch but is still
+  a scene change that should release any lingering dialog duck).
+  Also added `DuckMixer.IsReady()` / `MusicManager.IsDuckReady()` for callers that prefer to gate
+  the visual scene change on natural duck recovery instead of an immediate reset. Two complementary
+  patterns for consumers:
+  1. **Hard reset** — call `ReleaseDucks()` on scene switch; duck recovers instantly, visual changes
+     immediately. Best when you want the incoming track at full volume from frame one.
+  2. **Natural gate** — skip `ReleaseDucks()` and gate the visual transition on `IsDuckReady()`;
+     the duck eases back over its release tau, and the visual changes once it has recovered. Best
+     when you want to preserve the duck's smooth release curve.
+  Pins: `DuckMixerReleaseTests` (2), `DuckReadyTests` (3: ready when unducked, recovers after
+  release, immediate after ReleaseAll).
+
+**crossfade reset on Play**
+
+- **MusicManager.Play() now triggers transition immediately**: `Play()` calls `Update(0f)` after setting the
+  playlist, so the crossfade starts on the same frame instead of waiting for the next `Update()` call.
+  This ensures the audio track plays right after the last action in the previous scene. Pins:
+  `MusicManagerPlayResetTests` (1: Play triggers immediate transition).
+
+**ConfigScaffolder nullable fix**
+
+- **ConfigScaffolder.cs**: Fixed nullable warning CS8604 on line 35 (`tracks[key]` where `key` was inferred
+  as `string?`). Added null-forgiving operator (`key!`) since the keys are already filtered by
+  `Where(key => !string.IsNullOrEmpty(key))`. No behavior change.
+
+**SFX stopAll iteration fix**
+
+- **Fixed `stopAll()` in webaudio-sfx.js**: The `for...of` loop iterated over the live
+  `playingSources` array, but `source.stop()` triggers `onended` which splices the array during
+  iteration, causing some sources (e.g., the long dialog cue) to be skipped and keep playing into
+  the next scene. Now iterates over a copy (`[...playingSources]`) and clears the array at the
+  end, ensuring all one-shots are stopped before the next audio track begins.
+- **Faster duck recovery in sample config**: Reduced `HoldSeconds` (0.4→0.15) and `ReleaseSeconds`
+  (0.35→0.1) in `SampleAudio` so the music ducks briefly and recovers quickly, preventing SFX
+  overlap with the next audio track. Updated `SampleAudioTests` accordingly.
+
+
+## 2026-10-18
+
+### Added
+
+**two-directory audio convention**
 
 - **Two-directory convention with no registration**: an audio root holds `SFX/` (small
   one-shot sounds, wav preferred) and `Tracks/` (loops/songs, ogg preferred); dropping a
@@ -288,7 +404,7 @@ ame, description) and focused instructions/examples. No production code
   flat `Content/Audio` layout working through the preserved candidate fallback and are
   unaffected until they opt into `AudioLibrary`/`SfxManager`.
 
-#### 2026-10-18 (shared sample core)
+**shared sample core**
 
 - **`samples/Duack.Sample.Core`** — the engine-free sample core both heads now share, so
   desktop and web play the *same* storyline and the *same* mix by construction (decision:
@@ -317,7 +433,9 @@ ame, description) and focused instructions/examples. No production code
   pinned core, so it carries no direct test (the shared behavior lives in
   `StoryController`/`SampleAudio`).
 
-#### 2026-10-18 (sample polish + probe cleanup)
+### Changed
+
+**sample polish + probe cleanup**
 
 - **Cleanup**: removed the scratch `samples/probe2` project and `samples/Duack.Sample.Web/Probe.razor`
   left over from the Razor `@onclick` generation investigation (they were never part of the
@@ -377,80 +495,17 @@ ame, description) and focused instructions/examples. No production code
 
 ### Known Limitations
 
-#### 2026-10-18 (shared sample core)
+**shared sample core**
 
 - The web story demo has no real sfx playback (the `Duack.KNI` limitation above): story cues
   surface as duck pulses + a cue readout. The pulse uses the same `sfx` duck source and
   configured hold as the desktop `SfxManager` auto-duck, so the mix reaction matches; only the
   one-shot audio is missing.
 
-#### 2026-10-19 (duck release on scene switch)
 
-- **Fixed delayed ducking on scene switch**: when transitioning between scenes (overworld→battle),
-  any lingering duck from the previous scene's SFX (e.g., a dialog cue still playing) was bleeding
-  into the incoming track's crossfade, making the ducking feel delayed. Added `DuckMixer.ReleaseAll()`
-  and `MusicManager.ReleaseDucks()` to immediately reset all duck sources (no easing tail) on scene
-  switches. Both desktop and web samples now call `ReleaseDucks()` when `frame.SceneChanged` is true
-  OR `frame.Music` is not null (covers the BattleStart cue, which has no Music switch but is still
-  a scene change that should release any lingering dialog duck).
-  Also added `DuckMixer.IsReady()` / `MusicManager.IsDuckReady()` for callers that prefer to gate
-  the visual scene change on natural duck recovery instead of an immediate reset. Two complementary
-  patterns for consumers:
-  1. **Hard reset** — call `ReleaseDucks()` on scene switch; duck recovers instantly, visual changes
-     immediately. Best when you want the incoming track at full volume from frame one.
-  2. **Natural gate** — skip `ReleaseDucks()` and gate the visual transition on `IsDuckReady()`;
-     the duck eases back over its release tau, and the visual changes once it has recovered. Best
-     when you want to preserve the duck's smooth release curve.
-  Pins: `DuckMixerReleaseTests` (2), `DuckReadyTests` (3: ready when unducked, recovers after
-  release, immediate after ReleaseAll).
+## 2026-10-17
 
-#### 2026-10-19 (crossfade reset on Play)
-
-- **MusicManager.Play() now triggers transition immediately**: `Play()` calls `Update(0f)` after setting the
-  playlist, so the crossfade starts on the same frame instead of waiting for the next `Update()` call.
-  This ensures the audio track plays right after the last action in the previous scene. Pins:
-  `MusicManagerPlayResetTests` (1: Play triggers immediate transition).
-
-#### 2026-10-19 (crossfade documentation)
-
-- **Added `docs/Crossfades.md`**: comprehensive guide covering sequential crossfades between
-  any number of tracks, desktop (overlap) vs web (sequenced) backends, playlists for automatic
-  sequencing, ducking during transitions, the two complementary patterns (hard reset via
-  `ReleaseDucks()` vs natural gate via `IsDuckReady()`), scene transitions in practice, and
-  the full API quick reference.
-- **Added `.claude/skills/duack/` and `.claude/skills/duack-crossfades/`**: agent skills
-  (SKILL.md with YAML frontmatter) mirroring the markdown documentation for agent consumption.
-  Skills are easier to update than static docs since the library is in preview (0.x) and the
-  documented surface may change between releases. Each skill has `name` and `description`
-  metadata for agent discovery.
-
-#### 2026-10-19 (ConfigScaffolder nullable fix)
-
-- **ConfigScaffolder.cs**: Fixed nullable warning CS8604 on line 35 (`tracks[key]` where `key` was inferred
-  as `string?`). Added null-forgiving operator (`key!`) since the keys are already filtered by
-  `Where(key => !string.IsNullOrEmpty(key))`. No behavior change.
-
-#### 2026-10-19 (WebAudio SFX backend)
-
-- **WebAudio SFX backend** added to `Duack.KNI` — one-shot cues now play through WebAudio
-  alongside music on the web sample. The previous "no web sfx backend" limitation is resolved
-  for the web sample; SFX still require a user gesture (boot-screen click) before audio plays
-  due to browser autoplay policy.
-
-#### 2026-10-19 (SFX stopAll iteration fix)
-
-- **Fixed `stopAll()` in webaudio-sfx.js**: The `for...of` loop iterated over the live
-  `playingSources` array, but `source.stop()` triggers `onended` which splices the array during
-  iteration, causing some sources (e.g., the long dialog cue) to be skipped and keep playing into
-  the next scene. Now iterates over a copy (`[...playingSources]`) and clears the array at the
-  end, ensuring all one-shots are stopped before the next audio track begins.
-- **Faster duck recovery in sample config**: Reduced `HoldSeconds` (0.4→0.15) and `ReleaseSeconds`
-  (0.35→0.1) in `SampleAudio` so the music ducks briefly and recovers quickly, preventing SFX
-  overlap with the next audio track. Updated `SampleAudioTests` accordingly.
-
-#### 2026-10-18
-
-#### 2026-10-17
+### Added
 
 - Samples and repo hygiene (WP5): `samples/Duack.Sample.Desktop` (MonoGame DesktopGL demo:
   looping song, context switch crossfade, duck pulse keyed, perceptual-curve clear indicator)
@@ -460,132 +515,7 @@ ame, description) and focused instructions/examples. No production code
   all tests headless). Verified: `dotnet build Duack.slnx` and `dotnet test Duack.slnx` both
   green (292 tests), desktop sample builds clean, web sample builds clean.
 
-#### 2026-10-16
-
-- Initial extraction of the audio mix core from the upstream game's
-  audio project: `AudioConfig` (model, JSON load/save, sanitize,
-  extension-data preservation, snake_case player settings), `DuckMixer`,
-  `MusicVolumeMath`, `CrossfadeMath`, `MusicTransitionSequencer`, `PlayerAudioSettings`,
-  `PlayerSettings`, and the `IPlayerSettingsStore` trio (`FilePlayerSettingsStore`,
-  `WebPlayerSettingsStore`, `InMemoryPlayerSettingsStore`).
-- `MusicRetryPolicy` moved in from the game's `Common/Audio` (pure retry/backoff logic).
-- Unit tests ported from the game's audio test project into two suites:
-  `CodeOnly` (no JSON serialization surface) and `JsonRoundTrip` (pin the JSON wire
-  format and unknown-section preservation).
-
-#### 2026-10-16 (new API)
-
-- `MarbleBag<T>` - a shuffle bag (random without replacement): every item is drawn once
-  per cycle, then the cycle refills. Takes an optional `Random` so a seeded generator makes
-  a playlist-shuffle sequence reproducible. Pins: permutation per cycle, auto-refill past a
-  full cycle, `Draw`/`TryDraw` on an empty bag, deterministic same-seed sequences.
-- `VolumeCurve` - perceptual slider-to-amplitude mapping. `ToAmplitude` is a quadratic
-  approximation (0.5 slider - 0.25 amplitude) so the control feels linear to the ear;
-  `ToSlider` is its exact inverse. Both clamp and treat NaN as silence.
-- `CueVariation` / `CuePlay` - per-play pitch/volume jitter for sound effects (repeated
-  footsteps, hits) so they don't sound machine-gunned. Pitch is clamped to the engine's
-  [-1, 1] units, the volume scale is floored at 0, and the `Random` is injected for
-  reproducible tests.
-- `AudioConfigBuilder` - fluent builder that assembles an `AudioConfig` in code and runs
-  `Sanitize` on `Build`, for tests/samples/first-run defaults.
-- Schema-version stamp on both persisted documents (`AudioConfig` and
-  `PlayerAudioSettings`, serialized as `schema_version`). A missing stamp reads as the
-  current version, `Sanitize` normalizes a zero/legacy stamp up to 1, and a FUTURE stamp is
-  preserved rather than silently downgraded.
-- `cue_variation` is configurable per section, on BOTH `MusicConfig` and `SfxConfig`, so
-  per-play pitch/volume jitter (`CueVariation`) applies to music cues and sound-effect cues
-  alike. Optional and omitted from JSON when unset (no churn on existing configs);
-  `Sanitize` normalizes negative ranges; `AudioConfigBuilder` gains
-  `WithMusicCueVariation`/`WithSfxCueVariation`. `CueVariation` is now JSON round-trippable
-  (`[JsonConstructor]`). The WP1.6 primitives are documented as dual-purpose: `MarbleBag<T>`
-  shuffles a music playlist AND a sound-effect variant pool, and `VolumeCurve` maps any
-  volume control (music or SFX).
-
-#### 2026-10-16 (playlist)
-
-- `PlaylistConfig` - named playlists (a `PlaylistDefinition` per name): an ordered list of
-  `PlaylistTrack` (a name plus a music-context tag), a `PlaylistRepeatMode`
-  (`Off`/`Playlist`/`Track`) and a `PlaylistShuffleMode` (`Off`/`Bag`).
-- `MusicPlaylistController` - the backend-agnostic playlist sequencer. It owns the sequencing
-  decisions (which track is current, when a completion advances, how repeat and shuffle
-  behave) and exposes `Play(playlistName)`, `Next()`, `Stop()`, `CurrentTrack`, and a
-  `TrackCompleted` event. The adapter owns playback and completion detection: it calls
-  `NotifyTrackCompleted()` when the current track ends, then starts whatever `CurrentTrack`
-  names. Built on neither `MediaQueue` nor `MediaPlayer` (that queue cannot be changed at
-  runtime and does not exist on the web backend), so desktop and web share one sequencing
-  path. `Play` on an unknown/empty playlist is a no-op (never throws, so a stray name cannot
-  crash a game); a `TrackCompleted` handler reading `CurrentTrack` sees the successor (or
-  null on stop); shuffle is seeded via the injected `Random`.
-- `MarbleBag<T>` gains an opt-in `avoidImmediateRepeat` flag: when set, a draw never repeats
-  the previous item across a cycle boundary, so a shuffled playlist loops without a
-  back-to-back repeat at the seam. Off by default (plain shuffle-bag behavior unchanged);
-  best-effort with duplicate items.
-- Crossfade + ducking integration contract pinned in `PlaylistCrossfadeIntegrationTests`:
-  a playlist advance is realized with the existing crossfade curve
-  (`MusicTransitionSequencer`/`CrossfadeMath`) and a concurrent duck source stays audible and
-  in range mid-transition via `MusicVolumeMath.Effective`.
-
-#### 2026-10-16 (music director)
-
-- `IMusicBackend` - the thin adapter contract the platform packages implement: overlap
-  capability flag, `PlayTrack` (name/initial volume/cue pitch), active/outgoing **volume**
-  setters, `Stop`/`StopOutgoing`, `IsTrackPlaying`, a `TrackEnded` completion event, and
-  a per-frame `Update` hook. The setters take the FINAL composed volume, so adapters never
-  multiply anything themselves.
-- `MusicManager` - backend-agnostic music playback core: drives a
-  `MusicPlaylistController`, realizes both crossfade models (equal-power overlap for
-  desktop backends via `CrossfadeMath`; fade-out/switch/fade-in sequencing for
-  single-instance web backends via `MusicTransitionSequencer`), restarts a
-  `Repeat=Track` (or single-track loop) after a natural end, applies the music
-  `CueVariation` pitch on every start, and raises `TrackCompleted` after the playlist
-  advances.
-- `MusicManager` now OWNS the full mix: every backend volume is
-  `MusicVolumeMath.Effective(music master x the track's context scale x the live duck
-  ratio x the crossfade ramp)`, composed in `MusicManager` with an internal
-  `DuckMixer` built from `MusicConfig.DuckSources`. The outgoing track keeps its OWN
-  context scale while fading out, and `DuckRatio` is exposed for diagnostics. New
-  passthroughs `Pulse(source, hold)` / `SetDuck(source, active)` let the game drive
-  dialogue/SFX ducking through the director instead of a separate mixer. Pins:
-  `MusicManagerTests` (19 cases, fake backend - play/advance/repeat/crossfade both
-   models/zero crossfade/cue pitch/stop/unknown playlist/idle updates plus master x
-   context x duck composition and duck release).
-
-#### 2026-10-16 (backend adapters)
-
-- New `src/Duack.MonoGame` package (`Duack.MonoGame`): the desktop
-  `IMusicBackend`. `SoundEffectMusicBackend` plays cached, NON-looped tracks through the
-  headless-testable seams `IAudioClipLibrary` / `IAudioClip` / `IAudioInstance` (so the
-  backend has no MonoGame dependency in its logic and its tests need no audio device).
-  `SupportsOverlap` is true, so the core crossfades the outgoing track against the
-  incoming one. Completion is detected by polling the instance and is reported exactly
-  once via `TrackEnded`; looping is left to the core playlist (a natural end is a
-  completion, not an instance `IsLooped`). The real library,
-  `SoundEffectClipLibrary`, loads `Content/Audio/{name}.{ext}` through `TitleContainer`
-  (OGG-first via the ported `OggPcmWav` NVorbis decoder, WAV fallback), caches successes,
-  does NOT cache failures, retries once after a 50 ms pause for mid-copy files, and never
-  throws. `Invalidate(name)` drops a cached clip for content hot-reload.
-- New `src/Duack.KNI` package (`Duack.KNI`): the web `IMusicBackend` plus the browser
-  settings storage. `MediaPlayerMusicBackend` rides the platform player (an HTML
-  `<audio>` element on BlazorGL) through the injectable `IMediaPlayerHost` seam
-  (`KniMediaPlayerHost` wraps the static `MediaPlayer` in production). `SupportsOverlap`
-  is false, so the core uses its fade-out/switch/fade-in sequencing; the adapter plays
-  NON-repeating and reports a natural end via `TrackEnded`. Track end is decided by the
-  pure, headless-tested `MediaEndState`: an explicit stop latches the state out of
-  "running" synchronously, and a fresh start opens a short settle window during which
-  stop signals are swallowed, so the delayed "stopped" echo of a track switch is not
-  mistaken for the new track ending. `LocalStorageKeyValueStorage` (ported from the
-  game's `JsRuntimeKeyValueStorage`) is the only JS-interop surface: synchronous
-  `[JSImport("globalThis.localStorage.*")]` bindings, `Get` swallows and logs a failure
-  so a storage-disabled browser boots on authored defaults, `Set` logs and rethrows so a
-  real save failure is never reported as success.
-- New test suite `tests/Duack.Adapters.Tests` (27 cases, references both adapters): fake
-  `IAudioClipLibrary`/clip/instance drive the MonoGame backend (start params, overlap
-  demote/drop, outgoing stop, full stop, one-shot end), and a fake `IMediaPlayerHost`
-  drives the KNI backend (ogg URI, non-repeating, volume, natural end once, no end on
-  explicit stop, stale switch signal within the settle window, missed-event polling), with
-  `MediaEndState` pinned directly (settle, latch-once, stopped-by-us, zero-settle).
-
-#### 2026-10-17 (tooling package)
+**tooling package**
 
 - New desktop-only `tools/DuackCli` project publishing the `duack` CLI
   (`AssemblyName DuackCli`; `duack` is only the packaging command name). It is the single
@@ -629,7 +559,7 @@ ame, description) and focused instructions/examples. No production code
   tool assembly from the test project's references (symptom: `CS0103` against a type that
   clearly existed). Renamed to `AssemblyName DuackCli`.
 
-#### 2026-10-17 (playlist authoring in code)
+**playlist authoring in code**
 
 - `PlaylistJson` - the playlist JSON wire format moved into core and made source-generated
   (not reflection) so the AOT web head can read playlists at runtime. `Parse`/`TryParse`
@@ -653,7 +583,141 @@ ame, description) and focused instructions/examples. No production code
 
 ### Known Limitations
 
-#### 2026-10-16
+- Playlists are authored in the game's `audio-config.json` under `playlists` (decided: one file
+  drives both playback and conversion), but the consumer has not written that section yet.
+  Until it does, its web build must call `duackcli convert ... --all`, so the song-vs-SFX split
+  (SFX staying WAV) does not engage for the game yet. Authoring the playlist is part of the WP6
+  migration.
+
+
+## 2026-10-16
+
+### Added
+
+- Initial extraction of the audio mix core from the upstream game's
+  audio project: `AudioConfig` (model, JSON load/save, sanitize,
+  extension-data preservation, snake_case player settings), `DuckMixer`,
+  `MusicVolumeMath`, `CrossfadeMath`, `MusicTransitionSequencer`, `PlayerAudioSettings`,
+  `PlayerSettings`, and the `IPlayerSettingsStore` trio (`FilePlayerSettingsStore`,
+  `WebPlayerSettingsStore`, `InMemoryPlayerSettingsStore`).
+- `MusicRetryPolicy` moved in from the game's `Common/Audio` (pure retry/backoff logic).
+- Unit tests ported from the game's audio test project into two suites:
+  `CodeOnly` (no JSON serialization surface) and `JsonRoundTrip` (pin the JSON wire
+  format and unknown-section preservation).
+
+**new API**
+
+- `MarbleBag<T>` - a shuffle bag (random without replacement): every item is drawn once
+  per cycle, then the cycle refills. Takes an optional `Random` so a seeded generator makes
+  a playlist-shuffle sequence reproducible. Pins: permutation per cycle, auto-refill past a
+  full cycle, `Draw`/`TryDraw` on an empty bag, deterministic same-seed sequences.
+- `VolumeCurve` - perceptual slider-to-amplitude mapping. `ToAmplitude` is a quadratic
+  approximation (0.5 slider - 0.25 amplitude) so the control feels linear to the ear;
+  `ToSlider` is its exact inverse. Both clamp and treat NaN as silence.
+- `CueVariation` / `CuePlay` - per-play pitch/volume jitter for sound effects (repeated
+  footsteps, hits) so they don't sound machine-gunned. Pitch is clamped to the engine's
+  [-1, 1] units, the volume scale is floored at 0, and the `Random` is injected for
+  reproducible tests.
+- `AudioConfigBuilder` - fluent builder that assembles an `AudioConfig` in code and runs
+  `Sanitize` on `Build`, for tests/samples/first-run defaults.
+- Schema-version stamp on both persisted documents (`AudioConfig` and
+  `PlayerAudioSettings`, serialized as `schema_version`). A missing stamp reads as the
+  current version, `Sanitize` normalizes a zero/legacy stamp up to 1, and a FUTURE stamp is
+  preserved rather than silently downgraded.
+- `cue_variation` is configurable per section, on BOTH `MusicConfig` and `SfxConfig`, so
+  per-play pitch/volume jitter (`CueVariation`) applies to music cues and sound-effect cues
+  alike. Optional and omitted from JSON when unset (no churn on existing configs);
+  `Sanitize` normalizes negative ranges; `AudioConfigBuilder` gains
+  `WithMusicCueVariation`/`WithSfxCueVariation`. `CueVariation` is now JSON round-trippable
+  (`[JsonConstructor]`). The WP1.6 primitives are documented as dual-purpose: `MarbleBag<T>`
+  shuffles a music playlist AND a sound-effect variant pool, and `VolumeCurve` maps any
+  volume control (music or SFX).
+
+**playlist**
+
+- `PlaylistConfig` - named playlists (a `PlaylistDefinition` per name): an ordered list of
+  `PlaylistTrack` (a name plus a music-context tag), a `PlaylistRepeatMode`
+  (`Off`/`Playlist`/`Track`) and a `PlaylistShuffleMode` (`Off`/`Bag`).
+- `MusicPlaylistController` - the backend-agnostic playlist sequencer. It owns the sequencing
+  decisions (which track is current, when a completion advances, how repeat and shuffle
+  behave) and exposes `Play(playlistName)`, `Next()`, `Stop()`, `CurrentTrack`, and a
+  `TrackCompleted` event. The adapter owns playback and completion detection: it calls
+  `NotifyTrackCompleted()` when the current track ends, then starts whatever `CurrentTrack`
+  names. Built on neither `MediaQueue` nor `MediaPlayer` (that queue cannot be changed at
+  runtime and does not exist on the web backend), so desktop and web share one sequencing
+  path. `Play` on an unknown/empty playlist is a no-op (never throws, so a stray name cannot
+  crash a game); a `TrackCompleted` handler reading `CurrentTrack` sees the successor (or
+  null on stop); shuffle is seeded via the injected `Random`.
+- `MarbleBag<T>` gains an opt-in `avoidImmediateRepeat` flag: when set, a draw never repeats
+  the previous item across a cycle boundary, so a shuffled playlist loops without a
+  back-to-back repeat at the seam. Off by default (plain shuffle-bag behavior unchanged);
+  best-effort with duplicate items.
+- Crossfade + ducking integration contract pinned in `PlaylistCrossfadeIntegrationTests`:
+  a playlist advance is realized with the existing crossfade curve
+  (`MusicTransitionSequencer`/`CrossfadeMath`) and a concurrent duck source stays audible and
+  in range mid-transition via `MusicVolumeMath.Effective`.
+
+**music director**
+
+- `IMusicBackend` - the thin adapter contract the platform packages implement: overlap
+  capability flag, `PlayTrack` (name/initial volume/cue pitch), active/outgoing **volume**
+  setters, `Stop`/`StopOutgoing`, `IsTrackPlaying`, a `TrackEnded` completion event, and
+  a per-frame `Update` hook. The setters take the FINAL composed volume, so adapters never
+  multiply anything themselves.
+- `MusicManager` - backend-agnostic music playback core: drives a
+  `MusicPlaylistController`, realizes both crossfade models (equal-power overlap for
+  desktop backends via `CrossfadeMath`; fade-out/switch/fade-in sequencing for
+  single-instance web backends via `MusicTransitionSequencer`), restarts a
+  `Repeat=Track` (or single-track loop) after a natural end, applies the music
+  `CueVariation` pitch on every start, and raises `TrackCompleted` after the playlist
+  advances.
+- `MusicManager` now OWNS the full mix: every backend volume is
+  `MusicVolumeMath.Effective(music master x the track's context scale x the live duck
+  ratio x the crossfade ramp)`, composed in `MusicManager` with an internal
+  `DuckMixer` built from `MusicConfig.DuckSources`. The outgoing track keeps its OWN
+  context scale while fading out, and `DuckRatio` is exposed for diagnostics. New
+  passthroughs `Pulse(source, hold)` / `SetDuck(source, active)` let the game drive
+  dialogue/SFX ducking through the director instead of a separate mixer. Pins:
+  `MusicManagerTests` (19 cases, fake backend - play/advance/repeat/crossfade both
+   models/zero crossfade/cue pitch/stop/unknown playlist/idle updates plus master x
+   context x duck composition and duck release).
+
+**backend adapters**
+
+- New `src/Duack.MonoGame` package (`Duack.MonoGame`): the desktop
+  `IMusicBackend`. `SoundEffectMusicBackend` plays cached, NON-looped tracks through the
+  headless-testable seams `IAudioClipLibrary` / `IAudioClip` / `IAudioInstance` (so the
+  backend has no MonoGame dependency in its logic and its tests need no audio device).
+  `SupportsOverlap` is true, so the core crossfades the outgoing track against the
+  incoming one. Completion is detected by polling the instance and is reported exactly
+  once via `TrackEnded`; looping is left to the core playlist (a natural end is a
+  completion, not an instance `IsLooped`). The real library,
+  `SoundEffectClipLibrary`, loads `Content/Audio/{name}.{ext}` through `TitleContainer`
+  (OGG-first via the ported `OggPcmWav` NVorbis decoder, WAV fallback), caches successes,
+  does NOT cache failures, retries once after a 50 ms pause for mid-copy files, and never
+  throws. `Invalidate(name)` drops a cached clip for content hot-reload.
+- New `src/Duack.KNI` package (`Duack.KNI`): the web `IMusicBackend` plus the browser
+  settings storage. `MediaPlayerMusicBackend` rides the platform player (an HTML
+  `<audio>` element on BlazorGL) through the injectable `IMediaPlayerHost` seam
+  (`KniMediaPlayerHost` wraps the static `MediaPlayer` in production). `SupportsOverlap`
+  is false, so the core uses its fade-out/switch/fade-in sequencing; the adapter plays
+  NON-repeating and reports a natural end via `TrackEnded`. Track end is decided by the
+  pure, headless-tested `MediaEndState`: an explicit stop latches the state out of
+  "running" synchronously, and a fresh start opens a short settle window during which
+  stop signals are swallowed, so the delayed "stopped" echo of a track switch is not
+  mistaken for the new track ending. `LocalStorageKeyValueStorage` (ported from the
+  game's `JsRuntimeKeyValueStorage`) is the only JS-interop surface: synchronous
+  `[JSImport("globalThis.localStorage.*")]` bindings, `Get` swallows and logs a failure
+  so a storage-disabled browser boots on authored defaults, `Set` logs and rethrows so a
+  real save failure is never reported as success.
+- New test suite `tests/Duack.Adapters.Tests` (27 cases, references both adapters): fake
+  `IAudioClipLibrary`/clip/instance drive the MonoGame backend (start params, overlap
+  demote/drop, outgoing stop, full stop, one-shot end), and a fake `IMediaPlayerHost`
+  drives the KNI backend (ogg URI, non-repeating, volume, natural end once, no end on
+  explicit stop, stale switch signal within the settle window, missed-event polling), with
+  `MediaEndState` pinned directly (settle, latch-once, stopped-by-us, zero-settle).
+
+### Known Limitations
 
 - Web track-end detection (`Duack.KNI.MediaEndState`) is heuristic. The platform's
   `MediaStateChanged` signal carries no track identity and no reason, so a stale "stopped"
@@ -661,12 +725,3 @@ ame, description) and focused instructions/examples. No production code
   one that arrives later than the window can still be misread as a natural end. Tracks are
   minutes long and the window is a few frames, so this is not reachable by ordinary
   playback; it has not been verified on a real browser from this environment.
-
-#### 2026-10-17
-
-- Playlists are authored in the game's `audio-config.json` under `playlists` (decided: one file
-  drives both playback and conversion), but the consumer has not written that section yet.
-  Until it does, its web build must call `duackcli convert ... --all`, so the song-vs-SFX split
-  (SFX staying WAV) does not engage for the game yet. Authoring the playlist is part of the WP6
-  migration.
-

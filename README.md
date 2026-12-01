@@ -103,18 +103,7 @@ Content/Audio/
   Tracks/    # loops and songs (ogg preferred)
 ```
 
-Configure the mix in code:
-
-```csharp
-using Duack;
-var config = new AudioConfigBuilder()
-    .WithMasterVolume(0.9f)
-    .WithCrossfadeSeconds(1.5f)
-    .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
-    .Build();
-```
-
-Wire it in your library/engine (desktop, MonoGame):
+With the mix built in code (the `AudioConfigBuilder` example at the top of this page — the full config surface: duack-skills/config/SKILL.md), wire it in your library/engine (desktop, MonoGame):
 ```csharp
 using Duack;
 using Duack.MonoGame;

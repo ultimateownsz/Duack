@@ -31,7 +31,7 @@ reference already says everything a reader needs; the release date is the
 version heading's. Slice names rot: every entry that names a slice is a
 manual fix-up none of the tooling can keep consistent. Slice/phase tracking
 belongs where it is maintained automatically: the plan workspace
-(`docs/plans/vnext/`, `plan/`).
+(`plan/`).
 
 Documentation itself (plain-English tone, minimal why-only comments, the
 XML doc contract for public API) is the `docs-writer` agent's brief; consult
@@ -187,9 +187,9 @@ is per-branch working state, not a record: it does not outlive its
 merge. `design/TODOS.md` lines the work closed are deleted, per that
 file's rule.
 
-Citations: the durable record is a repo-relative markdown link —
-`docs/plans/vnext/SHARED.md`, a slice's `slice.md`, `REVIEWS.md` —
-never a hardcoded forge URL in planning or decision docs. The issue
+Citations: the durable record is a repo-relative markdown link — the
+initiative's `overview.md`, a phase doc, the `D<n>`/`G<n>` decision
+lines — never a hardcoded forge URL in planning or decision docs. The issue
 number is the cross-artifact key (plan box, `Refs:` footer, changelog
 entry): it stays grep-able in git history wherever the repo is hosted,
 so plain numbers and relative paths outlive any platform.
@@ -212,18 +212,17 @@ open. If any answer needed memory, you failed. The scripted portion:
 `python tools/plan_check.py` (or `py tools/plan_check.py` where that is
 the name) must print `pass`.
 
-When a large plan is made or handed in as one monolithic file, split it into
-the per-slice shape `docs/plans/vnext/` uses — an index `README.md` with one
-row per slice, a shared `SHARED.md`, and one `<slug>/PLAN.md` per slice —
-with `python tools/plan_split.py <PLAN.md> [--out
-<dir>] [--slug A=<slug>] [--force] [--remove-input]`. It writes an index
-(`README.md`), a `SHARED.md` holding every non-slice section with its `##`
-headings intact (so `§N` references still resolve), and one `<slug>/PLAN.md`
-per `Slice X — Name` section. Slugs come from the slice name unless overridden;
-generated statuses are `draft` and must be filled in by hand. It never
-overwrites existing output without `--force` and never deletes the input
-without `--remove-input`. Create `STATUS.md` and `slice.md` only when a slice
-starts. Tool tests: `python -m unittest discover -s tools/tests`.
+When a large plan is handed in as one monolithic file, split it
+mechanically with `python tools/plan_split.py <PLAN.md> [--out
+<dir>] [--slug A=<slug>] [--force] [--remove-input]` — it writes one
+`<slug>/PLAN.md` per `Slice X — Name` section and a shared doc for
+everything else — then reshape the result into the initiative shape
+`plan/plan.md` defines (`overview.md` plus one phase doc per phase,
+statuses from the plan vocabulary). Slugs come from the slice name
+unless overridden; generated statuses are `draft` and must be filled
+in by hand. It never overwrites existing output without `--force` and
+never deletes the input without `--remove-input`. Tool tests:
+`python -m unittest discover -s tools/tests`.
 
 Maintainer release notes: `git-cliff --tag <version>` (conventional commits).
 Release authority is enforced by repository permissions (write access + tag
@@ -269,9 +268,9 @@ fresh session (the walk test applies to agents too).
   opens.
 
 Use `/pr-review <number>` (`.opencode/commands/pr-review.md`) to run the full loop: `qa` on the
-PR diff, independent verification of blocking findings, and a dated verdict recorded in
-`docs/plans/vnext/REVIEWS.md`. It reports findings without editing code or posting a GitHub
-review unless asked.
+PR diff, independent verification of blocking findings, and a dated verdict posted to the PR
+(and its tracking issue) as the evidence record. It reports findings without editing code or
+posting a GitHub review unless asked.
 
 Use `/decision <topic>` (`.opencode/commands/decision.md`) to author a contested decision
 with structure — problem, reality-test classification, options with code and test evidence,

@@ -21,10 +21,11 @@ Author a decision for $ARGUMENTS.
    option changes in the code, what a test pins under each, never
    prose against prose.
 5. Pick a recommendation and file it in exactly one place: a new gate
-   or rule in `docs/plans/vnext/SHARED.md` when it binds future
-   slices; an ADR deviation in the active slice's `STATUS.md` when it
-   deviates from an ADR for this slice; a `design/deferred.md` entry
-   when it is a parked idea with a reopening condition.
+   or cross-cutting caveat in the initiative's `overview.md` when it
+   binds future phases; a `D<n>`/`G<n>` line in the active phase doc
+   when it is a phase-level decision or gotcha; a
+   `design/deferred.md` entry when it is a parked idea with a
+   reopening condition.
 6. Cite by the plan conventions: relative links to the plan files and
    the issue number as the cross-artifact key; never a forge URL, and
    never a slice or phase name as an identifier.

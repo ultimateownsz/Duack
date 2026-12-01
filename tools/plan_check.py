@@ -167,42 +167,6 @@ def prose_only(text):
     return SPAN_RE.sub("", FENCE_RE.sub("", text))
 
 
-def check_slice_rows(root=ROOT):
-    """A slice whose slice.md boxes are all ticked must not have an
-    'in progress' row in the docs/plans/vnext index."""
-    readme = root / "docs" / "plans" / "vnext" / "README.md"
-    if not readme.exists():
-        return
-    text = readme.read_text(encoding="utf-8")
-    for line in text.splitlines():
-        if not line.lstrip().startswith("|"):
-            continue
-        cells = row_cells(line)
-        if len(cells) != 4 or is_separator(cells[0]) or cells[0] in ("Slice",):
-            continue
-        _, folder, status, _ = cells
-        link = re.search(r"\]\(([^)]+)\)", folder)
-        if link:
-            folder = link.group(1)
-        slice_md = readme.parent / folder / "slice.md"
-        if not slice_md.exists():
-            continue
-        boxes = [
-            l for l in slice_md.read_text(encoding="utf-8").splitlines()
-            if re.match(r"^\s*- \[[x ]\]", l)
-        ]
-        if boxes and all("[x]" in b for b in boxes) and "in progress" in status.lower():
-            try:
-                where = str(readme.relative_to(ROOT))
-            except ValueError:
-                where = str(readme)
-            fail(
-                where,
-                f"slice '{folder}' has all boxes ticked in its slice.md but its "
-                f"index row reads 'in progress' (fix both surfaces)",
-            )
-
-
 def check_todos(root=ROOT):
     """A design/TODOS.md item naming an issue whose plan checkbox is
     ticked is stale: done items are deleted, not kept."""
@@ -278,9 +242,8 @@ def check_skill_frontmatter(root=ROOT):
 
 def scan_workspace_docs():
     """Link-check every planning doc, including subsystem write-ups an
-    agent adds later under design/ and the per-slice workspaces under
-    docs/plans/."""
-    for base in (ROOT / "plan", ROOT / "design", ROOT / "docs" / "plans"):
+    agent adds later under design/."""
+    for base in (ROOT / "plan", ROOT / "design"):
         if not base.exists():
             continue
         for f in sorted(base.rglob("*.md")):
@@ -297,7 +260,6 @@ def main():
     for folder in sorted(p for p in (ROOT / "plan").iterdir() if p.is_dir() and p.name != "_templates"):
         check_initiative(folder)
     check_experiments()
-    check_slice_rows(ROOT)
     check_todos(ROOT)
     check_jargon(ROOT)
     check_skill_frontmatter(ROOT)

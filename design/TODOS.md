@@ -10,7 +10,8 @@ phases) or design/deferred.md (it is a parked feature idea).
   it lists `PlayerSettingsJson`, which does not exist - the actual context is the internal
   `PlayerAudioSettingsJsonContext` (`src/Duack/PlayerAudioSettings.cs:73`). One-line docs
   fix plus its changelog line; found by the 2026-11-30 api-reviewer audit
-  (`docs/plans/vnext/REVIEWS.md`). File the issue when picking it up.
+  (record preserved in git history, formerly `docs/plans/vnext/REVIEWS.md`).
+  File the issue when picking it up.
 
 - A sweep that removes public API must cover every compiled extension, not just `.cs` and
   `.md`: the #107 removal missed `.razor` (`Index.razor` kept calling the removed member,

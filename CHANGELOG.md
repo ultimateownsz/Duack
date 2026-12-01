@@ -84,6 +84,22 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The vNext plan workspace now lives in `plan/` and its statuses match the shipped code.**
+  The retired `docs/plans/vnext/` per-feature tree (index, shared doc, per-section `PLAN.md`/
+  `STATUS.md`/`slice.md`, review verdicts) was converted into the `plan/01-vnext/` initiative
+  shape: one `overview.md` (problem, metric, ID ranges, the ADR series and gates carried over
+  with their stable IDs) plus one phase doc per feature, with every decision renumbered into
+  its phase's reserved block and the original ID noted. Statuses were resynced with what
+  actually shipped: voice concurrency, 2D positional SFX, user buses, bus unification, and
+  named mix states all read Landed (the mix-state core had been left open even though it
+  shipped via #46 and #68); the build-time effects experiment reads Blocked pending prototype
+  evidence and is queued after the preview.6 NuGet release. The never-landed mix-state
+  acceptance (two-backend sample plus human listening) is now tracked as #127, mirroring the
+  positional remainder #44. Review verdicts now land as PR/issue comments per the plan
+  convention; `tools/plan_check.py` dropped its retired-tree check (tests updated), and
+  `AGENTS.md`, `/decision`, `/pr-review`, and the phase template now cite the `plan/` shapes.
+  The retired tree's full text stays in git history. (#128)
+
 - **The clock-test fake's unused event no longer warns.** Symptom: `TransitionClockTests`
   declared `IMusicBackend`'s `TrackEnded` event on its fake backend but never raised it, so the
   build warned CS0067 (event never used) on every run. Fix: a `RaiseTrackEnded()` helper

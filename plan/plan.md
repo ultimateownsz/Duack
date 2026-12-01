@@ -60,7 +60,12 @@ How it is worked:
 
 | Initiative | Phase | Doc | Status |
 |---|---|---|---|
-| Duack vNext | 01 | plan/01-vnext/overview.md | In progress |
+| 01-vnext | 01 | plan/01-vnext/phase-01-voice-concurrency.md | Landed |
+| 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Landed |
+| 01-vnext | 03 | plan/01-vnext/phase-03-user-buses.md | Landed |
+| 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (needs Gate 0 evidence of a runtime-color need; picked up after the preview.6 NuGet release) |
+| 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Landed |
+| 01-vnext | 06 | plan/01-vnext/phase-06-bus-unification.md | Landed |
 | 02-working-contract | 01 | plan/02-working-contract/phase-01-contributing-split.md | Landed |
 | 02-working-contract | 02 | plan/02-working-contract/phase-02-style-contract.md | Landed |
 | 02-working-contract | 03 | plan/02-working-contract/phase-03-skills-versioning.md | Landed |

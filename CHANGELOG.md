@@ -65,6 +65,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The clock-test fake's unused event no longer warns.** Symptom: `TransitionClockTests`
+  declared `IMusicBackend`'s `TrackEnded` event on its fake backend but never raised it, so the
+  build warned CS0067 (event never used) on every run. Fix: a `RaiseTrackEnded()` helper
+  matching the `MusicManagerTests` fake's precedent, available for tests that need to simulate
+  track end. Test-only; no production change. (#124)
 - **The story demo is offline; the crossfade demo is the Pages root.** The GitHub Pages site
   (https://ultimateownsz.github.io/Duack/) no longer publishes the scripted web story demo —
   it demonstrated features rather than showcasing the library, and small playable game samples

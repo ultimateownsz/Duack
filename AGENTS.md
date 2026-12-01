@@ -240,7 +240,9 @@ creation), not by documentation.
   packed version matches the tag and refuses to publish otherwise.
 - The skills' `metadata.duack` stamps read the last shipped package and refresh at
   release time, when the new package exists to verify the samples against; the
-  refresh covers every skill, the ones added since the previous release first.
+  refresh covers every skill, the ones added since the previous release first, and
+  the agent-plugin manifests' `version` fields, all rewritten by
+  `tools/update_skill_versions.py` so nothing names a stale package version.
   `duack-skills/MIGRATION.md` counts breaking changes since the last shipped
   package; the skills changelog records every skill change, additions included,
   naming the additive APIs they ride.

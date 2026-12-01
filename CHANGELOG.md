@@ -25,6 +25,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The version-stamp updater now owns the whole tree's version naming: skills and
+  agent-plugin manifests together (#133, riding #132).** The skills moved to
+  `duack-skills/skills/*/SKILL.md`, so `update_skill_versions.py` discovers any
+  `SKILL.md` under `duack-skills/` (rglob, matching `plan_check.py`) instead of one
+  fixed level, and it also rewrites the `version` fields of the plugin manifests
+  (`duack-skills/.claude-plugin/`, `duack-skills/.cursor-plugin/`,
+  `duack-skills/.antigravity-plugin/`, and the `.claude-plugin`/`.cursor-plugin`
+  marketplace files) in the same all-in-memory-before-write pass. A manifest with no
+  `version` field fails loudly; absent manifests are skipped. Pinned test-first in
+  `tools/tests/test_update_skill_versions.py`; the release-prep phase's #133 checkbox
+  is ticked with it.
 - **The plugin-packaging follow-ups are registered where the workspace keeps them.**
   The two integrations #131 deliberately skipped (the Gemini CLI release archive and the
   ChatGPT store extension) now live in `design/deferred.md`, each with a concrete

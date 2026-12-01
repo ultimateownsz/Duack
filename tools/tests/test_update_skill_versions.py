@@ -16,6 +16,16 @@ import update_skill_versions as usv  # noqa: E402
 CURRENT = "0.1.0-preview.6"
 TARGET = "0.1.0-preview.7"
 
+MANIFEST_FILES = (
+    "duack-skills/.claude-plugin/plugin.json",
+    "duack-skills/.cursor-plugin/plugin.json",
+    "duack-skills/.antigravity-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    ".cursor-plugin/marketplace.json",
+)
+
+MANIFEST = '{{\n  "name": "duack",\n  "version": "{version}"\n}}\n'
+
 SKILL = """---
 name: {name}
 description: "skill"
@@ -59,6 +69,12 @@ class StampUpdaterTests(unittest.TestCase):
             + (f"## {version} (unreleased)\n\n| Before | After |\n" if version else ""),
             encoding="utf-8",
         )
+        return p
+
+    def manifest(self, relpath, version=CURRENT):
+        p = self.root / relpath
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(MANIFEST.format(version=version), encoding="utf-8")
         return p
 
     def test_rewrites_frontmatter_and_parens_prose(self):
@@ -167,6 +183,87 @@ class StampUpdaterTests(unittest.TestCase):
         result = usv.update(self.root, TARGET, dry_run=True)
         self.assertEqual(len(result), 1)
         self.assertEqual(path.read_text(encoding="utf-8"), before)
+
+
+class NestedLayoutTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def test_rewrites_skills_nested_under_skills(self):
+        d = self.root / "duack-skills" / "skills" / "buses"
+        d.mkdir(parents=True)
+        path = d / "SKILL.md"
+        path.write_text(SKILL.format(name="buses", version=CURRENT), encoding="utf-8")
+        usv.update(self.root, TARGET)
+        self.assertIn(f"duack: {TARGET}", path.read_text(encoding="utf-8"))
+
+
+class PluginManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / "duack-skills" / "skills" / "buses").mkdir(parents=True)
+        (self.root / "duack-skills" / "skills" / "buses" / "SKILL.md").write_text(
+            SKILL.format(name="buses", version=CURRENT), encoding="utf-8"
+        )
+
+    def test_rewrites_every_present_manifest(self):
+        paths = [self.manifest(rel) for rel in MANIFEST_FILES]
+        usv.update(self.root, TARGET)
+        for p in paths:
+            self.assertIn(f'"version": "{TARGET}"', p.read_text(encoding="utf-8"))
+            self.assertNotIn(CURRENT, p.read_text(encoding="utf-8"))
+
+    def test_reports_manifests_with_their_relpaths(self):
+        self.manifest("duack-skills/.claude-plugin/plugin.json")
+        self.manifest(".claude-plugin/marketplace.json")
+        result = usv.update(self.root, TARGET)
+        self.assertEqual(
+            sorted(name for name, _, _ in result),
+            [
+                ".claude-plugin/marketplace.json",
+                "buses",
+                "duack-skills/.claude-plugin/plugin.json",
+            ],
+        )
+
+    def test_manifest_missing_version_fails(self):
+        self.manifest("duack-skills/.claude-plugin/plugin.json")
+        p = self.root / "duack-skills" / ".claude-plugin" / "plugin.json"
+        p.write_text('{\n  "name": "duack"\n}\n', encoding="utf-8")
+        with self.assertRaises(usv.StampError):
+            usv.update(self.root, TARGET)
+
+    def test_manifest_failure_leaves_every_file_untouched(self):
+        self.manifest("duack-skills/.claude-plugin/plugin.json")
+        broken = self.manifest("duack-skills/.cursor-plugin/plugin.json")
+        broken.write_text('{\n  "name": "duack"\n}\n', encoding="utf-8")
+        skill_path = self.root / "duack-skills" / "skills" / "buses" / "SKILL.md"
+        before = skill_path.read_text(encoding="utf-8")
+        with self.assertRaises(usv.StampError):
+            usv.update(self.root, TARGET)
+        self.assertEqual(skill_path.read_text(encoding="utf-8"), before)
+        self.assertIn(CURRENT, (self.root / "duack-skills" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+
+    def test_manifest_already_current_is_idempotent(self):
+        self.manifest("duack-skills/.claude-plugin/plugin.json", version=TARGET)
+        result = usv.update(self.root, TARGET)
+        self.assertEqual([name for name, _, _ in result], ["buses"])
+
+    def test_dry_run_leaves_manifests_untouched(self):
+        p = self.manifest("duack-skills/.claude-plugin/plugin.json")
+        before = p.read_text(encoding="utf-8")
+        usv.update(self.root, TARGET, dry_run=True)
+        self.assertEqual(p.read_text(encoding="utf-8"), before)
+
+    def manifest(self, relpath, version=CURRENT):
+        p = self.root / relpath
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(MANIFEST.format(version=version), encoding="utf-8")
+        return p
 
 
 if __name__ == "__main__":

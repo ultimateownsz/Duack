@@ -6,9 +6,13 @@ Run from the repository root:
     python tools/update_skill_versions.py 0.1.0-preview.7
     python tools/update_skill_versions.py 0.1.0-preview.7 --dry-run
 
-Rewrites the "verified against" stamp in every duack-skills/*/SKILL.md to the
+Rewrites the "verified against" stamp in every duack-skills/skills/*/SKILL.md to the
 given version (full semver, prerelease suffix allowed): the `metadata.duack`
-frontmatter field and both prose variants. The stamp means "the package
+frontmatter field and both prose variants. It also rewrites the `version`
+fields of the agent-plugin manifests (duack-skills/.claude-plugin,
+duack-skills/.cursor-plugin, duack-skills/.antigravity-plugin, and the root
+.claude-plugin/.cursor-plugin marketplace files), so the whole tree names the
+same package version. The stamp means "the package
 version these samples were verified against", so this runs manually after
 re-verifying the samples - it is bookkeeping, not verification, and it is
 never wired into the release workflow (tools/release.ps1 owns
@@ -31,6 +35,15 @@ VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?$")
 FRONTMATTER_RE = re.compile(r"^(\s*duack:\s*)(\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)(\s*)$", re.M)
 PARENS_RE = re.compile(r"samples were verified against \((\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)\)")
 BARE_RE = re.compile(r"Verified against (\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)")
+JSON_VERSION_RE = re.compile(r'"version":\s*"(\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?)"')
+
+PLUGIN_MANIFESTS = (
+    "duack-skills/.claude-plugin/plugin.json",
+    "duack-skills/.cursor-plugin/plugin.json",
+    "duack-skills/.antigravity-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    ".cursor-plugin/marketplace.json",
+)
 
 
 class StampError(Exception):
@@ -38,13 +51,16 @@ class StampError(Exception):
 
 
 def update(root, version, dry_run=False):
-    """Restamp every duack-skills/*/SKILL.md under root to `version`.
+    """Restamp every duack-skills/skills/*/SKILL.md and every present
+    agent-plugin manifest under root to `version`.
 
-    Returns a list of (skill_name, old_version, new_version) tuples for the
-    skills that were (or, on dry_run, would be) rewritten. Skills already at
+    Returns a list of (name, old_version, new_version) tuples for the
+    skills and manifests that were (or, on dry_run, would be) rewritten;
+    a manifest is named by its repo-relative posix path. Skills already at
     `version` are left untouched and not reported. Raises StampError on an
-    invalid version, a missing frontmatter stamp, or a stamp that survives
-    the rewrite.
+    invalid version, a missing frontmatter or manifest version, or a
+    stamp that survives the rewrite. No file is written unless every
+    rewrite succeeds.
     """
     if not VERSION_RE.match(version):
         raise StampError(f"Version '{version}' is not full semver (e.g. 0.1.0-preview.7).")
@@ -59,7 +75,7 @@ def update(root, version, dry_run=False):
         )
 
     rewrites = []
-    for path in sorted(skills_dir.glob("*/SKILL.md")):
+    for path in sorted(skills_dir.rglob("SKILL.md")):
         with path.open(encoding="utf-8", newline="") as f:
             text = f.read()
         match = FRONTMATTER_RE.search(text)
@@ -79,6 +95,22 @@ def update(root, version, dry_run=False):
             raise StampError(f"{path}: stamp rewrite produced no '{version}' occurrence.")
 
         rewrites.append((path, new, path.parent.name, old))
+
+    for relpath in PLUGIN_MANIFESTS:
+        path = Path(root) / relpath
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8", newline="") as f:
+            text = f.read()
+        matches = JSON_VERSION_RE.findall(text)
+        if not matches:
+            raise StampError(f"{path} has no plugin 'version' field.")
+        if all(m == version for m in matches):
+            continue
+        new = JSON_VERSION_RE.sub(f'"version": "{version}"', text)
+        if any(m in new for m in set(matches) if m != version):
+            raise StampError(f"{path}: a version stamp survived the rewrite; check it by hand.")
+        rewrites.append((path, new, Path(relpath).as_posix(), matches[0]))
 
     if not dry_run:
         for path, new, _, _ in rewrites:
@@ -105,9 +137,9 @@ def main(argv=None):
     if not changed:
         print(f"Nothing to do: every skill already names {args.version}.")
     elif args.dry_run:
-        print(f"[DryRun] {len(changed)} skill(s) would be restamped {args.version}. No files written.")
+        print(f"[DryRun] {len(changed)} skill(s)/manifest(s) would be restamped {args.version}. No files written.")
     else:
-        print(f"Restamped {len(changed)} skill(s) to {args.version}.")
+        print(f"Restamped {len(changed)} skill(s)/manifest(s) to {args.version}.")
         print(f"Next: date duack-skills/CHANGELOG.md entries for {args.version}, then commit.")
     return 0
 

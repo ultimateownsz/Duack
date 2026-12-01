@@ -96,3 +96,14 @@ commit as the work the decision describes.
   flow-style collections — every skill's `packages: [Duack, ...]`
   frontmatter line failed validation. Block-style lists are the only
   portable form; write frontmatter lists as `- ` items, never `[...]`.
+- D41: the skills.sh pack's form copy, settled against the style
+  contract (lead with what the user gets; seven named topic chunks;
+  only claims the records back — the #92 audit's claim table and the
+  mechanical frontmatter gate). Pack name: **Duack Game Audio**.
+  Description: "Point your AI assistant at Duack and it writes working
+  audio wiring: mixing, buses, ducking, crossfades, mix states,
+  playlists, and SFX variation — 15 plain-Markdown skills whose
+  snippets are verified against the shipped NuGet packages (MonoGame,
+  KNI web, FlatRedBall 1 & 2)." The pack link still lands in
+  `duack-skills/README.md` beside the `npx skills add` one-liner per
+  the maintainer box above.

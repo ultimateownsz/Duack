@@ -84,6 +84,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The skills' version-stamp refresh gets a tested tool.**
+  `tools/update_skill_versions.py` rewrites the "verified against" stamp
+  (the `metadata.duack` frontmatter field plus both prose variants) in every
+  `duack-skills/*/SKILL.md` to a given full-semver version, preview suffixes
+  included. It warns when `MIGRATION.md` has no section for the target version,
+  fails loudly when an old stamp survives the rewrite, is idempotent on re-run,
+  and supports `--dry-run`. A run rewrites every skill in memory before it
+  writes any file — a failing run touches nothing — and each file keeps its
+  existing line endings. Behavior is pinned test-first by
+  `tools/tests/test_update_skill_versions.py`. It is manual post-verification
+  bookkeeping, run only after the samples are re-verified against the target
+  version, and it stays out of the release flow: `release.ps1` keeps owning the
+  package version, and the stamps are never rewound to the released version to
+  rehearse a bump (D42, the preview6-release decision record). (#130)
 - **The session audit log, the skills changelog, and the migration notes follow the main changelog's shape now.**
   `.opencode/audit-log.md` — which had kept a pre-release copy of the changelog in the old dated-subsection
   format — becomes a real audit log: one `## YYYY-MM-DD` heading per working day (a date never appears

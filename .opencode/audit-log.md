@@ -36,6 +36,26 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #130 (the skills version-stamp updater): good, 2
+  findings** — head `e7612d0`, base `master`; a medium non-atomic failure
+  path in `update()` (a StampError mid-loop leaves earlier skills restamped
+  on disk — repro'd on a scratch tree) and a low Windows newline-translation
+  churn from `write_text` defaults (repo-committed content unaffected,
+  `.gitattributes` normalizes). TDD, changelog coverage, architecture, and
+  scope all clear; suites 11/38/plan_check green. Full record: the PR
+  comment on #130.
+- **qa re-pass on PR #130 after the atomicity fix: good, no open findings** —
+  head `1eb5695`; both findings from the first verdict fixed test-first
+  (no-partial-write pinned by `test_failed_run_leaves_every_file_untouched`,
+  line endings pinned by `test_rewrite_preserves_crlf_line_endings`, which
+  also caught the frontmatter pattern dropping a CRLF line's `\r` — fixed).
+  Suites 13/40/plan_check green. Full record: the PR comment on #130.
+- **qa final verdict on PR #130: good — ready to merge** — head `232820b`,
+  base `master`; both earlier findings hold fixed, suites 13/40/plan_check
+  green, real-tree no-op and dry-run verified, diff surface unchanged
+  (5 files, no `src/`). One accepted limitation recorded: no downgrade guard
+  (an older target version rewrites stamps down without complaint), left as
+  a human decision per D42. Full record: the PR comment on #130.
 - **The vNext plan workspace is converted into `plan/` and resynced with the
   shipped code (#128).** The retired `docs/plans/vnext/` per-feature tree
   became the `plan/01-vnext/` initiative (overview plus one phase doc per

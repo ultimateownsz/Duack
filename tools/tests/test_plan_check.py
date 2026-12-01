@@ -141,6 +141,14 @@ class SkillFrontmatterTests(unittest.TestCase):
         self.run_check(0)
         self.assertEqual(plan_check.PROBLEMS, [])
 
+    def test_nested_skill_under_skills_is_discovered(self):
+        nested = self.root / "duack-skills" / "skills" / "demo"
+        nested.parent.mkdir(parents=True)
+        (self.root / "duack-skills" / "demo").rename(nested)
+        self.run_check(1, "Validation failed for duack-skills/skills/demo:\n  - Bad YAML")
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("duack-skills" + os.sep + "skills" + os.sep + "demo", plan_check.PROBLEMS[0])
+
     def test_invalid_skill_flagged_with_skill_path(self):
         self.run_check(1, "Validation failed for duack-skills/demo:\n  - Bad YAML")
         self.assertEqual(len(plan_check.PROBLEMS), 1)

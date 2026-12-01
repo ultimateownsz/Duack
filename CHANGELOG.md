@@ -21,7 +21,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   plugin root, and `duack-skills/README.md` is rewritten as the storefront with a skills
   index and a per-agent install matrix. `skills.sh.json` follows the moved tree, so
   `npx skills add ultimateownsz/Duack` keeps working. If you copied the skills before, the
-  copy still works; re-copy from the new path when you next update. (#131)
+  copy still works; re-copy from the new path when you next update. The Codex marketplace
+  entry files under the `Coding` category — the bucket real-world catalogs file game-dev
+  tooling in — with the spec's `ON_INSTALL` authentication policy (the linter-unrecognized
+  `NOT_REQUIRED` never shipped in a release). (#131)
 
 ### Internal
 

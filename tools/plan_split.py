@@ -6,8 +6,8 @@ slice), and ``<slug>/PLAN.md`` for each ``Slice X - Name`` section. The input is
 left in place unless ``--remove-input`` is passed, and existing output is never
 clobbered unless ``--force`` is passed.
 
-    python tools/plan_split.py docs/plans/vnext/PLAN.md \
-        --slug A=voice-concurrency --slug B=2d-spatial
+    python tools/plan_split.py <handed-in-plan.md> \
+        --slug A=first-section --slug B=second-section
 """
 
 import argparse

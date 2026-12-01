@@ -28,44 +28,6 @@ class HygieneCheckTests(unittest.TestCase):
     def tearDown(self):
         plan_check.PROBLEMS = self.saved_problems
 
-    def make_vnext(self, slice_md_text, status):
-        base = self.root / "docs" / "plans" / "vnext"
-        folder = base / "demo"
-        folder.mkdir(parents=True)
-        (folder / "slice.md").write_text(slice_md_text, encoding="utf-8")
-        readme = base / "README.md"
-        readme.parent.mkdir(parents=True, exist_ok=True)
-        readme.write_text(
-            "# index\n\n| Slice | Folder | Status | Notes |\n"
-            "| --- | --- | --- | --- |\n"
-            f"| X - Demo | [demo/](demo/) | {status} | note |\n",
-            encoding="utf-8",
-        )
-        return readme
-
-    def test_slice_row_drift_detected(self):
-        self.make_vnext(
-            "- [x] step one (#1)\n- [x] step two (#1)\n", "in progress"
-        )
-        plan_check.check_slice_rows(self.root)
-        self.assertEqual(len(plan_check.PROBLEMS), 1)
-        problem = plan_check.PROBLEMS[0]
-        self.assertIn("demo", problem)
-        self.assertIn("README.md", problem)
-        self.assertIn("slice.md", problem)
-
-    def test_slice_row_unticked_box_allows_in_progress(self):
-        self.make_vnext(
-            "- [x] step one (#1)\n- [ ] step two (#1)\n", "in progress"
-        )
-        plan_check.check_slice_rows(self.root)
-        self.assertEqual(plan_check.PROBLEMS, [])
-
-    def test_slice_row_all_ticked_landed_ok(self):
-        self.make_vnext("- [x] step one (#1)\n", "landed")
-        plan_check.check_slice_rows(self.root)
-        self.assertEqual(plan_check.PROBLEMS, [])
-
     def test_todos_item_with_ticked_plan_box_flagged(self):
         todos = self.root / "design"
         todos.mkdir()

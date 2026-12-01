@@ -8,13 +8,13 @@
 
 ## Context
 
-- Do not load: other phases' plan files, superseded slices' history, or
-  the whole `docs/plans/vnext/` tree — this doc plus `../overview.md`
-  is the contract; pulling in more drags stale state into the work.
+- Do not load: other phases' plan files, superseded history, or the
+  landed initiatives — this doc plus `../overview.md` is the
+  contract; pulling in more drags stale state into the work.
 - Check: <the phase's checking act, named concretely — the `qa` verdict
   on the PR diff, `python tools/plan_check.py` printing `pass`, human
-  listening on a named sample — and where the verdict record lands:
-  `docs/plans/vnext/REVIEWS.md`>.
+  listening on a named sample — and where the verdict lands as
+  evidence: the PR comment and the tracking issue, never this file>.
 
 ## Pinned metric
 

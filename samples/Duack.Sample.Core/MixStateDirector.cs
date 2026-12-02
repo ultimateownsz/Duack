@@ -33,6 +33,13 @@ public sealed class MixStateDirector
     /// <summary>True while an eased transition is being realized.</summary>
     public bool IsTransitioning => _states.IsTransitioning;
 
+    /// <summary>
+    /// The state being eased toward (null while none is in flight). Note the settled state is
+    /// <see cref="CurrentState"/>: it reads null mid-transition by the core's design, so a HUD
+    /// wants this readback while <see cref="IsTransitioning"/> is true.
+    /// </summary>
+    public string? TargetState => _states.ToState;
+
     /// <summary>Holds the "calm" state (instant — the field's baseline mix).</summary>
     public void ApplyCalm() => _states.ApplyState("calm");
 

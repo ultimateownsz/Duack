@@ -96,11 +96,13 @@ public class MixStateDirectorTests
     public void Battle_scenes_ease_into_combat_while_overworld_scenes_hold_calm()
     {
         var (_, _, director) = Wired();
+        director.ApplyCalm(); // the demos' baseline, applied in both heads' Initialize
 
         director.OnScene(StoryScene.BattleIntro);
 
         Assert.True(director.IsTransitioning);
-        Assert.Equal("combat", director.CurrentState);
+        Assert.Equal("combat", director.TargetState); // mid-transition the target names the state
+        Assert.Null(director.CurrentState); // the core reads the settled state as null mid-ease
 
         for (var i = 0; i < 200; i++)
             director.Update(0.016f);

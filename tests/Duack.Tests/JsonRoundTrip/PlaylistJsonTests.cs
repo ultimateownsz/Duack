@@ -88,6 +88,43 @@ public class PlaylistJsonTests
     }
 
     [Fact]
+    public void Repeat_flag_round_trips_through_the_source_generated_context()
+    {
+        var config = new PlaylistConfigBuilder()
+            .WithPlaylist("battle", p => p
+                .Track("battle-intro", "Battle")
+                .Track("battle-loop", "Battle", repeat: true))
+            .Build();
+
+        var reparsed = PlaylistJson.Parse(PlaylistJson.Serialize(config));
+
+        Assert.True(reparsed.TryGet("battle", out var definition));
+        Assert.False(definition.Tracks[0].Repeat);
+        Assert.True(definition.Tracks[1].Repeat);
+    }
+
+    [Fact]
+    public void Parse_reads_a_hand_authored_repeat_flag()
+    {
+        var playlists = PlaylistJson.Parse("""
+            {
+              "playlists": {
+                "battle": {
+                  "tracks": [
+                    { "name": "battle-intro", "context": "Battle" },
+                    { "name": "battle-loop", "context": "Battle", "repeat": true }
+                  ]
+                }
+              }
+            }
+            """);
+
+        Assert.True(playlists.TryGet("battle", out var definition));
+        Assert.False(definition.Tracks[0].Repeat);
+        Assert.True(definition.Tracks[1].Repeat);
+    }
+
+    [Fact]
     public void TryParse_reports_false_on_malformed_json()
     {
         Assert.False(PlaylistJson.TryParse("{ not json", out var playlists));

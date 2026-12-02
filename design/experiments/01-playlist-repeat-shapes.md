@@ -28,4 +28,24 @@ Time box: one afternoon, core only — controller, config, JSON round-trip.
 No backends, no samples, no listening; the controller is backend-agnostic
 so headless completion covers sequencing truth.
 
-Result: <filled in when the box closes>
+Result: Adopted (shape A): both shapes pass all six criteria on the
+experiment branch (CI green at `a820bba`: compile + the full existing
+CodeOnly/JsonRoundTrip suites with both shapes added additively, plus
+the ten experiment pins), but they are not equal. Wire cost: shape A adds
+one persisted property (track-level `repeat` bool); shape B adds an enum
+value plus a persisted `repeat_from_index` int — B is not the
+zero-format-change shape the issue assumed, since standalone playlist
+files must persist the index. Controller cost: A is three lines with no
+special cases; B needed five including a manual-skip special case the
+first CI run exposed — as designed, B's wrap applied to manual advances
+too, so `Next()` could never escape the loop region, and the fix (wrap to
+the top on manual, authored index on natural completion) is an extra rule
+B must carry forever. Shuffle: A's rule is clean (the flag is ignored while
+a bag draws order); B's index is meaningless under bag (the cycle refills
+like `Playlist`), a semantic wrinkle. `Next()` semantics: A's skip breaks
+the loop and, from the playlist end, stops (consistent with `Off`); B's
+skip re-enters at the intro. Authoring: both express the canonical case
+and multi-segment variants, but A's `Repeat = true` on the loop track is
+the authored intent stated directly. Shape A wins on every measured
+axis; shipping code goes through plan/ and is written fresh, never from
+this branch. Full run record: PR #134 (CI vehicle, never merged).

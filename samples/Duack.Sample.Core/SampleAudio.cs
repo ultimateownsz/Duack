@@ -37,7 +37,7 @@ public static class SampleAudio
     public static string DescribeBuses(BusMixer buses) =>
         string.Join(", ", buses.Views.Select(v => $"{v.Name}: gain={v.EffectiveGain:0.##}, duck={v.DuckRatio:0.##}"));
 
-    /// <summary>Builds the shared demo mix: masters, contexts, crossfade, ducking, playlists.</summary>
+    /// <summary>Builds the shared demo mix: masters, contexts, crossfade, ducking, mix states.</summary>
     public static AudioConfig BuildConfig() =>
         new AudioConfigBuilder()
             .WithMasterVolume(0.8f)
@@ -52,6 +52,15 @@ public static class SampleAudio
                 ReleaseSeconds = 0.1f,
             })
             .WithBus(AmbienceBus, 0.55f) // the notice cue rides the ambience bus
-            .WithCrossfadeSeconds(1.2f)
+            // A listenable window, not the library's 1.2 s default: the acceptance is judged
+            // by ear (the worst moment of the crossfade-under-ease), and a 1.2 s fade is over
+            // before a listener can point at it. Consumers set their own value either way.
+            .WithCrossfadeSeconds(3.5f)
+            // "calm" is the identity baseline - every factor 1, so the field's cues (the notice
+            // rides the 0.55 ambience bus) stay audible at their authored loudness; the listening
+            // session found a dimmed ambience factor buried the notice cue under its own duck.
+            // "combat" is the acceptance story: the music dips to 40% while the sfx open up.
+            .WithMixState("calm", s => s.Bus("music", 1f).Bus("sfx", 1f).Bus(AmbienceBus, 1f))
+            .WithMixState("combat", s => s.Bus("music", 0.4f).Bus("sfx", 1f).Bus(AmbienceBus, 1f))
             .Build();
 }

@@ -11,6 +11,9 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 - concurrency, spatial — `PlayDetailed`/`LastPlayResult` report `SfxPlayResult.MutedZeroGain` for a
   zero-effective-gain play (still not a refusal; `Play`'s bool stays true and `PlayAt` stays null);
   the spatial skill's "stays `Played`" mute-floor claim is corrected (#72)
+- mix-states — the skill points at the runnable scenario: the story demos on both heads ride a
+  shared engine-free `MixStateController` (calm/combat, an eased transition during the battle
+  crossfade), pinned headlessly by `Duack.Sample.Tests` (#127)
 
 - playlists — `PlaylistTrack.Repeat` holds just one track in a loop on natural completion
   (the "track intro -> loop" pattern, author it with `.Track(name, context, repeat: true)`);

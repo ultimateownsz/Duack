@@ -37,6 +37,7 @@ public class Game1 : Game
     private MusicPlaylistController _controller = null!;
     private MusicManager _manager = null!;
     private SfxManager _sfx = null!;
+    private MixStateController _states = null!;
     private readonly StoryController _story = new();
     private MarbleBag<string> _hitBag = null!;
 
@@ -81,6 +82,11 @@ public class Game1 : Game
         _manager = new MusicManager(new SoundEffectMusicBackend(_clips), _controller, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
         _sfx = new SfxManager(_library, new SoundEffectSfxBackend(_clips), _manager, masterVolume: config.Buses[BusNames.Master].Volume, sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
 
+        // The mix-state scenario rides the story: the field holds "calm", the battle entry eases
+        // into "combat" while the battle-track crossfade plays (#127).
+        _states = new MixStateController(config, _manager, _sfx);
+        _states.ApplyCalm();
+
         _manager.TrackCompleted += finished =>
             Console.WriteLine($"[Sample] track finished: {finished.Name} ({finished.Context})");
 
@@ -99,6 +105,7 @@ public class Game1 : Game
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         _manager.Update(dt);
+        _states.Update(dt);
 
         if (_flash > 0f)
             _flash = Math.Max(0f, _flash - dt);
@@ -116,8 +123,10 @@ public class Game1 : Game
     private void ApplyFrame(StoryFrame frame)
     {
         if (frame.SceneChanged)
-            Console.WriteLine($"[Sample] scene: {_story.Scene}" +
-                              $" views: [{SampleAudio.DescribeBuses(_sfx.Buses)}]");
+        {
+            _states.OnScene(_story.Scene);
+            Console.WriteLine($"[Sample] scene: {_story.Scene} {_states.Describe()}");
+        }
 
         // Release any lingering duck from the previous scene so it doesn't bleed
         // into the incoming track's crossfade (e.g., dialog SFX still playing).

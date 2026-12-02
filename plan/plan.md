@@ -76,6 +76,7 @@ How it is worked:
 | 03-preview6-release | 03 | plan/03-preview6-release/phase-03-docs-ship.md | Landed |
 | 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
 | 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | Landed |
+| 05-zero-gain-outcome | 01 | plan/05-zero-gain-outcome/phase-01-ship-zero-gain-outcome.md | Landed |
 | 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
@@ -100,6 +101,15 @@ out of the loop, and a bag shuffle ignores the flag because the bag
 owns order under shuffle. The flag rides the backend-agnostic
 controller, so both heads and standalone playlist files (via the
 source-generated JSON context) carry it with no converters.
+
+05-zero-gain-outcome, epilogue: a play that composes to zero gain - a muted
+bus, a silence duck, or a source at the positional mute floor - now reads
+`SfxPlayResult.MutedZeroGain` from `PlayDetailed`/`LastPlayResult` instead of
+claiming `Played`. The bool `Play` still returns true (reported, not refused),
+the `ZeroEffectiveGain` event stays the event-side report, and no backend call,
+limiter slot, or duck is touched: diagnostics can at last tell "played, but
+silent" from "never reached a backend" without behavior changing underneath
+anyone.
 
 06-mix-state-sample, epilogue: the mix-state acceptance scenario #127 held is
 now runnable on both heads: the story demos hold the authored "calm" state over

@@ -92,8 +92,8 @@ than that keeps sounding but stops following its position.
 ## The mute floor releases, not mutes
 
 A play at or past `MaxDistance` composes to zero total gain: it reports through
-`ZeroEffectiveGain` and `LastPlayResult` stays `Played`, but nothing is played and **no voice
-slot is consumed** — a very distant gameplay jam cannot crowd out important audio. A live voice
+`ZeroEffectiveGain` and `LastPlayResult` reads `MutedZeroGain`, but nothing is played and **no
+voice slot is consumed** — a very distant gameplay jam cannot crowd out important audio. A live voice
 whose source walks past the floor is silenced (not stopped): remixes compose it to zero gain,
 a `SetPosition` back inside the floor makes it audible again, and the limiter slot itself is
 freed when the voice's recorded lifetime expires — silencing does not add or unlock slot time.

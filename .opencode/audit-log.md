@@ -36,10 +36,19 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa + api-reviewer verdicts on PR #139 (`MutedZeroGain` outcome): good, 1
+  low finding** - head `7b6f7fd` (landing commit on top), base `master`; low:
+  the initiative overview's gap table was empty at the reviewed head, filled by
+  this landing commit per the pr-review gate. TDD (red `6329b53` precedes green
+  `90e5227`), changelog coverage, BCL purity, the wire/AOT caveat (C2: no
+  serialization context), the regression sweep over every `SfxPlayResult`
+  consumer, and the skills coupling all checked and clear; CI green (CI run
+  46931330399 + docs-check). Full record: the PR comment.
 - **qa verdict on PR #142 (mix-state sample initiative resync): good** - head
   `1c1fe07`, base `master`; docs-only, `plan_check` pass verified at the head;
   low finding: no CI record (docs-check did not trigger on the branch and
   workflow dispatch is not permitted from this environment). Full record: the
+  PR comment.
 - **qa + api-reviewer verdicts on PR #143 (3.5 s crossfade default): blocked -
   CI green record missing** - head `eafdb55`, base `master`; the diff review is
   clean (TDD red/green pair, `### Changed` entry with migration sentence,
@@ -48,6 +57,10 @@ content; the dates cross-check against git history.
   403 from this environment, so C1's rule (CI is the record, never a local
   assumption) fails. Flips to good when CI registers green. Full record: the
   PR comment.
+- **qa re-pass on PR #139 (zero-gain outcome): good, 2 low findings, both
+  addressed in the same pass** - head `2b84f7d` re-derived after the master
+  merge; the phase doc's actual pinned-metric record landed and the truncated
+  #142 line above completed. Full record: the PR comment.
 
 ## 2026-12-01
 

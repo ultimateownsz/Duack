@@ -65,13 +65,14 @@ var sfx = new SfxManager(library, backend, music, sfxConfig: config.Sfx);
 
 ```csharp
 var result = sfx.PlayDetailed("hit", priority: 7);
-// SfxPlayResult.Played | UnknownCue | RejectedBelowPriority | BackendRefused
+// SfxPlayResult.Played | MutedZeroGain | UnknownCue | RejectedBelowPriority | BackendRefused
 var reason = sfx.LastPlayResult;   // also set by plain Play(...)
 var active = sfx.ActiveVoiceCount; // for HUD counters / diagnostics
 ```
 
-`Play(...)` keeps its historical `bool` return (true only for `Played`). A backend refusal
-releases the reserved slot immediately, so it does not consume capacity.
+`Play(...)` keeps its historical `bool` return (true for `Played` and for `MutedZeroGain` - a
+zero-effective-gain play is reported through the event and the detailed result, not refused).
+A backend refusal releases the reserved slot immediately, so it does not consume capacity.
 
 ## Lifetime and unscaled time
 

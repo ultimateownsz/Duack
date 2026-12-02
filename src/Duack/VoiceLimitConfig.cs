@@ -68,6 +68,14 @@ public enum SfxPlayResult
     /// <summary>The cue reached the backend and plays (possibly by stealing another voice).</summary>
     Played,
 
+    /// <summary>
+    /// The play composed to a zero effective gain (a muted bus, a silence duck, or a positional source
+    /// at/past the mute floor): no backend call, no limiter slot, no music duck - the cue is reported,
+    /// never heard. <see cref="SfxManager.Play"/> still returns true for it, matching its documented
+    /// contract; <see cref="SfxManager.ZeroEffectiveGain"/> is the event form of the same report.
+    /// </summary>
+    MutedZeroGain,
+
     /// <summary>The cue name was not discovered in the audio library.</summary>
     UnknownCue,
 

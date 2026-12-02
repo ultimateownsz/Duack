@@ -679,8 +679,9 @@ public class MusicManager
 
         if (before != null && ReferenceEquals(before, after))
         {
-            // Repeat=Track (or a single-track loop): the playlist keeps the same track, so no
-            // Update-driven transition will fire — the director restarts playback itself.
+            // Repeat=Track, a per-track Repeat flag, or a single-track loop: the playlist keeps
+            // the same track, so no Update-driven transition will fire — the director restarts
+            // playback itself.
             _outgoing = null;
             _active = after;
             _pending = null;

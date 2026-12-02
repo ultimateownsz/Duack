@@ -27,6 +27,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The same-track restart comment in `MusicManager` names every cause now.** Symptom: the
+  `OnBackendTrackEnded` comment credited only `Repeat=Track` (or a single-track loop) as the
+  case where the playlist keeps the same track and the director restarts playback itself, so a
+  reader tracing the new per-track `PlaylistTrack.Repeat` loop through that path found a comment
+  that did not mention it. Fix: the comment lists all three same-track causes. Docs-only; no
+  behavior change. (#53)
+
 - **`MusicManager.Play`'s IntelliSense is one coherent doc block again.** Symptom: the XML doc
   still carried the stacked structure the #110 fix was meant to remove — an older one-line
   summary ("starts the playlist from the top"), then a stray `fadeInSeconds` `<param>` tag, then

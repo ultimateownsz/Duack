@@ -64,7 +64,7 @@ How it is worked:
 | 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Blocked (acceptance remainder #44: the positional sample is held until the next NuGet release, then human listening on both heads) |
 | 01-vnext | 03 | plan/01-vnext/phase-03-user-buses.md | Landed |
 | 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (needs Gate 0 evidence of a runtime-color need; picked up after the preview.6 NuGet release) |
-| 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Blocked (acceptance remainder #127 needs the two-backend sample plus human listening on both heads) |
+| 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Landed |
 | 01-vnext | 06 | plan/01-vnext/phase-06-bus-unification.md | Landed |
 | 02-working-contract | 01 | plan/02-working-contract/phase-01-contributing-split.md | Landed |
 | 02-working-contract | 02 | plan/02-working-contract/phase-02-style-contract.md | Landed |
@@ -77,7 +77,7 @@ How it is worked:
 | 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
 | 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | Landed |
 | 05-zero-gain-outcome | 01 | plan/05-zero-gain-outcome/phase-01-ship-zero-gain-outcome.md | Landed |
-| 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | In progress |
+| 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
 AI assistant at Duack now hands it one working contract - `AGENTS.md`
@@ -110,3 +110,11 @@ the `ZeroEffectiveGain` event stays the event-side report, and no backend call,
 limiter slot, or duck is touched: diagnostics can at last tell "played, but
 silent" from "never reached a backend" without behavior changing underneath
 anyone.
+
+06-mix-state-sample, epilogue: the mix-state acceptance scenario #127 held is
+now runnable on both heads: the story demos hold the authored "calm" state over
+the field scenes and ease into "combat" while the battle-music crossfade plays,
+driven by an engine-free `MixStateController` in the shared sample core, pinned
+headlessly by the five `Duack.Sample.Tests` pins and readable on both heads' HUD.
+The maintainer's listening session on desktop and web closed the acceptance
+(#127), so the mix-state acceptance is done end to end.

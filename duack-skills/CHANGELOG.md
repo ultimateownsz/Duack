@@ -11,6 +11,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 - concurrency, spatial — `PlayDetailed`/`LastPlayResult` report `SfxPlayResult.MutedZeroGain` for a
   zero-effective-gain play (still not a refusal; `Play`'s bool stays true and `PlayAt` stays null);
   the spatial skill's "stays `Played`" mute-floor claim is corrected (#72)
+
+- crossfade, player-settings — the default crossfade is 3.5 s so the out-of-the-box blend is
+  hearable as an actual crossfade; author a shorter fade explicitly for a snappier switch (#141)
+
 - mix-states — the skill points at the runnable scenario: the story demos on both heads ride a
   shared engine-free `MixStateController` (calm/combat, an eased transition during the battle
   crossfade), pinned headlessly by `Duack.Sample.Tests` (#127)

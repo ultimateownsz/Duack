@@ -7,7 +7,7 @@ candidate shape from issue #53 — a per-track repeat flag
 mode (`PlaylistRepeatMode` value + `RepeatFromIndex`, shape B) — and
 which shape expresses it with less surface and wire-format cost?
 
-Criteria, per shape, all measured on the experiment branch:
+Criteria: per shape, all measurable on the experiment branch —
 
 1. The canonical case, pinned headlessly: playlist `[intro, loop]`,
    completing tracks through `NotifyTrackCompleted`, plays intro once

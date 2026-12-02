@@ -194,9 +194,11 @@ public sealed class MusicPlaylistController
                 }
 
                 // EXPERIMENT (exp/playlist-repeat-shapes, issue #53), shape B:
-                // FromIndex restarts at the authored index instead of the top.
+                // FromIndex restarts at the authored index on natural completion; a manual
+                // skip wraps to the top like Playlist mode, so Next() can always escape
+                // the loop region.
                 _index = _definition.Repeat == PlaylistRepeatMode.FromIndex
-                    ? Math.Clamp(_definition.RepeatFromIndex, 0, _tracks.Count - 1)
+                    ? (manual ? 0 : Math.Clamp(_definition.RepeatFromIndex, 0, _tracks.Count - 1))
                     : 0;
             }
         }

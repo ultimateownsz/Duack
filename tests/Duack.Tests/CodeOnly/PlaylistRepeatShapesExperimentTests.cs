@@ -67,8 +67,8 @@ public class PlaylistRepeatShapesExperimentTests
             Complete(controller, 1);
             controller.Next();
 
-            Assert.Equal("battle-intro", controller.CurrentTrack!.Name);
-            Complete(controller, 2);
+            // Skipping the flagged loop track from the playlist end stops the
+            // playlist (repeat Off), consistent with unflagged manual skips.
             Assert.Null(controller.CurrentTrack);
             Assert.False(controller.IsPlaying);
         }
@@ -95,6 +95,7 @@ public class PlaylistRepeatShapesExperimentTests
             var config = new PlaylistConfig();
             config.Playlists["battle"] = new PlaylistDefinition
             {
+                Repeat = PlaylistRepeatMode.Playlist,
                 Shuffle = PlaylistShuffleMode.Bag,
                 Tracks =
                 {

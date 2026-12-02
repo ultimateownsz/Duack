@@ -19,6 +19,7 @@ public class AudioConfigBuilderTests
         Assert.Equal(expected.Buses[BusNames.Music].Volume, built.Buses[BusNames.Music].Volume);
         Assert.Equal(expected.Buses[BusNames.Sfx].Volume, built.Buses[BusNames.Sfx].Volume);
         Assert.Equal(expected.Music.CrossfadeSeconds, built.Music.CrossfadeSeconds);
+        Assert.Equal(3.5f, built.Music.CrossfadeSeconds);
     }
 
     [Fact]

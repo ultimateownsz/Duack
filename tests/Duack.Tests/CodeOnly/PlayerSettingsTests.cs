@@ -30,6 +30,12 @@ public class PlayerSettingsTests
     }
 
     [Fact]
+    public void A_fresh_PlayerAudioSettings_defaults_to_a_hearable_crossfade()
+    {
+        Assert.Equal(3.5f, new PlayerAudioSettings().CrossfadeSeconds);
+    }
+
+    [Fact]
     public void ApplyOverrides_keeps_authored_values_when_nothing_is_saved()
     {
         var defaults = Defaults();

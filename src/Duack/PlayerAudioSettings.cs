@@ -28,12 +28,12 @@ public class PlayerAudioSettings
     /// <summary>Master bus volume (scales music and SFX alike), clamped to [0, 1].</summary>
     public float MasterVolume { get; set; } = 1f;
 
-    /// <summary>Fade time when switching between music tracks, clamped to [0.1, 10] seconds.</summary>
+    /// <summary>Fade time when switching between music tracks, clamped to [0.1, 10] seconds. Defaults to 3.5 s so the blend is hearable.</summary>
     /// <remarks>
     /// Desktop only: the KNI head plays music through a single native <c>MediaPlayer</c>, so it
     /// hard-stops and fades in instead of crossfading. The overlay hides the row there.
     /// </remarks>
-    public float CrossfadeSeconds { get; set; } = 1.2f;
+    public float CrossfadeSeconds { get; set; } = 3.5f;
 
     /// <summary>Copies the tunable values out of an authored/effective config.</summary>
     public static PlayerAudioSettings FromConfig(AudioConfig config) => new()

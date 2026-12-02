@@ -39,6 +39,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   in hand-edited files), so the web (browser) head and standalone playlist files carry it
   with no converters. (#53)
 
+### Changed
+
+- **The default crossfade is now 3.5 s (was 1.2 s), so the out-of-the-box blend is hearable as an
+  actual crossfade.** Who notices: anyone playing a track switch without authoring a crossfade -
+  at 1.2 s the blend read as a smeared cut a listener could not judge (maintainer listening,
+  #127's demo work); at 3.5 s the blend is hearable. What to do: nothing if you author your own
+  value (`AudioConfigBuilder.WithCrossfadeSeconds(...)`, per-playlist track fades, or the player
+  settings) - only the out-of-the-box feel changes; games wanting the snappier 1.2 s blend author
+  it explicitly. (#141)
+
 ### Fixed
 
 - **The same-track restart comment in `MusicManager` names every cause now.** Symptom: the

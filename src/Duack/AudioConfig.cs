@@ -64,8 +64,8 @@ public class MusicConfig
     /// </summary>
     public Dictionary<string, BusConfig>? Buses { get; set; }
 
-    /// <summary>Fade time when switching between tracks.</summary>
-    public float CrossfadeSeconds { get; set; } = 1.2f;
+    /// <summary>Fade time when switching between tracks. The 3.5 s default makes the blend hearable as an actual crossfade.</summary>
+    public float CrossfadeSeconds { get; set; } = 3.5f;
 
     /// <summary>Per-music-context volume scale (keys are context names).</summary>
     public Dictionary<string, float> Contexts { get; set; } = new();

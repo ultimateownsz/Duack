@@ -161,6 +161,11 @@ public sealed class MusicPlaylistController
         if (!manual && _definition.Repeat == PlaylistRepeatMode.Track)
             return;
 
+        // EXPERIMENT (exp/playlist-repeat-shapes, issue #53), shape A: a track flagged
+        // Repeat loops on natural completion (a manual Next still moves on).
+        if (!manual && _current!.Repeat && _definition.Shuffle != PlaylistShuffleMode.Bag)
+            return;
+
         if (_definition.Shuffle == PlaylistShuffleMode.Bag)
         {
             if (_bagRemaining == 0)
@@ -188,7 +193,11 @@ public sealed class MusicPlaylistController
                     return;
                 }
 
-                _index = 0;
+                // EXPERIMENT (exp/playlist-repeat-shapes, issue #53), shape B:
+                // FromIndex restarts at the authored index instead of the top.
+                _index = _definition.Repeat == PlaylistRepeatMode.FromIndex
+                    ? Math.Clamp(_definition.RepeatFromIndex, 0, _tracks.Count - 1)
+                    : 0;
             }
         }
 

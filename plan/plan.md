@@ -76,7 +76,7 @@ How it is worked:
 | 03-preview6-release | 03 | plan/03-preview6-release/phase-03-docs-ship.md | Landed |
 | 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
 | 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | Landed |
-| 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | In progress |
+| 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
 AI assistant at Duack now hands it one working contract - `AGENTS.md`
@@ -100,3 +100,11 @@ out of the loop, and a bag shuffle ignores the flag because the bag
 owns order under shuffle. The flag rides the backend-agnostic
 controller, so both heads and standalone playlist files (via the
 source-generated JSON context) carry it with no converters.
+
+06-mix-state-sample, epilogue: the mix-state acceptance scenario #127 held is
+now runnable on both heads: the story demos hold the authored "calm" state over
+the field scenes and ease into "combat" while the battle-music crossfade plays,
+driven by an engine-free `MixStateController` in the shared sample core, pinned
+headlessly by the five `Duack.Sample.Tests` pins and readable on both heads' HUD.
+The maintainer's listening session on desktop and web closed the acceptance
+(#127), so the mix-state acceptance is done end to end.

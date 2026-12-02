@@ -56,7 +56,11 @@ public static class SampleAudio
             // by ear (the worst moment of the crossfade-under-ease), and a 1.2 s fade is over
             // before a listener can point at it. Consumers set their own value either way.
             .WithCrossfadeSeconds(3.5f)
-            .WithMixState("calm", s => s.Bus("music", 1f).Bus("sfx", 0.8f).Bus(AmbienceBus, 0.6f))
+            // "calm" is the identity baseline - every factor 1, so the field's cues (the notice
+            // rides the 0.55 ambience bus) stay audible at their authored loudness; the listening
+            // session found a dimmed ambience factor buried the notice cue under its own duck.
+            // "combat" is the acceptance story: the music dips to 40% while the sfx open up.
+            .WithMixState("calm", s => s.Bus("music", 1f).Bus("sfx", 1f).Bus(AmbienceBus, 1f))
             .WithMixState("combat", s => s.Bus("music", 0.4f).Bus("sfx", 1f).Bus(AmbienceBus, 1f))
             .Build();
 }

@@ -71,9 +71,11 @@ public class MixStateControllerTests
         var config = SampleAudio.BuildConfig();
 
         Assert.Equal(2, config.MixStates.Count);
+        // Calm is the identity baseline: every factor 1, so the field's cues stay at their
+        // authored loudness (a dimmed ambience factor buried the notice cue under its own duck).
         Assert.Equal(1f, config.MixStates["calm"].Buses["music"]);
-        Assert.Equal(0.8f, config.MixStates["calm"].Buses[BusNames.Sfx]);
-        Assert.Equal(0.6f, config.MixStates["calm"].Buses[SampleAudio.AmbienceBus]);
+        Assert.Equal(1f, config.MixStates["calm"].Buses[BusNames.Sfx]);
+        Assert.Equal(1f, config.MixStates["calm"].Buses[SampleAudio.AmbienceBus]);
         Assert.Equal(0.4f, config.MixStates["combat"].Buses["music"]);
         Assert.Equal(1f, config.MixStates["combat"].Buses[BusNames.Sfx]);
         Assert.Equal(1f, config.MixStates["combat"].Buses[SampleAudio.AmbienceBus]);
@@ -89,7 +91,8 @@ public class MixStateControllerTests
         Assert.Equal("calm", controller.CurrentState);
         Assert.False(controller.IsTransitioning);
         Assert.Equal(1f, sfx.Buses.StateFactorOf("music"), 4);
-        Assert.Equal(0.8f, sfx.Buses.StateFactorOf(BusNames.Sfx), 4);
+        Assert.Equal(1f, sfx.Buses.StateFactorOf(BusNames.Sfx), 4);
+        Assert.Equal(1f, sfx.Buses.StateFactorOf(SampleAudio.AmbienceBus), 4);
     }
 
     [Fact]

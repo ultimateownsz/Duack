@@ -52,3 +52,6 @@ the question forever.
 
 | Gap | Reason |
 |---|---|
+| No button-driven standalone sample | The maintainer's non-interactive ruling (Nov 25 round 3, D10) keeps the story demos as the sample surface; the story already produces the acceptance beat. |
+| No listening verdict in the plan files | C2: the listening verdict lives as evidence on #127, never in the plan files. |
+| No library crossfade-default change | The demo's 3.5 s is an authored listenable window; the library default is #141's own one-sitting fix. |

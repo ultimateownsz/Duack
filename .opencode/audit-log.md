@@ -36,6 +36,10 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #142 (mix-state sample initiative resync): good** - head
+  `1c1fe07`, base `master`; docs-only, `plan_check` pass verified at the head;
+  low finding: no CI record (docs-check did not trigger on the branch and
+  workflow dispatch is not permitted from this environment). Full record: the
 - **qa + api-reviewer verdicts on PR #143 (3.5 s crossfade default): blocked -
   CI green record missing** - head `eafdb55`, base `master`; the diff review is
   clean (TDD red/green pair, `### Changed` entry with migration sentence,

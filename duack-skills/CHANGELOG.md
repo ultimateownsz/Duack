@@ -8,6 +8,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- playlists — `PlaylistTrack.Repeat` holds just one track in a loop on natural completion
+  (the "track intro -> loop" pattern, author it with `.Track(name, context, repeat: true)`);
+  `Next()` breaks the loop and the flag is ignored under bag shuffle (#53)
+
 - all skills — same-date entries share one date heading in this changelog, and `MIGRATION.md` lists each break as a Before / After / issue table row (formatting only; the entries are unchanged, re-copy just for the new shape)
 
 - all skills — the `metadata.duack` stamp names 0.1.0-preview.6 and every skill's frontmatter now

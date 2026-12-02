@@ -161,6 +161,9 @@ public sealed class MusicPlaylistController
         if (!manual && _definition.Repeat == PlaylistRepeatMode.Track)
             return;
 
+        if (!manual && _definition.Shuffle != PlaylistShuffleMode.Bag && _current!.Repeat)
+            return;
+
         if (_definition.Shuffle == PlaylistShuffleMode.Bag)
         {
             if (_bagRemaining == 0)

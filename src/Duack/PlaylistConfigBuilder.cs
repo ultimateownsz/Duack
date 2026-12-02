@@ -34,10 +34,22 @@ public sealed class PlaylistDefinitionBuilder
 {
     private readonly PlaylistDefinition _definition = new();
 
-    /// <summary>Appends a track (its cue/file name and the music-context tag it plays under).</summary>
-    public PlaylistDefinitionBuilder Track(string name, string context, float? fadeInSeconds = null, float? fadeOutSeconds = null)
+    /// <summary>
+    /// Appends a track (its cue/file name and the music-context tag it plays under).
+    /// <paramref name="repeat"/> loops just that track on natural completion (see
+    /// <see cref="PlaylistTrack.Repeat"/>).
+    /// </summary>
+    public PlaylistDefinitionBuilder Track(
+        string name, string context, float? fadeInSeconds = null, float? fadeOutSeconds = null, bool repeat = false)
     {
-        _definition.Tracks.Add(new PlaylistTrack { Name = name, Context = context, FadeInSeconds = fadeInSeconds, FadeOutSeconds = fadeOutSeconds });
+        _definition.Tracks.Add(new PlaylistTrack
+        {
+            Name = name,
+            Context = context,
+            FadeInSeconds = fadeInSeconds,
+            FadeOutSeconds = fadeOutSeconds,
+            Repeat = repeat,
+        });
         return this;
     }
 

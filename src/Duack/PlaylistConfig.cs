@@ -47,6 +47,16 @@ public class PlaylistTrack
 
     /// <summary>Optional fade-out duration in seconds for this track when it stops/leaves.</summary>
     public float? FadeOutSeconds { get; set; }
+
+    /// <summary>
+    /// Loop just this track on natural completion, regardless of the playlist-level
+    /// <see cref="PlaylistDefinition.Repeat"/> mode - the "track intro -> loop" pattern: play the
+    /// tracks in order, then hold the flagged track forever. <see cref="MusicPlaylistController.Next"/>
+    /// breaks the loop (a skip is an explicit request to move on), and the flag is ignored while a
+    /// <see cref="PlaylistShuffleMode.Bag"/> shuffle draws order, because the bag owns order under
+    /// shuffle.
+    /// </summary>
+    public bool Repeat { get; set; }
 }
 
 /// <summary>A named, ordered list of tracks plus its repeat and shuffle behavior.</summary>

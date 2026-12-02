@@ -50,12 +50,12 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] Ship `PlaylistTrack.Repeat` on the controller and the builder, pinned
+- [x] Ship `PlaylistTrack.Repeat` on the controller and the builder, pinned
       test-first by the CodeOnly suite (intro once, loop forever, `Next()`
       breaks, precedence over `Off`, ignored under `Bag`) (#53)
-- [ ] Pin the flag's JSON round-trip through the source-generated
+- [x] Pin the flag's JSON round-trip through the source-generated
       `PlaylistJson` context, no converter (#53)
-- [ ] Record the change in `CHANGELOG.md`, the playlists skill, and the
+- [x] Record the change in `CHANGELOG.md`, the playlists skill, and the
       README playlist section (#53)
 
 ## Decisions and gotchas

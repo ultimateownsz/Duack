@@ -130,7 +130,7 @@ public class StoryControllerTests
         var story = new StoryController();
         ToBattle_story_helper_to_intro(story);
 
-        var frame = story.Update(1.5f); // past the intro beat
+        var frame = story.Update(4f); // past the 3.5 s intro beat (held while the fade settles)
 
         Assert.Equal("battle", frame.Music);
         Assert.True(frame.SceneChanged);

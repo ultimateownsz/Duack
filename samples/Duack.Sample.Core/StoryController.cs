@@ -82,7 +82,7 @@ public sealed class StoryController
     public const float WalkSpeed = 0.15f;        // walk progress per second
     public const float NoticeSeconds = 1.0f;     // pause at the noticed NPC
     public const float DialogLineSeconds = 1.5f; // auto-advance per dialog line
-    public const float BattleIntroSeconds = 1.2f; // the battle-music crossfade and the intro screen's pause before the fight
+    public const float BattleIntroSeconds = 3.5f; // the battle-music crossfade and the intro screen's pause before the fight (the intro holds while the fade settles)
     public const float BeatTailSeconds = 0.10f;    // beat tail margin: covers the Update tick boundary, so the beat always outlasts its cue
     public const float BattleRoundSeconds = 1.2f;  // one hit per round
     public const float NoticeCueBeatSeconds = 1.18f; // the notice cue rings on the WALK screen (notice-video-game-sfx.wav: 1.08 s) before the notice screen loads

@@ -8,6 +8,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- mix-states — the skill points at the runnable scenario: the story demos on both heads ride a
+  shared engine-free `MixStateController` (calm/combat, an eased transition during the battle
+  crossfade), pinned headlessly by `Duack.Sample.Tests` (#127)
+
 - playlists — `PlaylistTrack.Repeat` holds just one track in a loop on natural completion
   (the "track intro -> loop" pattern, author it with `.Track(name, context, repeat: true)`);
   `Next()` breaks the loop and the flag is ignored under bag shuffle (#53)

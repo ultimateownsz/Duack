@@ -48,6 +48,7 @@ content; the dates cross-check against git history.
   `1c1fe07`, base `master`; docs-only, `plan_check` pass verified at the head;
   low finding: no CI record (docs-check did not trigger on the branch and
   workflow dispatch is not permitted from this environment). Full record: the
+  PR comment.
 - **qa + api-reviewer verdicts on PR #143 (3.5 s crossfade default): blocked -
   CI green record missing** - head `eafdb55`, base `master`; the diff review is
   clean (TDD red/green pair, `### Changed` entry with migration sentence,
@@ -56,6 +57,10 @@ content; the dates cross-check against git history.
   403 from this environment, so C1's rule (CI is the record, never a local
   assumption) fails. Flips to good when CI registers green. Full record: the
   PR comment.
+- **qa re-pass on PR #139 (zero-gain outcome): good, 2 low findings, both
+  addressed in the same pass** - head `2b84f7d` re-derived after the master
+  merge; the phase doc's actual pinned-metric record landed and the truncated
+  #142 line above completed. Full record: the PR comment.
 
 ## 2026-12-01
 

@@ -35,6 +35,13 @@ outcome on `PlayDetailed`/`LastPlayResult`, the preserved bool `Play`, the
 slot), and the retargeted mute-floor pin. Record the actual effect here when
 the phase lands.
 
+Landed 2026-12-02 (#72, PR #139): 5 pins - four in `SfxZeroGainOutcomeTests`
+(the contract-whole pin, the preserved bool `Play`, the `PlayAt` null
+interplay, and the real-play disambiguation) plus the retargeted mute-floor
+pin in `SfxPositionalTests`. Red evidence is CI run `46863100705` (the
+mute-floor pin failing with `Expected: Played / Actual: MutedZeroGain`);
+green on the PR head since (runs `46931330399`, `46987367509`).
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work

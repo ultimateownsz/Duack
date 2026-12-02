@@ -43,6 +43,10 @@ The checkbox list is the phase's truth. It is non-exhaustive.
   per-frame `SfxManager.Update(unscaledDt)` voice aging (#38)
 - [x] Dedicated desktop stress example, `Duack.Sample.Concurrency`
   (#38)
+- [ ] Finish acceptance: human listening on the desktop stress example
+  (audible voice stealing, worst-moment standard), a browser check of the
+  wired web head, and the `PlayDetailed` zero-gain outcome decision
+  (#72)
 
 Optional, later, not a box: report real source end (`onended`) through
 the bridge to release slots at the true lifetime; stays

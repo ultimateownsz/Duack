@@ -48,3 +48,4 @@ the question forever.
 
 | Gap | Reason |
 |---|---|
+| No runnable sample demonstrates the pattern | Acceptance samples are queued behind the preview.6 release per the same hold as the spatial sample (#44); the pattern is headless-pinned instead, because the controller owns sequencing and the flag rides the existing `Repeat=Track` restart path on both heads. |

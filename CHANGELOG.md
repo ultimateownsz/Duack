@@ -107,6 +107,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The plan workspace matches reality again after the per-track repeat flag merged.**
+  The initiative's row moved to Landed with its epilogue, gap table, and pinned-metric record
+  filled in; the voice-concurrency phase regained the acceptance checkbox it lost in the
+  earlier plan-doc reorganization, now naming #72; and the three phases with
+  open acceptance remainders (#72 human listening and browser check, #44 sample held for the
+  next NuGet release, #127 two-backend sample plus listening) moved from Landed to Blocked rows
+  naming their blockers, so the index stops claiming acceptance that has not happened.
+  Plan-workspace only; no library behavior change.
+
 - **The skills' version-stamp refresh gets a tested tool.**
   `tools/update_skill_versions.py` rewrites the "verified against" stamp
   (the `metadata.duack` frontmatter field plus both prose variants) in every

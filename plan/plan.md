@@ -60,11 +60,11 @@ How it is worked:
 
 | Initiative | Phase | Doc | Status |
 |---|---|---|---|
-| 01-vnext | 01 | plan/01-vnext/phase-01-voice-concurrency.md | Landed |
-| 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Landed |
+| 01-vnext | 01 | plan/01-vnext/phase-01-voice-concurrency.md | Blocked (acceptance remainder #72 needs the maintainer's ears: human listening on the stress example and a browser check of the wired web head) |
+| 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Blocked (acceptance remainder #44: the positional sample is held until the next NuGet release, then human listening on both heads) |
 | 01-vnext | 03 | plan/01-vnext/phase-03-user-buses.md | Landed |
 | 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (needs Gate 0 evidence of a runtime-color need; picked up after the preview.6 NuGet release) |
-| 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Landed |
+| 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Blocked (acceptance remainder #127 needs the two-backend sample plus human listening on both heads) |
 | 01-vnext | 06 | plan/01-vnext/phase-06-bus-unification.md | Landed |
 | 02-working-contract | 01 | plan/02-working-contract/phase-01-contributing-split.md | Landed |
 | 02-working-contract | 02 | plan/02-working-contract/phase-02-style-contract.md | Landed |
@@ -75,7 +75,7 @@ How it is worked:
 | 03-preview6-release | 02 | plan/03-preview6-release/phase-02-marketplace-skills.md | Landed |
 | 03-preview6-release | 03 | plan/03-preview6-release/phase-03-docs-ship.md | Landed |
 | 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
-| 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | In progress |
+| 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | Landed |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
 AI assistant at Duack now hands it one working contract - `AGENTS.md`
@@ -89,3 +89,13 @@ the plan workspace checks its own hygiene mechanically on every
 docs-path change. Nothing breaks silently: the checks fail loudly,
 the agents read the same contract the reviewer enforces, and a stale
 skill copy lands on a changelog that says what to re-copy.
+
+04-per-track-repeat, epilogue: a playlist can now hold one track in a
+loop - the "track intro -> loop" pattern the README advertises is
+authorable as written. Set a track's Repeat flag (or
+PlaylistConfigBuilder.Track(..., repeat: true)) and the playlist plays
+its tracks in order, then holds the flagged track forever; Next() skips
+out of the loop, and a bag shuffle ignores the flag because the bag
+owns order under shuffle. The flag rides the backend-agnostic
+controller, so both heads and standalone playlist files (via the
+source-generated JSON context) carry it with no converters.

@@ -37,7 +37,7 @@ public class Game1 : Game
     private MusicPlaylistController _controller = null!;
     private MusicManager _manager = null!;
     private SfxManager _sfx = null!;
-    private MixStateDirector _states = null!;
+    private MixStateController _states = null!;
     private readonly StoryController _story = new();
     private MarbleBag<string> _hitBag = null!;
 
@@ -84,7 +84,7 @@ public class Game1 : Game
 
         // The mix-state scenario rides the story: the field holds "calm", the battle entry eases
         // into "combat" while the battle-track crossfade plays (#127).
-        _states = new MixStateDirector(config, _manager, _sfx);
+        _states = new MixStateController(config, _manager, _sfx);
         _states.ApplyCalm();
 
         _manager.TrackCompleted += finished =>

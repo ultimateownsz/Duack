@@ -86,7 +86,7 @@ report loudly — `ApplyState`/`TransitionTo` return `false` and raise
 A runnable version of the full pattern — authored states over the unified bus
 table, an eased transition running while a music crossfade plays — rides the
 story demos (`samples/Duack.Sample.Desktop`, `samples/Duack.Sample.Web`): the
-shared engine-free `MixStateDirector` in `samples/Duack.Sample.Core` drives
+shared engine-free `MixStateController` in `samples/Duack.Sample.Core` drives
 "calm"/"combat" from the storyline, pinned headlessly by `Duack.Sample.Tests`.
 
 ## Authoring states with a game enum

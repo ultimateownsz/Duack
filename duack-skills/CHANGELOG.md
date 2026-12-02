@@ -9,7 +9,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 ## Unreleased
 
 - mix-states — the skill points at the runnable scenario: the story demos on both heads ride a
-  shared engine-free `MixStateDirector` (calm/combat, an eased transition during the battle
+  shared engine-free `MixStateController` (calm/combat, an eased transition during the battle
   crossfade), pinned headlessly by `Duack.Sample.Tests` (#127)
 
 - playlists — `PlaylistTrack.Repeat` holds just one track in a loop on natural completion

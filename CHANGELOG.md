@@ -16,7 +16,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   authored "calm" state, and entering the battle eases into "combat" while the battle-music
   crossfade plays, the exact calm-field-vs-combat-area pattern the mix-state acceptance called
   for. What to do: nothing to install - the states are authored in the shared demo mix
-  (`SampleAudio.BuildConfig`) and driven by the new engine-free `MixStateDirector`
+  (`SampleAudio.BuildConfig`) and driven by the new engine-free `MixStateController`
   (`samples/Duack.Sample.Core`), so both heads provably play the same mix, pinned headlessly by
   `Duack.Sample.Tests`. Games copy the same shape: author the states with
   `AudioConfigBuilder.WithMixState`, drive `MixStateManager.ApplyState`/`TransitionTo` from the

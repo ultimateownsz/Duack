@@ -10,7 +10,7 @@ namespace Duack.Sample.Core;
 /// non-interactive by maintainer ruling): the overworld scenes hold
 /// <see cref="SampleAudio"/>'s "calm" state, and the battle entry eases into "combat".
 /// </summary>
-public sealed class MixStateDirector
+public sealed class MixStateController
 {
     /// <summary>Seconds the eased transition into combat takes (well past the 1.2 s battle crossfade).</summary>
     public const float CombatEaseSeconds = 2f;
@@ -21,7 +21,7 @@ public sealed class MixStateDirector
     /// <param name="config">The shared demo mix (see <see cref="SampleAudio.BuildConfig"/>).</param>
     /// <param name="music">The music manager whose bus mixer the music state factors ride on.</param>
     /// <param name="sfx">The SFX manager whose bus mixer the sfx/ambience state factors ride on.</param>
-    public MixStateDirector(AudioConfig config, MusicManager music, SfxManager sfx)
+    public MixStateController(AudioConfig config, MusicManager music, SfxManager sfx)
     {
         _sfx = sfx;
         _states = new MixStateManager(config.MixStates, music.Buses, sfx.Buses);

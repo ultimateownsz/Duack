@@ -7,7 +7,7 @@
 - Shape: the scenario rides the existing story demos on both heads. The
   shared demo mix (SampleAudio.BuildConfig) gains the "calm" and "combat"
   states over the fixed music/sfx buses and the ambience bus; a new
-  engine-free `MixStateDirector` (Sample.Core) owns the state manager, the
+  engine-free `MixStateController` (Sample.Core) owns the state manager, the
   scene-to-state mapping, and the HUD readback line, so both heads provably
   play the same mix; the heads wire the director into their existing frame
   loop - overworld scenes hold "calm", the battle entry eases into "combat"
@@ -47,7 +47,7 @@ widening of one. Every tick lands in the same commit as the work it
 describes.
 
 - [x] Ship the shared scenario - the demo-mix states and the
-      engine-free `MixStateDirector` - pinned test-first by
+      engine-free `MixStateController` - pinned test-first by
       Duack.Sample.Tests (#127)
 - [x] Wire both heads' frame loops to the director and print the state HUD
       line (#127)

@@ -6,12 +6,12 @@ namespace Duack.Sample.Tests;
 /// <summary>
 /// Pins the shared mix-state scenario both story demos ride (#127's acceptance shape): the demo
 /// mix authors "calm" and "combat" states over the unified bus table, and
-/// <see cref="MixStateDirector"/> drives them from the story - the overworld scenes hold
+/// <see cref="MixStateController"/> drives them from the story - the overworld scenes hold
 /// "calm", the battle entry eases into "combat" while the battle-track crossfade plays, and the
 /// eased factor is live in the composed gain. Engine-free, so both heads provably play the same
 /// mix (the same contract as <see cref="SampleAudioTests"/>).
 /// </summary>
-public class MixStateDirectorTests
+public class MixStateControllerTests
 {
     private sealed class FakeMusicBackend : IMusicBackend
     {
@@ -47,7 +47,7 @@ public class MixStateDirectorTests
         "Tracks/battle.ogg",
     });
 
-    private static (MusicManager Music, SfxManager Sfx, MixStateDirector Director) Wired()
+    private static (MusicManager Music, SfxManager Sfx, MixStateController Controller) Wired()
     {
         var config = SampleAudio.BuildConfig();
         var playlists = SampleAudio.BuildPlaylists(Library);
@@ -61,8 +61,8 @@ public class MixStateDirectorTests
             new FakeSfxBackend(),
             music,
             sfxConfig: config.Sfx);
-        var director = new MixStateDirector(config, music, sfx);
-        return (music, sfx, director);
+        var controller = new MixStateController(config, music, sfx);
+        return (music, sfx, controller);
     }
 
     [Fact]
@@ -82,12 +82,12 @@ public class MixStateDirectorTests
     [Fact]
     public void The_calm_baseline_applies_instantly()
     {
-        var (_, sfx, director) = Wired();
+        var (_, sfx, controller) = Wired();
 
-        director.ApplyCalm();
+        controller.ApplyCalm();
 
-        Assert.Equal("calm", director.CurrentState);
-        Assert.False(director.IsTransitioning);
+        Assert.Equal("calm", controller.CurrentState);
+        Assert.False(controller.IsTransitioning);
         Assert.Equal(1f, sfx.Buses.StateFactorOf("music"), 4);
         Assert.Equal(0.8f, sfx.Buses.StateFactorOf(BusNames.Sfx), 4);
     }
@@ -95,32 +95,32 @@ public class MixStateDirectorTests
     [Fact]
     public void Battle_scenes_ease_into_combat_while_overworld_scenes_hold_calm()
     {
-        var (_, _, director) = Wired();
-        director.ApplyCalm(); // the demos' baseline, applied in both heads' Initialize
+        var (_, _, controller) = Wired();
+        controller.ApplyCalm(); // the demos' baseline, applied in both heads' Initialize
 
-        director.OnScene(StoryScene.BattleIntro);
+        controller.OnScene(StoryScene.BattleIntro);
 
-        Assert.True(director.IsTransitioning);
-        Assert.Equal("combat", director.TargetState); // mid-transition the target names the state
-        Assert.Null(director.CurrentState); // the core reads the settled state as null mid-ease
+        Assert.True(controller.IsTransitioning);
+        Assert.Equal("combat", controller.TargetState); // mid-transition the target names the state
+        Assert.Null(controller.CurrentState); // the core reads the settled state as null mid-ease
 
         for (var i = 0; i < 200; i++)
-            director.Update(0.016f);
+            controller.Update(0.016f);
 
-        Assert.False(director.IsTransitioning);
-        Assert.Equal("combat", director.CurrentState);
+        Assert.False(controller.IsTransitioning);
+        Assert.Equal("combat", controller.CurrentState);
 
-        director.OnScene(StoryScene.Walk);
+        controller.OnScene(StoryScene.Walk);
 
-        Assert.False(director.IsTransitioning);
-        Assert.Equal("calm", director.CurrentState);
+        Assert.False(controller.IsTransitioning);
+        Assert.Equal("calm", controller.CurrentState);
     }
 
     [Fact]
     public void The_transition_is_alive_during_a_crossfade_and_the_gain_reflects_the_state_factor()
     {
-        var (music, _, director) = Wired();
-        director.ApplyCalm();
+        var (music, _, controller) = Wired();
+        controller.ApplyCalm();
         music.Play(StoryController.OverworldPlaylist);
         music.Update(0.016f);
 
@@ -128,15 +128,15 @@ public class MixStateDirectorTests
         // through the same window - the acceptance scenario, exactly as the story drives it.
         music.Play(StoryController.BattlePlaylist);
         music.Update(0.016f);
-        director.OnScene(StoryScene.BattleIntro);
+        controller.OnScene(StoryScene.BattleIntro);
 
         var before = music.Buses.Resolve("music").Gain;
         var aliveDuringFade = false;
         for (var i = 0; i < 30; i++)
         {
             music.Update(0.016f);
-            director.Update(0.016f);
-            if (director.IsTransitioning)
+            controller.Update(0.016f);
+            if (controller.IsTransitioning)
                 aliveDuringFade = true;
         }
 
@@ -149,10 +149,10 @@ public class MixStateDirectorTests
         for (var i = 0; i < 270; i++)
         {
             music.Update(0.016f);
-            director.Update(0.016f);
+            controller.Update(0.016f);
         }
 
-        Assert.Equal("combat", director.CurrentState);
+        Assert.Equal("combat", controller.CurrentState);
         Assert.Equal(0.4f, music.Buses.StateFactorOf("music"), 4);
         Assert.Equal(StoryController.BattlePlaylist, music.CurrentTrack!.Name); // the crossfade completed too
     }
@@ -160,10 +160,10 @@ public class MixStateDirectorTests
     [Fact]
     public void Describe_names_the_state_and_both_bus_readbacks()
     {
-        var (_, _, director) = Wired();
-        director.ApplyCalm();
+        var (_, _, controller) = Wired();
+        controller.ApplyCalm();
 
-        var line = director.Describe();
+        var line = controller.Describe();
 
         Assert.Contains("state=calm", line);
         Assert.Contains("easing=False", line);

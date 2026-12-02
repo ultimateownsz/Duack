@@ -11,6 +11,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+- **`PlayDetailed` now says `MutedZeroGain` for a play that composed to zero gain.** Who
+  notices: anyone reading `PlayDetailed`/`LastPlayResult` diagnostically - previously a play
+  muted by a bus, a silence duck, or the positional mute floor read as `Played`, so the
+  detailed API said "played" for a cue that never reached a backend, while the
+  `ZeroEffectiveGain` event told the truth. What to do: nothing - `SfxPlayResult.MutedZeroGain`
+  is a new enum member, the zero-gain contract is unchanged (the event fires, the backend stays
+  untouched, no limiter slot, no duck), and `Play`'s bool still returns true for it, matching
+  its documented contract; switch on the new member only if you want the distinction. `PlayAt`
+  still returns null. (#72)
+
 - **A playlist can now hold one track in a loop - the "track intro -> loop" pattern the
   README advertises is finally authorable.** Who notices: anyone sequencing a track into
   itself (a battle intro into its loop) - previously `Repeat.Track` looped the first track

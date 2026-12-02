@@ -8,6 +8,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- concurrency, spatial — `PlayDetailed`/`LastPlayResult` report `SfxPlayResult.MutedZeroGain` for a
+  zero-effective-gain play (still not a refusal; `Play`'s bool stays true and `PlayAt` stays null);
+  the spatial skill's "stays `Played`" mute-floor claim is corrected (#72)
+
 - playlists — `PlaylistTrack.Repeat` holds just one track in a loop on natural completion
   (the "track intro -> loop" pattern, author it with `.Track(name, context, repeat: true)`);
   `Next()` breaks the loop and the flag is ignored under bag shuffle (#53)

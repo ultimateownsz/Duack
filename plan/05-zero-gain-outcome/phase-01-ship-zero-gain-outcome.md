@@ -42,10 +42,10 @@ discovered mid-phase becomes a new box or a new phase, never quiet
 widening of one. Every tick lands in the same commit as the work it
 describes.
 
-- [ ] Ship `SfxPlayResult.MutedZeroGain` with the bool `Play` contract
+- [x] Ship `SfxPlayResult.MutedZeroGain` with the bool `Play` contract
       preserved, pinned test-first: the distinct outcome, the preserved
       bool, the `PlayAt` interplay, and the retargeted mute-floor pin (#72)
-- [ ] Record the change in `CHANGELOG.md`, the concurrency skill, and the
+- [x] Record the change in `CHANGELOG.md`, the concurrency skill, and the
       spatial skill (its "stays `Played`" claim is now wrong) (#72)
 
 ## Decisions and gotchas

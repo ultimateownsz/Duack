@@ -140,12 +140,13 @@ public sealed class SfxManager
     /// <paramref name="duck"/> = false to play without ducking the music.
     /// </summary>
     public bool Play(string cueName, float pitch = 0f, float volume = 1f, bool duck = true, string? bus = null) =>
-        PlayDetailed(cueName, pitch, volume, duck, bus) == SfxPlayResult.Played;
+        PlayDetailed(cueName, pitch, volume, duck, bus) is SfxPlayResult.Played or SfxPlayResult.MutedZeroGain;
 
     /// <summary>
     /// As <see cref="Play"/>, but reports the specific reason for a refusal (unknown cue, priority
-    /// rejection, backend refusal) instead of collapsing every failure into false. A successful
-    /// play may steal an active voice, which is reported by the limiter's readback.
+    /// rejection, backend refusal) or a zero-effective-gain play
+    /// (<see cref="SfxPlayResult.MutedZeroGain"/>) instead of collapsing every case into false. A
+    /// successful play may steal an active voice, which is reported by the limiter's readback.
     /// </summary>
     public SfxPlayResult PlayDetailed(
         string cueName, float pitch = 0f, float volume = 1f, bool duck = true, string? bus = null, int priority = 0) =>
@@ -225,7 +226,7 @@ public sealed class SfxManager
         if (finalVolume <= 0f)
         {
             ZeroEffectiveGain?.Invoke(cueName);
-            return (Record(SfxPlayResult.Played), null, baseVolume);
+            return (Record(SfxPlayResult.MutedZeroGain), null, baseVolume);
         }
 
         var admission = _voices?.Acquire(cueName, finalVolume, priority: priority);

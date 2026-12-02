@@ -46,12 +46,12 @@ discovered mid-phase becomes a new box or a new phase, never quiet
 widening of one. Every tick lands in the same commit as the work it
 describes.
 
-- [ ] Ship the shared scenario - the demo-mix states and the
+- [x] Ship the shared scenario - the demo-mix states and the
       engine-free `MixStateDirector` - pinned test-first by
       Duack.Sample.Tests (#127)
-- [ ] Wire both heads' frame loops to the director and print the state HUD
+- [x] Wire both heads' frame loops to the director and print the state HUD
       line (#127)
-- [ ] Record the change in `CHANGELOG.md` and the mix-states skill (#127)
+- [x] Record the change in `CHANGELOG.md` and the mix-states skill (#127)
 
 ## Decisions and gotchas
 

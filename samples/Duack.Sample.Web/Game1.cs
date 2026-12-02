@@ -26,6 +26,7 @@ public class Game1 : Game, IDisposable
     private MusicPlaylistController _controller = null!;
     private MusicManager _manager = null!;
     private SfxManager? _sfx = null!;
+    private MixStateDirector _states = null!;
     private readonly StoryController _story = new();
     private MarbleBag<string> _hitBag = null!;
 
@@ -124,6 +125,12 @@ public class Game1 : Game, IDisposable
 
         _manager.TrackCompleted += finished =>
             System.Diagnostics.Debug.WriteLine($"[Sample] track finished: {finished.Name} ({finished.Context})");
+
+        // The mix-state scenario rides the story, same as the desktop head: the field holds
+        // "calm", the battle entry eases into "combat" while the battle-track crossfade
+        // plays (#127).
+        _states = new MixStateDirector(config, _manager, _sfx!);
+        _states.ApplyCalm();
     }
 
     protected override void LoadContent()
@@ -138,6 +145,7 @@ public class Game1 : Game, IDisposable
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         _manager.Update(dt);
+        _states.Update(dt);
         // Voice lifetimes must age on the same unscaled dt: the authored limits never expire
         // otherwise, and one sustained burst would saturate the cap forever (#38).
         _sfx?.Update(dt);
@@ -165,8 +173,10 @@ public class Game1 : Game, IDisposable
         // One readback line per scene switch, same as the desktop head: it keeps the mixed
         // bus readback visible in a non-interactive demo (unified mixer path, #36, Nov 2026).
         if (frame.SceneChanged)
-            System.Diagnostics.Debug.WriteLine(
-                $"[Sample] scene: {_story.Scene} views: [{(_sfx is null ? "no sfx yet" : SampleAudio.DescribeBuses(_sfx.Buses))}]");
+        {
+            _states.OnScene(_story.Scene);
+            System.Diagnostics.Debug.WriteLine($"[Sample] scene: {_story.Scene} {_states.Describe()}");
+        }
 
         if (frame.Music is not null || frame.SceneChanged)
             _manager.ReleaseDucks();

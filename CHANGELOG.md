@@ -11,6 +11,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+- **The story demos now play a full named-mix-state scenario on both heads.** Who notices: anyone
+  running `samples/Duack.Sample.Desktop` or `samples/Duack.Sample.Web` - the field scenes hold the
+  authored "calm" state, and entering the battle eases into "combat" while the battle-music
+  crossfade plays, the exact calm-field-vs-combat-area pattern the mix-state acceptance called
+  for. What to do: nothing to install - the states are authored in the shared demo mix
+  (`SampleAudio.BuildConfig`) and driven by the new engine-free `MixStateDirector`
+  (`samples/Duack.Sample.Core`), so both heads provably play the same mix, pinned headlessly by
+  `Duack.Sample.Tests`. Games copy the same shape: author the states with
+  `AudioConfigBuilder.WithMixState`, drive `MixStateManager.ApplyState`/`TransitionTo` from the
+  scene changes, and tick `Update(dt)` once per frame. (#127)
+
 - **A playlist can now hold one track in a loop - the "track intro -> loop" pattern the
   README advertises is finally authorable.** Who notices: anyone sequencing a track into
   itself (a battle intro into its loop) - previously `Repeat.Track` looped the first track

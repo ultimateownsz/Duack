@@ -37,7 +37,7 @@ public static class SampleAudio
     public static string DescribeBuses(BusMixer buses) =>
         string.Join(", ", buses.Views.Select(v => $"{v.Name}: gain={v.EffectiveGain:0.##}, duck={v.DuckRatio:0.##}"));
 
-    /// <summary>Builds the shared demo mix: masters, contexts, crossfade, ducking, playlists.</summary>
+    /// <summary>Builds the shared demo mix: masters, contexts, crossfade, ducking, mix states.</summary>
     public static AudioConfig BuildConfig() =>
         new AudioConfigBuilder()
             .WithMasterVolume(0.8f)
@@ -53,5 +53,7 @@ public static class SampleAudio
             })
             .WithBus(AmbienceBus, 0.55f) // the notice cue rides the ambience bus
             .WithCrossfadeSeconds(1.2f)
+            .WithMixState("calm", s => s.Bus("music", 1f).Bus("sfx", 0.8f).Bus(AmbienceBus, 0.6f))
+            .WithMixState("combat", s => s.Bus("music", 0.4f).Bus("sfx", 1f).Bus(AmbienceBus, 1f))
             .Build();
 }

@@ -83,6 +83,12 @@ folding at resolution. `BusView` reports the composition fully — `Volume`
 report loudly — `ApplyState`/`TransitionTo` return `false` and raise
 `states.UnknownState` with the name, and the mix is left untouched.
 
+A runnable version of the full pattern — authored states over the unified bus
+table, an eased transition running while a music crossfade plays — rides the
+story demos (`samples/Duack.Sample.Desktop`, `samples/Duack.Sample.Web`): the
+shared engine-free `MixStateDirector` in `samples/Duack.Sample.Core` drives
+"calm"/"combat" from the storyline, pinned headlessly by `Duack.Sample.Tests`.
+
 ## Authoring states with a game enum
 
 State names live in exactly two places you wrote yourself — the authoring call

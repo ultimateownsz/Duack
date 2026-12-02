@@ -18,7 +18,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   for. What to do: nothing to install - the states are authored in the shared demo mix
   (`SampleAudio.BuildConfig`) and driven by the new engine-free `MixStateController`
   (`samples/Duack.Sample.Core`), so both heads provably play the same mix, pinned headlessly by
-  `Duack.Sample.Tests`. Games copy the same shape: author the states with
+  `Duack.Sample.Tests`. The demos' own timings are listenable windows, not the library's
+  defaults: the crossfade is 3.5 s and the combat ease 6 s, because the acceptance is judged by
+  ear and a 1.2 s fade is over before a listener can point at it; consumers author their own
+  value either way (the library default is a separate follow-up). Games copy the same shape: author the states with
   `AudioConfigBuilder.WithMixState`, drive `MixStateManager.ApplyState`/`TransitionTo` from the
   scene changes, and tick `Update(dt)` once per frame. (#127)
 

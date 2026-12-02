@@ -52,7 +52,10 @@ public static class SampleAudio
                 ReleaseSeconds = 0.1f,
             })
             .WithBus(AmbienceBus, 0.55f) // the notice cue rides the ambience bus
-            .WithCrossfadeSeconds(1.2f)
+            // A listenable window, not the library's 1.2 s default: the acceptance is judged
+            // by ear (the worst moment of the crossfade-under-ease), and a 1.2 s fade is over
+            // before a listener can point at it. Consumers set their own value either way.
+            .WithCrossfadeSeconds(3.5f)
             .WithMixState("calm", s => s.Bus("music", 1f).Bus("sfx", 0.8f).Bus(AmbienceBus, 0.6f))
             .WithMixState("combat", s => s.Bus("music", 0.4f).Bus("sfx", 1f).Bus(AmbienceBus, 1f))
             .Build();

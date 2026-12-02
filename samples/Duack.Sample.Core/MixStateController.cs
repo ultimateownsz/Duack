@@ -12,8 +12,8 @@ namespace Duack.Sample.Core;
 /// </summary>
 public sealed class MixStateController
 {
-    /// <summary>Seconds the eased transition into combat takes (well past the 1.2 s battle crossfade).</summary>
-    public const float CombatEaseSeconds = 2f;
+    /// <summary>Seconds the eased transition into combat takes (well past the 3.5 s battle crossfade).</summary>
+    public const float CombatEaseSeconds = 6f;
 
     private readonly SfxManager _sfx;
     private readonly MixStateManager _states;

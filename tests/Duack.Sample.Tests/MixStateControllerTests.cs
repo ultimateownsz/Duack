@@ -104,7 +104,7 @@ public class MixStateControllerTests
         Assert.Equal("combat", controller.TargetState); // mid-transition the target names the state
         Assert.Null(controller.CurrentState); // the core reads the settled state as null mid-ease
 
-        for (var i = 0; i < 200; i++)
+        for (var i = 0; i < 500; i++)
             controller.Update(0.016f);
 
         Assert.False(controller.IsTransitioning);
@@ -146,7 +146,7 @@ public class MixStateControllerTests
         Assert.True(midEase < before, $"expected the composed gain to fall while easing to combat, got {before} -> {midEase}");
         Assert.True(midEase > 0.05f, $"expected a mid-ease reading, not the settled floor, got {midEase}");
 
-        for (var i = 0; i < 270; i++)
+        for (var i = 0; i < 500; i++)
         {
             music.Update(0.016f);
             controller.Update(0.016f);

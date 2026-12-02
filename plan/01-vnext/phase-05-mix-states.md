@@ -49,7 +49,7 @@ both effects recorded in `CHANGELOG.md` (#46, #68).
   fade`; a hot slider write mid-transition survives (#68)
 - [x] Interrupted transitions report a null `FromState`; unknown
   states report loudly via `UnknownState`, never fall back (#60)
-- [ ] Finish acceptance: two-backend sample and human listening on
+- [x] Finish acceptance: two-backend sample and human listening on
   both heads, judged by the worst moment (#127)
 
 ## Decisions and gotchas

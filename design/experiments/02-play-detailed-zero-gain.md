@@ -32,4 +32,24 @@ Time box: one afternoon, core only - `SfxManager`, the enum, headless
 pins. No backends, no samples, no listening; the composed-gain chain
 is already pinned elsewhere.
 
-Result: <filled after the CI vehicle run>
+Result: Adopted (shape A - the distinct member with the bool Play
+contract preserved): compile + the full existing suites ran on the CI
+vehicle (PR #137) with one red pin, and it is the experiment's own
+headline finding - `SfxPositionalTests.The_mute_floor_reports_the_play_and_consumes_no_voice_slot`
+asserts `SfxPlayResult.Played` for a zero-gain play, with the comment
+"reported, not a refusal". So exactly one pinned caller depends on
+today's dishonest `Played` reading, and the pin's stated intent
+(reported, not refused) is preserved by `MutedZeroGain` - the shipping
+cost is retargeting that one assertion, not a behavior change. All
+other criteria pass: the five experiment pins hold the contract whole
+(event fires, backend untouched, no limiter slot, `PlayAt` still null,
+normal plays still `Played`), the bool stays true under shape A so no
+documented contract changes, and `SfxPlayResult` appears in no
+serialization context, so the wire and AOT surfaces are untouched.
+Shape B (let the bool go false) costs a documented `Play` contract
+change for every caller relying on true and gains only honesty in a
+bool that already delegates detail to the event; the conscious keep
+(event only) costs nothing but leaves the detailed API saying "played"
+for a cue that never reached a backend. Shipping work, if the
+maintainer accepts, goes through plan/ and is written fresh, never
+from this branch. Full run record: PR #137 (CI vehicle, never merged).

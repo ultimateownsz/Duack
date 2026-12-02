@@ -196,7 +196,7 @@ public class SfxPositionalTests
         Assert.Empty(backend.Started); // the silent play never reaches the backend
         Assert.Equal(0, sfx.ActiveVoiceCount); // and consumes no limiter slot
         Assert.Equal("hit", Assert.Single(zeroFired));
-        Assert.Equal(SfxPlayResult.Played, sfx.LastPlayResult); // reported, not a refusal
+        Assert.Equal(SfxPlayResult.MutedZeroGain, sfx.LastPlayResult); // reported, not a refusal
 
         // The slot is free for a real cue.
         Assert.NotNull(sfx.PlayAt("hit", 0f, 1f));

@@ -52,9 +52,9 @@ public static class SampleAudio
                 ReleaseSeconds = 0.1f,
             })
             .WithBus(AmbienceBus, 0.55f) // the notice cue rides the ambience bus
-            // A listenable window, not the library's 1.2 s default: the acceptance is judged
-            // by ear (the worst moment of the crossfade-under-ease), and a 1.2 s fade is over
-            // before a listener can point at it. Consumers set their own value either way.
+            // A listenable window - the acceptance is judged by ear (the worst moment of the
+            // crossfade-under-ease) - matching the library's 3.5 s default, still authored
+            // explicitly. Consumers set their own value either way.
             .WithCrossfadeSeconds(3.5f)
             // "calm" is the identity baseline - every factor 1, so the field's cues (the notice
             // rides the 0.55 ambience bus) stay audible at their authored loudness; the listening

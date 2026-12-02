@@ -34,7 +34,7 @@ modifiable at runtime, absent on web).
 ## Data model
 
 ```csharp
-public class PlaylistTrack { string Name; string Context; float? FadeInSeconds; float? FadeOutSeconds; }
+public class PlaylistTrack { string Name; string Context; float? FadeInSeconds; float? FadeOutSeconds; bool Repeat; }
 public class PlaylistDefinition
 {
     List<PlaylistTrack> Tracks;
@@ -52,6 +52,10 @@ public class PlaylistConfig { Dictionary<string, PlaylistDefinition> Playlists; 
 - `PlaylistShuffleMode.Off` — authored order.
 - `PlaylistShuffleMode.Bag` — `MarbleBag<int>`: every track once per cycle, random order, no
   back-to-back repeat across cycle boundary.
+- `PlaylistTrack.Repeat` — hold just that track: it loops on natural completion regardless of
+  the playlist-level mode (the "track intro -> loop" pattern; author it with
+  `.Track("battle-loop", "Battle", repeat: true)`). `Next()` breaks the loop; the flag is
+  ignored while a bag shuffle draws order.
 
 ## Authoring in code
 
@@ -59,7 +63,7 @@ public class PlaylistConfig { Dictionary<string, PlaylistDefinition> Playlists; 
 var playlists = new PlaylistConfigBuilder()
     .WithPlaylist("battle-sequence", p => p
         .Track("battle-intro", "Battle")
-        .Track("battle-loop",  "Battle")
+        .Track("battle-loop",  "Battle", repeat: true)
         .Track("victory",      "Battle")
         .Repeat(PlaylistRepeatMode.Off)
         .Shuffle(PlaylistShuffleMode.Off))

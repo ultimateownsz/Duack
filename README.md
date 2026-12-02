@@ -130,14 +130,14 @@ sfx.Play("notice", duck: true);   // pulses the "sfx" duck source: the music dip
 music.Update(dt);
 ```
 
-Playlists for automatic sequencing (a battle sequence of intro -> loop -> victory, for example; `Repeat` applies to the whole playlist, so `Track` would loop the intro forever and never reach `battle-loop`):
+Playlists for automatic sequencing (a battle sequence of intro -> loop -> victory, for example; `Repeat` applies to the whole playlist, while a track's own `repeat:` flag holds just that track — the intro plays once, then `battle-loop` loops forever):
 ```csharp
 using Duack;
 
 var playlists = new PlaylistConfigBuilder()
     .WithPlaylist("battle-sequence", p => p
         .Track("battle-intro", "Battle")
-        .Track("battle-loop",  "Battle")
+        .Track("battle-loop",  "Battle", repeat: true)
         .Track("victory",      "Battle")
         // Repeat/shuffle semantics and per-mode behavior: duack-skills/playlists/SKILL.md
         .Repeat(PlaylistRepeatMode.Off))

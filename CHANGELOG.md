@@ -9,7 +9,30 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Added
+
+- **A playlist can now hold one track in a loop - the "track intro -> loop" pattern the
+  README advertises is finally authorable.** Who notices: anyone sequencing a track into
+  itself (a battle intro into its loop) - previously `Repeat.Track` looped the first track
+  (the intro replayed, the loop never played), `Off` played the loop once and stopped, and
+  `Playlist` replayed the intro every cycle, so the pattern needed two playlists and a
+  manual switch. What to do: set the new `PlaylistTrack.Repeat` flag (or
+  `PlaylistConfigBuilder.Track(..., repeat: true)`) on the track that should hold - tracks
+  play in order, then the flagged track loops on natural completion regardless of the
+  playlist-level mode; `Next()` breaks the loop (a skip moves on, stopping at the playlist
+  end under `Repeat.Off`), and the flag is ignored while a bag shuffle draws order. The
+  flag round-trips the source-generated `PlaylistJson` context (`repeat: true` per track
+  in hand-edited files), so the web (browser) head and standalone playlist files carry it
+  with no converters. (#53)
+
 ### Fixed
+
+- **The same-track restart comment in `MusicManager` names every cause now.** Symptom: the
+  `OnBackendTrackEnded` comment credited only `Repeat=Track` (or a single-track loop) as the
+  case where the playlist keeps the same track and the director restarts playback itself, so a
+  reader tracing the new per-track `PlaylistTrack.Repeat` loop through that path found a comment
+  that did not mention it. Fix: the comment lists all three same-track causes. Docs-only; no
+  behavior change. (#53)
 
 - **`MusicManager.Play`'s IntelliSense is one coherent doc block again.** Symptom: the XML doc
   still carried the stacked structure the #110 fix was meant to remove — an older one-line

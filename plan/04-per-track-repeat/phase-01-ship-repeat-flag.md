@@ -34,6 +34,14 @@ canonical intro-once-then-loop pin, the `Next()` break, the `Off`
 precedence, the `Bag` interplay, and the JSON round-trip. Record the
 actual effect here when the phase lands.
 
+Landed with #135 (merged 2026-11-30): 10 pins cover the five behaviors
+- eight CodeOnly (the canonical pattern, `TrackCompleted` ordering
+while the loop runs, the `Next()` break from the end and mid-playlist,
+`Off` precedence, the `Bag` interplay, and the builder surface) plus
+two JsonRoundTrip (code-built round-trip and a hand-authored
+`repeat: true` file), all green in CI on the merge head; the metric
+target of 5 was passed without a regression on the way.
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work

@@ -32,6 +32,16 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+## 2026-12-02
+
+### Internal
+
+- **qa verdict on PR #142 (mix-state sample initiative resync): good** - head
+  `1c1fe07`, base `master`; docs-only, `plan_check` pass verified at the head;
+  low finding: no CI record (docs-check did not trigger on the branch and
+  workflow dispatch is not permitted from this environment). Full record: the
+  PR comment.
+
 ## 2026-12-01
 
 ### Internal

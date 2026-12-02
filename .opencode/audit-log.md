@@ -32,6 +32,19 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+## 2026-12-02
+
+### Internal
+
+- **qa + api-reviewer verdicts on PR #143 (3.5 s crossfade default): blocked -
+  CI green record missing** - head `eafdb55`, base `master`; the diff review is
+  clean (TDD red/green pair, `### Changed` entry with migration sentence,
+  skills coupling, BCL purity), but no CI run exists for the head: the
+  pull_request workflows did not trigger and `workflow_dispatch` returns HTTP
+  403 from this environment, so C1's rule (CI is the record, never a local
+  assumption) fails. Flips to good when CI registers green. Full record: the
+  PR comment.
+
 ## 2026-12-01
 
 ### Internal

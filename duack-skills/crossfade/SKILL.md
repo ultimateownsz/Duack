@@ -37,8 +37,9 @@ from whatever is currently playing to the new track.
 - Judge a transition by how it felt at its worst moment and its final moment, not by the average.
 - A hard cut between tracks creates a jarring peak (silence gap) that players remember; an
 equal-power crossfade smooths the peak so the transition reads as seamless. The ear notices a
-gap instantly, so keep `CrossfadeSeconds` at or below 1.5 s for scene switches and reserve
-longer fades (2-4 s) for deliberate mood shifts.
+gap instantly. The 3.5 s default makes the out-of-the-box blend hearable as an actual
+crossfade; author a shorter fade (1-1.5 s) explicitly for a snappier scene switch, and reserve
+longer fades for deliberate mood shifts.
 
 ### Runnable reference: the crossfade sample
 
@@ -316,7 +317,7 @@ right after the last action in the previous scene.
 - **No pre-queuing**: You call `Play()` when the transition should happen. For automatic
   multi-track sequencing, use `PlaylistConfig` with `Repeat` and `Shuffle`.
 - **Crossfade duration**: Configured via `AudioConfigBuilder.WithCrossfadeSeconds(seconds)`.
-  Default is 1.2s. Both desktop and web use the same duration.
+  Default is 3.5s. Both desktop and web use the same duration.
 - **Per-call overrides**: `Play(name, fadeInSeconds)` / `Stop(fadeOutSeconds)` override the config
   duration for that transition. Pass `null` (the default) to honour `AudioConfig.Music.CrossfadeSeconds`.
 - **Track entry/exit fades**: Use `PlaylistTrack.FadeInSeconds` / `FadeOutSeconds` to smooth track starts/stops. `MusicManager` applies these for both overlap and sequenced backends (including web/KNI). Example: set `FadeInSeconds = 0.4f`, `FadeOutSeconds = 0.25f` on tracks for a polished feel.

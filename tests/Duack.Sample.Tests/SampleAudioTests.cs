@@ -76,7 +76,7 @@ public class SampleAudioTests
 
         Assert.Equal(0.8f, config.Buses[BusNames.Master].Volume);
         Assert.Equal(0.8f, config.Buses[BusNames.Music].Volume);
-        // A listenable window for the acceptance listening, not the library's 1.2 s default.
+        // A listenable window for the acceptance listening; matches the library's 3.5 s default.
         Assert.Equal(3.5f, config.Music.CrossfadeSeconds);
         Assert.Equal(1f, config.Music.Contexts["Overworld"]);
         Assert.Equal(0.9f, config.Music.Contexts["Battle"]);

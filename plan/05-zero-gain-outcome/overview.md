@@ -50,3 +50,6 @@ the question forever.
 
 | Gap | Reason |
 |---|---|
+| No shape-B bool change | D10: shape A preserves the documented bool `Play` contract; B costs every caller relying on true. |
+| No mute-floor behavior change | The one retargeted pin changes only the reported member; the play itself (event, no backend call, no slot) is unchanged. |
+| No wire or serialization surface | C2: `SfxPlayResult` appears in no serialization context; the member stays off the wire. |

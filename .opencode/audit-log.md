@@ -32,6 +32,19 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+## 2026-12-02
+
+### Internal
+
+- **qa + api-reviewer verdicts on PR #139 (`MutedZeroGain` outcome): good, 1
+  low finding** - head `7b6f7fd` (landing commit on top), base `master`; low:
+  the initiative overview's gap table was empty at the reviewed head, filled by
+  this landing commit per the pr-review gate. TDD (red `6329b53` precedes green
+  `90e5227`), changelog coverage, BCL purity, the wire/AOT caveat (C2: no
+  serialization context), the regression sweep over every `SfxPlayResult`
+  consumer, and the skills coupling all checked and clear; CI green (CI run
+  46931330399 + docs-check). Full record: the PR comment.
+
 ## 2026-12-01
 
 ### Internal

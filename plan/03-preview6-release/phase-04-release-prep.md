@@ -29,10 +29,12 @@
   landed initiatives — this doc plus `../overview.md` is the contract.
 - Check: the `qa` verdict on the PR diff per the plan-phase PR gate
   (AGENTS.md), and `python tools/plan_check.py` printing `pass`.
-- The version bump itself stays in `release.ps1` (its step 3), so the
-  tagged commit is the versioned commit; no manual
-  `Directory.Build.props` edit rides this phase's PR. C3: build, pack
-  and trim evidence comes from CI, never assumed in this environment.
+- The version bump is owned by phase-05's release-tooling PR so the
+  tagged commit already carries the shipping version; `release.ps1`
+  detects the already-set version, skips the empty bump commit, and
+  still tags the versioned commit. No manual `Directory.Build.props`
+  edit rides this phase's PR (see phase-05 D54). C3: build, pack and
+  trim evidence comes from CI, never assumed in this environment.
 
 ## Pinned metric
 
@@ -70,10 +72,11 @@ describes.
       the `paramref` on the `DefaultKey` const, so the build log carries
       zero XML-doc warnings (#114)
 - [ ] Maintainer, once the preview.6 tag is live: run
-      `release.ps1 -Version 0.1.0-preview.6` (bump, build, test, tag,
-      push), build the skills.sh pack once from the freshly stamped
-      tree, and record the pack link in `duack-skills/README.md` beside
-      the `npx skills add` one-liner
+      `release.ps1 -Version 0.1.0-preview.6` (build, test, tag, push;
+      the version bump already landed with phase-05), build the
+      skills.sh pack once from the freshly stamped tree, and record the
+      pack link in `duack-skills/README.md` beside the `npx skills add`
+      one-liner
 
 ## Decisions and gotchas
 

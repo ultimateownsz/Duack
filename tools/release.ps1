@@ -39,7 +39,7 @@ if ($cl -notmatch '## \[Unreleased\]\s*\r?\n') {
 }
 # Check that at least one subsection under [Unreleased] has content
 $unreleased = ($cl -split '## \[Unreleased\]')[1] -split '## \[' | Select-Object -First 1
-if ($unreleased -notmatch '### (Added|Changed|Fixed|Deprecated|Removed|Security)') {
+if ($unreleased -notmatch '### (Added|Changed|Fixed|Deprecated|Removed|Security|Internal)') {
     Write-Error "CHANGELOG.md [Unreleased] has no categorized entries."
     exit 1
 }
@@ -47,13 +47,17 @@ if ($unreleased -notmatch '### (Added|Changed|Fixed|Deprecated|Removed|Security)
 # 3. Bump version
 $props = "Directory.Build.props"
 $propsContent = Get-Content $props -Raw
-$newProps = $propsContent -replace '<Version>[^<]+</Version>', "<Version>$Version</Version>"
-if ($newProps -eq $propsContent) {
+if ($propsContent -notmatch '<Version>[^<]+</Version>') {
     Write-Error "Could not find <Version> in $props"
     exit 1
 }
-Set-Content $props $newProps -NoNewline
-Write-Host "Bumped Directory.Build.props -> $Version"
+$newProps = $propsContent -replace '<Version>[^<]+</Version>', "<Version>$Version</Version>"
+if ($newProps -eq $propsContent) {
+    Write-Host "Directory.Build.props already names $Version; nothing to bump."
+} else {
+    Set-Content $props $newProps -NoNewline
+    Write-Host "Bumped Directory.Build.props -> $Version"
+}
 
 # 4. Build + test
 Write-Host "Building..."
@@ -67,8 +71,13 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Tests failed."; exit 1 }
 # 5. Commit
 if (-not $DryRun) {
     git add Directory.Build.props CHANGELOG.md
-    git commit -m "chore: bump version to $Version"
-    Write-Host "Committed version bump."
+    $staged = git diff --cached --name-only
+    if ($staged) {
+        git commit -m "chore: bump version to $Version"
+        Write-Host "Committed version bump."
+    } else {
+        Write-Host "Already at $Version; nothing to commit."
+    }
 
     # 6. Tag
     $tag = "v$Version"

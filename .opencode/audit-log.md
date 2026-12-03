@@ -32,6 +32,19 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+## 2026-12-03
+
+### Internal
+
+- **#146 release-tooling hardening: qa verdict good at `a063122`** - base `master`
+  `2825089`, branch `release-tooling-hardening`, PR #147; one-off (no plan phase). The
+  first pass was blocked: the CRLF fix was dead on the CLI path because `read_text`
+  normalized line endings before the newline logic ran. Fixed with `newline=""` read and
+  write, file-level LF/CRLF pins, and a CRLF-tolerant skills date marker. Also verified
+  the guard refuses a lost previous tag and a missing compare link, the notes render
+  before the NuGet push, `release.ps1` accepts `### Known Limitations`, and 73 tools
+  tests plus `plan_check` pass. Full record: the PR #147 review comment.
+
 ## 2026-12-02
 
 ### Internal

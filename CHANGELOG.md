@@ -153,6 +153,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   category (`ci`/`build` land under Internal, `perf`/`style` under Changed, so no
   pseudo-category leaks). It uses the explicit `<previous>..<tag>` range rather than
   `--latest`, which would render a newer tag's notes if a run is overtaken by a later release.
+  The step fails when the rendered body holds more than one version heading, so an unresolved
+  previous tag cannot quietly publish the whole history, and the previous-tag lookup accepts any
+  `v<major>` tag, including a future `v10`.
   git-cliff installs through `taiki-e/install-action` instead of a minutes-long `cargo install`.
   Workflow and template only, so no test ships for them; the promotion script they call is
   pinned by `tools/tests/test_promote_changelog.py`. (#144)

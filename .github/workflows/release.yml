@@ -108,12 +108,19 @@ jobs:
       - name: Prepare release notes from commits
         if: startsWith(github.ref, 'refs/tags/')
         run: |
-          if PREVIOUS_TAG="$(git describe --tags --abbrev=0 --match 'v[0-9].*' "${GITHUB_REF_NAME}^" 2>/dev/null)"; then
+          if PREVIOUS_TAG="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "${GITHUB_REF_NAME}^" 2>/dev/null)"; then
             RANGE="${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
             git-cliff --tag "${GITHUB_REF_NAME}" "$RANGE" -o release-notes.md
           else
             # First release: there is no previous tag to bound the delta.
             git-cliff --tag "${GITHUB_REF_NAME}" -o release-notes.md
+          fi
+          HEADINGS="$(grep -c '^## \[' release-notes.md || true)"
+          if [ "$HEADINGS" -ne 1 ]; then
+            echo "ERROR: expected exactly one release heading, found $HEADINGS."
+            echo "The previous tag was not resolved; refusing to publish the whole history."
+            cat release-notes.md
+            exit 1
           fi
           echo "----- release-notes.md -----"
           cat release-notes.md

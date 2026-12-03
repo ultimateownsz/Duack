@@ -75,6 +75,7 @@ How it is worked:
 | 03-preview6-release | 02 | plan/03-preview6-release/phase-02-marketplace-skills.md | Landed |
 | 03-preview6-release | 03 | plan/03-preview6-release/phase-03-docs-ship.md | Landed |
 | 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
+| 03-preview6-release | 05 | plan/03-preview6-release/phase-05-release-notes-pipeline.md | Landed |
 | 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | Landed |
 | 05-zero-gain-outcome | 01 | plan/05-zero-gain-outcome/phase-01-ship-zero-gain-outcome.md | Landed |
 | 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |

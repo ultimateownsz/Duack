@@ -28,8 +28,10 @@ reused.
 Planned order: phase-01 the skill contract audit, then the
 marketplace-skills phase (per-skill install sections, availability
 lines, frontmatter package lists), then the docs-ship phase
-(`GenerateDocumentationFile`), then release prep. Each phase's ID line
-is added when its doc is written, just before it starts.
+(`GenerateDocumentationFile`), then release prep, then the release-notes
+pipeline (tagged-delta GitHub Release notes and split changelog
+promotions). Each phase's ID line is added when its doc is written, just
+before it starts.
 
 Recorded for release prep (phase-04), so it is not lost as a
 post-release afterthought: after the stamp refresh and once the
@@ -57,7 +59,7 @@ lands when the doc is written.
 - phase-02: D20 to D29, G20 to G29
 - phase-03: D30 to D39, G30 to G39
 - phase-04: D40 to D49, G40 to G49
-- (one line per phase, added when the phase doc is written)
+- phase-05: D50 to D59, G50 to G59
 
 ## Cross-cutting caveats
 

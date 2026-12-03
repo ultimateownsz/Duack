@@ -224,7 +224,9 @@ in by hand. It never overwrites existing output without `--force` and
 never deletes the input without `--remove-input`. Tool tests:
 `python -m unittest discover -s tools/tests`.
 
-Maintainer release notes: `git-cliff --tag <version>` (conventional commits).
+Maintainer release notes: `git-cliff --tag <version> <previous>..<version>`
+(conventional commits); without the range the notes concatenate every release in
+project history.
 Release authority is enforced by repository permissions (write access + tag
 creation), not by documentation.
 
@@ -235,11 +237,15 @@ creation), not by documentation.
   dated section on the tag push. A version section is never hand-created before the
   tag, and a shipped release never goes without one - the section's date comes from
   the release tag.
-- The `<Version>` in `Directory.Build.props` stays at the last shipped package;
-  bumping it belongs to the release-prep commit, because `release.yml` verifies the
-  packed version matches the tag and refuses to publish otherwise.
-- The skills' `metadata.duack` stamps read the last shipped package and refresh at
-  release time, when the new package exists to verify the samples against; the
+- The `<Version>` in `Directory.Build.props` stays at the last shipped package
+  until the release-prep change bumps it. That bump lands before the tag - either
+  via `release.ps1` step 3 or in a release-tooling commit the tag then points at -
+  because `release.yml` verifies the packed version matches the tag and refuses to
+  publish otherwise. `release.ps1` detects an already-bumped version, skips the
+  empty bump commit, and tags the current commit, so both paths still tag a commit
+  whose packed version matches the tag.
+- The skills' `metadata.duack` stamps name the package version they verify against
+  and refresh in release prep, before the tag, to the version about to ship; the
   refresh covers every skill, the ones added since the previous release first.
   `duack-skills/MIGRATION.md` counts breaking changes since the last shipped
   package; the skills changelog records every skill change, additions included,

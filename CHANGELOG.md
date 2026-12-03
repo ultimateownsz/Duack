@@ -141,6 +141,38 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **GitHub Releases now get one release's notes, with a heading, date, compare link, and
+  scope-grouped sections.** Who notices: maintainers reading the preview.6 GitHub Release;
+  previously the workflow ran `git-cliff` with no range, so even with the
+  `v0.1.0-preview.4` and `v0.1.0-preview.5` baseline tags present it concatenated every release
+  in project history and opened straight at `### Added`. What to
+  do: nothing - `CHANGELOG.md` stays hand-written and promoted by the workflow; only the
+  generated GitHub Release body changes. The workflow now fetches full history and tags,
+  renders the tagged delta with `## [<version>] - <date>` and a
+  `compare/v<previous>...v<current>` link, and groups bullets by scope, then changelog
+  category (`ci`/`build` land under Internal, `perf`/`style` under Changed, so no
+  pseudo-category leaks). It uses the explicit `<previous>..<tag>` range rather than
+  `--latest`, which would render a newer tag's notes if a run is overtaken by a later release.
+  git-cliff installs through `taiki-e/install-action` instead of a minutes-long `cargo install`.
+  Workflow and template only, so no test ships for them; the promotion script they call is
+  pinned by `tools/tests/test_promote_changelog.py`. (#144)
+
+- **The two changelog promotions are independent, and preview.6 is the version on disk.**
+  Who notices: skill consumers whose copied folder should carry a dated section after a
+  release, and anyone packing from master - `Directory.Build.props` now names
+  `0.1.0-preview.6` instead of the already-published preview.5, so the tag/pack check cannot
+  pass against a duplicate. What to do: nothing for consumers; tag `v0.1.0-preview.6` after
+  this lands. The bump lands ahead of the tag so the tagged commit carries the shipping
+  version; `AGENTS.md` now names both that path and `release.ps1`'s step 3, and
+  `release.ps1` tags HEAD when the version is already set. Promotion moved into
+  `tools/promote_changelog.py` (tested by `tools/tests/test_promote_changelog.py`) and each
+  changelog has its own workflow step, so a missing main `[Unreleased]` section no longer
+  skips the skills date, and a missing skills file is tolerated instead of failing the
+  release job. Re-running a release (a workflow retry, or a second date on an already-promoted
+  file) is a no-op instead of inserting a duplicate or empty section. `release.ps1` - a local
+  build/test/tag/push helper with no automated test, since it shells out to `dotnet` and `git` -
+  now accepts `### Internal` and skips the bump commit when the version is already set. (#144)
+
 - **The plan workspace matches reality again after the per-track repeat flag merged.**
   The initiative's row moved to Landed with its epilogue, gap table, and pinned-metric record
   filled in; the voice-concurrency phase regained the acceptance checkbox it lost in the

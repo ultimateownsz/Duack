@@ -1,12 +1,23 @@
 [changelog]
-header = ""
-body = """
-{% for group, commits in commits | group_by(attribute="group") %}
-### {{ group | upper_first }}
-{% for commit in commits %}
+body = """{%- set release_date = get_env(name="RELEASE_DATE", default="") -%}
+{% if version -%}
+## [{{ version | trim_start_matches(pat="v") }}] - {% if release_date %}{{ release_date }}{% else %}{{ timestamp | date(format="%Y-%m-%d") }}{% endif %}
+{% if previous.version and previous.version != version -%}
+[Compare {{ previous.version }}...{{ version }}](https://github.com/ultimateownsz/Duack/compare/{{ previous.version }}...{{ version }})
+{% endif -%}
+{% else -%}
+## [Unreleased]
+{% endif -%}
+{% for scope, scope_commits in commits | group_by(attribute="scope") %}
+### {{ scope | replace(from="-", to=" ") | upper_first }}
+{% for group, commits in scope_commits | group_by(attribute="group") %}
+#### {{ group | upper_first }}
+
+{% for commit in commits -%}
 - {{ commit.message | upper_first }}{% if commit.breaking %} (BREAKING){% endif %}
-{% endfor %}
-{% endfor %}
+{% endfor -%}
+{% endfor -%}
+{% endfor -%}
 """
 trim = true
 
@@ -15,12 +26,18 @@ conventional_commits = true
 filter_unconventional = true
 split_commits = false
 commit_parsers = [
-  { message = "^feat", group = "Added" },
-  { message = "^fix", group = "Fixed" },
-  { message = "^refactor", group = "Changed" },
+  { message = "^feat", group = "Added", default_scope = "general" },
+  { message = "^fix", group = "Fixed", default_scope = "general" },
+  { message = "^refactor", group = "Changed", default_scope = "general" },
+  { message = "^perf", group = "Changed", default_scope = "general" },
+  { message = "^style", group = "Changed", default_scope = "general" },
+  { message = "^revert", group = "Changed", default_scope = "general" },
+  { message = "^ci", group = "Internal", default_scope = "general" },
+  { message = "^build", group = "Internal", default_scope = "general" },
   { message = "^docs", skip = true },
   { message = "^test", skip = true },
   { message = "^chore", skip = true },
+  { message = ".*", skip = true },
 ]
 protect_breaking_commits = false
 filter_commits = false

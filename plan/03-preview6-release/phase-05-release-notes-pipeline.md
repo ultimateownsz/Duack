@@ -43,6 +43,10 @@ phase: 1 version heading, 1 compare link, and 0 bullets from commits
 reachable from the previous tag. Enforced by the dry run named in
 Context; its output and the verdict live on issue #144.
 
+Landed 2026-12-03 (#144): 1 version heading, 1 compare link, and 0
+bullets from commits reachable from `v0.1.0-preview.5`; the dry-run
+output and verdict are on the issue.
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work
@@ -80,8 +84,8 @@ commit as the work the decision describes.
   2.14.2: no bound rendered the whole history; the preview.5..preview.6
   range rendered only the preview.6 delta.
 - D54: the package version is pre-bumped in this phase's PR rather than
-  by `release.ps1` step 3. D41's invariant - the tagged commit is the
-  versioned commit - still holds: `release.ps1` detects the already-set
+  by `release.ps1` step 3. The invariant that the tagged commit carries
+  the shipping version still holds: `release.ps1` detects the already-set
   version, skips the empty bump commit, and tags HEAD. AGENTS.md's
   release-bookkeeping paragraph and phase-04's context now name both
   paths, so the walk test does not find two answers.

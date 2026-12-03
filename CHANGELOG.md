@@ -153,28 +153,67 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   category (`ci`/`build` land under Internal, `perf`/`style` under Changed, so no
   pseudo-category leaks). It uses the explicit `<previous>..<tag>` range rather than
   `--latest`, which would render a newer tag's notes if a run is overtaken by a later release.
-  The step fails when the rendered body holds more than one version heading, so an unresolved
-  previous tag cannot quietly publish the whole history, and the previous-tag lookup accepts any
-  `v<major>` tag, including a future `v10`.
+  The step fails when the rendered body holds more than one version heading, and the
+  previous-tag lookup accepts any `v<major>` tag, including a future `v10`.
   git-cliff installs through `taiki-e/install-action` instead of a minutes-long `cargo install`.
-  Workflow and template only, so no test ships for them; the promotion script they call is
-  pinned by `tools/tests/test_promote_changelog.py`. (#144)
+  Workflow and template only, so no test ships for the workflow itself; the scripts it calls
+  are pinned under `tools/tests/`. (#144, #145)
 
-- **The two changelog promotions are independent, and preview.6 is the version on disk.**
-  Who notices: skill consumers whose copied folder should carry a dated section after a
-  release, and anyone packing from master - `Directory.Build.props` now names
-  `0.1.0-preview.6` instead of the already-published preview.5, so the tag/pack check cannot
-  pass against a duplicate. What to do: nothing for consumers; tag `v0.1.0-preview.6` after
-  this lands. The bump lands ahead of the tag so the tagged commit carries the shipping
-  version; `AGENTS.md` now names both that path and `release.ps1`'s step 3, and
-  `release.ps1` tags HEAD when the version is already set. Promotion moved into
-  `tools/promote_changelog.py` (tested by `tools/tests/test_promote_changelog.py`) and each
-  changelog has its own workflow step, so a missing main `[Unreleased]` section no longer
-  skips the skills date, and a missing skills file is tolerated instead of failing the
-  release job. Re-running a release (a workflow retry, or a second date on an already-promoted
-  file) is a no-op instead of inserting a duplicate or empty section. `release.ps1` - a local
-  build/test/tag/push helper with no automated test, since it shells out to `dotnet` and `git` -
-  now accepts `### Internal` and skips the bump commit when the version is already set. (#144)
+- **`Directory.Build.props` now names `0.1.0-preview.6`, ahead of the tag.** Who notices: anyone
+  packing from master - the packed version and the tag check cannot pass against the
+  already-published preview.5. What to do: nothing; tag `v0.1.0-preview.6` after this lands. The
+  bump lands ahead of the tag so the tagged commit carries the shipping version, `AGENTS.md`
+  names both that path and `release.ps1`'s step 3, and `release.ps1` tags HEAD when the version
+  is already set. (#144)
+
+- **The two changelog promotions now run independently.** Who notices: skill consumers whose
+  copied folder should carry a dated section after a release, and maintainers reading the
+  skills changelog - previously a missing main `[Unreleased]` section also skipped the skills
+  date, and a missing skills file failed the release job. What to do: nothing. Promotion moved
+  into `tools/promote_changelog.py` (tested by `tools/tests/test_promote_changelog.py`), each
+  changelog has its own workflow step, a missing skills file is tolerated, and re-running a
+  release (a workflow retry, or a second date on an already-promoted file) is a no-op instead
+  of inserting a duplicate or empty section. (#144)
+
+- **`release.ps1` tags HEAD when the version is already set and accepts `### Internal`.** Who
+  notices: maintainers running the local build/test/tag/push helper after the version bump
+  landed separately - previously it always required an empty bump commit, and a `[Unreleased]`
+  whose only category was `### Internal` exited 1 as uncategorized. What to do: nothing; the
+  helper skips the empty commit, still tags the versioned commit, and accepts `### Internal`.
+  The helper has no automated test because it shells out to `dotnet` and `git`. (#144)
+
+- **A lost previous release tag now fails the release-notes guard instead of publishing the
+  whole history.** Who notices: maintainers cutting a release - `tools/check_release_notes.py`
+  requires exactly one version heading, a heading that names the released tag, and the
+  `[Compare prev...tag]` link, so a clone missing the previous `v*` tag is refused instead of
+  rendering every commit under one heading with no compare link. What to do: nothing for a
+  normal tag push; if a release tag went missing, restore it rather than re-tagging from
+  scratch (a genuine first release would run the check by hand with `--first-release`). Pinned
+  by `tools/tests/test_check_release_notes.py`. (#146)
+
+- **Release notes are now rendered and validated before anything is published.** Who notices:
+  maintainers - the notes step used to run after the NuGet push and the changelog promotions,
+  so a guard failure left the tag and packages published without a GitHub Release. What to do:
+  nothing; the date is exported once, the notes are checked, and only then do the NuGet push,
+  the promotions, and the GitHub Release run. (#146)
+
+- **Changelog promotion preserves the file's own line endings.** Who notices: maintainers
+  running `tools/promote_changelog.py` by hand - it rewrote the whole file with the platform's
+  newline, so an LF `CHANGELOG.md` came back CRLF on Windows and a CRLF one came back LF on
+  Linux. What to do: nothing; an LF changelog stays LF and a CRLF one stays CRLF, pinned by a
+  file-level test in `tools/tests/test_promote_changelog.py`. (#146)
+
+- **Changelog promotion rejects a malformed release date.** Who notices: anyone invoking
+  `tools/promote_changelog.py` with `--date` - empty, malformed, and impossible dates were
+  accepted and written into the release heading. What to do: nothing; `--date` now requires a
+  real `YYYY-MM-DD` and fails with exit 2 before touching the file, pinned by
+  `tools/tests/test_promote_changelog.py`. (#146)
+
+- **`release.ps1` now accepts `### Known Limitations` as a changelog category.** Who notices:
+  maintainers whose `[Unreleased]` section holds only that category - the helper reported "no
+  categorized entries" and exited 1 even though `AGENTS.md` and `CHANGELOG.md` use it. What to
+  do: nothing. The helper still has no automated test because it shells out to `dotnet` and
+  `git`; only the accepted category list changed. (#146)
 
 - **The plan workspace matches reality again after the per-track repeat flag merged.**
   The initiative's row moved to Landed with its epilogue, gap table, and pinned-metric record

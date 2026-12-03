@@ -48,6 +48,9 @@ SKILLS = """# Skills changelog
 - audio-core - an older note (#119)
 """
 
+CRLF_MAIN = MAIN.replace("\n", "\r\n")
+CRLF_SKILLS = SKILLS.replace("\n", "\r\n")
+
 
 class MainChangelogTests(unittest.TestCase):
     def test_promotes_unreleased_body_under_a_dated_version_heading(self):
@@ -89,6 +92,14 @@ class MainChangelogTests(unittest.TestCase):
         self.assertFalse(promoted_again)
         self.assertEqual(twice, once)
         self.assertEqual(twice.count(f"## [{VERSION}]"), 1)
+
+    def test_crlf_checkout_promotes_without_mixed_line_endings(self):
+        text, promoted = pc.promote_main(CRLF_MAIN, VERSION, DATE)
+
+        self.assertTrue(promoted)
+        self.assertNotIn("\r\n\n", text)
+        self.assertEqual(text.count("\n"), text.count("\r\n"))
+        self.assertIn(f"## [Unreleased]\r\n\r\n## [{VERSION}] - {DATE}\r\n", text)
 
 
 class SkillsChangelogTests(unittest.TestCase):
@@ -133,6 +144,37 @@ class SkillsChangelogTests(unittest.TestCase):
         self.assertTrue(promoted)
 
         twice, promoted_again = pc.promote_skills(once, "2026-12-04")
+
+        self.assertFalse(promoted_again)
+        self.assertEqual(twice, once)
+
+    def test_crlf_skills_changelog_dates_without_mixed_line_endings(self):
+        text, promoted = pc.promote_skills(CRLF_SKILLS, DATE)
+
+        self.assertTrue(promoted)
+        self.assertNotIn("\r\n\n", text)
+        self.assertEqual(text.count("\n"), text.count("\r\n"))
+        self.assertIn(f"## Unreleased\r\n\r\n## {DATE}\r\n", text)
+
+    def test_crlf_skills_changelog_with_content_and_an_existing_date_is_untouched(self):
+        text = (
+            "# Skills changelog\r\n\r\n"
+            "## Unreleased\r\n\r\n"
+            "- a new note (#146)\r\n\r\n"
+            f"## {DATE}\r\n\r\n"
+            "- an older note (#119)\r\n"
+        )
+
+        promoted_text, promoted = pc.promote_skills(text, DATE)
+
+        self.assertFalse(promoted)
+        self.assertEqual(promoted_text, text)
+
+    def test_crlf_skills_changelog_dating_twice_is_a_no_op(self):
+        once, promoted = pc.promote_skills(CRLF_SKILLS, DATE)
+        self.assertTrue(promoted)
+
+        twice, promoted_again = pc.promote_skills(once, DATE)
 
         self.assertFalse(promoted_again)
         self.assertEqual(twice, once)
@@ -193,6 +235,22 @@ class FilePromotionTests(unittest.TestCase):
         self.assertIn(f"## [{VERSION}] already present", output)
         self.assertEqual(path.read_text(encoding="utf-8"), promoted)
 
+    def test_cli_reports_an_existing_skills_date_without_writing(self):
+        path = self.root / "CHANGELOG.md"
+        original = (
+            "# Skills changelog\n\n"
+            "## Unreleased\n\n"
+            f"## {DATE}\n\n"
+            "- an older note (#119)\n"
+        )
+        path.write_text(original, encoding="utf-8")
+
+        code, output = self.run_cli(str(path), "--date", DATE, "--skills")
+
+        self.assertEqual(code, 0)
+        self.assertIn(f"## {DATE} already present", output)
+        self.assertEqual(path.read_text(encoding="utf-8"), original)
+
     def test_cli_reports_an_empty_skills_unreleased_without_writing(self):
         path = self.root / "CHANGELOG.md"
         original = "# Skills changelog\n\n## Unreleased\n\n## 2026-11-30\n\n- audio-core - note\n"
@@ -223,6 +281,40 @@ class FilePromotionTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.code, 2)
         self.assertIn("--version is not valid with --skills", stderr.getvalue())
+
+    def test_cli_preserves_a_crlf_changelog(self):
+        path = self.root / "CHANGELOG.md"
+        path.write_bytes(CRLF_MAIN.encode("utf-8"))
+
+        code, _ = self.run_cli(str(path), "--version", VERSION, "--date", DATE)
+
+        self.assertEqual(code, 0)
+        text = path.read_bytes().decode("utf-8")
+        self.assertNotIn("\r\n\n", text)
+        self.assertEqual(text.count("\n"), text.count("\r\n"))
+
+    def test_cli_keeps_an_lf_changelog_lf_on_every_platform(self):
+        path = self.root / "CHANGELOG.md"
+        path.write_bytes(MAIN.encode("utf-8"))
+
+        code, _ = self.run_cli(str(path), "--version", VERSION, "--date", DATE)
+
+        self.assertEqual(code, 0)
+        self.assertNotIn("\r", path.read_bytes().decode("utf-8"))
+
+    def test_cli_rejects_an_invalid_release_date_without_writing(self):
+        path = self.root / "CHANGELOG.md"
+        path.write_text(MAIN, encoding="utf-8")
+
+        for bad in ("", "2026-12-3", "2026-02-30", "not-a-date"):
+            with self.subTest(date=bad):
+                stderr = io.StringIO()
+                with redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+                    pc.main([str(path), "--version", VERSION, "--date", bad])
+
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("YYYY-MM-DD", stderr.getvalue())
+        self.assertEqual(path.read_text(encoding="utf-8"), MAIN)
 
 
 if __name__ == "__main__":

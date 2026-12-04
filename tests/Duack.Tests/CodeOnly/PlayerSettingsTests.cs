@@ -253,13 +253,18 @@ public class PlayerSettingsTests
             }
         };
         var store = new InMemoryPlayerSettingsStore();
-        store.Save(new PlayerAudioSettings { MasterVolume = 0.5f });
+        store.Save(new PlayerAudioSettings
+        {
+            MasterVolume = 0.5f,
+            MusicMasterVolume = 0.6f,
+            SfxMasterVolume = 0.7f
+        });
 
         var effective = PlayerSettings.ApplyOverrides(authored, store);
 
         Assert.Equal(0.5f, effective.Buses[BusNames.Master].Volume);
-        Assert.Equal(1f, effective.Buses[BusNames.Music].Volume);
-        Assert.Equal(1f, effective.Buses[BusNames.Sfx].Volume);
+        Assert.Equal(0.6f, effective.Buses[BusNames.Music].Volume);
+        Assert.Equal(0.7f, effective.Buses[BusNames.Sfx].Volume);
         Assert.Equal(0.4f, effective.Buses["ambience"].Volume);
         Assert.False(authored.Buses.ContainsKey(BusNames.Master));
     }

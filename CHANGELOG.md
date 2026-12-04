@@ -66,8 +66,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   buses (`AudioConfigBuilder.WithBus`), `Sfx.VoiceLimits`, and `Sfx.Spatial` disappeared; a game
   with a custom bus, voice cap, or positional setup lost it as soon as the player moved a slider.
   Who notices: anyone layering player settings over user buses, voice limits, or 2D spatial SFX.
-  What to do: nothing - the overlay now clones the authored graph and replaces only the
-  player-tunable master/music/SFX volumes and crossfade; the authored object stays untouched.
+  What to do: nothing - the overlay now clones the authored graph, overlays only the
+  player-tunable master/music/SFX volumes and crossfade (adding the standard buses when a
+  hand-composed table omitted them), and sanitizes the result; the authored object stays
+  untouched.
   Pinned by `ApplyOverrides_preserves_user_buses_and_authored_sfx_configuration` and
   `ApplyOverrides_adds_missing_standard_buses_instead_of_throwing`. The `player-settings`,
   `audio-core`, `config`, `adapters`, and `mix-states` skills are corrected in the same change

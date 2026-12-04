@@ -32,8 +32,8 @@ public static class PlayerSettings
     /// <summary>
     /// Returns the effective config without touching <paramref name="authored"/>. The authored
     /// graph (user buses, contexts, duck sources, cue variation, voice limits, spatial settings,
-    /// and mix states) is carried over unchanged, and a store that fails to load simply yields the
-    /// authored values.
+    /// and mix states) is carried into the clone and sanitized with the overlaid values, and a
+    /// store that fails to load simply yields the authored values.
     /// </summary>
     public static AudioConfig ApplyOverrides(AudioConfig authored, IPlayerSettingsStore store)
     {

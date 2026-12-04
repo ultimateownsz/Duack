@@ -26,14 +26,14 @@ conventional_commits = true
 filter_unconventional = true
 split_commits = false
 commit_parsers = [
-  { message = "^feat", group = "Added", default_scope = "general" },
+  { message = "^feat", group = "Added", default_scope = "features" },
   { message = "^fix", group = "Fixed", default_scope = "general" },
   { message = "^refactor", group = "Changed", default_scope = "general" },
   { message = "^perf", group = "Changed", default_scope = "general" },
   { message = "^style", group = "Changed", default_scope = "general" },
   { message = "^revert", group = "Changed", default_scope = "general" },
-  { message = "^ci", group = "Internal", default_scope = "general" },
-  { message = "^build", group = "Internal", default_scope = "general" },
+  { message = "^ci", group = "Internal", default_scope = "ci" },
+  { message = "^build", group = "Internal", default_scope = "ci" },
   { message = "^docs", skip = true },
   { message = "^test", skip = true },
   { message = "^chore", skip = true },

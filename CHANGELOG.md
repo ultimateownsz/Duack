@@ -9,6 +9,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Internal
+
+- **GitHub Release bodies now use stable, readable sections instead of one heading per
+  commit scope.** Who notices: anyone reading a release - the body previously split into
+  roughly two dozen headings (`Music`, `Buses`, `Ci`, ...) and now reads `Features`,
+  `Adapters`, `Samples`, `Docs`, `CI/CD`, `General`, with `Sample`/`Samples` combined and
+  Web/WebAudio under `Adapters`. What to do: nothing; de-duplication is unchanged, and
+  no-scope `feat` commits render under `Features` while no-scope `ci`/`build` commits render
+  under `CI/CD`. (#152)
+
 ## [0.1.0-preview.6] - 2026-12-04
 
 ### Added

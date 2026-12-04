@@ -10,8 +10,8 @@
   `ISfxVoiceControlBackend` seam so a stolen voice is actually silenced.
 - Caveats: C2, C3, C5.
 - Done: caps, stealing policies, audible stealing via the seam, the
-  desktop stress example, and the wired web head all on `master`,
-  changelogged, and pinned by tests.
+  desktop stress example, the wired web head, and the zero-gain
+  outcome decision all on `master`, changelogged, and pinned by tests.
 
 ## Context
 
@@ -43,10 +43,10 @@ The checkbox list is the phase's truth. It is non-exhaustive.
   per-frame `SfxManager.Update(unscaledDt)` voice aging (#38)
 - [x] Dedicated desktop stress example, `Duack.Sample.Concurrency`
   (#38)
-- [ ] Finish acceptance: human listening on the desktop stress example
+- [x] Finish acceptance: human listening on the desktop stress example
   (audible voice stealing, worst-moment standard), a browser check of the
   wired web head, and the `PlayDetailed` zero-gain outcome decision
-  (#72)
+  (maintainer confirmed; zero-gain outcome shipped in #139) (#72)
 
 Optional, later, not a box: report real source end (`onended`) through
 the bridge to release slots at the true lifetime; stays

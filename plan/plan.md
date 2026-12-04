@@ -60,10 +60,10 @@ How it is worked:
 
 | Initiative | Phase | Doc | Status |
 |---|---|---|---|
-| 01-vnext | 01 | plan/01-vnext/phase-01-voice-concurrency.md | Blocked (acceptance remainder #72 needs the maintainer's ears: human listening on the stress example and a browser check of the wired web head) |
-| 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Blocked (acceptance remainder #44: the positional sample is held until the next NuGet release, then human listening on both heads) |
+| 01-vnext | 01 | plan/01-vnext/phase-01-voice-concurrency.md | Landed |
+| 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Landed |
 | 01-vnext | 03 | plan/01-vnext/phase-03-user-buses.md | Landed |
-| 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (needs Gate 0 evidence of a runtime-color need; picked up after the preview.6 NuGet release) |
+| 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (deferred until after the preview.6 NuGet release ships; then needs Gate 0 evidence of a runtime-color need) |
 | 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Landed |
 | 01-vnext | 06 | plan/01-vnext/phase-06-bus-unification.md | Landed |
 | 02-working-contract | 01 | plan/02-working-contract/phase-01-contributing-split.md | Landed |

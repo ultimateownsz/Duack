@@ -10,17 +10,19 @@
   resolution as its own multiplier.
 - Caveats: C2, C3, C5.
 - Done: spatial math, seam, adapters on `master`, changelogged and
-  pinned by tests; the positional sample on both heads and human
-  listening ride the open acceptance issue.
+  pinned by tests; the acceptance issue was closed by the maintainer.
+  New positional samples are planned after the preview.6 NuGet release,
+  outside this phase.
 
 ## Context
 
 - Do not load: other phases' plan files, superseded history, or the
   retired `docs/plans/vnext/` tree - this doc plus `../overview.md`
   is the contract.
-- Check: `dotnet test Duack.slnx` green; the positional sample heard
-  by a human on both heads, judged by the worst moment; verdicts land
-  as evidence comments on the acceptance issue. Status lives here.
+- Check: `dotnet test Duack.slnx` green; the maintainer closed the
+  positional acceptance issue after the core landed. New positional
+  samples and their listening checks are post-preview.6 work, outside
+  this phase; status lives here.
 
 ## Pinned metric
 
@@ -36,8 +38,10 @@ recorded here as part of the metric's credibility.
 
 - [x] Spatial math, `ISfxPositionalBackend` seam, adapters, and the
   zero-gain slot-release path, landed on master (#41, spec #34)
-- [ ] Finish acceptance: the positional sample on both heads, human
-  listening, judged by the worst moment (#44)
+- [x] Finish acceptance: maintainer closed the acceptance issue after
+  the core landed; the positional sample on both heads and human
+  listening are re-planned as new post-preview.6 samples, outside this
+  phase (#44)
 
 ## Decisions and gotchas
 

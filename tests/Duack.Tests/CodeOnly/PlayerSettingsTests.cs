@@ -5,8 +5,8 @@ namespace Duack.Tests.CodeOnly;
 
 /// <summary>
 /// Pins Plan C: player-tunable audio values live in a separate per-user store, layered over the
-/// authored <c>Content/Audio/audio-config.json</c>, and Save must report real failure instead of
-/// always claiming success. The authored file is never written by gameplay.
+/// authored code config, and Save must report real failure instead of always claiming success.
+/// The authored config is never written by gameplay.
 /// </summary>
 public class PlayerSettingsTests
 {
@@ -177,6 +177,14 @@ public class PlayerSettingsTests
                 MaxDistance = 40f,
                 Model = DistanceModel.Linear
             })
+            .WithContext("battle", 0.8f)
+            .WithDuckSource("dialogue", new DuckSourceConfig
+            {
+                Ratio = 0.2f,
+                AttackSeconds = 0.05f,
+                Target = "ambience"
+            })
+            .WithMixState("combat", state => state.Bus(BusNames.Music, 0.4f).Bus("ambience", 1f))
             .Build();
         var store = new InMemoryPlayerSettingsStore();
         store.Save(new PlayerAudioSettings
@@ -202,6 +210,10 @@ public class PlayerSettingsTests
         Assert.Equal(2f, effective.Sfx.Spatial.ReferenceDistance);
         Assert.Equal(40f, effective.Sfx.Spatial.MaxDistance);
         Assert.Equal(DistanceModel.Linear, effective.Sfx.Spatial.Model);
+        Assert.Equal(0.8f, effective.Music.Contexts["battle"]);
+        Assert.Equal(0.2f, effective.Music.DuckSources["dialogue"].Ratio);
+        Assert.Equal("ambience", effective.Music.DuckSources["dialogue"].Target);
+        Assert.Equal(0.4f, effective.MixStates["combat"].Buses[BusNames.Music]);
 
         Assert.Equal(0.5f, effective.Buses[BusNames.Master].Volume);
         Assert.Equal(0.6f, effective.Buses[BusNames.Music].Volume);
@@ -216,10 +228,40 @@ public class PlayerSettingsTests
         effective.Buses["ambience"].Volume = 0.1f;
         effective.Sfx.VoiceLimits!.GlobalMaxVoices = 1;
         effective.Sfx.Spatial!.ReferenceDistance = 9f;
+        effective.Music.Contexts["battle"] = 0.1f;
+        effective.Music.DuckSources["dialogue"].Ratio = 0.9f;
+        effective.MixStates["combat"].Buses[BusNames.Music] = 0.1f;
+        effective.Sfx.VoiceLimits.CueLimits["footstep"].MaxVoices = 99;
 
         Assert.Equal(0.4f, authored.Buses["ambience"].Volume);
         Assert.Equal(8, authored.Sfx.VoiceLimits.GlobalMaxVoices);
         Assert.Equal(2f, authored.Sfx.Spatial.ReferenceDistance);
+        Assert.Equal(0.8f, authored.Music.Contexts["battle"]);
+        Assert.Equal(0.2f, authored.Music.DuckSources["dialogue"].Ratio);
+        Assert.Equal(0.4f, authored.MixStates["combat"].Buses[BusNames.Music]);
+        Assert.Equal(2, authored.Sfx.VoiceLimits.CueLimits["footstep"].MaxVoices);
+    }
+
+    [Fact]
+    public void ApplyOverrides_adds_missing_standard_buses_instead_of_throwing()
+    {
+        var authored = new AudioConfig
+        {
+            Buses = new Dictionary<string, BusConfig>(StringComparer.Ordinal)
+            {
+                ["ambience"] = new() { Volume = 0.4f }
+            }
+        };
+        var store = new InMemoryPlayerSettingsStore();
+        store.Save(new PlayerAudioSettings { MasterVolume = 0.5f });
+
+        var effective = PlayerSettings.ApplyOverrides(authored, store);
+
+        Assert.Equal(0.5f, effective.Buses[BusNames.Master].Volume);
+        Assert.Equal(1f, effective.Buses[BusNames.Music].Volume);
+        Assert.Equal(1f, effective.Buses[BusNames.Sfx].Volume);
+        Assert.Equal(0.4f, effective.Buses["ambience"].Volume);
+        Assert.False(authored.Buses.ContainsKey(BusNames.Master));
     }
 
     [Fact]

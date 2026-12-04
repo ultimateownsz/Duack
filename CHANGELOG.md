@@ -68,11 +68,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   Who notices: anyone layering player settings over user buses, voice limits, or 2D spatial SFX.
   What to do: nothing - the overlay now clones the authored graph and replaces only the
   player-tunable master/music/SFX volumes and crossfade; the authored object stays untouched.
-  Pinned by `ApplyOverrides_preserves_user_buses_and_authored_sfx_configuration`. The
-  `player-settings`, `audio-core`, `config`, and `adapters` skills are corrected in the same
-  change (preservation claims and references to the removed `AudioConfigJson` document
-  serialization), and the schema-version reset now names its first-version constant instead of
-  repeating `1`. (#150)
+  Pinned by `ApplyOverrides_preserves_user_buses_and_authored_sfx_configuration` and
+  `ApplyOverrides_adds_missing_standard_buses_instead_of_throwing`. The `player-settings`,
+  `audio-core`, `config`, `adapters`, and `mix-states` skills are corrected in the same change
+  (preservation claims and references to the removed `AudioConfigJson` document serialization),
+  and the schema-version reset now names its first-version constant instead of repeating `1`. (#150)
 
 - **The same-track restart comment in `MusicManager` names every cause now.** Symptom: the
   `OnBackendTrackEnded` comment credited only `Repeat=Track` (or a single-track loop) as the

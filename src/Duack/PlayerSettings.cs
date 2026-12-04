@@ -43,12 +43,23 @@ public static class PlayerSettings
 
         var effective = authored.Clone();
         effective.Music.CrossfadeSeconds = saved.CrossfadeSeconds;
-        effective.Buses[BusNames.Master].Volume = saved.MasterVolume;
-        effective.Buses[BusNames.Music].Volume = saved.MusicMasterVolume;
-        effective.Buses[BusNames.Sfx].Volume = saved.SfxMasterVolume;
+        SetBusVolume(effective, BusNames.Master, saved.MasterVolume);
+        SetBusVolume(effective, BusNames.Music, saved.MusicMasterVolume);
+        SetBusVolume(effective, BusNames.Sfx, saved.SfxMasterVolume);
 
         effective.Sanitize();
         return effective;
+    }
+
+    private static void SetBusVolume(AudioConfig config, string bus, float volume)
+    {
+        // A hand-composed AudioConfig may replace Buses without the standard entries; the old
+        // rebuild always started from the default table, so keep that guarantee instead of
+        // throwing a KeyNotFoundException from the overlay.
+        if (!config.Buses.TryGetValue(bus, out var entry))
+            config.Buses[bus] = entry = new BusConfig();
+
+        entry.Volume = volume;
     }
 
     /// <summary>

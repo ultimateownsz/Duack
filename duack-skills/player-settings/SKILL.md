@@ -63,7 +63,8 @@ PlayerSettings.ClearOverrides();               // drop saved prefs
 `PlayerSettings.ApplyOverrides` layers the saved player-tunable values (master/music/SFX bus
 volumes and the crossfade) over the authored config. The rest of the authored graph - user buses,
 contexts, duck sources, cue variation, voice limits, spatial settings, and mix states - is carried
-over unchanged. A store that fails to load yields authored values. `PlayerSettings` and
+over and sanitized with the overlaid values. A store that fails to load yields authored values.
+`PlayerSettings` and
 the `PlayerAudioSettings` JSON serialization live in the core (`Duack`; SnakeCaseLower,
 source-generated context); `AudioConfig` itself is code-first and has no document serialization.
 - **Diagnostics are on by default**: `PlayerSettings.Diagnostics` is the console sink, so a

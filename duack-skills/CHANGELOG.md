@@ -8,6 +8,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+## 2026-12-04
+
 - player-settings, audio-core, config, adapters, mix-states — `ApplyOverrides` preserves the whole
   authored graph (user buses, voice limits, spatial settings, mix states) and overlays only the
   player-tunable values; stale `AudioConfig` schema and document-serialization claims are removed (#150)

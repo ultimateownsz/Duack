@@ -39,7 +39,7 @@ if ($cl -notmatch '## \[Unreleased\]\s*\r?\n') {
 }
 # Check that at least one subsection under [Unreleased] has content
 $unreleased = ($cl -split '## \[Unreleased\]')[1] -split '## \[' | Select-Object -First 1
-if ($unreleased -notmatch '### (Added|Changed|Fixed|Deprecated|Removed|Security|Internal)') {
+if ($unreleased -notmatch '### (Added|Changed|Fixed|Deprecated|Removed|Security|Known Limitations|Internal)') {
     Write-Error "CHANGELOG.md [Unreleased] has no categorized entries."
     exit 1
 }

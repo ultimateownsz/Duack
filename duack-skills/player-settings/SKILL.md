@@ -16,7 +16,7 @@ re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Player Settings
 
-**Where this works**: Desktop and browser/WASM - the settings overlay runs in the core; the web head ships a `localStorage` store (`Duack.KNI`), desktop hosts pass their own storage.
+**Where this works**: Desktop and browser/WASM - the settings overlay and `WebPlayerSettingsStore` run in the core; `Duack.KNI` supplies the `localStorage` `IKeyValueStorage` adapter, and desktop hosts pass their own storage.
 
 Install the packages this feature needs (add the adapter for your target -
 both adapters only if you ship both heads):
@@ -36,7 +36,8 @@ discards a player's volume choice and never writes back into shipped content.
 ```csharp
 public class PlayerAudioSettings
 {
-    int SchemaVersion = 1;
+    const int CurrentSchemaVersion = 1;
+    int SchemaVersion = CurrentSchemaVersion;
     float MasterVolume = 1f;       // master bus [0,1]
     float MusicMasterVolume = 1f;   // music bus [0,1]
     float SfxMasterVolume = 1f;     // SFX bus [0,1]
@@ -59,10 +60,13 @@ bool ok = PlayerSettings.SaveOverrides(config, store);
 PlayerSettings.ClearOverrides();               // drop saved prefs
 ```
 
-`PlayerSettings.ApplyOverrides` carries over authored sections the player can't edit (contexts, duck sources,
-tracks, extension data). A store that fails to load yields authored values. `PlayerSettings` lives
-in the core (`Duack`); the JSON serialization of `PlayerAudioSettings` is also in the core
-(SnakeCaseLower, source-generated context), as is the `AudioConfig` document serialization.
+`PlayerSettings.ApplyOverrides` layers the saved player-tunable values (master/music/SFX bus
+volumes and the crossfade) over the authored config. The rest of the authored graph - user buses,
+contexts, duck sources, cue variation, voice limits, spatial settings, and mix states - is carried
+over and sanitized with the overlaid values. A store that fails to load yields authored values.
+`PlayerSettings` and
+the `PlayerAudioSettings` JSON serialization live in the core (`Duack`; SnakeCaseLower,
+source-generated context); `AudioConfig` itself is code-first and has no document serialization.
 - **Diagnostics are on by default**: `PlayerSettings.Diagnostics` is the console sink, so a
   swallowed storage failure (a failed localStorage read/save, corrupt JSON) is reported somewhere
   findable instead of looking like "nothing saved yet". Tests that need silence assign

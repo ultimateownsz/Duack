@@ -18,6 +18,13 @@ public class MixStateConfig
     /// <see cref="StringComparer.Ordinal"/>); clamped by <see cref="AudioConfig.Sanitize"/>.
     /// </summary>
     public Dictionary<string, float> Buses { get; set; } = new(StringComparer.Ordinal);
+
+    internal MixStateConfig Clone()
+    {
+        var clone = (MixStateConfig)MemberwiseClone();
+        clone.Buses = new Dictionary<string, float>(Buses, Buses.Comparer);
+        return clone;
+    }
 }
 
 /// <summary>

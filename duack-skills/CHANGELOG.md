@@ -8,6 +8,10 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- player-settings, audio-core, config, adapters, mix-states — `ApplyOverrides` preserves the whole
+  authored graph (user buses, voice limits, spatial settings, mix states) and overlays only the
+  player-tunable values; stale `AudioConfig` schema and document-serialization claims are removed (#150)
+
 - concurrency, spatial — `PlayDetailed`/`LastPlayResult` report `SfxPlayResult.MutedZeroGain` for a
   zero-effective-gain play (still not a refusal; `Play`'s bool stays true and `PlayAt` stays null);
   the spatial skill's "stays `Played`" mute-floor claim is corrected (#72)

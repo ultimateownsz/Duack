@@ -29,6 +29,8 @@ public sealed class CueVoiceLimit
 
     /// <summary>Optional per-cue stealing policy; overrides the config default.</summary>
     public VoiceStealingPolicy? StealingPolicy { get; set; }
+
+    internal CueVoiceLimit Clone() => (CueVoiceLimit)MemberwiseClone();
 }
 
 /// <summary>Authored limits for simultaneous SFX voices.</summary>
@@ -48,6 +50,15 @@ public sealed class VoiceLimitConfig
 
     /// <summary>Per-cue overrides keyed by cue name.</summary>
     public Dictionary<string, CueVoiceLimit> CueLimits { get; set; } = new();
+
+    internal VoiceLimitConfig Clone()
+    {
+        var clone = (VoiceLimitConfig)MemberwiseClone();
+        clone.CueLimits = new Dictionary<string, CueVoiceLimit>(CueLimits.Comparer);
+        foreach (var (cue, limit) in CueLimits)
+            clone.CueLimits[cue] = limit.Clone();
+        return clone;
+    }
 
     /// <summary>Clamps values to safe ranges.</summary>
     public void Sanitize()

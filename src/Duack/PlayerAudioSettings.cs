@@ -9,13 +9,15 @@ namespace Duack;
 /// </summary>
 public class PlayerAudioSettings
 {
+    private const int FirstSchemaVersion = 1;
+
     /// <summary>The schema version this build writes.</summary>
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = FirstSchemaVersion;
 
     /// <summary>
     /// Schema stamp for migrations. A missing stamp reads as <see cref="CurrentSchemaVersion"/>;
-    /// <see cref="Sanitize"/> normalizes a zero/legacy stamp up to 1 and preserves a higher
-    /// (future) stamp rather than silently downgrading it.
+    /// <see cref="Sanitize"/> normalizes a zero/legacy stamp up to the first schema version and
+    /// preserves a higher (future) stamp rather than silently downgrading it.
     /// </summary>
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
@@ -51,8 +53,8 @@ public class PlayerAudioSettings
     /// </summary>
     public void Sanitize()
     {
-        if (SchemaVersion < 1)
-            SchemaVersion = 1;
+        if (SchemaVersion < FirstSchemaVersion)
+            SchemaVersion = FirstSchemaVersion;
 
         MasterVolume = Clamp(MasterVolume, 0f, 1f);
         MusicMasterVolume = Clamp(MusicMasterVolume, 0f, 1f);

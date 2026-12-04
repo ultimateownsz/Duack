@@ -1,6 +1,6 @@
 ---
 name: config
-description: Duack configuration — AudioConfig/AudioConfigBuilder, SchemaVersion, Sanitize clamping, source-generated contexts, host-driven hot reload (no built-in file watcher). Use when authoring config in code, configuring buses/contexts/duck sources, or setting player settings.
+description: Duack configuration — AudioConfig/AudioConfigBuilder, Sanitize clamping, source-generated contexts, host-driven hot reload (no built-in file watcher). Use when authoring config in code, configuring buses/contexts/duck sources, or setting player settings.
 metadata:
   duack: 0.1.0-preview.6
   packages:
@@ -41,9 +41,9 @@ var config = new AudioConfigBuilder()
 
 ## Schema & versioning
 
-- `AudioConfig.CurrentSchemaVersion = 1`.
-- `SchemaVersion` field (serialized `schema_version`). Missing → reads as current (1).
-  `Sanitize()` normalizes 0/legacy up to 1 and preserves a higher (future) stamp.
+- `AudioConfig` is code-first and has no document serialization or schema stamp.
+- Player preferences are the schema-versioned payload here: `PlayerAudioSettings.CurrentSchemaVersion = 1`,
+  with its own `SchemaVersion` field normalized by `Sanitize()`. See `player-settings`.
 
 ## Sanitize() clamping
 
@@ -53,7 +53,7 @@ var config = new AudioConfigBuilder()
 - Contexts → [0,1].
 - Duck sources: Ratio [0,1], Attack/Hold/Release >= 0; `Target` names what the source ducks ("music" default, or a user bus).
 - CueVariation rebuilt (ranges normalized).
-- SchemaVersion normalized.
+- Voice limits and spatial settings sanitized in place.
 
 `PlayerAudioSettings.Sanitize()` same bounds, NaN → low bound.
 

@@ -28,6 +28,8 @@ public class BusConfig
 {
     /// <summary>Bus volume in [0, 1]; clamped there by <see cref="AudioConfig.Sanitize"/>.</summary>
     public float Volume { get; set; } = 1f;
+
+    internal BusConfig Clone() => (BusConfig)MemberwiseClone();
 }
 
 /// <summary>Per-source ducking parameters: how far the music dips and how fast.</summary>
@@ -50,6 +52,8 @@ public class DuckSourceConfig
     /// bus (e.g. <c>ambience</c>), whose cues scale by this ratio while the hold is active.
     /// </summary>
     public string Target { get; set; } = "music";
+
+    internal DuckSourceConfig Clone() => (DuckSourceConfig)MemberwiseClone();
 }
 
 /// <summary>Music mix: crossfade, per-context scales, and duck sources.</summary>
@@ -78,6 +82,16 @@ public class MusicConfig
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CueVariation? CueVariation { get; set; }
+
+    internal MusicConfig Clone()
+    {
+        var clone = (MusicConfig)MemberwiseClone();
+        clone.Contexts = new Dictionary<string, float>(Contexts, Contexts.Comparer);
+        clone.DuckSources = new Dictionary<string, DuckSourceConfig>(DuckSources.Comparer);
+        foreach (var (name, source) in DuckSources)
+            clone.DuckSources[name] = source.Clone();
+        return clone;
+    }
 }
 
 /// <summary>Sound-effect mix settings.</summary>
@@ -111,6 +125,14 @@ public class SfxConfig
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SpatialConfig? Spatial { get; set; }
+
+    internal SfxConfig Clone()
+    {
+        var clone = (SfxConfig)MemberwiseClone();
+        clone.VoiceLimits = VoiceLimits?.Clone();
+        clone.Spatial = Spatial?.Clone();
+        return clone;
+    }
 }
 
 /// <summary>
@@ -191,6 +213,26 @@ public class AudioConfig
         [BusNames.Music] = new BusConfig(),
         [BusNames.Sfx] = new BusConfig(),
     };
+
+    internal AudioConfig Clone()
+    {
+        var clone = (AudioConfig)MemberwiseClone();
+
+        clone._buses = new Dictionary<string, BusConfig>(_buses.Comparer);
+        foreach (var (name, bus) in _buses)
+            clone._buses[name] = bus.Clone();
+
+        clone._music = _music.Clone();
+        clone._sfx = _sfx.Clone();
+
+        clone._mixStates = new Dictionary<string, MixStateConfig>(_mixStates.Comparer);
+        foreach (var (name, state) in _mixStates)
+            clone._mixStates[name] = state.Clone();
+
+        clone._music.Buses = clone._buses;
+        clone._sfx.Buses = clone._buses;
+        return clone;
+    }
 
     /// <summary>Clamps values to safe ranges.</summary>
     public void Sanitize()

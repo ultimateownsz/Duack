@@ -156,7 +156,7 @@ a hyphenated spelling must be preserved (a shared config file, a debug console);
 startup sync check above catches spelling drift in either case.
 
 The core stays string-keyed on purpose: `AudioConfig.MixStates` is a
-`Dictionary<string, MixStateConfig>` that round-trips JSON and is cloned by the
-player-settings overlay, and every other name surface (buses, contexts,
-playlists, duck sources) is string-keyed the same way. The enum is your game's
+`Dictionary<string, MixStateConfig>` that is cloned by the player-settings overlay, and every
+other name surface (buses, contexts, playlists, duck sources) is string-keyed the same way.
+The enum is your game's
 vocabulary over that table, not a library type.

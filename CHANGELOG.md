@@ -141,6 +141,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The preview.6 GitHub Release lists each change once, with scopes spelled the repo's way.**
+  Who notices: anyone reading the release body - 17 changes were listed twice: 16 appeared as a
+  bare copy plus a copy carrying the `(#123)` reference (a merge commit whose own subject was
+  conventional rendered alongside the branch commit it merged), and one was repeated verbatim.
+  Scopes also rendered as `### Ci`, `### Net8`, `### Webaudio`, `### Mono game`. What to do:
+  nothing; the workflow now runs `tools/normalize_release_notes.py` (stdlib, no dependencies)
+  between git-cliff and the notes guard, which drops the reference-less twin in favour of the
+  referenced bullet, collapses exact repeats within a section, and maps those four scopes to
+  `CI`, `.NET 8`, `WebAudio`, `MonoGame`. Pinned by
+  `tools/tests/test_normalize_release_notes.py`; the one-line workflow invocation has no test of
+  its own, like the rest of the release shell. (#148)
+
 - **GitHub Releases now get one release's notes, with a heading, date, compare link, and
   scope-grouped sections.** Who notices: maintainers reading the preview.6 GitHub Release;
   previously the workflow ran `git-cliff` with no range, so even with the

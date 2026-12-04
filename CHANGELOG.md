@@ -69,8 +69,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   What to do: nothing - the overlay now clones the authored graph and replaces only the
   player-tunable master/music/SFX volumes and crossfade; the authored object stays untouched.
   Pinned by `ApplyOverrides_preserves_user_buses_and_authored_sfx_configuration`. The
-  `player-settings` skill's preservation and JSON claims are corrected in the same change, and
-  the schema-version reset now names its first-version constant instead of repeating `1`. (#150)
+  `player-settings`, `audio-core`, `config`, and `adapters` skills are corrected in the same
+  change (preservation claims and references to the removed `AudioConfigJson` document
+  serialization), and the schema-version reset now names its first-version constant instead of
+  repeating `1`. (#150)
 
 - **The same-track restart comment in `MusicManager` names every cause now.** Symptom: the
   `OnBackendTrackEnded` comment credited only `Repeat=Track` (or a single-track loop) as the

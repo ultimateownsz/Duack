@@ -153,16 +153,14 @@ Every namespace → `Duack`.
 - `MusicTransitionSequencer` — deferred fade-out → swap → fade-in for single-track players (web)
 
 ### Config
-- `AudioConfig` — root config (master, music, sfx, tracks, playlists, schemaVersion)
-- `MusicConfig` — master, crossfade, contexts (dict), duckSources (dict), cueVariation
-- `SfxConfig` — master, cueVariation
-- `DuckSourceConfig` — ratio, attackSeconds, holdSeconds, releaseSeconds
-- `TrackConfig` — build-only loudness/compress targets
+- `AudioConfig` — root config (buses, music, sfx, mix states)
+- `MusicConfig` — crossfade, contexts (dict), duckSources (dict), cueVariation
+- `SfxConfig` — voiceLimits, spatial, cueVariation
+- `DuckSourceConfig` — ratio, attackSeconds, holdSeconds, releaseSeconds, target bus
 - `AudioConfigBuilder` — fluent code-first config builder (core)
 - `PlaylistConfig`, `PlaylistDefinition`, `PlaylistTrack` — playlist data model
 - `PlaylistConfigBuilder` — fluent playlist authoring
-- `AudioConfigJson` - JSON door in the core (tooling/persistence, not required at runtime)
-- `PlaylistJson` — playlist wire format in the core
+- `PlaylistJson` — playlist wire format in the core (`AudioConfig` is code-first and has no document serialization)
 
 ### Playlists
 - `MusicPlaylistController` — backend-agnostic sequencing (Play, Next, Stop, CurrentTrack, TrackCompleted)
@@ -268,7 +266,7 @@ bool ok = PlayerSettings.SaveOverrides(effective);              // returns the s
   `sfx.SfxBusVolume` applies on the next frame or play — a settings slider needs no rebuild.
 
 ### Buses
-Three default buses: **master**, **music**, **SFX**. The master bus scales everything (music and SFX alike) and is the top of the chain; music and SFX are the domain buses. Composition: `master bus × bus volume × context × duck × player settings`, master entering once at the top. Duck sources target the music bus, under the master.
+Three default buses: **master**, **music**, **SFX**. The master bus scales everything (music and SFX alike) and is the top of the chain; music and SFX are the domain buses, and user buses sit alongside them. Composition: `master bus × bus volume × context × duck × player settings`, master entering once at the top. Duck sources target the music bus by default, or a named user bus via `DuckSourceConfig.Target`, under the master.
 
 ### Studio & engineering terminology
 
@@ -297,11 +295,10 @@ See the `crossfade` skill for detailed crossfade and scene transition patterns.
 
 ### Testing
 - `tests/Duack.Tests/CodeOnly` — behavior, no serialization
-- `tests/Duack.Tests/JsonRoundTrip` — player-settings wire format pins
-- `tests/Duack.Tests/JsonRoundTrip` — config/playlist JSON wire format pins (core)
+- `tests/Duack.Tests/JsonRoundTrip` — player-settings, playlist, and audio-manifest wire format pins
 - `tests/Duack.Adapters.Tests` — adapter behavior via headless seams
 - `tests/Duack.Sample.Tests` — sample StoryController + SampleAudio pins
-- `tests/DuackCli.Tests` — CLI end-to-end
+- `tests/Duack.Tools.Tests` — CLI end-to-end
 
 ### CLI tools (`tools/DuackCli`)
 - `duackcli convert <contentDir> <outDir>` (--playlists <file> | --all) — one of the two flags is required

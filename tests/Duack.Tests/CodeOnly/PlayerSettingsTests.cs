@@ -159,6 +159,70 @@ public class PlayerSettingsTests
     }
 
     [Fact]
+    public void ApplyOverrides_preserves_user_buses_and_authored_sfx_configuration()
+    {
+        var authored = new AudioConfigBuilder()
+            .WithBus("ambience", 0.4f)
+            .WithVoiceLimit(8, 0.75f, VoiceStealingPolicy.Priority)
+            .WithCueVoiceLimit("footstep", new CueVoiceLimit
+            {
+                MaxVoices = 2,
+                Priority = 3,
+                DurationSeconds = 0.25f,
+                StealingPolicy = VoiceStealingPolicy.Quietest
+            })
+            .WithSpatial(new SpatialConfig
+            {
+                ReferenceDistance = 2f,
+                MaxDistance = 40f,
+                Model = DistanceModel.Linear
+            })
+            .Build();
+        var store = new InMemoryPlayerSettingsStore();
+        store.Save(new PlayerAudioSettings
+        {
+            MasterVolume = 0.5f,
+            MusicMasterVolume = 0.6f,
+            SfxMasterVolume = 0.7f,
+            CrossfadeSeconds = 2f
+        });
+
+        var effective = PlayerSettings.ApplyOverrides(authored, store);
+
+        Assert.Equal(0.4f, effective.Buses["ambience"].Volume);
+        Assert.NotNull(effective.Sfx.VoiceLimits);
+        Assert.Equal(8, effective.Sfx.VoiceLimits.GlobalMaxVoices);
+        Assert.Equal(0.75f, effective.Sfx.VoiceLimits.DefaultVoiceSeconds);
+        Assert.Equal(VoiceStealingPolicy.Priority, effective.Sfx.VoiceLimits.DefaultStealingPolicy);
+        Assert.Equal(2, effective.Sfx.VoiceLimits.CueLimits["footstep"].MaxVoices);
+        Assert.Equal(3, effective.Sfx.VoiceLimits.CueLimits["footstep"].Priority);
+        Assert.Equal(0.25f, effective.Sfx.VoiceLimits.CueLimits["footstep"].DurationSeconds);
+        Assert.Equal(VoiceStealingPolicy.Quietest, effective.Sfx.VoiceLimits.CueLimits["footstep"].StealingPolicy);
+        Assert.NotNull(effective.Sfx.Spatial);
+        Assert.Equal(2f, effective.Sfx.Spatial.ReferenceDistance);
+        Assert.Equal(40f, effective.Sfx.Spatial.MaxDistance);
+        Assert.Equal(DistanceModel.Linear, effective.Sfx.Spatial.Model);
+
+        Assert.Equal(0.5f, effective.Buses[BusNames.Master].Volume);
+        Assert.Equal(0.6f, effective.Buses[BusNames.Music].Volume);
+        Assert.Equal(0.7f, effective.Buses[BusNames.Sfx].Volume);
+        Assert.Equal(2f, effective.Music.CrossfadeSeconds);
+
+        Assert.Equal(1f, authored.Buses[BusNames.Master].Volume);
+        Assert.Equal(0.4f, authored.Buses["ambience"].Volume);
+        Assert.Equal(8, authored.Sfx.VoiceLimits!.GlobalMaxVoices);
+        Assert.Equal(2f, authored.Sfx.Spatial!.ReferenceDistance);
+
+        effective.Buses["ambience"].Volume = 0.1f;
+        effective.Sfx.VoiceLimits!.GlobalMaxVoices = 1;
+        effective.Sfx.Spatial!.ReferenceDistance = 9f;
+
+        Assert.Equal(0.4f, authored.Buses["ambience"].Volume);
+        Assert.Equal(8, authored.Sfx.VoiceLimits.GlobalMaxVoices);
+        Assert.Equal(2f, authored.Sfx.Spatial.ReferenceDistance);
+    }
+
+    [Fact]
     public void ApplyOverrides_clamps_corrupt_saved_values()
     {
         var store = new InMemoryPlayerSettingsStore();

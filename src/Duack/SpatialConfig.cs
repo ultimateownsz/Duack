@@ -26,6 +26,8 @@ public class SpatialConfig
     /// <summary>The fall-off shape between the reference and maximum distance.</summary>
     public DistanceModel Model { get; set; } = DistanceModel.Inverse;
 
+    internal SpatialConfig Clone() => (SpatialConfig)MemberwiseClone();
+
     /// <summary>Clamps all values to safe ranges (the config/builder path calls this).</summary>
     public void Sanitize()
     {

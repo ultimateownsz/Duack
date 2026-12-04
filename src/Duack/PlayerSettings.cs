@@ -30,9 +30,10 @@ public static class PlayerSettings
     public static AudioConfig ApplyOverrides(AudioConfig authored) => ApplyOverrides(authored, Store);
 
     /// <summary>
-    /// Returns the effective config without touching <paramref name="authored"/>. Sections the
-    /// player cannot edit (per-context scales, duck sources, loudness/compress targets) are carried
-    /// over unchanged, and a store that fails to load simply yields the authored values.
+    /// Returns the effective config without touching <paramref name="authored"/>. The authored
+    /// graph (user buses, contexts, duck sources, cue variation, voice limits, spatial settings,
+    /// and mix states) is carried over unchanged, and a store that fails to load simply yields the
+    /// authored values.
     /// </summary>
     public static AudioConfig ApplyOverrides(AudioConfig authored, IPlayerSettingsStore store)
     {
@@ -40,22 +41,8 @@ public static class PlayerSettings
 
         saved.Sanitize();
 
-        var effective = new AudioConfig
-        {
-            Music = new MusicConfig
-            {
-                CrossfadeSeconds = saved.CrossfadeSeconds,
-                Contexts = new Dictionary<string, float>(authored.Music.Contexts),
-                DuckSources = CloneDuckSources(authored.Music.DuckSources),
-                CueVariation = authored.Music.CueVariation
-            },
-            Sfx = new SfxConfig
-            {
-                CueVariation = authored.Sfx.CueVariation
-            },
-            MixStates = CloneMixStates(authored.MixStates),
-        };
-
+        var effective = authored.Clone();
+        effective.Music.CrossfadeSeconds = saved.CrossfadeSeconds;
         effective.Buses[BusNames.Master].Volume = saved.MasterVolume;
         effective.Buses[BusNames.Music].Volume = saved.MusicMasterVolume;
         effective.Buses[BusNames.Sfx].Volume = saved.SfxMasterVolume;
@@ -87,32 +74,6 @@ public static class PlayerSettings
 
     /// <summary>Drops the saved preferences so the next <see cref="ApplyOverrides(AudioConfig)"/> uses authored values.</summary>
     public static void ClearOverrides() => Store.Clear();
-
-    private static Dictionary<string, MixStateConfig> CloneMixStates(Dictionary<string, MixStateConfig> source)
-    {
-        var clone = new Dictionary<string, MixStateConfig>(source.Count);
-        foreach (var (key, value) in source)
-            clone[key] = new MixStateConfig { Buses = new Dictionary<string, float>(value.Buses) };
-
-        return clone;
-    }
-
-    private static Dictionary<string, DuckSourceConfig> CloneDuckSources(Dictionary<string, DuckSourceConfig> source)
-    {
-        var clone = new Dictionary<string, DuckSourceConfig>(source.Count);
-        foreach (var (key, value) in source)
-        {
-            clone[key] = new DuckSourceConfig
-            {
-                Ratio = value.Ratio,
-                AttackSeconds = value.AttackSeconds,
-                HoldSeconds = value.HoldSeconds,
-                ReleaseSeconds = value.ReleaseSeconds
-            };
-        }
-
-        return clone;
-    }
 }
 
 /// <summary>

@@ -61,6 +61,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **Player settings now preserve the whole authored config.** Symptom: once a player had saved
+  settings, `PlayerSettings.ApplyOverrides` rebuilt `AudioConfig` from a hardcoded subset, so user
+  buses (`AudioConfigBuilder.WithBus`), `Sfx.VoiceLimits`, and `Sfx.Spatial` disappeared; a game
+  with a custom bus, voice cap, or positional setup lost it as soon as the player moved a slider.
+  Who notices: anyone layering player settings over user buses, voice limits, or 2D spatial SFX.
+  What to do: nothing - the overlay now clones the authored graph and replaces only the
+  player-tunable master/music/SFX volumes and crossfade; the authored object stays untouched.
+  Pinned by `ApplyOverrides_preserves_user_buses_and_authored_sfx_configuration`. The
+  `player-settings` skill's preservation and JSON claims are corrected in the same change, and
+  the schema-version reset now names its first-version constant instead of repeating `1`. (#150)
+
 - **The same-track restart comment in `MusicManager` names every cause now.** Symptom: the
   `OnBackendTrackEnded` comment credited only `Repeat=Track` (or a single-track loop) as the
   case where the playlist keeps the same track and the director restarts playback itself, so a

@@ -32,6 +32,20 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+## 2026-12-04
+
+### Internal
+
+- **#148 release-notes normaliser: qa verdict good at `8d7a6d2`** - base `master`
+  `d3fa0f1` (the merged #147), branch `release-notes-normalizer`, PR #149; one-off
+  (no plan phase). Adds `tools/normalize_release_notes.py` between git-cliff and the notes
+  guard: drops the reference-less twin of a merge-merged change, collapses exact repeats
+  within a section, and spells `ci`/`net8`/`webaudio`/`mono-game` as `CI`/`.NET 8`/`WebAudio`/
+  `MonoGame`. Real preview.6 body went from 122 bullets (17 duplicated) to 105 distinct;
+  preview.5 body lost nothing live; 87 tools tests and `plan_check` pass. The first review
+  attempt died on a usage limit; the retry returned good with no blocking findings (full
+  record: the PR #149 review comment).
+
 ## 2026-12-03
 
 ### Internal

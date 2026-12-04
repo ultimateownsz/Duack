@@ -9,6 +9,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+## [0.1.0-preview.6] - 2026-12-04
+
 ### Added
 
 - **`PlayDetailed` now says `MutedZeroGain` for a play that composed to zero gain.** Who

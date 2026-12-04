@@ -1,7 +1,7 @@
 """Behavior tests for tools/normalize_release_notes.py (stdlib only): the
 
-release body git-cliff renders must list each merged change once and spell the
-known scopes the way the repo spells them."""
+release body git-cliff renders must list each merged change once, group known
+scopes into stable sections, and drop the per-scope heading sprawl."""
 
 import io
 import sys
@@ -18,28 +18,187 @@ import normalize_release_notes as nrn  # noqa: E402
 NOTES = """## [0.1.0-preview.6] - 2026-12-04
 [Compare v0.1.0-preview.5...v0.1.0-preview.6](https://github.com/ultimateownsz/Duack/compare/v0.1.0-preview.5...v0.1.0-preview.6)
 
-### Release
+### Music
 
-#### Internal
+#### Added
 
-- Generate per-release notes from the tagged delta
-- Generate per-release notes from the tagged delta (#145)
+- A music feature
 
-### Ci
+### Playlists
+
+#### Added
+
+- A playlist feature
+
+### MonoGame
 
 #### Fixed
 
-- Scope the tools paths to the Python tooling, not the C# CLI
+- A MonoGame fix
+
+### WebAudio
+
+#### Changed
+
+- A WebAudio change
+
+### Skills
+
+#### Added
+
+- A skill change
+
+### Sample
+
+#### Fixed
+
+- A sample fix
+
+### CI
+
+#### Internal
+
+- A CI change
+
+### Tools
+
+#### Internal
+
+- A tool change
 """
+
+
+def section(scope, change_type="Added", bullet="A change"):
+    return f"### {scope}\n\n#### {change_type}\n\n- {bullet}\n"
+
+
+class SectionMappingTests(unittest.TestCase):
+    def test_uses_a_fixed_section_order(self):
+        text, _ = nrn.normalize(NOTES)
+
+        headings = [line for line in text.splitlines() if line.startswith("### ")]
+        self.assertEqual(
+            headings,
+            [
+                "### Features",
+                "### Adapters",
+                "### Samples",
+                "### Docs",
+                "### CI/CD",
+                "### General",
+            ],
+        )
+
+    def test_merges_feature_scopes_into_one_section(self):
+        text, _ = nrn.normalize(NOTES)
+
+        self.assertEqual(text.count("### Features"), 1)
+        self.assertNotIn("### Music", text)
+        self.assertNotIn("### Playlists", text)
+        self.assertIn("- A music feature", text)
+        self.assertIn("- A playlist feature", text)
+
+    def test_merges_adapter_scopes_including_web_and_webaudio(self):
+        text, _ = nrn.normalize(NOTES)
+
+        self.assertEqual(text.count("### Adapters"), 1)
+        self.assertNotIn("### MonoGame", text)
+        self.assertNotIn("### WebAudio", text)
+        self.assertIn("- A MonoGame fix", text)
+        self.assertIn("- A WebAudio change", text)
+
+    def test_maps_web_scope_to_adapters(self):
+        text, _ = nrn.normalize(section("Web", "Fixed", "A web fix"))
+
+        self.assertEqual(text.count("### Adapters"), 1)
+        self.assertNotIn("### Web\n", text)
+        self.assertIn("- A web fix", text)
+
+    def test_combines_sample_and_samples(self):
+        text, _ = nrn.normalize(NOTES + section("Samples", "Added", "A samples feature"))
+
+        self.assertEqual(text.count("### Samples"), 1)
+        self.assertNotIn("### Sample\n", text)
+        self.assertIn("- A sample fix", text)
+        self.assertIn("- A samples feature", text)
+
+    def test_maps_docs_scopes(self):
+        text, _ = nrn.normalize(NOTES + section("Changelog", "Fixed", "A changelog fix"))
+
+        self.assertEqual(text.count("### Docs"), 1)
+        self.assertIn("- A skill change", text)
+        self.assertIn("- A changelog fix", text)
+
+    def test_maps_ci_and_release_scopes_to_ci_cd(self):
+        text, _ = nrn.normalize(NOTES + section("Release", "Fixed", "A release fix"))
+
+        self.assertEqual(text.count("### CI/CD"), 1)
+        self.assertIn("- A CI change", text)
+        self.assertIn("- A release fix", text)
+
+    def test_unknown_scope_falls_into_general(self):
+        text, _ = nrn.normalize(section("Mystery", "Added", "An unknown change"))
+
+        self.assertEqual(text.count("### General"), 1)
+        self.assertIn("- An unknown change", text)
+        self.assertNotIn("### Mystery", text)
+
+    def test_maps_known_scopes_case_insensitively(self):
+        text, _ = nrn.normalize(
+            section("Ci", "Internal", "A CI change")
+            + section("Net8", "Added", "A net8 feature")
+            + section("Webaudio", "Changed", "A web change")
+            + section("Mono game", "Fixed", "A mono fix")
+        )
+
+        self.assertEqual(text.count("### CI/CD"), 1)
+        self.assertEqual(text.count("### Adapters"), 1)
+        self.assertNotIn("### Ci", text)
+        self.assertNotIn("### Net8", text)
+        self.assertNotIn("### Webaudio", text)
+        self.assertNotIn("### Mono game", text)
+
+    def test_orders_types_added_changed_fixed_internal(self):
+        text, _ = nrn.normalize(
+            section("Music", "Fixed", "A music fix")
+            + section("Music", "Internal", "A music internal")
+            + section("Music", "Changed", "A music change")
+            + section("Music", "Added", "A music addition")
+        )
+
+        positions = [
+            text.index("#### Added"),
+            text.index("#### Changed"),
+            text.index("#### Fixed"),
+            text.index("#### Internal"),
+        ]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_preserves_the_release_heading_and_compare_link(self):
+        text, _ = nrn.normalize(NOTES)
+
+        self.assertTrue(text.startswith("## [0.1.0-preview.6] - 2026-12-04\n"))
+        self.assertIn("[Compare v0.1.0-preview.5...v0.1.0-preview.6]", text)
 
 
 class DedupeTests(unittest.TestCase):
     def test_drops_the_ref_less_twin_of_a_referenced_bullet(self):
         text, stats = nrn.normalize(NOTES)
 
+        self.assertEqual(text.count("Generate per-release notes"), 0)
+
+        merged = (
+            "### Release\n\n#### Internal\n\n"
+            "- Generate per-release notes from the tagged delta\n"
+            "- Generate per-release notes from the tagged delta (#145)\n\n"
+            "### CI\n\n#### Internal\n\n"
+            "- Generate per-release notes from the tagged delta\n"
+        )
+        text, stats = nrn.normalize(merged)
+
         self.assertEqual(text.count("Generate per-release notes"), 1)
         self.assertIn("- Generate per-release notes from the tagged delta (#145)", text)
-        self.assertEqual(stats["duplicates_removed"], 1)
+        self.assertEqual(stats["duplicates_removed"], 2)
 
     def test_collapses_an_exact_duplicate_within_a_run(self):
         one_run = (
@@ -79,7 +238,7 @@ class DedupeTests(unittest.TestCase):
         self.assertNotIn("- One change\n-", text)
         self.assertEqual(stats["duplicates_removed"], 1)
 
-    def test_does_not_dedupe_across_sections(self):
+    def test_does_not_dedupe_across_categories(self):
         run = (
             "### Release\n\n#### Internal\n\n"
             "- A sentence\n\n"
@@ -105,53 +264,27 @@ class DedupeTests(unittest.TestCase):
         self.assertIn("- Add a thing twice", text)
         self.assertEqual(stats["duplicates_removed"], 0)
 
-
-class HeadingCasingTests(unittest.TestCase):
-    def test_canonicalises_the_known_scopes(self):
-        text, _ = nrn.normalize(
-            "### Ci\n\n### Net8\n\n### Webaudio\n\n### Mono game\n"
+    def test_dedupes_after_sections_merge(self):
+        run = (
+            "### Music\n\n#### Added\n\n- Shared feature\n\n"
+            "### Playlists\n\n#### Added\n\n- Shared feature\n"
         )
 
-        self.assertIn("### CI", text)
-        self.assertIn("### .NET 8", text)
-        self.assertIn("### WebAudio", text)
-        self.assertIn("### MonoGame", text)
+        text, stats = nrn.normalize(run)
 
-    def test_leaves_unknown_and_non_scope_headings_alone(self):
-        text, stats = nrn.normalize(
-            "## [0.1.0-preview.6] - 2026-12-04\n\n"
-            "### Player settings\n\n#### Internal\n\n- A note\n"
-        )
-
-        self.assertIn("### Player settings", text)
-        self.assertIn("#### Internal", text)
-        self.assertIn("## [0.1.0-preview.6]", text)
-        self.assertEqual(stats["headings_renamed"], 0)
-
-    def test_counts_only_real_renames(self):
-        _, stats = nrn.normalize("### CI\n\n### Tools\n")
-
-        self.assertEqual(stats["headings_renamed"], 0)
+        self.assertEqual(text.count("- Shared feature"), 1)
+        self.assertEqual(stats["duplicates_removed"], 1)
 
 
-class WholeFileTests(unittest.TestCase):
-    def test_leaves_the_heading_compare_link_and_order_untouched(self):
-        text, _ = nrn.normalize(NOTES)
-
-        self.assertTrue(text.startswith("## [0.1.0-preview.6] - 2026-12-04\n"))
-        self.assertIn(
-            "[Compare v0.1.0-preview.5...v0.1.0-preview.6]", text
-        )
-        self.assertLess(text.index("### Release"), text.index("### CI"))
-
+class IdempotencyTests(unittest.TestCase):
     def test_is_idempotent(self):
         once, first = nrn.normalize(NOTES)
         twice, second = nrn.normalize(once)
 
         self.assertEqual(twice, once)
-        self.assertEqual(first["duplicates_removed"], 1)
+        self.assertGreater(first["sections_merged"], 0)
+        self.assertEqual(second["sections_merged"], 0)
         self.assertEqual(second["duplicates_removed"], 0)
-        self.assertEqual(second["headings_renamed"], 0)
 
 
 class FileNormalizeTests(unittest.TestCase):
@@ -173,15 +306,17 @@ class FileNormalizeTests(unittest.TestCase):
         code, output = self.run_cli(str(path))
 
         self.assertEqual(code, 0)
-        self.assertIn("1 duplicate", output)
-        self.assertIn("1 scope heading", output)
+        self.assertIn("Mapped 8 scope headings into 6 sections", output)
         self.assertEqual(
-            path.read_text(encoding="utf-8").count("Generate per-release notes"), 1
+            path.read_text(encoding="utf-8").count("### Features"), 1
         )
 
     def test_cli_says_when_there_is_nothing_to_do(self):
         path = self.root / "release-notes.md"
-        clean = "## [0.1.0-preview.6] - 2026-12-04\n\n### Tools\n\n- One note\n"
+        clean = (
+            "## [0.1.0-preview.6] - 2026-12-04\n\n"
+            "### Features\n\n#### Added\n\n- One note\n"
+        )
         path.write_text(clean, encoding="utf-8")
 
         code, output = self.run_cli(str(path))

@@ -386,7 +386,7 @@ public class Game1 : Game
                 (int)((frame.RightCoordinate - frame.LeftCoordinate) * _sheet.Width),
                 (int)((frame.BottomCoordinate - frame.TopCoordinate) * _sheet.Height));
             _spriteBatch.Draw(_sheet, new Vector2(viewport.Width - 180, 110),
-                null, rect, Vector2.Zero, 0f, Vector2.One, Color.White, SpriteEffects.None, 0f);
+                rect, Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 0f);
         }
 
         // 4. The parsed font atlas rendering digits (#161).

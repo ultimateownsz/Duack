@@ -1,17 +1,19 @@
-# Phase 01: sprite-loading spike
+# Phase 01: prerequisite spikes
 
-- Problem: every planned sample shares one unverified assumption - a KNI
-  web head can decode a raw sprite-sheet PNG at runtime - because the
-  samples ship no content pipeline, and the animation data format the
-  loader must parse has never been inspected (#156).
-- Shape: two spikes on `exp/` branches answer the two questions (PNG
-  decode on the web head, the AnimationEditor wire format), the verdicts
-  land in the experiment doc, and the loading recipe the samples share is
-  recorded as a decision before any sample phase starts.
-- Caveats: C1, C3, C4.
-- Done: both experiment questions carry recorded verdicts with evidence
-  comments on their issues, the raw-asset loading recipe is a recorded
-  decision, and the sample phases are unblocked to write their docs.
+- Problem: every planned sample stands on assumptions that have never
+  been run - a KNI web head decoding raw sprite PNGs, the AnimationEditor
+  wire format the loader must parse, gamepad input reaching the browser
+  head, HUD text with no content-pipeline font, and the web SFX backend
+  under a burst (#156).
+- Shape: five spikes on `exp/` branches answer the five questions, the
+  verdicts land in their experiment docs, and the shared recipes (sprite
+  and animation loading, input, text, burst behavior) are recorded as
+  decisions before any sample phase starts.
+- Caveats: C1, C3, C4, C7, C8.
+- Done: all five experiment questions carry recorded verdicts with
+  evidence comments on their issues, the recipes the samples share are
+  recorded decisions, and the sample phases are unblocked to write
+  their docs.
 
 ## Context
 
@@ -20,16 +22,16 @@
   pulling in more drags stale state into the work.
 - Check: `python tools/plan_check.py` printing `pass`, and the `qa`
   verdict on the PR diff; the spike run evidence lands as comments on
-  #157 and #158, never in this file.
+  the spike issues, never in this file.
 
 ## Pinned metric
 
 Before: 0 of 5 portfolio samples (the metric's own phase adds none -
 this is the prerequisite spike). Target for this phase: hold at 0, with
-the two questions resolved so the sample phases can move it. Record the
-actual effect here when the phase lands, including regressions on the
-way: a metric that went 41, then 38, then 34 counts as a success story,
-not a failure.
+the five questions resolved so the sample phases can move it. Record
+the actual effect here when the phase lands, including regressions on
+the way: a metric that went 41, then 38, then 34 counts as a success
+story, not a failure.
 
 ## Work
 
@@ -50,7 +52,14 @@ comments as evidence, never as status.
   `Texture2D.FromStream` (#157)
 - [ ] pin the AnimationEditor `.achj` wire format the sample loader
   reads (#158)
-- [ ] record the raw-asset loading decision the verdicts support (#156)
+- [ ] exp branch proves game controller input reaches the KNI web head
+  (#160)
+- [ ] settle HUD text rendering without a content pipeline font on both
+  heads (#161)
+- [ ] exp branch proves the web SFX burst holds under the voice limit
+  (#162)
+- [ ] record the loading, input, text, and burst recipes the verdicts
+  support (#156)
 
 ## Decisions and gotchas
 
@@ -65,3 +74,9 @@ files in the same commit as the work the decision describes.
   and load them by name; the audio manifest stays audio-only, because
   cue enumeration there is a runtime concern the browser cannot answer
   by itself.
+- D11: an experiment's verdict is the entry point to the work it
+  unblocks. Every prerequisite spike lands its verdict in its experiment
+  doc, and the issue that builds on it cites the doc the way the
+  mix-state initiative cites its feasibility experiment - so a future
+  fix or feature that reopens the same question starts from evidence,
+  not from a fresh proposal.

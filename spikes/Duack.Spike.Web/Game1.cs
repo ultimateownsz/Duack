@@ -7,6 +7,7 @@ using FlatRedBall2.AnimationEditorCommon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Spike.Web;
 
@@ -64,6 +65,14 @@ public class Game1 : Game
     private int _burstMaxActive;
 
     private KeyboardState _previousKeyboard;
+
+    static Game1()
+    {
+        // The Blazor head's reflection-based factory discovery logs "InputFactory not found"
+        // and leaves gamepad (and keyboard) unrouted; register the platform factory explicitly
+        // so GamePad.GetState and Keyboard.GetState reach the browser (#160).
+        InputFactory.RegisterInputFactory(new ConcreteInputFactory());
+    }
 
     public Game1()
     {

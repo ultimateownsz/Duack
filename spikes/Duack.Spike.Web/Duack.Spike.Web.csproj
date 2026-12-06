@@ -22,8 +22,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.11" PrivateAssets="all" />
     <!-- The .achj loader candidate (#158): MIT, pure BCL, manual AOT-safe JSON parsing.
-         Pin the version on first restore; the sandbox has no .NET SDK to resolve it here. -->
-    <PackageReference Include="FlatRedBall.AnimationChain.Common" Version="*" />
+         Pinned to the version NuGet reports (0.7.0-preview.1 is the only published line). -->
+    <PackageReference Include="FlatRedBall.AnimationChain.Common" Version="0.7.0-preview.1" />
   </ItemGroup>
 
   <ItemGroup>

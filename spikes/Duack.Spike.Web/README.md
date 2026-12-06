@@ -24,9 +24,10 @@ Keyboard: **B** fire burst, **R** re-run load checks. Gamepad: A/B/Start/D-Up.
 
 ## Two facts to verify on first restore (the sandbox has no .NET SDK)
 
-- The `FlatRedBall.AnimationChain.Common` package version is left floating (`*`);
-  pin it once restore reports what it resolved. If the package id differs, the
-  source is `src/AnimationChain.Common` in vchelaru/FlatRedBall2.
+- The `FlatRedBall.AnimationChain.Common` package is pinned to `0.7.0-preview.1`
+  (the only published line, resolved from the NU1103 restore report). If the
+  restore still disagrees, the source is `src/AnimationChain.Common` in
+  vchelaru/FlatRedBall2.
 - The `AnimationChainListSave` namespace is assumed `FlatRedBall2.AnimationEditorCommon`
   (that is where its `SeqjObject` helper lives); adjust the using if restore says otherwise.
 

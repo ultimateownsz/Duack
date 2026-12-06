@@ -296,7 +296,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   pin what the reviews found before any sample code exists: all ducks
   stay music-targeted, and persisted settings stay the
   master/music/sfx pair (ambience/ui bus sliders are runtime writes).
-  Plan-workspace only; no library behavior change.
+  The games are playable by keyboard or game controller on both heads,
+  and a sample is deleted only after its tested replacement salvages
+  the code the portfolio still needs. Plan-workspace only; no library
+  behavior change.
 
 - **The plan workspace matches reality again after the per-track repeat flag merged.**
   The initiative's row moved to Landed with its epilogue, gap table, and pinned-metric record

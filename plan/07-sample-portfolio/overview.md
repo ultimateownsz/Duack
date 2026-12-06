@@ -52,6 +52,14 @@ Stated once here, numbered C1, C2, and so on, and cited by every phase
 they affect. Three phase docs restating the same caveat guarantee three
 drift-apart copies.
 
+- C7: a sample is deleted only after its replacement is ready and tested,
+  and the deletion first salvages code the portfolio still needs - the
+  concurrency sample's no-asset pixel-glyph HUD (digit and button
+  drawing, voice-slot bars) is the placeholder-mode renderer the other
+  samples borrow, so it moves out before that project goes.
+- C8: every game is playable via keyboard or game controller on both
+  heads (desktop and web) - each head's input path covers both devices
+  per adapter, and the README names the controls.
 - C1: the sandbox has no .NET SDK, so build/test/red-green evidence
   comes from CI; the web heads build explicitly where the solution
   build cannot carry them.

@@ -95,10 +95,11 @@ Format:
 ### Web gamepad validation (browser head)
 - What: a positive run of the gamepad spike - a real button press
   reaching the game loop on the KNI web head.
-- Why not built: the only available test pad is a virtual XInput device
-  (controller-mapping software, driver level) whose button bits the
-  browser reports as all-zero while mashed; the spike's path is
-  validated up to that point (evidence on #160,
-  `design/experiments/05-gamepad-web.md`).
-- Reopens when: a controller-plus-browser combo whose pressed bits show
-  on gamepad-tester.com - rerun the spike, expect green.
+- Why not built: the paired probes split the gap by browser (evidence on
+  #160, `design/experiments/05-gamepad-web.md`) - Firefox sees only a
+  driver-level virtual XInput pad whose button bits stay all-zero, and
+  Chromium sees the real pad's bits fine but KNI's gamepad strategy
+  never connects there at all.
+- Reopens when: KNI's Blazor gamepad strategy connects in a
+  Chromium-based browser (upstream report or fix with the paired log) -
+  rerun the spike in Chromium, expect green.

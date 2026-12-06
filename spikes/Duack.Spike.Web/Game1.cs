@@ -66,6 +66,8 @@ public class Game1 : Game
     private int _burstMaxActive;
 
     private KeyboardState _previousKeyboard;
+    private readonly IJSRuntime _js;
+    private float _padProbeSeconds;
 
     static Game1()
     {
@@ -75,8 +77,9 @@ public class Game1 : Game
         InputFactory.RegisterInputFactory(new ConcreteInputFactory());
     }
 
-    public Game1()
+    public Game1(IJSRuntime js)
     {
+        _js = js;
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;

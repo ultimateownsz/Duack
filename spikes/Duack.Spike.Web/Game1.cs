@@ -312,12 +312,16 @@ public class Game1 : Game
                     var s = GamePad.GetState(idx);
                     if (s.IsConnected || s.PacketNumber != 0)
                         Console.WriteLine($"[spike] GamePad {idx}: connected={s.IsConnected} packet={s.PacketNumber} "
-                            + $"A={s.Buttons.A} Start={s.Buttons.Start} DUp={s.DPad.Up}");
+                            + $"A={s.Buttons.A} B={s.Buttons.B} X={s.Buttons.X} Y={s.Buttons.Y} "
+                            + $"Start={s.Buttons.Start} Back={s.Buttons.Back} "
+                            + $"DUp={s.DPad.Up} DDown={s.DPad.Down} DLeft={s.DPad.Left} DRight={s.DPad.Right} "
+                            + $"L={s.Triggers.Left:0.##} R={s.Triggers.Right:0.##} "
+                            + $"LS=({s.ThumbSticks.Left.X:0.##},{s.ThumbSticks.Left.Y:0.##})");
                 }
                 try
                 {
                     var probeTask = _js.InvokeAsync<string>("eval",
-                        "JSON.stringify((navigator.getGamepads()||[]).filter(Boolean).map(g=>({index:g.index,id:g.id,connected:g.connected,buttons:g.buttons.length,timestamp:g.timestamp})))");
+                        "JSON.stringify((navigator.getGamepads()||[]).filter(Boolean).map(g=>({index:g.index,id:g.id,mapping:g.mapping,timestamp:g.timestamp,pressed:g.buttons.map(b=>b.pressed?1:0).join(''),axes:g.axes.map(a=>Math.round(a*100)/100)})))");
                     probeTask.AsTask().ContinueWith(task =>
                     {
                         if (task.IsCompletedSuccessfully)

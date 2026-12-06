@@ -32,9 +32,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   0.1.0-preview.5 -> 0.1.0-preview.6 API moves.** Who notices: anyone upgrading an existing
   preview.5 integration - `duack-skills/MIGRATION.md` shows the moved shapes (TimeSpan
   position/duration and the `IMusicBackend` surface, the flat bus table, and canonical
-  `LoudnessAnalyzer` members) and separates APIs that are new in preview.6. What to do: use the
-  guide when updating existing code; it is a migration record, not a compatibility promise.
-  (#154)
+  `LoudnessAnalyzer` members), separates APIs that are new in preview.6 (bus runtime/mix
+  states/spatial/voice limits), and notes behavior/default changes (player-settings overlay,
+  crossfade default). What to do: use the guide when updating existing code; it is a migration
+  record, not a compatibility promise. (#154)
 
 ### Internal
 

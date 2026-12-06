@@ -70,7 +70,10 @@ var music = new MusicManager(backend, playlists, config.Music,
     masterVolume: config.Buses[BusNames.Master].Volume);
 var sfx = new SfxManager(library, sfxBackend, music,
     masterVolume: config.Buses[BusNames.Master].Volume,
-    sfxBusVolume: config.Buses[BusNames.Sfx].Volume);
+    sfxBusVolume: config.Buses[BusNames.Sfx].Volume,
+    sfxConfig: config.Sfx); // wires the bus table (incl. user buses) + SFX settings
+
+sfx.Play("birds", bus: "ambience");
 ```
 
 ### CLI loudness names use the canonical members (#106)
@@ -98,7 +101,8 @@ canonical `LoudnessAnalyzer` members above.
 
 ## New in 0.1.0-preview.6 (not a 0.1.0-preview.5 break)
 
-These surfaces are new in preview.6. The shapes below show the current API.
+Selected surfaces that are new in preview.6 (no 0.1.0-preview.5 shape to migrate).
+The shapes below show the current API.
 
 ### Bus runtime/readback (`BusMixer` / `BusView`) (#36, #68)
 
@@ -135,3 +139,32 @@ var config = new AudioConfigBuilder()
     .Build();
 // Scales SFX routed to that bus (including the fixed SFX path) while the duck is active.
 ```
+
+### Spatial SFX and voice concurrency (#34, #38)
+
+```csharp
+var config = new AudioConfigBuilder()
+    .WithSpatial(new SpatialConfig { MaxDistance = 32f, PanDistance = 12f })
+    .WithVoiceLimit(globalMaxVoices: 16, defaultVoiceSeconds: 0.5f)
+    .WithCueVoiceLimit("footstep", new CueVoiceLimit { MaxVoices = 4 })
+    .Build();
+
+var sfx = new SfxManager(library, sfxBackend, music,
+    masterVolume: config.Buses[BusNames.Master].Volume,
+    sfxBusVolume: config.Buses[BusNames.Sfx].Volume,
+    sfxConfig: config.Sfx);
+
+sfx.SetListener(playerX, playerY);
+SfxSpatialVoice? voice = sfx.PlayAt("footstep", sourceX, sourceY, bus: "sfx");
+sfx.Update(deltaSeconds); // ages limiter voices / refreshes spatial state
+```
+
+## Behavior/default changes (no 0.1.0-preview.5 API-shape migration)
+
+- `PlayerSettings.ApplyOverrides` now preserves the authored graph (user buses,
+  contexts, duck sources, cue variation, voice limits, spatial settings, mix
+  states) and overlays only the player-tunable values (master/music/SFX +
+  crossfade). It also reports save/load failures via `PlayerSettings.Diagnostics`
+  (defaults to `ConsolePlayerSettingsDiagnostics`). (#150, #46)
+- The default crossfade is 3.5 s (was 1.2 s) in both `MusicConfig` and
+  `PlayerAudioSettings`. Existing saved settings keep their stored value. (#141)

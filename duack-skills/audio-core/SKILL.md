@@ -144,7 +144,7 @@ Every namespace → `Duack`.
 
 ## Core types quick reference
 
-#### Mixing
+### Mixing
 - `DuckMixer` - sidechain ducking with attack/hold/release per named source
 - `MusicVolumeMath` - effective volume math (master x context x duck x fade)
 - `CrossfadeMath` - equal-power crossfade curve
@@ -153,7 +153,7 @@ Every namespace → `Duack`.
   - `Buses` (`BusMixer`) exposes the music-side bus table/readback; `MasterVolume` writes `BusNames.Master`.
 - `MusicTransitionSequencer` - deferred fade-out -> swap -> fade-in for single-track players (web)
 
-#### Buses and mix states
+### Buses and mix states
 - `BusNames` / `BusConfig` - the flat bus table (`master`, `music`, `sfx` plus user buses)
 - `BusMixer` - per-manager bus runtime: `SetBus`/`SetMute`/`SetPaused`, `MasterMuted`, `Views`, `BusFellBack`
 - `BusView` - readback (`Volume`, `Muted`, `Paused`, `EffectiveGain`, `DuckRatio`, `StateFactor`)
@@ -190,7 +190,7 @@ Every namespace → `Duack`.
 - `PlayerSettingsStoreSelector.Select(isBrowser, fileStore, browserStore)` — pure store selector
 
 ### Utilities
-- `Gain` / `VolumeCurve` — perceptual slider/fader-to-amplitude mapping (quadratic, −60 dB floor at 0)
+- `Gain` / `VolumeCurve` - perceptual slider/fader-to-amplitude mapping (quadratic `t*t`; 0 stays silent)
 - `AudioLibrary` — two-directory convention (SFX/ + Tracks/), classification, candidate paths, manifest
 - `AudioLibraryManifest` / `AudioLibraryManifestJson` — checked-in manifest for web hosts
 

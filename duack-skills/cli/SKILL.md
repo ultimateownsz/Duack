@@ -32,7 +32,7 @@ The CLI references the `Duack` core package.
 
 WAV -> OGG for web. One of `--playlists <file>` or `--all` is required (they are mutually
 exclusive). With a playlist, the playlist is the authoritative song list and SFX stay WAV;
-`--all` converts every WAV. A legacy positional playlist argument is also accepted.
+`--all` converts every WAV.
 A content directory may also hold pre-encoded `.ogg` files (a cue with no WAV master):
 `convert` copies them through verbatim (`copied=` in the summary). Outputs newer than their
 source are skipped.

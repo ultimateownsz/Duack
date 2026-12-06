@@ -316,9 +316,15 @@ public class Game1 : Game
                 }
                 try
                 {
-                    var jsGamepads = _js.Invoke<string>("eval",
+                    var probeTask = _js.InvokeAsync<string>("eval",
                         "JSON.stringify((navigator.getGamepads()||[]).filter(Boolean).map(g=>({index:g.index,id:g.id,connected:g.connected,buttons:g.buttons.length,timestamp:g.timestamp})))");
-                    Console.WriteLine($"[spike] navigator.getGamepads(): {jsGamepads}");
+                    probeTask.AsTask().ContinueWith(task =>
+                    {
+                        if (task.IsCompletedSuccessfully)
+                            Console.WriteLine($"[spike] navigator.getGamepads(): {task.Result}");
+                        else
+                            Console.WriteLine($"[spike] navigator.getGamepads() probe failed: {task.Exception?.GetBaseException().Message}");
+                    });
                 }
                 catch (Exception jsEx)
                 {

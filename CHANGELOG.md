@@ -282,6 +282,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   do: nothing. The helper still has no automated test because it shells out to `dotnet` and
   `git`; only the accepted category list changed. (#146)
 
+- **The plan workspace gains the sample-portfolio initiative.** The
+  shipped features get the runnable-game face they were missing: five
+  dungeon-themed samples (a branching-story crossfade vignette, a
+  settings-and-buses Breakout, a ducking/spatial stealth room, a
+  world-swap crossfade puzzle, a voice-limit hoarde arena replacing the
+  button-only concurrency sample), each owning one feature topic, MonoGame
+  desktop and KNI web heads, engine-free cores with headless gameplay
+  pins, CC0-only committed art, maintainer-authored dungeon audio. Its
+  first phase is the prerequisite spike both heads depend on - proving a
+  web head decodes raw sprite PNGs and pinning the AnimationEditor wire
+  format (#156, spikes #157 and #158). Plan-workspace only; no library
+  behavior change.
+
 - **The plan workspace matches reality again after the per-track repeat flag merged.**
   The initiative's row moved to Landed with its epilogue, gap table, and pinned-metric record
   filled in; the voice-concurrency phase regained the acceptance checkbox it lost in the

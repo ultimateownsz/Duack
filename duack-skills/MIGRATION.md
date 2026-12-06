@@ -99,7 +99,7 @@ The alias facades (`LoudnessMeter`/`Loudness`/`TrackLoudnessAnalyzer`/
 alias methods like `Analyze`/`MeasureTrack`/`Gain` are removed. Use the
 canonical `LoudnessAnalyzer` members above.
 
-## New in 0.1.0-preview.6 (not a 0.1.0-preview.5 break)
+### New in 0.1.0-preview.6 (not a 0.1.0-preview.5 break)
 
 Selected surfaces that are new in preview.6 (no 0.1.0-preview.5 shape to migrate).
 The shapes below show the current API.
@@ -155,16 +155,20 @@ var sfx = new SfxManager(library, sfxBackend, music,
     sfxConfig: config.Sfx);
 
 sfx.SetListener(playerX, playerY);
-SfxSpatialVoice? voice = sfx.PlayAt("footstep", sourceX, sourceY, bus: "sfx");
-sfx.Update(deltaSeconds); // ages limiter voices / refreshes spatial state
+SfxSpatialVoice? voice = sfx.PlayAt("footstep", sourceX, sourceY, bus: "sfx"); // null if refused/muted/no positional backend
+voice?.SetPosition(sourceX + 4f, sourceY); // re-mixes the live voice
+voice?.Stop();
+var result = sfx.PlayDetailed("footstep", priority: 10); // Played | MutedZeroGain | UnknownCue | RejectedBelowPriority | BackendRefused
+sfx.Update(deltaSeconds); // ages limiter voices / prunes finished positional records
 ```
 
-## Behavior/default changes (no 0.1.0-preview.5 API-shape migration)
+### Behavior/default changes (no 0.1.0-preview.5 API-shape migration)
 
 - `PlayerSettings.ApplyOverrides` now preserves the authored graph (user buses,
   contexts, duck sources, cue variation, voice limits, spatial settings, mix
   states) and overlays only the player-tunable values (master/music/SFX +
-  crossfade). It also reports save/load failures via `PlayerSettings.Diagnostics`
-  (defaults to `ConsolePlayerSettingsDiagnostics`). (#150, #46)
+  crossfade). A failed `PlayerSettings.SaveOverrides` write reports through
+  `PlayerSettings.Diagnostics` (defaults to `ConsolePlayerSettingsDiagnostics`);
+  load failures fall back to the authored values. (#150, #46)
 - The default crossfade is 3.5 s (was 1.2 s) in both `MusicConfig` and
   `PlayerAudioSettings`. Existing saved settings keep their stored value. (#141)

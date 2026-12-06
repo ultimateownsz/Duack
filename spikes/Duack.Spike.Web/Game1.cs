@@ -7,6 +7,7 @@ using FlatRedBall2.AnimationEditorCommon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.JSInterop;
 using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Spike.Web;
@@ -296,6 +297,32 @@ public class Game1 : Game
         {
             var state = GamePad.GetState(PlayerIndex.One);
             if (state.IsConnected) _padEverConnected = true;
+
+            // Layer diagnostics, once every two seconds: what does each XNA player index see,
+            // and what does the browser's Gamepad API see? The gap names the broken layer.
+            _padProbeSeconds += dt;
+            if (_padProbeSeconds >= 2f)
+            {
+                _padProbeSeconds = 0f;
+                for (var idx = PlayerIndex.One; idx <= PlayerIndex.Four; idx++)
+                {
+                    var s = GamePad.GetState(idx);
+                    if (s.IsConnected || s.PacketNumber != 0)
+                        Console.WriteLine($"[spike] GamePad {idx}: connected={s.IsConnected} packet={s.PacketNumber} "
+                            + $"A={s.Buttons.A} Start={s.Buttons.Start} DUp={s.DPad.Up}");
+                }
+                try
+                {
+                    var jsGamepads = _js.Invoke<string>("eval",
+                        "JSON.stringify((navigator.getGamepads()||[]).filter(Boolean).map(g=>({index:g.index,id:g.id,connected:g.connected,buttons:g.buttons.length,timestamp:g.timestamp})))");
+                    Console.WriteLine($"[spike] navigator.getGamepads(): {jsGamepads}");
+                }
+                catch (Exception jsEx)
+                {
+                    Console.WriteLine($"[spike] navigator.getGamepads() probe failed: {jsEx.Message}");
+                }
+            }
+
             var pressed = state.IsConnected &&
                 (state.Buttons.A == ButtonState.Pressed || state.Buttons.B == ButtonState.Pressed ||
                  state.Buttons.Start == ButtonState.Pressed || state.DPad.Up == ButtonState.Pressed);

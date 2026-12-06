@@ -55,6 +55,14 @@
         })();
     </script>
     <script src="webaudio-sfx.js"></script>
+    <script>
+        window.addEventListener('gamepadconnected', function (e) {
+            console.log('[spike-js] gamepadconnected index=' + e.gamepad.index + ' id=' + e.gamepad.id);
+        });
+        window.addEventListener('gamepaddisconnected', function (e) {
+            console.log('[spike-js] gamepaddisconnected index=' + e.gamepad.index);
+        });
+    </script>
     <script src="frb-host.js"></script>
 </body>
 </html>

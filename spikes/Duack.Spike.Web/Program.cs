@@ -16,7 +16,7 @@ builder.Services.AddScoped(sp => new HttpClient
     BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
 });
 
-builder.Services.AddSingleton<Func<Game>>(sp => () => new Game1());
+builder.Services.AddSingleton<Func<Game>>(sp => () => new Game1(sp.GetRequiredService<IJSRuntime>()));
 
 var host = builder.Build();
 await host.RunAsync();

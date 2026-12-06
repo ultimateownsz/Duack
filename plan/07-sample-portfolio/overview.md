@@ -29,6 +29,13 @@ themes). The hoarde arena owns voice limits and cue variation (a visible
 active-voice counter, kill cues through the bag) and replaces the
 button-only concurrency sample, which is removed in its own change.
 
+The samples share one bus vocabulary so their READMEs repeat the same
+snippet instead of five variants: `WithBus("ambience", ...)` for world
+audio and `WithBus("ui", ...)` for interface cues; a play routed to
+`ambience` is world audio, one routed to `ui` is interface, and an
+un-routed cue lands on `sfx` - a sample-portfolio convention that lives
+in the READMEs, never in the skills (C5, C6 bound what it may claim).
+
 ## ID ranges
 
 Decisions are `D<n>`, gotchas `G<n>`, stable across the initiative.
@@ -60,6 +67,14 @@ drift-apart copies.
   sound right) are human listening, recorded as evidence comments on the
   owning issue; numeric ones (duck ratio readback, voice counts,
   transition seconds) are agent-verifiable.
+- C5: every sample duck is music-targeted (`duck: true`) - a
+  bus-targeted duck is the buses skill's unvalidated case (no real
+  project has used one), so wiring one would need a listening gate plus
+  matching skill and skills-changelog lines; none is planned.
+- C6: persisted player settings are the master/music/sfx pair only -
+  the settings store deliberately carries no per-bus volumes, so
+  ambience/ui sliders are runtime `BusMixer` writes, and a menu's wording
+  must not promise persistence the API does not have.
 
 ## Gaps (filled when the initiative lands)
 

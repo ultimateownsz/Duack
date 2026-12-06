@@ -292,8 +292,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   pins, CC0-only committed art, maintainer-authored dungeon audio. Its
   first phase is the prerequisite spike both heads depend on - proving a
   web head decodes raw sprite PNGs and pinning the AnimationEditor wire
-  format (#156, spikes #157 and #158). Plan-workspace only; no library
-  behavior change.
+  format (#156, spikes #157 and #158). Its cross-cutting caveats also
+  pin what the reviews found before any sample code exists: all ducks
+  stay music-targeted, and persisted settings stay the
+  master/music/sfx pair (ambience/ui bus sliders are runtime writes).
+  Plan-workspace only; no library behavior change.
 
 - **The plan workspace matches reality again after the per-track repeat flag merged.**
   The initiative's row moved to Landed with its epilogue, gap table, and pinned-metric record

@@ -196,6 +196,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The sprite-loading spike came back green.** A maintainer browser run
+  decoded a raw sprite PNG on the web head via `Texture2D.FromStream`
+  (evidence on #157), so the experiment verdict is Adopted and the
+  portfolio's no-pipeline loading recipe stands on run evidence; the
+  same run parsed a hand-authored `.achj` through the MIT
+  `FlatRedBall.AnimationChain.Common` package (#158) and a generated
+  BMFont atlas (#161), whose boxes keep their real-asset remainders.
+  Plan-workspace only; no library behavior change.
+
 - **The preview.6 GitHub Release lists each change once, with scopes spelled the repo's way.**
   Who notices: anyone reading the release body - 17 changes were listed twice: 16 appeared as a
   bare copy plus a copy carrying the `(#123)` reference (a merge commit whose own subject was

@@ -34,11 +34,11 @@ before shipping variants per platform.
 
 ## Work
 
-Deferred until after the preview.6 NuGet release ships. Blocked:
-dormant until Gate 0 (or another user) provides positive evidence of a
-runtime-color need (C1). The Gate 1 sync-offset spike may run
-standalone at any time; it informs, never triggers, this phase. Issues
-are filed for these boxes when the phase starts.
+Held off for now (preview.6 shipped). Blocked: dormant until Gate 0 (or
+another user) provides positive evidence of a runtime-color need (C1).
+The Gate 1 sync-offset spike may run standalone at any time; it informs,
+never triggers, this phase. Issues are filed for these boxes when the
+phase starts.
 
 - [ ] Authoring: `EffectsProfileBuilder` POCOs; effect IDs come from a
   profile assembly shared between the build project and the game

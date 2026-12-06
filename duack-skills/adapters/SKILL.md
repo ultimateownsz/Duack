@@ -83,7 +83,9 @@ Any custom decoder must do the same.
 - `MediaPlayerMusicBackend(IMediaPlayerHost host)` — `SupportsOverlap = false`. Single-track
   player: fade-out → swap → fade-in (total = CrossfadeSeconds). `MusicTransitionSequencer`.
 - `KniMediaPlayerHost` — production host over static `MediaPlayer`.
-- `WebAudioSfxBackend` — `ISfxBackend` over WebAudio API (one-shots overlap music).
+- `WebAudioSfxBackend` — WebAudio one-shots (overlap music): implements `ISfxBackend`,
+  `ISfxVoiceControlBackend`, and `ISfxPositionalBackend` (tracked/panned playback, live
+  `SetVoiceMix`/steal), plus `SetBusVolume` and `Warm`; disposable.
 - `LocalStorageKeyValueStorage` — browser localStorage settings storage.
 - `IMediaPlayerHost` / `IWebAudioNative` seams (headless testable).
 

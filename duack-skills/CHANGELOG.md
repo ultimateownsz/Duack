@@ -8,6 +8,9 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- audio-core - the quick-reference now matches the shipped bus/mix-state model: bus composition includes the state-factor/mute-pause/duck layers, the core-types list names `BusMixer`/`BusView`/`MixStateManager` (and `MusicManager`/`SfxManager` bus surfaces), and the topic list links `buses` and `mix-states` (#154)
+- crossfade, sfx-variation, cli, adapters, player-settings, track-duration - corrected stale skill claims (per-call `Play` fade argument is named, `SfxManager.Play` returns true for `MutedZeroGain` and false for priority/backend refusals, `VolumeCurve` is quadratic with no dB floor, `convert` requires `--playlists` or `--all`, WebAudio SFX adapter also exposes voice-control/positional/live-mix surface, track-duration install is core-first) (#154)
+
 ## 2026-12-04
 
 - player-settings, audio-core, config, adapters, mix-states — `ApplyOverrides` preserves the whole

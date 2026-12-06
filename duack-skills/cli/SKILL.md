@@ -28,12 +28,14 @@ The CLI references the `Duack` core package.
 
 ## Commands
 
-### `duackcli convert <contentDir> <outDir> [--playlists <file>] [--all]`
+### `duackcli convert <contentDir> <outDir> (--playlists <file> | --all) [--quality <0..1>] [--force]`
 
-WAV → OGG for web. SFX stay WAV by default unless `--all` is used (playlist is the
-authoritative song list). A content directory may also hold pre-encoded `.ogg` files (a cue
-with no WAV master): `convert` copies them through verbatim (`copied=` in the summary).
-Outputs newer than their source are skipped.
+WAV -> OGG for web. One of `--playlists <file>` or `--all` is required (they are mutually
+exclusive). With a playlist, the playlist is the authoritative song list and SFX stay WAV;
+`--all` converts every WAV. A legacy positional playlist argument is also accepted.
+A content directory may also hold pre-encoded `.ogg` files (a cue with no WAV master):
+`convert` copies them through verbatim (`copied=` in the summary). Outputs newer than their
+source are skipped.
 
 Convention: keep WAV masters in a gitignored `_masters/` directory (sibling to `Content/`) and
 convert into `Content/Audio/Tracks/` (OGG) so the committed tree only ships the encoded tracks.

@@ -9,6 +9,25 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Fixed
+
+- **The audio-core skill's bus quick reference now matches the shipped bus and mix-state
+  model.** Who notices: anyone using `duack-skills/audio-core` as the entry-point reference -
+  its bus section now states the full gain composition (including the state-factor layer,
+  mute/pause, and duck ratio) and points to the `buses` and `mix-states` skills, and the core
+  types list names `BusMixer`/`BusView`/`MixStateManager` and the manager bus surfaces. What to
+  do: re-copy `duack-skills/audio-core/SKILL.md` if you rely on it for bus or mix-state wiring.
+  (#154)
+
+- **Several skill examples and contracts now match the code.** Who notices: anyone copying
+  `crossfade`, `sfx-variation`, `cli`, `adapters`, `player-settings`, `track-duration`, or
+  `audio-core` - the crossfade skill passes the per-call fade by name (not as a positional
+  `startIndex`), `SfxManager.Play` is documented as returning true for `MutedZeroGain` and false
+  for unknown/priority/backend refusals, `VolumeCurve` is described as the quadratic curve it
+  actually is (no decibel floor), `duackcli convert` states that `--playlists` or `--all` is
+  required, the web SFX adapter notes voice-control/positional/live-mix support, and
+  track-duration install is core-first. What to do: re-copy the affected skills. (#154)
+
 ### Internal
 
 - **GitHub Release bodies now use stable, readable sections instead of one heading per

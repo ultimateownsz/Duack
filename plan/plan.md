@@ -63,7 +63,7 @@ How it is worked:
 | 01-vnext | 01 | plan/01-vnext/phase-01-voice-concurrency.md | Landed |
 | 01-vnext | 02 | plan/01-vnext/phase-02-2d-spatial.md | Landed |
 | 01-vnext | 03 | plan/01-vnext/phase-03-user-buses.md | Landed |
-| 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (deferred until after the preview.6 NuGet release ships; then needs Gate 0 evidence of a runtime-color need) |
+| 01-vnext | 04 | plan/01-vnext/phase-04-baked-effects.md | Blocked (held off for now; preview.6 shipped — needs Gate 0 evidence of a runtime-color need before pickup) |
 | 01-vnext | 05 | plan/01-vnext/phase-05-mix-states.md | Landed |
 | 01-vnext | 06 | plan/01-vnext/phase-06-bus-unification.md | Landed |
 | 02-working-contract | 01 | plan/02-working-contract/phase-01-contributing-split.md | Landed |
@@ -74,7 +74,7 @@ How it is worked:
 | 03-preview6-release | 01 | plan/03-preview6-release/phase-01-skill-contract-audit.md | Landed |
 | 03-preview6-release | 02 | plan/03-preview6-release/phase-02-marketplace-skills.md | Landed |
 | 03-preview6-release | 03 | plan/03-preview6-release/phase-03-docs-ship.md | Landed |
-| 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | In progress |
+| 03-preview6-release | 04 | plan/03-preview6-release/phase-04-release-prep.md | Landed |
 | 03-preview6-release | 05 | plan/03-preview6-release/phase-05-release-notes-pipeline.md | Landed |
 | 04-per-track-repeat | 01 | plan/04-per-track-repeat/phase-01-ship-repeat-flag.md | Landed |
 | 05-zero-gain-outcome | 01 | plan/05-zero-gain-outcome/phase-01-ship-zero-gain-outcome.md | Landed |

@@ -92,8 +92,8 @@ PlayerSettings.Store = PlayerSettingsStoreSelector.Select(
 ## Gain / VolumeCurve (perceptual sliders & fader law)
 
 ```csharp
-float gain     = Gain.ToGain(slider);               // slider [0,1] -> gain [0,1], quadratic fader law
-float amplitude = VolumeCurve.ToAmplitude(slider);   // slider [0,1] -> amplitude [0,1]
+float gain     = Gain.ToGain(slider);               // slider [0,1] -> gain [0,1], quadratic (`t*t`)
+float amplitude = VolumeCurve.ToAmplitude(slider);   // slider [0,1] -> amplitude [0,1], quadratic
 float slider   = Gain.ToSlider(gain);               // exact inverse
 ```
 

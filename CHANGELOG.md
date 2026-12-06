@@ -9,6 +9,34 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Fixed
+
+- **The audio-core skill's bus quick reference now matches the shipped bus and mix-state
+  model.** Who notices: anyone using `duack-skills/audio-core` as the entry-point reference -
+  its bus section now states the full gain composition (including the state-factor layer,
+  mute/pause, and duck ratio) and points to the `buses` and `mix-states` skills, and the core
+  types list names `BusMixer`/`BusView`/`MixStateManager` and the manager bus surfaces. What to
+  do: re-copy `duack-skills/audio-core/SKILL.md` if you rely on it for bus or mix-state wiring.
+  (#154)
+
+- **Several skill examples and contracts now match the code.** Who notices: anyone copying
+  `crossfade`, `sfx-variation`, `cli`, `adapters`, `player-settings`, `track-duration`, or
+  `audio-core` - the crossfade skill passes the per-call fade by name (not as a positional
+  `startIndex`), `SfxManager.Play` is documented as returning true for `MutedZeroGain` and false
+  for unknown/priority/backend refusals, `VolumeCurve` is described as the quadratic curve it
+  actually is (no decibel floor), `duackcli convert` states that `--playlists` or `--all` is
+  required, the web SFX adapter names `WarmHttpCache` and its voice-control/positional/live-mix
+  support, and track-duration install is core-first. What to do: re-copy the affected skills. (#154)
+
+- **The skills migration guide now shows real before/after C# examples for the
+  0.1.0-preview.5 -> 0.1.0-preview.6 API moves.** Who notices: anyone upgrading an existing
+  preview.5 integration - `duack-skills/MIGRATION.md` shows the moved shapes (TimeSpan
+  position/duration and the `IMusicBackend` surface, the flat bus table, and canonical
+  `LoudnessAnalyzer` members), separates APIs that are new in preview.6 (bus runtime/mix
+  states/spatial/voice limits), and notes behavior/default changes (player-settings overlay,
+  crossfade default). What to do: use the guide when updating existing code; it is a migration
+  record, not a compatibility promise. (#154)
+
 ### Internal
 
 - **GitHub Release bodies now use stable, readable sections instead of one heading per

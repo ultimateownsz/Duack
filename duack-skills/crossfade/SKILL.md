@@ -318,8 +318,9 @@ right after the last action in the previous scene.
   multi-track sequencing, use `PlaylistConfig` with `Repeat` and `Shuffle`.
 - **Crossfade duration**: Configured via `AudioConfigBuilder.WithCrossfadeSeconds(seconds)`.
   Default is 3.5s. Both desktop and web use the same duration.
-- **Per-call overrides**: `Play(name, fadeInSeconds)` / `Stop(fadeOutSeconds)` override the config
+- **Per-call overrides**: `Play(name, fadeInSeconds: seconds)` / `Stop(fadeOutSeconds)` override the config
   duration for that transition. Pass `null` (the default) to honour `AudioConfig.Music.CrossfadeSeconds`.
+  (`Play` also takes `startIndex` / `startPosition` before `fadeInSeconds`, so pass the fade by name.)
 - **Track entry/exit fades**: Use `PlaylistTrack.FadeInSeconds` / `FadeOutSeconds` to smooth track starts/stops. `MusicManager` applies these for both overlap and sequenced backends (including web/KNI). Example: set `FadeInSeconds = 0.4f`, `FadeOutSeconds = 0.25f` on tracks for a polished feel.
 - **Web (KNI)**: Single-track player (fade-out → swap → fade-in). Each transition costs
   `CrossfadeSeconds` total. The sequencing logic is identical to desktop. Always use Duack's C# API (`MusicManager`/`PlaylistTrack`) in games — do not hand-roll fades with raw browser `<audio>`/JS.

@@ -71,9 +71,10 @@ describes.
       crefs, the cross-assembly `SoundEffectClipLibrary` reference, and
       the `paramref` on the `DefaultKey` const, so the build log carries
       zero XML-doc warnings (#114)
-- [ ] Maintainer: build the skills.sh pack once from the freshly
-      stamped tree and record the pack link in `duack-skills/README.md`
-      beside the `npx skills add` one-liner. The preview.6 tag and
+- [x] Maintainer: build the skills.sh pack once from the freshly
+      stamped tree. Done manually (2026-12-06, maintainer confirmed); no
+      pack link recorded in `duack-skills/README.md` and no automated
+      packaging path needed unless requested. The preview.6 tag and
       `release.ps1 -Version 0.1.0-preview.6` push are done (2026-12-04);
       the version bump landed with phase-05.
 

@@ -18,8 +18,8 @@ re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 **Where this works**: Desktop and browser/WASM, with different readback: the web head never reports a duration (elapsed-only UI); desktop seek needs the `ISeekableAudioClip` capability in your clip library.
 
-Install the packages this feature needs (add the adapter for your target -
-both adapters only if you ship both heads):
+Install the core package (the readback lives on `MusicManager`); add the adapter
+for the target head you run:
 
 ```sh
 dotnet add package Duack --prerelease

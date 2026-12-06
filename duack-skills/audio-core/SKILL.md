@@ -1,6 +1,6 @@
 ---
 name: audio-core
-description: "Duack audio library — core types, namespaces, quick reference. Use when working with Duack's audio mixing, ducking, crossfades, playlists, SFX variation, player settings, or the two-directory audio convention. Triggers on: Duack, DuckMixer, MusicManager, MusicVolumeMath, AudioConfig, SfxManager, MarbleBag, AudioLibrary, ISfxBackend, IMusicBackend, PlayerSettings."
+description: "Duack audio library — core types, namespaces, quick reference. Use when working with Duack's audio mixing, ducking, crossfades, playlists, SFX variation, player settings, buses, mix states, or the two-directory audio convention. Triggers on: Duack, DuckMixer, MusicManager, MusicVolumeMath, AudioConfig, SfxManager, MarbleBag, AudioLibrary, ISfxBackend, IMusicBackend, PlayerSettings, BusMixer, MixStateManager."
 metadata:
   duack: 0.1.0-preview.6
   packages:
@@ -145,12 +145,19 @@ Every namespace → `Duack`.
 ## Core types quick reference
 
 ### Mixing
-- `DuckMixer` — sidechain ducking with attack/hold/release per named source
-- `MusicVolumeMath` — effective volume math (master × context × duck × fade)
-- `CrossfadeMath` — equal-power crossfade curve
-- `MusicManager` — owns playlist sequencing, crossfade realization, ducking, context scales
+- `DuckMixer` - sidechain ducking with attack/hold/release per named source
+- `MusicVolumeMath` - effective volume math (master x context x duck x fade)
+- `CrossfadeMath` - equal-power crossfade curve
+- `MusicManager` - owns playlist sequencing, crossfade realization, ducking, context scales
   - `Position`/`Duration` (TimeSpan) and `SupportsSeek`/`Seek` expose current-track playback position.
-- `MusicTransitionSequencer` — deferred fade-out → swap → fade-in for single-track players (web)
+  - `Buses` (`BusMixer`) exposes the music-side bus table/readback; `MasterVolume` writes `BusNames.Master`.
+- `MusicTransitionSequencer` - deferred fade-out -> swap -> fade-in for single-track players (web)
+
+### Buses and mix states
+- `BusNames` / `BusConfig` - the flat bus table (`master`, `music`, `sfx` plus user buses)
+- `BusMixer` - per-manager bus runtime: `SetBus`/`SetMute`/`SetPaused`, `MasterMuted`, `Views`, `BusFellBack`
+- `BusView` - readback (`Volume`, `Muted`, `Paused`, `EffectiveGain`, `DuckRatio`, `StateFactor`)
+- `MixStateConfig` / `MixStateManager` - named per-bus factor states (`ApplyState`, `TransitionTo`, `Update`)
 
 ### Config
 - `AudioConfig` — root config (buses, music, sfx, mix states)
@@ -171,6 +178,7 @@ Every namespace → `Duack`.
 - `MarbleBag<T>` — draw-without-replacement randomizer (swap-remove, refill on empty, optional avoidImmediateRepeat, injectable Random)
 - `CueVariation` / `CuePlay` — per-play pitch/volume jitter data and its resolved play
 - `SfxManager` — cue-name one-shot playback with automatic music ducking and per-play cue jitter
+  - `Buses` (`BusMixer`) exposes the SFX-side bus table/readback; `ZeroEffectiveGain` reports a zero-gain play.
 - Music resolves its authored `MusicConfig.CueVariation` internally on every track start; SFX
   resolves `SfxConfig.CueVariation` per play. `MusicManager.NextCuePitch()` is private;
   `sfx.PlayNext()` draws a bag-selected SFX variant.
@@ -182,7 +190,7 @@ Every namespace → `Duack`.
 - `PlayerSettingsStoreSelector.Select(isBrowser, fileStore, browserStore)` — pure store selector
 
 ### Utilities
-- `Gain` / `VolumeCurve` — perceptual slider/fader-to-amplitude mapping (quadratic, −60 dB floor at 0)
+- `Gain` / `VolumeCurve` - perceptual slider/fader-to-amplitude mapping (quadratic `t*t`; 0 stays silent)
 - `AudioLibrary` — two-directory convention (SFX/ + Tracks/), classification, candidate paths, manifest
 - `AudioLibraryManifest` / `AudioLibraryManifestJson` — checked-in manifest for web hosts
 
@@ -260,13 +268,13 @@ var effective = PlayerSettings.ApplyOverrides(authoredConfig);  // layered read
 // ... settings UI mutates effective ...
 bool ok = PlayerSettings.SaveOverrides(effective);              // returns the store's verdict
 ```
-- `VolumeCurve.ToAmplitude(slider)` — perceptual (quadratic, −60 dB floor at 0)
+- `VolumeCurve.ToAmplitude(slider)` - perceptual quadratic fader law (`t*t`, 0 stays silent)
 - `VolumeCurve.ToSlider(amplitude)` — exact inverse
 - Volume properties are live: assigning `music.MasterVolume`, `sfx.MasterVolume`, or
   `sfx.SfxBusVolume` applies on the next frame or play — a settings slider needs no rebuild.
 
 ### Buses
-Three default buses: **master**, **music**, **SFX**. The master bus scales everything (music and SFX alike) and is the top of the chain; music and SFX are the domain buses, and user buses sit alongside them. Composition: `master bus × bus volume × context × duck × player settings`, master entering once at the top. Duck sources target the music bus by default, or a named user bus via `DuckSourceConfig.Target`, under the master.
+Three default buses sit in one flat table: `master`, `music`, `sfx` (plus any user buses you add). `master` scales everything and enters once at the top; music and SFX are domain buses, and user buses sit alongside them. Effective gain composes as `master × bus volume × state factor × (muted or paused ? 0 : 1) × per-play volume (× context for music) × duck ratio`; `MasterMuted` zeros every bus. Routing is a per-play bus argument (un-routed SFX falls back to `sfx`); duck sources target `music` by default, or a named user bus via `DuckSourceConfig.Target`. See the `buses` skill for runtime control (`BusMixer`/`Views`/mute/pause/fallback reports) and `mix-states` for the state-factor layer.
 
 ### Studio & engineering terminology
 
@@ -337,5 +345,5 @@ var manager = new MusicManager(backend, controller, config.Music);
 
 Per-frame: `manager.Update(deltaSeconds)`; switch: `manager.ReleaseDucks(); manager.Play("battle");`; duck: `manager.Pulse("sfx")`.
 
-See topic skills: ducking, playlists, sfx-variation, player-settings, audio-library, config, adapters, cli, crossfade.
+See topic skills: buses, mix-states, ducking, playlists, sfx-variation, player-settings, audio-library, config, adapters, cli, crossfade, concurrency, spatial, track-duration.
 

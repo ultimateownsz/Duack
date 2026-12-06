@@ -75,11 +75,15 @@ sfx.PlayNext(pitch, volume);   // marble-bag draw, no immediate repeats
 sfx.Stop();                    // hard cut all one-shots
 ```
 
-- Returns false (no backend call, no duck) when cue not in library or backend refuses.
+- `Play` returns `true` for `Played` and for `MutedZeroGain` (a zero-gain play makes no
+  backend call and does not duck, but is reported through `ZeroEffectiveGain`/`LastPlayResult`,
+  not refused). It returns `false` when the cue is unknown, rejected below priority
+  (`RejectedBelowPriority`), or the backend refuses (`BackendRefused`) - in those cases no
+  backend call and no duck.
 - `duck: false` plays without ducking (e.g. scene-switch cues).
 - Pitch passed through in engine units (MonoGame -1..1, 0 = natural); with an authored
   `SfxConfig.CueVariation` the resolved jitter is added on top, clamped to [-1, 1].
-- Volume is the caller's value scaled by the authored jitter (volume half-width), then master × bus.
+- Volume is the caller's value scaled by the authored jitter (volume half-width), then composed with the bus chain.
 
 ## SFX variation pattern (XACT successor)
 

@@ -58,6 +58,17 @@ write from the code and its tests, never from memory or intention.
 - Preserve the preview framing: code-first configuration
   (AudioConfigBuilder, PlaylistConfigBuilder, model objects), no
   authored audio-config.json compatibility layer on master.
+- Comments are why-only. A `//` comment that restates what the code
+  does (behavior, ordering, units, "must not be null") duplicates the
+  XML doc contract and the tests, and is deleted or routed to a test
+  that pins the claim - it may not be load-bearing, and a reviewer
+  follows the code, never the comment. A comment survives only by
+  naming something the code cannot express: a workaround for an
+  upstream bug with the version it works around, a magic number's
+  provenance, or a deliberately unidiomatic shape with the constraint
+  that forces it. When the why can be encoded instead - a test pinning
+  the workaround, a named constant carrying the provenance, a commit
+  footer - encode it and delete the comment.
 - When documenting public API, state the XML doc contract as it must
   be: every public type and member carries a `<summary>`, every
   parameter a `<param>` saying what a good value looks like, returned

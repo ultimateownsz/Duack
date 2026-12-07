@@ -39,6 +39,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The docs-writer brief now enforces why-only comments.** Who notices: contributors and
+  review agents - the `.opencode/agents/docs-writer` brief's rules now say a `//` comment that
+  restates what the code does (behavior, ordering, units, null constraints) duplicates the XML
+  doc contract and the tests, so it is deleted or routed to a test pinning the claim, and a
+  reviewer follows the code, never the comment; a comment survives only by naming something
+  the code cannot express (an upstream workaround and its version, a magic number's provenance,
+  a deliberately unidiomatic shape and the constraint forcing it), and when that why can be
+  encoded instead (test, named constant, commit footer) it is encoded and the comment deleted.
+  What to do: nothing for consumers; the rule is procedural because no lint distinguishes a
+  stale comment from a true one, and the mechanical half of the pair (XML doc drift as a build
+  error) rides #167. (#168)
+
 - **GitHub Release bodies now use stable, readable sections instead of one heading per
   commit scope.** Who notices: anyone reading a release - the body previously split into
   roughly two dozen headings (`Music`, `Buses`, `Ci`, ...) and now reads `Features`,

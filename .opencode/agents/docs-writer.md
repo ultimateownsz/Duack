@@ -58,6 +58,15 @@ write from the code and its tests, never from memory or intention.
 - Preserve the preview framing: code-first configuration
   (AudioConfigBuilder, PlaylistConfigBuilder, model objects), no
   authored audio-config.json compatibility layer on master.
+- Layered writing standard for published prose (docs/, README, the
+  skills' guides - the changelog keeps its own entry contract above):
+  put each page where it belongs in the Diataxis grid (tutorial,
+  how-to, reference, explanation) instead of blending the four;
+  write short declarative sentences in the Google developer-docs
+  voice; give instructions as imperative steps, one action each
+  (STE); keep syntax Global English - one clause per sentence, no
+  idioms or culture-bound shorthand. When a page fights the grid,
+  flag the mismatch instead of blending modes silently.
 - Comments are why-only. A `//` comment that restates what the code
   does (behavior, ordering, units, "must not be null") duplicates the
   XML doc contract and the tests, and is deleted or routed to a test

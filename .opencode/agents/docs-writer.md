@@ -58,6 +58,15 @@ write from the code and its tests, never from memory or intention.
 - Preserve the preview framing: code-first configuration
   (AudioConfigBuilder, PlaylistConfigBuilder, model objects), no
   authored audio-config.json compatibility layer on master.
+- Layered writing standard for published prose (docs/, README, the
+  skills' guides - the changelog keeps its own entry contract above):
+  put each page where it belongs in the Diataxis grid (tutorial,
+  how-to, reference, explanation) instead of blending the four;
+  write short declarative sentences in the Google developer-docs
+  voice; give instructions as imperative steps, one action each
+  (STE); keep syntax Global English - one clause per sentence, no
+  idioms or culture-bound shorthand. When a page fights the grid,
+  flag the mismatch instead of blending modes silently.
 - When documenting public API, state the XML doc contract as it must
   be: every public type and member carries a `<summary>`, every
   parameter a `<param>` saying what a good value looks like, returned

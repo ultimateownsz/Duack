@@ -39,6 +39,29 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **Three review gates from the skill evaluation are now encoded in the agent briefs.**
+  Who notices: contributors and review agents - `qa` now accepts an untested diff only when
+  the change had no cheap local test target (unclear, expensive, or integration-heavy path),
+  recorded in the changelog like any other skip; `api-reviewer` now demands a proven blast
+  radius on public-surface diffs (name the one or two facts safety depends on, prove each by
+  running code, cite the run in the verdict - listing callers is the entry gate, not the
+  audit); and `docs-writer` applies a layered writing standard to published prose (Diataxis
+  placement, Google developer-docs sentences, STE imperative steps, Global English syntax),
+  while the changelog keeps its own entry contract. What to do: nothing for consumers; the
+  three clauses adopt the `tdd`, `blast-radius`, and `technical-writing` skills' gates into
+  the briefs that enforce them, companion to #167 and #168. (#169)
+- **The docs-writer brief now enforces why-only comments.** Who notices: contributors and
+  review agents - the `.opencode/agents/docs-writer` brief's rules now say a `//` comment that
+  restates what the code does (behavior, ordering, units, null constraints) duplicates the XML
+  doc contract and the tests, so it is deleted or routed to a test pinning the claim, and a
+  reviewer follows the code, never the comment; a comment survives only by naming something
+  the code cannot express (an upstream workaround and its version, a magic number's provenance,
+  a deliberately unidiomatic shape and the constraint forcing it), and when that why can be
+  encoded instead (test, named constant, commit footer) it is encoded and the comment deleted.
+  What to do: nothing for consumers; the rule is procedural because no lint distinguishes a
+  stale comment from a true one, and the mechanical half of the pair (XML doc drift as a build
+  error) rides #167. (#168)
+
 - **GitHub Release bodies now use stable, readable sections instead of one heading per
   commit scope.** Who notices: anyone reading a release - the body previously split into
   roughly two dozen headings (`Music`, `Buses`, `Ci`, ...) and now reads `Features`,

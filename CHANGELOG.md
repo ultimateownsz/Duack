@@ -39,6 +39,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **Three review gates from the skill evaluation are now encoded in the agent briefs.**
+  Who notices: contributors and review agents - `qa` now accepts an untested diff only when
+  the change had no cheap local test target (unclear, expensive, or integration-heavy path),
+  recorded in the changelog like any other skip; `api-reviewer` now demands a proven blast
+  radius on public-surface diffs (name the one or two facts safety depends on, prove each by
+  running code, cite the run in the verdict - listing callers is the entry gate, not the
+  audit); and `docs-writer` applies a layered writing standard to published prose (Diataxis
+  placement, Google developer-docs sentences, STE imperative steps, Global English syntax),
+  while the changelog keeps its own entry contract. What to do: nothing for consumers; the
+  three clauses adopt the `tdd`, `blast-radius`, and `technical-writing` skills' gates into
+  the briefs that enforce them, companion to #167 and #168. (#169)
 - **The docs-writer brief now enforces why-only comments.** Who notices: contributors and
   review agents - the `.opencode/agents/docs-writer` brief's rules now say a `//` comment that
   restates what the code does (behavior, ordering, units, null constraints) duplicates the XML

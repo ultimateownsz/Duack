@@ -39,16 +39,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
-- **XML doc drift now fails the build.** Who notices: contributors - a signature change that
-  orphans a `<param>`, `<typeparam>`, or cref in a doc-generating project (`src/Duack`, both
-  adapters, `tools/DuackCli`) now breaks the build (CS1572/CS1573/CS1574 promoted to errors via
-  `Directory.Build.props`) instead of leaving a stale doc behind as a warning; the docs were
-  contract-bound anyway, so the build now stops ignoring the moment they disagree with the API.
-  What to do: nothing for consumers; missing-doc coverage (CS1591) stays a review-gated warning
-  owned by the `api-reviewer` XML doc audit, so the errors fire only on drift, not absence. No
-  test ships with this change: a build-config change has no unit-test surface, and its gate is
-  the CI build itself, which is the trial's point - it rides a breaking-change diff to be
-  judged under CI before landing on its own. (#167)
+- **The docs-writer brief now enforces why-only comments.** Who notices: contributors and
+  review agents - the `.opencode/agents/docs-writer` brief's rules now say a `//` comment that
+  restates what the code does (behavior, ordering, units, null constraints) duplicates the XML
+  doc contract and the tests, so it is deleted or routed to a test pinning the claim, and a
+  reviewer follows the code, never the comment; a comment survives only by naming something
+  the code cannot express (an upstream workaround and its version, a magic number's provenance,
+  a deliberately unidiomatic shape and the constraint forcing it), and when that why can be
+  encoded instead (test, named constant, commit footer) it is encoded and the comment deleted.
+  What to do: nothing for consumers; the rule is procedural because no lint distinguishes a
+  stale comment from a true one, and the mechanical half of the pair (XML doc drift as a build
+  error) rides #167. (#168)
 
 - **GitHub Release bodies now use stable, readable sections instead of one heading per
   commit scope.** Who notices: anyone reading a release - the body previously split into

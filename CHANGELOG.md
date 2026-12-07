@@ -39,6 +39,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **XML doc drift now fails the build.** Who notices: contributors - a signature change that
+  orphans a `<param>`, `<typeparam>`, or cref in a doc-generating project (`src/Duack`, both
+  adapters, `tools/DuackCli`) now breaks the build (CS1572/CS1573/CS1574 promoted to errors via
+  `Directory.Build.props`) instead of leaving a stale doc behind as a warning; the docs were
+  contract-bound anyway, so the build now stops ignoring the moment they disagree with the API.
+  What to do: nothing for consumers; missing-doc coverage (CS1591) stays a review-gated warning
+  owned by the `api-reviewer` XML doc audit, so the errors fire only on drift, not absence. No
+  test ships with this change: a build-config change has no unit-test surface, and its gate is
+  the CI build itself, which is the trial's point - it rides a breaking-change diff to be
+  judged under CI before landing on its own. (#167)
+
 - **GitHub Release bodies now use stable, readable sections instead of one heading per
   commit scope.** Who notices: anyone reading a release - the body previously split into
   roughly two dozen headings (`Music`, `Buses`, `Ci`, ...) and now reads `Features`,

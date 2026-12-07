@@ -22,6 +22,13 @@ rules — you check against them.
   "What breaks for consumers" paragraph and its own revert unit, per
   the preview-breaking rule in `AGENTS.md`. A rename or removal
   without that trail is a finding.
+- Proven blast radius: listing the callers of a changed public surface
+  is the entry gate, not the audit. Name the one or two facts the
+  change's safety depends on ("nothing else reads this field",
+  "every overload funnels through this method"), then prove each by
+  running code - a build, a test, a grep turned into a failing check
+  - and say how far the proof went. A writeup that sounds right is
+  worthless evidence; a finding or a verdict cites a run.
 - Naming and overload consistency: new public members read like the
   existing builder surface (`With*` authoring methods, `*Of`/`*For`
   readbacks, OBS-style audio vocabulary). Flag a second name for one

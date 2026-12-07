@@ -19,7 +19,10 @@ against its rules rather than restating them.
 - TDD discipline: every behavior change ships with a test that pins
   it, written first. A diff changing production code without a
   matching test is a finding, unless the changelog entry states a
-  written reason for shipping untested.
+  written reason for shipping untested or the change had no cheap
+  local test target (unclear, expensive, or integration-heavy path)
+  - and that skip is recorded in the changelog the same way a
+  no-reason skip is, so the trail stays grep-able.
 - Changelog coverage: every change appears in CHANGELOG.md under
   `## Unreleased`, in the right category and dated subsection.
 - Architecture: src/Duack must stay pure BCL (System.Text.Json only).

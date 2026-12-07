@@ -68,6 +68,11 @@ public class Game1 : Game
     private KeyboardState _previousKeyboard;
     private readonly IJSRuntime _js;
     private float _padProbeSeconds;
+    private bool _padReadInFlight;
+    private bool[] _padButtons = Array.Empty<bool>();
+    private bool[] _padButtonsPrevious = Array.Empty<bool>();
+    private string _padDirectId = "";
+    private bool _padDirectSeen;
 
     static Game1()
     {
@@ -295,6 +300,8 @@ public class Game1 : Game
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         // --- 3. Gamepad (#160): needs a human with a controller; PASS is human evidence. ---
+        PollDirectPad();
+
         var pad = C("GAMEPAD");
         try
         {
@@ -362,10 +369,27 @@ public class Game1 : Game
             pad.Detail = ex.Message;
         }
 
+        // Direct-interop verdict (#165): KNI's shim may stay dark in Chromium, but the
+        // raw Gamepad API flows there - a button press on the direct path is the proof,
+        // and pad B (standard index 1) fires the burst like keyboard B does.
+        if (_padDirectSeen)
+        {
+            if (PadPressed(0) || PadPressed(1))
+            {
+                pad.State = CheckState.Pass;
+                pad.Detail = $"direct interop: button observed on '{_padDirectId}'";
+            }
+            else
+            {
+                pad.State = CheckState.HumanNeeded;
+                pad.Detail = $"direct interop sees '{_padDirectId}'; press A or B";
+            }
+        }
+
         // --- 5. Burst trigger + live cap readout (#162) ---
         var burst = C("BURST");
         var keyboard = Keyboard.GetState();
-        if (WasPressed(keyboard, Keys.B) && _sfx is not null)
+        if ((WasPressed(keyboard, Keys.B) || PadPressedEdge(1)) && _sfx is not null)
         {
             for (int i = 0; i < 50; i++)
                 _sfx.Play($"hit-{1 + (i % 3)}", pitch: ((i % 7) - 3) * 0.05f, duck: false);
@@ -395,6 +419,47 @@ public class Game1 : Game
 
     private bool WasPressed(KeyboardState cur, Keys key) =>
         cur.IsKeyDown(key) && !_previousKeyboard.IsKeyDown(key);
+
+    /// <summary>Pulls the JS-side snapshot (~60Hz poller) into C# at frame rate with an
+    /// in-flight guard; edge detection happens against the previous snapshot.</summary>
+    private async void PollDirectPad()
+    {
+        if (_padReadInFlight) return;
+        _padReadInFlight = true;
+        try
+        {
+            var snapshot = await _js.InvokeAsync<string>("eval", "globalThis.SpikePadState === undefined ? null : globalThis.SpikePadState");
+            if (snapshot is not null)
+            {
+                var node = System.Text.Json.JsonNode.Parse(snapshot);
+                var buttons = node?["buttons"] as System.Text.Json.JsonArray;
+                if (buttons is not null)
+                {
+                    _padButtonsPrevious = _padButtons;
+                    _padButtons = new bool[buttons.Count];
+                    for (int i = 0; i < buttons.Count; i++)
+                        _padButtons[i] = buttons[i]?.GetValue<int>() == 1;
+                    _padDirectId = node?["id"]?.GetValue<string>() ?? "";
+                    _padDirectSeen = true;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[spike] direct pad poll failed: {ex.Message}");
+        }
+        finally
+        {
+            _padReadInFlight = false;
+        }
+    }
+
+    private bool PadPressed(int index) =>
+        (uint)index < (uint)_padButtons.Length && _padButtons[index];
+
+    /// <summary>True on the frame the standard-layout button at <paramref name="index"/> went down.</summary>
+    private bool PadPressedEdge(int index) =>
+        PadPressed(index) && !((uint)index < (uint)_padButtonsPrevious.Length && _padButtonsPrevious[index]);
 
     protected override void Draw(GameTime gameTime)
     {

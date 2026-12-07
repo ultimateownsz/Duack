@@ -56,6 +56,30 @@
     </script>
     <script src="webaudio-sfx.js"></script>
     <script>
+        // Direct-interop gamepad poller (#165): snapshots the browser Gamepad API
+        // into a global at ~60Hz, no Wasm.Dom Gamepad shim in the path.
+        (function () {
+            function poll() {
+                try {
+                    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+                    var pad = null;
+                    for (var i = 0; i < pads.length; i++) {
+                        if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+                    }
+                    globalThis.SpikePadState = pad ? JSON.stringify({
+                        id: pad.id,
+                        buttons: Array.prototype.map.call(pad.buttons, function (b) { return b.pressed ? 1 : 0; }),
+                        axes: Array.prototype.map.call(pad.axes, function (a) { return Math.round(a * 1000) / 1000; })
+                    }) : null;
+                } catch (e) {
+                    globalThis.SpikePadState = null;
+                }
+            }
+            setInterval(poll, 16);
+            poll();
+        })();
+    </script>
+    <script>
         window.addEventListener('gamepadconnected', function (e) {
             console.log('[spike-js] gamepadconnected index=' + e.gamepad.index + ' id=' + e.gamepad.id);
         });

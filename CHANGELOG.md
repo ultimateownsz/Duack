@@ -49,7 +49,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   placement, Google developer-docs sentences, STE imperative steps, Global English syntax),
   while the changelog keeps its own entry contract. What to do: nothing for consumers; the
   three clauses adopt the `tdd`, `blast-radius`, and `technical-writing` skills' gates into
-  the briefs that enforce them, companion to #167 and #168. (#169)
+  the briefs that enforce them, companion to #167 and #168. Both reviewer briefs also gain a
+  doc-drift lens: a behavior change in a method body is a diff to the `<summary>` above it
+  even when no doc line moves, an unchanged doc that misdescribes the new behavior is a
+  finding, and a doc's checkable claim needs a test pinning it or the claim goes - a claimed
+  pin that does not exist is blocking (the audit that motivated this found exactly that:
+  `WebPlayerSettingsStore.cs` citing a `SettingsDiagnosticsVisibilityTests` no repo grep can
+  find). (#169)
 
 - **GitHub Release bodies now use stable, readable sections instead of one heading per
   commit scope.** Who notices: anyone reading a release - the body previously split into

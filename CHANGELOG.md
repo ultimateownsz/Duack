@@ -49,7 +49,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `SettingsDiagnosticsVisibilityTests` that no repo grep can find). What to do: nothing for
   consumers; signature drift already fails the build (#167), and this lens covers the
   prose-vs-behavior drift nothing mechanical can compare, extending the #169 review gates.
-  (__PRREF__)
+  (#170)
 
 - **Three review gates from the skill evaluation are now encoded in the agent briefs.**
   Who notices: contributors and review agents - `qa` now accepts an untested diff only when

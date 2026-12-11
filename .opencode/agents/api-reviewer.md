@@ -43,6 +43,14 @@ rules — you check against them.
   full doc contract (`<summary>`, `<param>`, `<returns>`,
   `<exception>`) — flag shortfalls instead of documenting around
   them.
+- Docs of changed bodies: a behavior change in a public member's
+  body is a diff to its XML doc even when no doc line moves — read
+  the `<summary>`/`<remarks>` above the changed body and flag drift
+  between the prose and the new behavior. A doc that states a
+  checkable claim ("blocks while paused") without a test pinning it
+  is flagged for a pin or a deletion, mirroring the
+  skills-changelog coupling below; a claimed pin that does not
+  exist is a blocking finding.
 - Skills-changelog coupling: a diff that changes how a consumer uses
   the API must touch the matching `duack-skills/<topic>/SKILL.md` and
   add its `duack-skills/CHANGELOG.md` line, or state why not in the

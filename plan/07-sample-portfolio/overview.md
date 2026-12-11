@@ -38,7 +38,10 @@ the tweaks replayable: three choices, each an audible change on one
 owned topic - rapid fire pressures the voice cap, rich kills add a
 second cue family to the bag, war drums deepen the combat state and
 shorten the calm fade (#173) - with the menu itself incidental and
-every effect authored config hot-updated at runtime.
+every effect authored config hot-updated at runtime, and selecting
+an upgrade is itself the audible demonstration - the burst at the new
+rate, one cue from the new family, combat re-entered at its deepened
+factors - so the change is its own confirmation (#173).
 
 The samples share one bus vocabulary so their READMEs repeat the same
 snippet instead of five variants: `WithBus("ambience", ...)` for world

@@ -28,6 +28,12 @@ map, stone/water and brimstone/lava variants, swap crossfades the
 themes). The hoarde arena owns voice limits and cue variation (a visible
 active-voice counter, kill cues through the bag) and replaces the
 button-only concurrency sample, which is removed in its own change.
+A consumer request widens its scope once: its waves also drive the
+two named mix states, combat while any enemy lives and a calm
+transition on the last kill, with the next wave interrupting the
+calm fade mid-transition (#171) - the gameplay-driven mix-state case
+the scripted story demos cannot show, and the only sample whose
+gameplay produces the interruption naturally.
 
 The samples share one bus vocabulary so their READMEs repeat the same
 snippet instead of five variants: `WithBus("ambience", ...)` for world

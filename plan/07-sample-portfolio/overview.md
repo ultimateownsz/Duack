@@ -33,7 +33,12 @@ two named mix states, combat while any enemy lives and a calm
 transition on the last kill, with the next wave interrupting the
 calm fade mid-transition (#171) - the gameplay-driven mix-state case
 the scripted story demos cannot show, and the only sample whose
-gameplay produces the interruption naturally.
+gameplay produces the interruption naturally. An upgrade menu at a points threshold makes
+the tweaks replayable: three choices, each an audible change on one
+owned topic - rapid fire pressures the voice cap, rich kills add a
+second cue family to the bag, war drums deepen the combat state and
+shorten the calm fade (#173) - with the menu itself incidental and
+every effect authored config hot-updated at runtime.
 
 The samples share one bus vocabulary so their READMEs repeat the same
 snippet instead of five variants: `WithBus("ambience", ...)` for world

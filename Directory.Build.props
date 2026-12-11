@@ -15,4 +15,11 @@
     <PackageTags>audio;monogame;kni;ducking;crossfade;playlist;mixer</PackageTags>
   </PropertyGroup>
 
+  <!-- XML doc drift breaks the build: a signature change that orphans a <param>, <typeparam>
+       or cref fails the build instead of warning. Missing-doc coverage (CS1591) stays a
+       review-gated warning; api-reviewer's XML doc audit is unchanged. -->
+  <PropertyGroup>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1572;CS1573;CS1574</WarningsAsErrors>
+  </PropertyGroup>
+
 </Project>

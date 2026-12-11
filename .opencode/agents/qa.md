@@ -37,6 +37,13 @@ against its rules rather than restating them.
   cross several phases in a single update).
 - Hot paths: allocations in the per-update mixer, ducking and
   crossfade loops; quadratic work where linear is possible.
+- Doc drift on behavior changes: when a diff changes a method body
+  in a way that alters behavior, read the `<summary>`/`<remarks>`
+  above it even though no doc line changed. An unchanged doc that
+  misdescribes the new behavior is a finding; "the change did not
+  touch its doc" is the finding, not an exclusion. Signature drift
+  fails the build (CS1572/1573/1574); prose-vs-behavior drift is
+  this lens's job, because nothing mechanical compares them.
 - Resources: IDisposable backends and clip handles, undisposed
   instances, stream lifetime.
 - Regression risk: search for every other caller of a changed public

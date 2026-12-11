@@ -39,6 +39,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **Behavior changes now review the docs above them.** Who notices: contributors and review
+  agents - `qa` and `api-reviewer` gained a doc-drift lens: a behavior change in a method body
+  is a diff to the `<summary>`/`<remarks>` above it even when no doc line moves, an unchanged
+  doc that misdescribes the new behavior is a finding ("the change did not touch its doc" is
+  the finding, not an exclusion), and a doc stating a checkable claim ("blocks while paused")
+  needs a test pinning it or the claim goes - a claimed pin that does not exist is blocking,
+  which is exactly what the motivating audit found (`WebPlayerSettingsStore.cs` citing a
+  `SettingsDiagnosticsVisibilityTests` that no repo grep can find). What to do: nothing for
+  consumers; signature drift already fails the build (#167), and this lens covers the
+  prose-vs-behavior drift nothing mechanical can compare, extending the #169 review gates.
+  (#170)
+
 - **Three review gates from the skill evaluation are now encoded in the agent briefs.**
   Who notices: contributors and review agents - `qa` now accepts an untested diff only when
   the change had no cheap local test target (unclear, expensive, or integration-heavy path),
@@ -50,6 +62,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   while the changelog keeps its own entry contract. What to do: nothing for consumers; the
   three clauses adopt the `tdd`, `blast-radius`, and `technical-writing` skills' gates into
   the briefs that enforce them, companion to #167 and #168. (#169)
+
 - **The docs-writer brief now enforces why-only comments.** Who notices: contributors and
   review agents - the `.opencode/agents/docs-writer` brief's rules now say a `//` comment that
   restates what the code does (behavior, ordering, units, null constraints) duplicates the XML

@@ -24,5 +24,14 @@ already the known-good path. The maintainer authors the sample `.achj`
 from the Debts pack's PNGs in the AnimationEditor, so the spike loads
 real assets, not mocks.
 
-Result: (open - the spike branches have not been run yet; the verdict
-lands here with the evidence when the time box is spent.)
+Result: Adopted: the maintainer's browser run (commit f414ed2,
+2026-12-06, evidence on #157) logged `[spike] PNG Pass decoded 64x64
+RGBA` - the web head decodes a raw sprite PNG served from wwwroot via
+`Texture2D.FromStream` over HTTP and draws it, with the first probe
+404ing at `sprites/` and the `Content/sprites/` fallback resolving.
+The desktop control rides the sample phases (desktop FromStream is
+the known-good path). The companion .achj half also passed in the same
+run (chains, frames, normalized coordinates parsed by the MIT
+`FlatRedBall.AnimationChain.Common` package, evidence on #158); its
+box keeps the real-asset remainder - one run with the maintainer's
+editor-authored .achj from a Debts sheet.

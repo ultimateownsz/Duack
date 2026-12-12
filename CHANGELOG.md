@@ -64,6 +64,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The Blazor web samples' `Microsoft.AspNetCore.Components.WebAssembly` packages are
+  bumped from 10.0.11 to 10.0.16**, matching the December 2026 ASP.NET Core servicing
+  release (CVE-2026-136568 hardening). Who notices: contributors - the samples now build
+  against the patched components; consumers of the Duack library itself are unaffected, as
+  `src/Duack` is pure BCL. What to do: nothing. (#174)
+
 - **Behavior changes now review the docs above them.** Who notices: contributors and review
   agents - `qa` and `api-reviewer` gained a doc-drift lens: a behavior change in a method body
   is a diff to the `<summary>`/`<remarks>` above it even when no doc line moves, an unchanged

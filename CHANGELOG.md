@@ -11,6 +11,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The deployed GitHub Pages site now shows the audio-unlock hint: the Crossfade sample's
+  web script is synced with the shared web host.** Who notices: anyone opening the published
+  Crossfade sample - the Pages workflow publishes that sample, and its `webaudio-sfx.js` was
+  an older copy without the unlock flow added in #175/#176, so the deployed site carried the
+  pre-hint script and the hint never appeared on it. The sample is music-only (the old
+  script's SFX surface was unused) and the shared script is a superset of the old exports,
+  so the swap is behavior-neutral apart from adding the hint and the first-gesture resume.
+  What to do: nothing; the drift-guard sync test now covers both samples so a deployed copy
+  can never silently miss the shared flow again. (#162)
+
 - **The web audio-unlock hint now shows from page load, not just after the first sound.**
   Who notices: anyone opening a web sample that was started without audio playing yet - the
   hint previously waited for the audio backend to construct, which happens at the start

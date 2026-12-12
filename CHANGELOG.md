@@ -9,6 +9,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Fixed
+
+- **The web audio-unlock hint now shows from page load, not just after the first sound.**
+  Who notices: anyone opening a web sample that was started without audio playing yet - the
+  hint previously waited for the audio backend to construct, which happens at the start
+  click, and that click is itself the gesture that unlocks audio, so the hint appeared for a
+  split second and vanished (seen on a GitHub Pages deployment). It now shows whenever the
+  page's audio is not yet running, matching the exp-branch behavior it was ported from. What
+  to do: nothing; the drift-guard tests pin the new contract. (#175)
+
+
 ### Added
 
 - **Web samples now show an amber hint and resume audio on the first click or keypress.**

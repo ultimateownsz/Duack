@@ -11,6 +11,41 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The deployed GitHub Pages site now shows the audio-unlock hint: the Crossfade sample's
+  web script is synced with the shared web host.** Who notices: anyone opening the published
+  Crossfade sample - the Pages workflow publishes that sample, and its `webaudio-sfx.js` was
+  an older copy without the unlock flow added in #175/#176, so the deployed site carried the
+  pre-hint script and the hint never appeared on it. The sample is music-only (the old
+  script's SFX surface was unused) and the shared script is a superset of the old exports,
+  so the swap is behavior-neutral apart from adding the hint and the first-gesture resume.
+  What to do: nothing; the drift-guard sync test now covers both samples so a deployed copy
+  can never silently miss the shared flow again. (#162)
+
+- **The web audio-unlock hint now shows from page load, not just after the first sound.**
+  Who notices: anyone opening a web sample that was started without audio playing yet - the
+  hint previously waited for the audio backend to construct, which happens at the start
+  click, and that click is itself the gesture that unlocks audio, so the hint appeared for a
+  split second and vanished (seen on a GitHub Pages deployment). It now shows whenever the
+  page's audio is not yet running, matching the exp-branch behavior it was ported from. What
+  to do: nothing; the drift-guard tests pin the new contract. (#175)
+
+
+### Added
+
+- **Web samples now show an amber hint and resume audio on the first click or keypress.**
+  Who notices: anyone playing a web sample that was started without a click or keypress -
+  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
+  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
+  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
+  now resumes the context on the first real gesture and keeps a "Click the page or press any
+  key to enable audio" hint on screen until the context runs, created by the script itself so
+  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
+  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
+  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
+  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
+
+### Fixed
+
 - **The audio-core skill's bus quick reference now matches the shipped bus and mix-state
   model.** Who notices: anyone using `duack-skills/audio-core` as the entry-point reference -
   its bus section now states the full gain composition (including the state-factor layer,
@@ -39,6 +74,24 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The Blazor web samples' `Microsoft.AspNetCore.Components.WebAssembly` packages are
+  bumped from 10.0.11 to 10.0.16**, matching the December 2026 ASP.NET Core servicing
+  release (CVE-2026-136568 hardening). Who notices: contributors - the samples now build
+  against the patched components; consumers of the Duack library itself are unaffected, as
+  `src/Duack` is pure BCL. What to do: nothing. (#174)
+
+- **Behavior changes now review the docs above them.** Who notices: contributors and review
+  agents - `qa` and `api-reviewer` gained a doc-drift lens: a behavior change in a method body
+  is a diff to the `<summary>`/`<remarks>` above it even when no doc line moves, an unchanged
+  doc that misdescribes the new behavior is a finding ("the change did not touch its doc" is
+  the finding, not an exclusion), and a doc stating a checkable claim ("blocks while paused")
+  needs a test pinning it or the claim goes - a claimed pin that does not exist is blocking,
+  which is exactly what the motivating audit found (`WebPlayerSettingsStore.cs` citing a
+  `SettingsDiagnosticsVisibilityTests` that no repo grep can find). What to do: nothing for
+  consumers; signature drift already fails the build (#167), and this lens covers the
+  prose-vs-behavior drift nothing mechanical can compare, extending the #169 review gates.
+  (#170)
+
 - **Three review gates from the skill evaluation are now encoded in the agent briefs.**
   Who notices: contributors and review agents - `qa` now accepts an untested diff only when
   the change had no cheap local test target (unclear, expensive, or integration-heavy path),
@@ -50,6 +103,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   while the changelog keeps its own entry contract. What to do: nothing for consumers; the
   three clauses adopt the `tdd`, `blast-radius`, and `technical-writing` skills' gates into
   the briefs that enforce them, companion to #167 and #168. (#169)
+
 - **The docs-writer brief now enforces why-only comments.** Who notices: contributors and
   review agents - the `.opencode/agents/docs-writer` brief's rules now say a `//` comment that
   restates what the code does (behavior, ordering, units, null constraints) duplicates the XML

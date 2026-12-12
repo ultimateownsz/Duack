@@ -55,11 +55,14 @@ public static class WebAudioUnlockHintTests
     }
 
     [Fact]
-    public static void UnlockFlow_HintsOnlyAfterAudioWasRequested()
+    public static void UnlockFlow_ShowsHintFromPageLoadNotFromAudioRequest()
     {
         var js = SharedWebAudioJs();
-        Assert.Contains("audioRequested", js);
-        Assert.Contains("if (!audioRequested) return", js);
+        // The hint must not be gated on the backend constructing (which happens at the
+        // start click - the very gesture that unlocks audio, so a gated hint surfaced
+        // for a split second and vanished, instead of showing from page load).
+        Assert.DoesNotContain("audioRequested", js);
+        Assert.Contains("const running = audioContext && audioContext.state === 'running';", js);
     }
 
     [Fact]

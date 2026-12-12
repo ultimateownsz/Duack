@@ -9,7 +9,6 @@
 
 (function () {
     let audioContext = null;
-    let audioRequested = false;
     let nextSourceId = 1;
     const buffers = new Map();          // url -> AudioBuffer
     const sourcesById = new Map();      // id -> { source, gain, panner } tracked voices
@@ -19,7 +18,6 @@
 
     function initAudioContext() {
         if (audioContext) return;
-        audioRequested = true;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) throw new Error('WebAudio not supported');
         audioContext = new Ctx();
@@ -226,10 +224,11 @@
         updateAudioHint();
     }
 
-    // The hint only appears once the page actually requested audio (initAudioContext
-    // ran): a page that never plays gets no nagging overlay.
+    // The hint is shown from page load, before any AudioContext exists: the flow it
+    // warns about (audio silently policy-blocked) is decided by the browser from load,
+    // and showing it only after the backend constructed meant it surfaced at the start
+    // click - which is itself the gesture that unlocks audio, so it vanished instantly.
     function updateAudioHint() {
-        if (!audioRequested) return;
         const running = audioContext && audioContext.state === 'running';
         if (running) {
             if (audioHint) audioHint.style.display = 'none';

@@ -74,12 +74,23 @@ public static class WebAudioUnlockHintTests
     }
 
     [Fact]
-    public static void SampleWebHost_ServesTheSharedScriptUnmodified()
+    public static void SampleWebHosts_ServeTheSharedScriptUnmodified()
     {
         var shared = File.ReadAllBytes(Path.Combine(RepoRoot(), "src", "Duack.KNI", "wwwroot", "webaudio-sfx.js"));
-        var sample = File.ReadAllBytes(Path.Combine(RepoRoot(), "samples", "Duack.Sample.Web", "wwwroot", "webaudio-sfx.js"));
-        Assert.True(shared.Length == sample.Length, "Sample.Web's webaudio-sfx.js length drifted from the shared web host copy.");
-        for (var i = 0; i < shared.Length; i++)
-            Assert.True(shared[i] == sample[i], $"Sample.Web's webaudio-sfx.js differs from the shared web host copy at byte {i}.");
+        // The GitHub Pages deployment publishes the Crossfade sample, so it must
+        // serve the shared script too - an out-of-date copy there ships no unlock
+        // hint to the deployed site at all.
+        var samples = new[]
+        {
+            Path.Combine(RepoRoot(), "samples", "Duack.Sample.Web", "wwwroot", "webaudio-sfx.js"),
+            Path.Combine(RepoRoot(), "samples", "Duack.Sample.Crossfade", "wwwroot", "webaudio-sfx.js"),
+        };
+        foreach (var sample in samples)
+        {
+            var copy = File.ReadAllBytes(sample);
+            Assert.True(shared.Length == copy.Length, $"{sample} length drifted from the shared web host copy.");
+            for (var i = 0; i < shared.Length; i++)
+                Assert.True(shared[i] == copy[i], $"{sample} differs from the shared web host copy at byte {i}.");
+        }
     }
 }

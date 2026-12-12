@@ -209,14 +209,37 @@
     // gesture (click or keypress) resumes it; until then plays queue silently.
     function resumeAudioContext() {
         initAudioContext();
-        if (audioContext && audioContext.state === 'suspended') {
-            audioContext.resume().then(function () {
-                console.log('[spike-js] AudioContext resumed by user gesture');
-            });
+        if (!audioContext) return;
+        console.log('[spike-js] resumeAudioContext called; state=' + audioContext.state);
+        if (audioContext.state === 'suspended') {
+            audioContext.resume()
+                .then(function () {
+                    console.log('[spike-js] AudioContext resume OK; state=' + audioContext.state);
+                    updateAudioHint();
+                })
+                .catch(function (e) {
+                    console.warn('[spike-js] AudioContext resume FAILED: ' + e.message);
+                });
         }
     }
-    document.addEventListener('pointerdown', resumeAudioContext);
-    document.addEventListener('keydown', resumeAudioContext);
+    document.addEventListener('pointerdown', function () {
+        console.log('[spike-js] gesture: pointerdown');
+        resumeAudioContext();
+    });
+    document.addEventListener('keydown', function () {
+        console.log('[spike-js] gesture: keydown');
+        resumeAudioContext();
+    });
+
+    // Visible audio state: a run started from the gamepad cannot unlock audio by
+    // itself, so keep an explicit hint on screen until the context runs.
+    function updateAudioHint() {
+        var hint = document.getElementById('audio-hint');
+        if (!hint) return;
+        var running = audioContext && audioContext.state === 'running';
+        hint.style.display = running ? 'none' : 'block';
+    }
+    setInterval(updateAudioHint, 250);
 
     window.DuackWebAudio = {
         initAudioContext,

@@ -9,6 +9,7 @@
 
 (function () {
     let audioContext = null;
+    let audioRequested = false;
     let nextSourceId = 1;
     const buffers = new Map();          // url -> AudioBuffer
     const sourcesById = new Map();      // id -> { source, gain, panner } tracked voices
@@ -18,6 +19,7 @@
 
     function initAudioContext() {
         if (audioContext) return;
+        audioRequested = true;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) throw new Error('WebAudio not supported');
         audioContext = new Ctx();
@@ -204,8 +206,75 @@
         buffers.clear();
     }
 
+    // Autoplay policy: a gamepad press is not a user-activation gesture in Chromium, so
+    // a page started without a click or keypress (e.g. from a controller) leaves the
+    // AudioContext suspended and every play queues silently. The first real gesture
+    // (pointerdown/keydown) resumes it, and an amber hint stays on screen saying so
+    // until the context runs. Shared by every web sample through this one file.
+    let audioHint = null;
+
+    function resumeAudioContext() {
+        initAudioContext();
+        if (!audioContext) return;
+        if (audioContext.state === 'suspended') {
+            audioContext.resume()
+                .then(updateAudioHint)
+                .catch(function (e) {
+                    console.warn('[Duack WebAudio] resume failed: ' + e.message);
+                });
+        }
+        updateAudioHint();
+    }
+
+    // The hint only appears once the page actually requested audio (initAudioContext
+    // ran): a page that never plays gets no nagging overlay.
+    function updateAudioHint() {
+        if (!audioRequested) return;
+        const running = audioContext && audioContext.state === 'running';
+        if (running) {
+            if (audioHint) audioHint.style.display = 'none';
+            return;
+        }
+        if (!audioHint) {
+            audioHint = document.getElementById('audio-hint');
+            if (!audioHint) {
+                audioHint = document.createElement('div');
+                audioHint.id = 'audio-hint';
+                audioHint.textContent = '\uD83D\uDD0A Click the page or press any key to enable audio';
+                audioHint.style.position = 'fixed';
+                audioHint.style.top = '0.5rem';
+                audioHint.style.left = '50%';
+                audioHint.style.transform = 'translateX(-50%)';
+                audioHint.style.padding = '0.4rem 0.9rem';
+                audioHint.style.background = '#1e293b';
+                audioHint.style.color = '#fbbf24';
+                audioHint.style.borderRadius = '6px';
+                audioHint.style.fontFamily = 'system-ui, sans-serif';
+                audioHint.style.fontSize = '0.85rem';
+                audioHint.style.zIndex = '1100';
+                audioHint.style.cursor = 'pointer';
+                document.body.appendChild(audioHint);
+            }
+        }
+        audioHint.style.display = 'block';
+    }
+
+    document.addEventListener('pointerdown', resumeAudioContext);
+    document.addEventListener('keydown', resumeAudioContext);
+    setInterval(updateAudioHint, 250);
+
+    // Diagnostics readback for tests and support: what state the context is in and
+    // which cue buffers have arrived.
+    function state() {
+        return audioContext
+            ? { context: audioContext.state, loaded: Array.from(buffers.keys()) }
+            : { context: 'uninitialized', loaded: [] };
+    }
+
     window.DuackWebAudio = {
         initAudioContext,
+        resumeAudioContext,
+        state,
         hasBuffer,
         preloadBuffers,
         playSource,

@@ -204,8 +204,76 @@
         buffers.clear();
     }
 
+    // Autoplay policy: a gamepad press is not a user-activation gesture in Chromium, so
+    // a page started without a click or keypress (e.g. from a controller) leaves the
+    // AudioContext suspended and every play queues silently. The first real gesture
+    // (pointerdown/keydown) resumes it, and an amber hint stays on screen saying so
+    // until the context runs. Shared by every web sample through this one file.
+    let audioHint = null;
+
+    function resumeAudioContext() {
+        initAudioContext();
+        if (!audioContext) return;
+        if (audioContext.state === 'suspended') {
+            audioContext.resume()
+                .then(updateAudioHint)
+                .catch(function (e) {
+                    console.warn('[Duack WebAudio] resume failed: ' + e.message);
+                });
+        }
+        updateAudioHint();
+    }
+
+    // The hint is shown from page load, before any AudioContext exists: the flow it
+    // warns about (audio silently policy-blocked) is decided by the browser from load,
+    // and showing it only after the backend constructed meant it surfaced at the start
+    // click - which is itself the gesture that unlocks audio, so it vanished instantly.
+    function updateAudioHint() {
+        const running = audioContext && audioContext.state === 'running';
+        if (running) {
+            if (audioHint) audioHint.style.display = 'none';
+            return;
+        }
+        if (!audioHint) {
+            audioHint = document.getElementById('audio-hint');
+            if (!audioHint) {
+                audioHint = document.createElement('div');
+                audioHint.id = 'audio-hint';
+                audioHint.textContent = '\uD83D\uDD0A Click the page or press any key to enable audio';
+                audioHint.style.position = 'fixed';
+                audioHint.style.top = '0.5rem';
+                audioHint.style.left = '50%';
+                audioHint.style.transform = 'translateX(-50%)';
+                audioHint.style.padding = '0.4rem 0.9rem';
+                audioHint.style.background = '#1e293b';
+                audioHint.style.color = '#fbbf24';
+                audioHint.style.borderRadius = '6px';
+                audioHint.style.fontFamily = 'system-ui, sans-serif';
+                audioHint.style.fontSize = '0.85rem';
+                audioHint.style.zIndex = '1100';
+                audioHint.style.cursor = 'pointer';
+                document.body.appendChild(audioHint);
+            }
+        }
+        audioHint.style.display = 'block';
+    }
+
+    document.addEventListener('pointerdown', resumeAudioContext);
+    document.addEventListener('keydown', resumeAudioContext);
+    setInterval(updateAudioHint, 250);
+
+    // Diagnostics readback for tests and support: what state the context is in and
+    // which cue buffers have arrived.
+    function state() {
+        return audioContext
+            ? { context: audioContext.state, loaded: Array.from(buffers.keys()) }
+            : { context: 'uninitialized', loaded: [] };
+    }
+
     window.DuackWebAudio = {
         initAudioContext,
+        resumeAudioContext,
+        state,
         hasBuffer,
         preloadBuffers,
         playSource,

@@ -9,6 +9,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Added
+
+- **Web samples now show an amber hint and resume audio on the first click or keypress.**
+  Who notices: anyone playing a web sample that was started without a click or keypress -
+  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
+  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
+  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
+  now resumes the context on the first real gesture and keeps a "Click the page or press any
+  key to enable audio" hint on screen until the context runs, created by the script itself so
+  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
+  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
+  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
+  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
+
 ### Fixed
 
 - **The audio-core skill's bus quick reference now matches the shipped bus and mix-state

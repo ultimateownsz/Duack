@@ -391,6 +391,17 @@ public class Game1 : Game
         var keyboard = Keyboard.GetState();
         if ((WasPressed(keyboard, Keys.B) || PadPressedEdge(0) || PadPressedEdge(1)) && _sfx is not null)
         {
+            // A gamepad press is not a user-activation gesture in Chromium, so a run started
+            // from the pad can leave the AudioContext suspended with every play queued
+            // silently; nudge the resume hook and report the state so silence is diagnosable.
+            _js.InvokeVoidAsync("eval", "globalThis.DuackWebAudio && DuackWebAudio.resumeAudioContext && DuackWebAudio.resumeAudioContext()");
+            _js.InvokeAsync<string>("eval",
+                    "globalThis.DuackWebAudio && DuackWebAudio.state ? JSON.stringify(DuackWebAudio.state()) : 'no DuackWebAudio'")
+                .AsTask().ContinueWith(t =>
+                {
+                    if (t.IsCompletedSuccessfully)
+                        Console.WriteLine($"[spike] WebAudio state: {t.Result}");
+                });
             for (int i = 0; i < 50; i++)
                 _sfx.Play($"hit-{1 + (i % 3)}", pitch: ((i % 7) - 3) * 0.05f, duck: false);
             Console.WriteLine($"[spike] BURST fired 50; active {_sfx.ActiveVoiceCount}");

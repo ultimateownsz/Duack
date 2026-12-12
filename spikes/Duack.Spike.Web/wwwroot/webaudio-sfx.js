@@ -221,6 +221,11 @@
     window.DuackWebAudio = {
         initAudioContext,
         resumeAudioContext,
+        state: function () {
+            return audioContext
+                ? { context: audioContext.state, loaded: Array.from(buffers.keys()) }
+                : { context: 'uninitialized', loaded: [] };
+        },
         hasBuffer,
         preloadBuffers,
         playSource,

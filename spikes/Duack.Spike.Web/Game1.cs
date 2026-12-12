@@ -431,8 +431,8 @@ public class Game1 : Game
             var snapshot = await _js.InvokeAsync<string>("eval", "globalThis.SpikePadState === undefined ? null : globalThis.SpikePadState");
             if (snapshot is not null)
             {
-                var node = System.Text.Json.JsonNode.Parse(snapshot);
-                var buttons = node?["buttons"] as System.Text.Json.JsonArray;
+                var node = System.Text.Json.Nodes.JsonNode.Parse(snapshot);
+                var buttons = node?["buttons"] as System.Text.Json.Nodes.JsonArray;
                 if (buttons is not null)
                 {
                     _padButtonsPrevious = _padButtons;

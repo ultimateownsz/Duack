@@ -204,8 +204,23 @@
         buffers.clear();
     }
 
+    // Autoplay policy: a gamepad press is not a user-activation gesture in Chromium,
+    // so a game started from the pad leaves the context suspended. The first real
+    // gesture (click or keypress) resumes it; until then plays queue silently.
+    function resumeAudioContext() {
+        initAudioContext();
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume().then(function () {
+                console.log('[spike-js] AudioContext resumed by user gesture');
+            });
+        }
+    }
+    document.addEventListener('pointerdown', resumeAudioContext);
+    document.addEventListener('keydown', resumeAudioContext);
+
     window.DuackWebAudio = {
         initAudioContext,
+        resumeAudioContext,
         hasBuffer,
         preloadBuffers,
         playSource,

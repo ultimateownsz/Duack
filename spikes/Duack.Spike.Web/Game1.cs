@@ -203,7 +203,7 @@ public class Game1 : Game
 
         // --- 5. SFX burst wiring (#162); the burst itself fires on B. ---
         var burst = C("BURST");
-        burst.Detail = "press B to fire 50 cues (cap 8)";
+        burst.Detail = "press B (keyboard) or A/B (pad) to fire 50 cues (cap 8)";
         try
         {
             var cueUrls = new List<KeyValuePair<string, string>>();
@@ -371,7 +371,7 @@ public class Game1 : Game
 
         // Direct-interop verdict (#165): KNI's shim may stay dark in Chromium, but the
         // raw Gamepad API flows there - a button press on the direct path is the proof,
-        // and pad B (standard index 1) fires the burst like keyboard B does.
+        // and pad A or B (standard indices 0/1) fires the burst like keyboard B does.
         if (_padDirectSeen)
         {
             if (PadPressed(0) || PadPressed(1))
@@ -389,7 +389,7 @@ public class Game1 : Game
         // --- 5. Burst trigger + live cap readout (#162) ---
         var burst = C("BURST");
         var keyboard = Keyboard.GetState();
-        if ((WasPressed(keyboard, Keys.B) || PadPressedEdge(1)) && _sfx is not null)
+        if ((WasPressed(keyboard, Keys.B) || PadPressedEdge(0) || PadPressedEdge(1)) && _sfx is not null)
         {
             for (int i = 0; i < 50; i++)
                 _sfx.Play($"hit-{1 + (i % 3)}", pitch: ((i % 7) - 3) * 0.05f, duck: false);

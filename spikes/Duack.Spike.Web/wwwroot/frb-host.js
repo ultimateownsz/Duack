@@ -68,4 +68,28 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Gamepad can start the game too (#160): any pressed button on any connected
+    // pad starts it, so the whole input path is verifiable without touching the
+    // mouse/keyboard. Caveat: a gamepad press is NOT a user-activation gesture in
+    // Chromium, so WebAudio may stay policy-blocked until a first click/keypress -
+    // one click anywhere after starting unlocks the audio half.
+    setInterval(function () {
+        try {
+            var bootEl = document.getElementById('boot-screen');
+            if (!bootEl || bootEl.style.display === 'none') return;
+            var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (var i = 0; i < pads.length; i++) {
+                var pad = pads[i];
+                if (!pad || !pad.connected) continue;
+                for (var b = 0; b < pad.buttons.length; b++) {
+                    if (pad.buttons[b] && pad.buttons[b].pressed) {
+                        console.log('[Duack] gamepad start: pad=' + i + ' button=' + b);
+                        startGame();
+                        return;
+                    }
+                }
+            }
+        } catch (e) { /* pad not readable yet */ }
+    }, 100);
 });

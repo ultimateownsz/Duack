@@ -38,3 +38,18 @@ test the loading paths, not the art. The maintainer replaces them with the Debts
 sheet and an editor-authored `.achj` for the final confirmation run; the audio cues are
 the existing sample `hit-1..3` wavs. See the experiment docs
 (`design/experiments/04..07-*.md`) for each question's criteria and time box.
+
+## KNI constructor-enumeration probe (exp/gamepad-ctor-workaround)
+
+Upstream `Platforms/Input/.Blazor/ConcreteGamePad.cs` guards its startup
+enumeration with `if (_gamepads[deviceIndex] != null)` — the internal array,
+all null at construction — so a pad already visible at boot is never added;
+only the `gamepadconnected` event path works (`Window_OnGamepadConnected ->
+AddDevice`, wired by nkast.Wasm's `Window.10.0.3.js` listener). The spike's
+`index.html` now dispatches a synthetic `gamepadconnected` for every connected
+pad within ~500 ms of load: if `[spike-js] ctor-enumeration fixup ...` in the
+devtools console is followed by the `GAMEPAD` check's KNI-side
+`GamePad 1: connected=True` line without a physical reconnect, the upstream bug
+is confirmed, the dispatch is a working sample-side workaround, and the console
+log is the repro evidence for the upstream issue. The probe also warns when a
+pad's `mapping` is not `standard` — KNI's `AddDevice` silently drops those.

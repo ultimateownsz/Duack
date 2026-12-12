@@ -87,6 +87,40 @@
             console.log('[spike-js] gamepaddisconnected index=' + e.gamepad.index);
         });
     </script>
+    <script>
+        // KNI constructor-enumeration probe (#160, upstream kniEngine/kni):
+        // ConcreteGamePad's constructor guards its startup loop with
+        // `if (_gamepads[deviceIndex] != null)` - the internal array, all null at
+        // construction - so a pad already visible at boot is never added; only the
+        // gamepadconnected event path works. This probe dispatches a synthetic
+        // gamepadconnected for each connected pad the constructor missed, exercising
+        // KNI's Window_OnGamepadConnected -> AddDevice path (the same path the
+        // browser's own connect event takes) without touching KNI source. If
+        // [spike-js] ctor-enumeration fixup ... is followed by KNI reporting the pad
+        // connected, the upstream bug is confirmed and this dispatch is the
+        // sample-side workaround and the upstream report's repro.
+        (function () {
+            var dispatched = {};
+            function fixup() {
+                try {
+                    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+                    for (var i = 0; i < pads.length; i++) {
+                        var pad = pads[i];
+                        if (!pad || !pad.connected || dispatched[pad.index]) continue;
+                        dispatched[pad.index] = true;
+                        if (pad.mapping !== 'standard')
+                            console.warn('[spike-js] pad index=' + pad.index + ' mapping="' + pad.mapping
+                                + '" - KNI AddDevice silently drops non-standard mappings');
+                        console.log('[spike-js] ctor-enumeration fixup: dispatching synthetic gamepadconnected index='
+                            + pad.index + ' id=' + pad.id);
+                        window.dispatchEvent(new GamepadEvent('gamepadconnected', { gamepad: pad }));
+                    }
+                } catch (e) { /* logged by the probe above */ }
+            }
+            setInterval(fixup, 500);
+            fixup();
+        })();
+    </script>
     <script src="frb-host.js"></script>
 </body>
 </html>

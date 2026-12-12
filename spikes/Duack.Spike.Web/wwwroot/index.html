@@ -99,20 +99,31 @@
         // [spike-js] ctor-enumeration fixup ... is followed by KNI reporting the pad
         // connected, the upstream bug is confirmed and this dispatch is the
         // sample-side workaround and the upstream report's repro.
+        // Re-dispatch continuously, not once: KNI's ConcreteGamePad subscribes
+        // Window.Current.OnGamepadConnected only when first constructed (lazily, at
+        // the first GamePad.GetState), so a gamepadconnected fired before that -
+        // like a press on the boot screen - is lost, and the browser never refires
+        // it. AddDevice dedupes via its _indicesMap, so repeated dispatches are
+        // idempotent and this keeps the pad registered whenever KNI gets around to
+        // listening.
         (function () {
-            var dispatched = {};
+            var logged = {};
             function fixup() {
                 try {
                     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
                     for (var i = 0; i < pads.length; i++) {
                         var pad = pads[i];
-                        if (!pad || !pad.connected || dispatched[pad.index]) continue;
-                        dispatched[pad.index] = true;
-                        if (pad.mapping !== 'standard')
+                        if (!pad || !pad.connected) continue;
+                        if (pad.mapping !== 'standard' && !logged[pad.index])
                             console.warn('[spike-js] pad index=' + pad.index + ' mapping="' + pad.mapping
                                 + '" - KNI AddDevice silently drops non-standard mappings');
-                        console.log('[spike-js] ctor-enumeration fixup: dispatching synthetic gamepadconnected index='
-                            + pad.index + ' id=' + pad.id);
+                        if (!logged[pad.index]) {
+                            logged[pad.index] = true;
+                            console.log('[spike-js] ctor-enumeration fixup: dispatching synthetic gamepadconnected index='
+                                + pad.index + ' id=' + pad.id + ' (repeats every 500 ms until KNI registers it)');
+                        } else {
+                            console.debug('[spike-js] fixup re-dispatch index=' + pad.index);
+                        }
                         window.dispatchEvent(new GamepadEvent('gamepadconnected', { gamepad: pad }));
                     }
                 } catch (e) { /* logged by the probe above */ }

@@ -10,6 +10,12 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 - Click preset buttons at the bottom: `4s` / `8s` / `12s` / `16s`
 - Click the bottom-left toggle or press `C` — toggle crossfade on/off (green = equal-power ramp, red = hard cut)
 
+**Gamepad (mirrors the keyboard, #160):** any button starts the game from the boot screen;
+`A` next track, `B` stop, `X` toggle crossfade, `Y` play/pause, D-Pad left/right previous/next
+track, `Back` exits. Chromium does not count a pad press as a user-activation gesture, so a
+run started from the pad needs one click or keypress before audio is audible (Firefox resumes
+from the pad alone) — the on-screen amber hint says so until then.
+
 **Pause/resume (Duack #67):** `P` or the Pause button pauses the active track preserving its
 exact position and resumes from it — distinct from the Play button's full `Stop`/`Play` teardown,
 so both contracts are testable side by side. On web the pause is the element's own pause and the

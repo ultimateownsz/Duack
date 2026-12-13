@@ -11,6 +11,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Added
 
+- **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
+  opening the published sample with a controller - any pad button starts the boot screen, and
+  `A` next track, `B` stop, `X` toggle crossfade, `Y` play/pause, D-Pad left/right previous/
+  next track, and `Back` exits, mirroring the keyboard controls (the same actions, no separate
+  pad code path in the gameplay). The web host also ships the KNI pad-registration workaround
+  proven on the experiment branch (a synthetic `gamepadconnected` re-dispatch, removable when
+  the upstream KNI fix lands) and registers KNI's input factory explicitly. What to do:
+  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
+  still needs one click or keypress for audio when started from a pad (the amber hint covers
+  it, see #175/#177). (#160)
+
+
+### Added
+
 - **Web samples now show an amber hint and resume audio on the first click or keypress.**
   Who notices: anyone playing a web sample that was started without a click or keypress -
   Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a

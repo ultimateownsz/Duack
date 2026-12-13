@@ -7,16 +7,28 @@ using Duack.KNI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Sample.Crossfade;
 
 /// <summary>
 /// Minimal crossfade showcase: keys 1/2/3 switch between tracks (triggering a crossfade),
 /// C toggles crossfade on/off (hard cut vs equal-power ramp), Space plays the next track.
-/// A corner indicator shows green (ramp) / red (hard cut).
+/// A gamepad mirrors the keyboard (A next track, B stop, X toggle crossfade, Y play/pause,
+/// D-Pad left/right previous/next track, Back exits), and any pad button starts the boot
+/// screen - KNI's web pad registration needs the workaround documented in index.html
+/// (#160 evidence). A corner indicator shows green (ramp) / red (hard cut).
 /// </summary>
 public class Game1 : Game, IDisposable
 {
+    static Game1()
+    {
+        // The Blazor head's reflection-based factory discovery logs "InputFactory not found"
+        // and leaves gamepad (and keyboard) unrouted; register the platform factory explicitly
+        // so GamePad.GetState and Keyboard.GetState reach the browser (#160 evidence).
+        InputFactory.RegisterInputFactory(new ConcreteInputFactory());
+    }
+
     private readonly GraphicsDeviceManager _graphics;
 
     private AudioLibrary _library = null!;
@@ -31,6 +43,7 @@ public class Game1 : Game, IDisposable
     private string[] _tracks = Array.Empty<string>();
     private int _current;
     private KeyboardState _previousKeyboard;
+    private GamePadState _previousPad;
     private float _repeatedBadgeSeconds;
 
     public IReadOnlyList<string> Tracks => _tracks;
@@ -162,7 +175,31 @@ public class Game1 : Game, IDisposable
         if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
             StopPlayback();
 
+        // Gamepad mirrors the keyboard (C8/C9: keyboard-or-gamepad playability, and the
+        // pad can start the game from the boot screen). A = next track, B = stop,
+        // X = toggle crossfade, Y = play/pause, D-Pad left/right = previous/next track,
+        // Back = exit like Escape. All ride the same action methods as the keys.
+        var pad = GamePad.GetState(PlayerIndex.One);
+        if (pad.IsConnected)
+        {
+            if (WasButtonPressed(pad, _previousPad, Buttons.A) && _tracks.Length > 0)
+                NextTrack();
+            if (WasButtonPressed(pad, _previousPad, Buttons.B))
+                StopPlayback();
+            if (WasButtonPressed(pad, _previousPad, Buttons.X))
+                ToggleCrossfade();
+            if (WasButtonPressed(pad, _previousPad, Buttons.Y))
+                TogglePlayPause();
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadLeft) && _tracks.Length > 0)
+                PreviousTrack();
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadRight) && _tracks.Length > 0)
+                NextTrack();
+            if (WasButtonPressed(pad, _previousPad, Buttons.Back))
+                Exit();
+        }
+
         _previousKeyboard = keyboard;
+        _previousPad = pad;
         base.Update(gameTime);
     }
 
@@ -237,4 +274,7 @@ public class Game1 : Game, IDisposable
 
     private static bool WasKeyPressed(KeyboardState cur, KeyboardState prev, Keys key) =>
         cur.IsKeyDown(key) && !prev.IsKeyDown(key);
+
+    private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
+        cur.IsButtonDown(button) && !prev.IsButtonDown(button);
 }

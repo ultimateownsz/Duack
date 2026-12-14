@@ -156,6 +156,7 @@ public class MediaPlayerMusicBackendTests
         // a later poll notices the end.
         backend.Update(MediaPlayerMusicBackend.MinPlayedSecondsForNaturalEnd);
         host.StopWithoutEvent();
+        backend.Update(0.016f); // the poll that notices the silent stop
 
         Assert.Equal(1, ended);
     }

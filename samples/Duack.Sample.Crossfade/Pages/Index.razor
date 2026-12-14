@@ -120,11 +120,12 @@
     }
 
     .crossfade-card {
+        will-change: transform;
         max-width: 980px;
         margin: 0 auto;
         padding: 1.25rem;
         color: #1a1a1a;
-        background: rgba(255, 255, 255, .96);
+        background: #fff;
         border: 1px solid #d0d3d9;
         border-radius: 12px;
         box-shadow: 0 2px 14px rgba(0, 0, 0, .35);
@@ -159,7 +160,7 @@
     .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: .3rem; border-radius: 50%; vertical-align: middle; }
     .active-dot { background: #2e7d32; }
     .transition-dot { background: #ef6c00; }
-    .crossfade-meter { margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
+    .crossfade-meter { will-change: width; margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
     .meter-track { display: flex; height: 24px; overflow: hidden; border-radius: 4px; background: #c9cdd3; }
     .meter-out { height: 100%; background: #ef6c00; transition: width .1s linear; }
     .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .1s linear; }

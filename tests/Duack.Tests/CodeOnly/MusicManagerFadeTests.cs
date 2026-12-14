@@ -502,7 +502,6 @@ public class MusicManagerFadeTests
 
         Assert.Equal(new[] { "a", "b" }, backend.Played.Select(p => p.Name).ToArray());
     }
-}
 
     [Fact]
     public void Pause_mid_crossfade_freezes_the_transition()

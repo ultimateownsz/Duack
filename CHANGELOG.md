@@ -32,6 +32,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The transition meter now follows the fade in real time on Chromium browsers (the "wild flicker").**
+  Symptom: on Edge the meter raced through the fade (a 4s crossfade compressed into ~0.3-1.1s of
+  erratic bursts and finished "late" against the audio), while Firefox was steady. Root cause: the
+  Blazor host ticks `Game.Tick()` from `requestAnimationFrame`, and KNI's default fixed timestep
+  drains a slow host tick into up to 29 catch-up updates of 16.7ms each - Edge under WASM
+  interpretation delivers ticks at ~5fps, so the game's simulated clock ran 8-16x faster than the
+  wall clock and `MusicManager`'s fade ran on that inflated clock. The sample's web head now runs
+  at variable timestep, which makes exactly one update per tick with the real elapsed time, so
+  simulated time always equals real time on every browser. What to do: nothing; no surface changed.
+  This head is outside `tests/Duack.Sample.Tests` (which pins the shared `Duack.Sample.Core`), so it
+  ships without a headless test; the meter's console line carries a `simx=` sim/real ratio so the
+  fix is verifiable from the browser log. (#160)
+
 - **The crossfade meter no longer flickers while a transition runs.** Who notices: anyone
   watching the transition meter during a crossfade or a track load - the meter bars carried
   a CSS `width` transition while the game loop sets their width every animation frame, so

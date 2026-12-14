@@ -20,6 +20,7 @@
     private float _out;
     private float _in;
     private DateTime _last = DateTime.UtcNow;
+    private float _lastSim;
 
     /// <summary>The meter's widths move every frame of a fade, so it renders on its
     /// own ~10fps cadence: a small subtree Edge can diff steadily, where the whole
@@ -43,7 +44,9 @@
         _in = Game.IsTransitioning
             ? Game.TransitionProgress * 100f
             : Game.IsPlaying || Game.IsPaused ? 100f : 0f;
-        Console.WriteLine($"[Duack meter] +{gap:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###}");
+        var simRate = gap >= 1f ? (Game.SimSeconds - _lastSim) / (gap / 1000f) : 0f;
+        Console.WriteLine($"[Duack meter] +{gap:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##}");
+        _lastSim = Game.SimSeconds;
     }
 
     public void Dispose() => _timer?.Dispose();

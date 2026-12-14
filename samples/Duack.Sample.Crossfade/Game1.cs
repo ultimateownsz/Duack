@@ -102,6 +102,17 @@ public class Game1 : Game, IDisposable
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+
+        // The Blazor host ticks Game.Tick() from requestAnimationFrame. KNI's
+        // fixed step drains a slow tick into up to 29 catch-up updates of
+        // TargetElapsedTime each (GameStrategy.Tick), so a browser that
+        // delivers rAF at ~5fps (Edge under WASM interpretation) runs the sim
+        // 8-16x faster than wall-clock and the 4s crossfade compresses to ~1s
+        // of erratic bursts - the meter's flicker. Variable step makes exactly
+        // one update per tick with the real elapsed time (capped by
+        // MaxElapsedTime), so sim time always equals real time and the fade
+        // durations stay wall-clock accurate on every browser (#160/#179).
+        IsFixedTimeStep = false;
     }
 
     protected override void Initialize()
@@ -166,9 +177,15 @@ public class Game1 : Game, IDisposable
     {
     }
 
+    /// <summary>Simulated seconds accumulated since the game started; the meter's
+    /// log divides this by real time to name a slow game clock (the Edge report).</summary>
+    public float SimSeconds => _simSeconds;
+    private float _simSeconds;
+
     protected override void Update(GameTime gameTime)
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        _simSeconds += dt;
         if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
         _manager.Update(dt);
         if (_repeatedBadgeSeconds > 0f)

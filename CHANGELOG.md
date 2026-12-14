@@ -39,6 +39,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   instead of following it. The bars now take each frame's width directly, which is already
   smooth at frame rate. What to do: nothing. (#160)
 
+- **A crossfade no longer restarts while the web player is still loading the swapped track.**
+  Symptom: on Chromium browsers the platform `<audio>` element reports not-playing while it
+  fetches and decodes the src the swap just set - a gap that outlasts the end-detection
+  settle window - and the KNI backend read that as the NEW track having ended naturally:
+  the playlist advanced, the fade restarted from the top, and the transition meter jumped
+  back mid-fade, repeating for as long as the load took (Firefox reports playing through
+  the load and was unaffected). The end detection now requires the started track to have
+  actually produced sound (at least 2s of played time) before a not-playing report can
+  count as a natural end. What to do: nothing; no surface changed. (#160)
+
 ### Added
 
 - **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone

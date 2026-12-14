@@ -98,32 +98,34 @@
                 </div>
             </div>
             <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
-            <table class="control-table">
-                <tbody>
-                    <tr><th>Keyboard</th><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>track</td></tr>
-                    <tr><th></th><td><kbd>Space</kbd></td><td>next track</td></tr>
-                    <tr><th></th><td><kbd>X</kbd></td><td>crossfade on/off</td></tr>
-                    <tr><th></th><td><kbd>P</kbd></td><td>play / pause</td></tr>
-                    <tr><th></th><td><kbd>S</kbd></td><td>stop</td></tr>
-                </tbody>
-            </table>
-            <table class="control-table">
-                <tbody>
-                    <tr><th>Gamepad</th><td><span class="control-note">any button starts</span></td><td></td></tr>
-                    <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
-                    <tr><th><kbd class="pad-btn wide">Stick</kbd></th><td>move the highlight (adjusts the volume while it is highlighted)</td></tr>
-                    <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
-                    <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
-                    <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
-                    <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
-                    <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
-                </tbody>
-            </table>
+            <div class="control-tables">
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Keyboard</th><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>track</td></tr>
+                        <tr><th></th><td><kbd>Space</kbd></td><td>next track</td></tr>
+                        <tr><th></th><td><kbd>X</kbd></td><td>crossfade on/off</td></tr>
+                        <tr><th></th><td><kbd>P</kbd></td><td>play / pause</td></tr>
+                        <tr><th></th><td><kbd>S</kbd></td><td>stop</td></tr>
+                    </tbody>
+                </table>
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Gamepad</th><td><span class="control-note">any button starts</span></td><td></td></tr>
+                        <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
+                        <tr><th><kbd class="pad-btn wide">Stick</kbd></th><td>move the highlight (adjusts the volume while it is highlighted)</td></tr>
+                        <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
+                        <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
+                        <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
+                    </tbody>
+                </table>
+            </div>
 
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>
                 <p>The selected duration is applied by Duack's <code>MusicManager</code>. Desktop can overlap tracks for an equal-power crossfade; the web backend uses fade-out, track swap, and fade-in because it has one active media player.</p>
-                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one (keys 1/2/3, Space, the Previous/Next buttons, or the gamepad's `LT`/`RT`) — this keeps the transition meter focused on one crossfade at a time. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
+                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one — the control legend below lists the ways. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
                 <p>The sample UI only displays state and sends commands to C#. It does not create audio elements or implement fade timing in JavaScript.</p>
                 <p>Further reading: <code>duack-skills/crossfade</code> and <code>duack-skills/playlists</code> document the full API and sequencing modes.</p>
             </details>
@@ -189,6 +191,7 @@
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
+    .control-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: start; }
     .control-table { margin: .55rem 0 0; border-collapse: collapse; color: #374151; font-size: .8rem; }
     .control-table th { padding: .22rem .6rem .22rem 0; text-align: right; vertical-align: middle; color: #1a1a1a; font-weight: 700; white-space: nowrap; }
     .control-table td { padding: .22rem .75rem .22rem 0; vertical-align: middle; }
@@ -214,5 +217,5 @@
     @@media (max-width: 680px) {
         .crossfade-overlay { padding: .75rem; }
         .crossfade-player { grid-template-columns: 1fr; }
-    }
-</style>
+        .control-tables { grid-template-columns: 1fr; }
+    }</style>

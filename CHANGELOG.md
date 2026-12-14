@@ -74,6 +74,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **New orchestrator tool `tools/agent_timeline.py` prints a stuck-agent timeline.** Who
+  notices: review and orchestration sessions - when a sub-agent runs long, the watchdog runs
+  the tool on the agent's transcript instead of reading it, getting one line per tool call
+  with elapsed minutes and the gap since the previous call, so a long gap (a hung command,
+  an endless loop) shows what the agent waited on. Non-dict and non-tool-use transcript
+  lines are skipped instead of crashing the read. What to do: nothing.
+
 - **The Blazor web samples' `Microsoft.AspNetCore.Components.WebAssembly` packages are
   bumped from 10.0.11 to 10.0.16**, matching the December 2026 ASP.NET Core servicing
   release (CVE-2026-136568 hardening). Who notices: contributors - the samples now build

@@ -32,6 +32,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **A skip no longer restarts the track it skipped away from.** Symptom: skipping to the next
+  track while the outgoing track's natural end landed inside its fade-out restarted that
+  outgoing track from its start and dropped the pending one - the skipped-away track played
+  again ("it started from the start twice"). Repeat=Track restarts still happen, but only
+  outside an in-flight transition: the pending swap already plays the track the skip asked
+  for. What to do: nothing. (#160)
+
+- **The transition meter's updates now land during the fade on Edge, not after it.** The
+  meter and status line refreshed from a background timer whose queued renders Edge starved
+  behind the game ticks, so the widths appeared only when the fade ended (Firefox delivered
+  them throughout). Both children now refresh once per game tick from the same dispatch,
+  which every browser delivers on time, while the full card still re-renders only on
+  discrete state changes. What to do: nothing. (#160)
+
 - **The transition meter no longer fabricates an outgoing bar on a fresh fade-in.** A play
   from a stopped mix runs a fade-in with no outgoing track, but the meter drew a declining
   out bar as if a track were fading out. The bar widths now come from a shared, headlessly

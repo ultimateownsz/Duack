@@ -61,7 +61,7 @@
                             }
                         </div>
                     </div>
-                    <TransitionStatus Game="game" />
+                    <TransitionStatus @ref="_status" Game="game" />
                     <div class="crossfade-legend">
                         <span><i class="legend-dot active-dot"></i>active</span>
                         <span><i class="legend-dot transition-dot"></i>Duack transition</span>
@@ -69,7 +69,7 @@
                 </section>
             </div>
 
-            <TransitionMeter Game="game" />
+            <TransitionMeter @ref="_meter" Game="game" />
             <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
             <div class="control-tables">
                 <table class="control-table">

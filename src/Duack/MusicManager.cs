@@ -673,6 +673,13 @@ public class MusicManager
 
     private void OnBackendTrackEnded(object? sender, EventArgs e)
     {
+        // A sequenced fade-out with a pending track is a skip in flight: the swap will
+        // play the pending track. The outgoing track's natural end during that fade must
+        // not restart it (Repeat=Track would restart the track the player just skipped
+        // away from and drop the pending one - heard as "it started from the start again").
+        if (_pending is not null)
+            return;
+
         var before = _playlist.CurrentTrack;
         _playlist.NotifyTrackCompleted();
         var after = _playlist.CurrentTrack;

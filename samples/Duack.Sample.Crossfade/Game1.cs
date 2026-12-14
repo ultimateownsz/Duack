@@ -289,7 +289,7 @@ public class Game1 : Game, IDisposable
             case ControlCrossfade:
                 ToggleCrossfade();
                 break;
-            case >= ControlFirstPreset and < ControlVolume:
+            case >= ControlFirstPreset:
                 SelectCrossfadePreset(_selectedControl - ControlFirstPreset);
                 break;
         }

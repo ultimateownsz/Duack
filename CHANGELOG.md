@@ -36,12 +36,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   opening the published sample with a controller - any pad button starts the boot screen, and
   `A` next track, `B` stop, `X` toggle crossfade, `Y` play/pause, D-Pad left/right previous/
   next track, and `Back` exits, mirroring the keyboard controls (the same actions, no separate
-  pad code path in the gameplay). The web host also ships the KNI pad-registration workaround
-  proven on the experiment branch (a synthetic `gamepadconnected` re-dispatch, removable when
-  the upstream KNI fix lands) and registers KNI's input factory explicitly. What to do:
-  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
-  still needs one click or keypress for audio when started from a pad (the amber hint covers
-  it, see #175/#177). (#160)
+  pad code path in the gameplay). The page shows the mapping as a legend line next to the
+  keyboard's, and the boot screen names the pad start. The web host also ships the KNI
+  pad-registration workaround proven on the experiment branch (a synthetic `gamepadconnected`
+  re-dispatch, removable when the upstream KNI fix lands) and registers KNI's input factory
+  explicitly, and a pad start attempts the audio resume itself. What to do: nothing - this is
+  the input standard the sample portfolio's C8/C9 caveats state; Chromium still needs one
+  click or keypress for audio when started from a pad (the amber hint covers it), while
+  Firefox resumes from the pad alone. (#160)
 
 
 ### Added

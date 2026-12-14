@@ -91,8 +91,25 @@
                     <span>@(game.IsTransitioning ? game.TransitionToTrack : game.IsPlaying || game.IsPaused ? "steady" : "—")</span>
                 </div>
             </div>
-            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C, P (play/pause/resume), S (stop).</p>
-            <p class="crossfade-hint">Gamepad (any button starts from the boot screen): A next track, B stop, X crossfade on/off, Y play/pause, D-Pad ←/→ track, Back exits.</p>
+            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
+            <div class="control-row">
+                <span class="control-label">Keyboard</span>
+                <span class="control-chip"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> track</span>
+                <span class="control-chip"><kbd>Space</kbd> next</span>
+                <span class="control-chip"><kbd>C</kbd> crossfade on/off</span>
+                <span class="control-chip"><kbd>P</kbd> play/pause</span>
+                <span class="control-chip"><kbd>S</kbd> stop</span>
+            </div>
+            <div class="control-row">
+                <span class="control-label">Gamepad</span>
+                <span class="control-note">any button starts</span>
+                <span class="control-chip"><kbd class="pad-btn">A</kbd> next track</span>
+                <span class="control-chip"><kbd class="pad-btn">B</kbd> stop</span>
+                <span class="control-chip"><kbd class="pad-btn">X</kbd> crossfade on/off</span>
+                <span class="control-chip"><kbd class="pad-btn">Y</kbd> play/pause</span>
+                <span class="control-chip"><kbd class="pad-btn">◄►</kbd> switch</span>
+                <span class="control-chip"><kbd class="pad-btn">Back</kbd> exit</span>
+            </div>
 
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>
@@ -163,6 +180,12 @@
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
+    .control-row { display: flex; align-items: center; gap: .55rem .5rem; flex-wrap: wrap; margin: .5rem 0 0; color: #5f6368; font-size: .8rem; }
+    .control-label { min-width: 4.3rem; font-weight: 600; }
+    .control-note { color: #8a9099; font-size: .72rem; }
+    .control-chip { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+    .control-chip kbd { display: inline-block; min-width: 1.35rem; padding: .1rem .4rem; text-align: center; border: 1px solid #d0d3d9; border-radius: 6px; background: #fff; box-shadow: 0 1px 0 #c9cdd3; color: #1a1a1a; font: 600 .72rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .control-chip kbd.pad-btn { min-width: 1.55rem; border-radius: 50%; }
     .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }
     .crossfade-details summary { color: #2e7d32; cursor: pointer; font-weight: 600; }
     .crossfade-details p { margin: .65rem 0 0; line-height: 1.45; }

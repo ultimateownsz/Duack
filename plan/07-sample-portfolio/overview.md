@@ -60,6 +60,16 @@ drift-apart copies.
 - C8: every game is playable via keyboard or game controller on both
   heads (desktop and web) - each head's input path covers both devices
   per adapter, and the README names the controls.
+- C9: the audio-unlock UX is part of input support, not an afterthought:
+  Chromium does not count gamepad input as a user-activation gesture, so a
+  web run started from a pad needs exactly one click or keypress before
+  audio is audible (Firefox resumes from the pad alone). Every web sample
+  ships the shared host's first-gesture resume plus the on-screen amber
+  hint (#175, #177) and lets a pad press start the game, so the flow is
+  press-anywhere-to-play: input works immediately, the hint disappears on
+  the first real gesture, and the audible showcase - the thing the sample
+  exists to sell - is never silently muted behind browser policy (evidence
+  on #160, #162).
 - C1: the sandbox has no .NET SDK, so build/test/red-green evidence
   comes from CI; the web heads build explicitly where the solution
   build cannot carry them.

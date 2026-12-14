@@ -53,4 +53,12 @@ public class TransitionMeterDisplayTests
 
         Assert.Equal(100f, inWidth);
     }
+
+    [Fact]
+    public void TransitionLength_ScalesWithTheMeasuredGap()
+    {
+        Assert.Equal(60, TransitionMeterDisplay.TransitionMilliseconds(16));
+        Assert.Equal(200, TransitionMeterDisplay.TransitionMilliseconds(100));
+        Assert.Equal(400, TransitionMeterDisplay.TransitionMilliseconds(500));
+    }
 }

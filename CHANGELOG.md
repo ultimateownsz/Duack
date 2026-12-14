@@ -44,10 +44,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   behind the game ticks, so the widths appeared only when the fade ended (Firefox delivered
   them throughout). Both children now refresh once per game tick from the same dispatch,
   which every browser delivers on time, while the full card still re-renders only on
-  discrete state changes. The bars' 0.3s linear CSS transition bridges the gaps between
-  Edge's sparser updates, so the motion reads the same on Chromium and Firefox (both lag
-  the fade by that fraction of a second, invisible on a multi-second fade). What to do:
-  nothing. (#160)
+  discrete state changes. The bars' CSS transition now adapts to the measured refresh gap
+  (twice the gap, clamped 60-400ms), so a browser that delivers updates sparsely still
+  shows continuous motion - one adaptive rule, no browser sniffing. What to do: nothing. (#160)
 
 - **The transition meter no longer fabricates an outgoing bar on a fresh fade-in.** A play
   from a stopped mix runs a fade-in with no outgoing track, but the meter drew a declining

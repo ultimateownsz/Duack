@@ -1,7 +1,7 @@
 <div class="crossfade-meter" aria-label="Duack transition progress">
     <div class="meter-track">
-        <div class="meter-out" style="width:@($"{_out:0.##}%")"></div>
-        <div class="meter-in" style="width:@($"{_in:0.##}%")"></div>
+        <div class="meter-out" style="@BarStyle(_out)"></div>
+        <div class="meter-in" style="@BarStyle(_in)"></div>
     </div>
     <div class="meter-label">
         <span>@(Game.IsTransitioning ? Game.TransitionFromTrack ?? "—" : Game.IsPlaying || Game.IsPaused ? Game.CurrentTrackName : "stopped")</span>
@@ -18,15 +18,21 @@
 
     private float _out;
     private float _in;
+    private int _transitionMs = 100;
     private DateTime _last = DateTime.UtcNow;
+    private DateTime _lastLog = DateTime.UtcNow;
     private float _lastSim;
+
+    private string BarStyle(float width) => $"width:{width:0.##}%;transition:width {_transitionMs}ms linear";
 
     /// <summary>The meter's widths move every frame of a fade, but it re-renders only
     /// when the page calls this, once per game tick: a small subtree Edge can diff
     /// steadily, where the whole card's re-render outran the browser's frame budget
     /// (the reported flicker) and a threadpool timer's renders starved behind the game
     /// ticks, delivering the widths only after the fade ended (the Edge follow-up).
-    /// The console line is temporary instrumentation: it logs at most every ~100ms.</summary>
+    /// The bars' transition length adapts to the measured refresh gap, so a sparse
+    /// cadence still reads as continuous motion. The console line is temporary
+    /// instrumentation, logged at most every ~100ms.</summary>
     public void Refresh()
     {
         Sample();
@@ -37,15 +43,18 @@
     {
         var now = DateTime.UtcNow;
         var gap = (now - _last).TotalMilliseconds;
+        _last = now;
+        _transitionMs = TransitionMeterDisplay.TransitionMilliseconds(gap);
         _out = Game.IsTransitioning ? (1f - Game.TransitionProgress) * 100f : 0f;
         _in = Game.IsTransitioning
             ? Game.TransitionProgress * 100f
             : Game.IsPlaying || Game.IsPaused ? 100f : 0f;
-        if (gap >= 100)
+        var sinceLog = (now - _lastLog).TotalMilliseconds;
+        if (sinceLog >= 100)
         {
-            _last = now;
-            var simRate = gap >= 1f ? (Game.SimSeconds - _lastSim) / (gap / 1000f) : 0f;
-            Console.WriteLine($"[Duack meter] +{gap:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##}");
+            _lastLog = now;
+            var simRate = sinceLog >= 1f ? (Game.SimSeconds - _lastSim) / (sinceLog / 1000f) : 0f;
+            Console.WriteLine($"[Duack meter] +{sinceLog:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##}");
             _lastSim = Game.SimSeconds;
         }
     }

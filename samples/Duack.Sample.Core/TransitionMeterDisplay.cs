@@ -19,4 +19,12 @@ public static class TransitionMeterDisplay
         }
         return (0f, hasActiveTrack ? 100f : 0f);
     }
+
+    /// <summary>The bars' CSS transition length: twice the measured gap between
+    /// refreshes, clamped to 60-400ms. A browser that delivers updates sparsely
+    /// (Edge's slower game tick) gets a glide long enough to bridge the gaps, a
+    /// fast one (Firefox at 60fps) stays snappy - one adaptive rule, no browser
+    /// sniffing, so the motion reads the same on every browser.</summary>
+    public static int TransitionMilliseconds(double gapMilliseconds) =>
+        Math.Clamp((int)Math.Round(gapMilliseconds * 2), 60, 400);
 }

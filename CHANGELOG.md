@@ -32,6 +32,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The transition meter no longer fabricates an outgoing bar on a fresh fade-in.** A play
+  from a stopped mix runs a fade-in with no outgoing track, but the meter drew a declining
+  out bar as if a track were fading out. The bar widths now come from a shared, headlessly
+  tested rule (`TransitionMeterDisplay`), which also keeps the outgoing bar at zero whenever
+  there is no outgoing track. (#160, PR #179)
+
 - **The transition meter now follows the fade in real time on Chromium browsers (the "wild flicker").**
   Symptom: on Edge the meter raced through the fade (a 4s crossfade compressed into ~0.3-1.1s of
   erratic bursts and finished "late" against the audio), while Firefox was steady. Root cause: the

@@ -58,6 +58,8 @@ comments as evidence, never as status.
   heads (#161)
 - [ ] exp branch proves the web SFX burst holds under the voice limit
   (#162)
+- [ ] exp branch proves direct-interop gamepad input reaches the game
+  loop on the web head (#165)
 - [ ] record the loading, input, text, and burst recipes the verdicts
   support (#156)
 

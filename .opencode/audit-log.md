@@ -32,6 +32,17 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+- **Issue triage closed the sweep's dispatchable work.** #165: the direct-interop
+  reader was already implemented on `exp/prerequisite-spikes` (`fb7877d`, JS poller
+  + C# `PollDirectPad` with edge detection, pad A/B fires the burst); the remaining
+  gate is the maintainer's Chromium run, so it is labeled waiting-on-user with the
+  run instructions in a comment. #158/#161: parse/path halves proven in the
+  `f414ed2` run; the real-asset remainders (editor-authored `.achj`, KernSmith
+  atlas on both heads) are the maintainer's - waiting-on-user with instructions.
+  #157 closed as solved (box ticked by merged #163); #160 closed as parked with
+  its reopening condition (`design/deferred.md`). #171/#173 stay blocked behind
+  those remainders per the dependency rule. Ledger updated (`plan/issue-ledger.md`).
+
 ## 2026-12-14
 
 ### Internal

@@ -88,6 +88,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **New orchestrator tool `tools/agent_timeline.py` prints a stuck-agent timeline.** Who
+  notices: review and orchestration sessions - when a sub-agent runs long, the watchdog runs
+  the tool on the agent's transcript instead of reading it, getting one line per tool call
+  with elapsed minutes and the gap since the previous call, so a long gap (a hung command,
+  an endless loop) shows what the agent waited on. Non-dict and non-tool-use transcript
+  lines are skipped instead of crashing the read. What to do: nothing.
+
 - **The Blazor web samples' `Microsoft.AspNetCore.Components.WebAssembly` packages are
   bumped from 10.0.11 to 10.0.16**, matching the December 2026 ASP.NET Core servicing
   release (CVE-2026-136568 hardening). Who notices: contributors - the samples now build
@@ -286,6 +293,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   behavior change. (#102)
 
 ### Internal
+
+- **The sprite-loading spike came back green.** A maintainer browser run
+  decoded a raw sprite PNG on the web head via `Texture2D.FromStream`
+  (evidence on #157), so the experiment verdict is Adopted and the
+  portfolio's no-pipeline loading recipe stands on run evidence; the
+  same run parsed a hand-authored `.achj` through the MIT
+  `FlatRedBall.AnimationChain.Common` package (#158) and a generated
+  BMFont atlas (#161), whose boxes keep their real-asset remainders.
+  Plan-workspace only; no library behavior change.
 
 - **The preview.6 GitHub Release lists each change once, with scopes spelled the repo's way.**
   Who notices: anyone reading the release body - 17 changes were listed twice: 16 appeared as a

@@ -1,0 +1,40 @@
+@inherits ComponentBase
+@implements IDisposable
+
+<p class="crossfade-status">
+    @if (Game.IsTransitioning)
+    {
+        @(Game.TransitionFromTrack is not { } from
+            ? $"Fading in: {Game.TransitionToTrack} ({Game.TransitionElapsedSeconds:0.0}s / {Game.TransitionDurationSeconds:0.0}s)"
+            : from == Game.TransitionToTrack
+                ? $"Restarting: {from} ({Game.TransitionElapsedSeconds:0.0}s / {Game.TransitionDurationSeconds:0.0}s)"
+                : $"Transitioning: {from} → {Game.TransitionToTrack} ({Game.TransitionElapsedSeconds:0.0}s / {Game.TransitionDurationSeconds:0.0}s)")
+    }
+    else
+    {
+        @(Game.IsPaused ? $"Paused: {Game.CurrentTrackName} ({Format(Game.Position, Game.Duration)})"
+            : Game.IsPlaying ? $"Now playing: {Game.CurrentTrackName} ({Format(Game.Position, Game.Duration)})"
+            : $"Ready to play: {Game.CurrentTrackName}")
+    }
+</p>
+
+@code {
+    [Parameter] public Game1 Game { get; set; } = null!;
+
+    private System.Threading.Timer? _timer;
+
+    /// <summary>This line's counters (transition elapsed, playback position) move
+    /// continuously, so it renders on its own ~10fps cadence instead of riding the
+    /// full card's re-render - the piece Edge's WASM diff budget could not sustain.</summary>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _timer = new System.Threading.Timer(
+            _ => InvokeAsync(StateHasChanged), null, 100, 100);
+    }
+
+    private static string Format(TimeSpan elapsed, TimeSpan duration) =>
+        duration > TimeSpan.Zero ? $"{elapsed:mm\\:ss} - {duration:mm\\:ss}" : $"{elapsed:mm\\:ss}";
+
+    public void Dispose() => _timer?.Dispose();
+}

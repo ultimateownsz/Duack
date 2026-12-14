@@ -61,22 +61,7 @@
                             }
                         </div>
                     </div>
-                    <p class="crossfade-status">
-                        @if (game.IsTransitioning)
-                        {
-                            @(game.TransitionFromTrack is not { } from
-                                ? $"Fading in: {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
-                                : from == game.TransitionToTrack
-                                    ? $"Restarting: {from} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
-                                    : $"Transitioning: {from} → {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)")
-                        }
-                        else
-                        {
-                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
-                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
-                                : $"Ready to play: {game.CurrentTrackName}")
-                        }
-                    </p>
+                    <TransitionStatus Game="game" />
                     <div class="crossfade-legend">
                         <span><i class="legend-dot active-dot"></i>active</span>
                         <span><i class="legend-dot transition-dot"></i>Duack transition</span>
@@ -84,20 +69,7 @@
                 </section>
             </div>
 
-            <div class="crossfade-meter" aria-label="Duack transition progress">
-                <div class="meter-track">
-                    <div class="meter-out" style="width:@($"{(game.IsTransitioning ? (1f - game.TransitionProgress) : 0f) * 100f:0.##}%")"></div>
-                    <div class="meter-in" style="width:@($"{(game.IsTransitioning ? game.TransitionProgress : game.IsPlaying || game.IsPaused ? 1f : 0f) * 100f:0.##}%")"></div>
-                </div>
-                <div class="meter-label">
-                    <span>@(game.IsTransitioning ? game.TransitionFromTrack ?? "—" : game.IsPlaying || game.IsPaused ? game.CurrentTrackName : "stopped")</span>
-                    @if (game.ShowRepeatedBadge)
-                    {
-                        <span class="repeated-badge">↻ looped</span>
-                    }
-                    <span>@(game.IsTransitioning ? game.TransitionToTrack : game.IsPlaying || game.IsPaused ? "steady" : "—")</span>
-                </div>
-            </div>
+            <TransitionMeter Game="game" />
             <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
             <div class="control-tables">
                 <table class="control-table">
@@ -209,7 +181,7 @@
     .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
     .volume-control { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
     .volume-glyph { font-size: .95rem; }
-    .volume-slider { writing-mode: vertical-lr; direction: rtl; appearance: slider-vertical; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
+    .volume-slider { writing-mode: vertical-lr; direction: rtl; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
     .volume-value { min-width: 2.6rem; color: #5f6368; font-variant-numeric: tabular-nums; }
     .pad-focus { box-shadow: 0 0 0 3px #90caf9 !important; border-radius: 8px; }
     .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }

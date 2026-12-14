@@ -63,23 +63,33 @@ public partial class Index
     {
         if (!_started) return;
         _game?.Tick();
-        // The game (and the audio behind it) ticks at full frame rate; the Blazor
-        // re-render does not. Diffing the whole card per animation frame outruns
-        // Edge's WASM/style budget (Firefox keeps up; Edge delivers the meter's
-        // width changes late and unevenly - seen as flicker during a fade), so the
-        // render runs at ~10fps and the meter's 100ms CSS width ease bridges the
-        // steps. Discrete states (buttons, selection) still update within 100ms.
-        if ((DateTime.UtcNow - _lastRender).TotalMilliseconds < 100)
-            return;
-        _lastRender = DateTime.UtcNow;
-        // The pad's stick adjust moved the volume outside this slider: mark the
-        // new value as the one to render, so the next render updates the thumb.
-        if (CrossfadeGame is { } game && Math.Abs(game.MasterVolume - _syncedVolume) > 0.0001f)
-            _syncedVolume = game.MasterVolume;
+        // The game (and the audio behind it) ticks at full frame rate; the card
+        // does NOT re-render per frame. Diffing the whole card per frame outran
+        // Edge's WASM/style budget (Firefox kept up; Edge delivered the meter's
+        // width changes late and uneven - the reported flicker), so the card
+        // re-renders only when a discrete state changes: everything continuously
+        // moving (the transition meter, the status counters) lives in the
+        // TransitionStatus/TransitionMeter children, which render on their own
+        // ~10fps cadence. The card still re-renders for the volume slider: the
+        // pad's stick adjust moves it from outside the page's event handlers.
+        if (CrossfadeGame is { } game)
+        {
+            // The pad's stick adjust moved the volume outside this slider: mark
+            // the new value as the one to render, so the next render updates the thumb.
+            if (Math.Abs(game.MasterVolume - _syncedVolume) > 0.0001f)
+                _syncedVolume = game.MasterVolume;
+            var signature =
+                $"{game.IsPlaying}|{game.IsPaused}|{game.CurrentTrackIndex}|" +
+                $"{game.HasActiveTrack}|{game.SelectedControl}|{game.CrossfadePresetIndex}|" +
+                $"{game.CrossfadeEnabled}|{game.MasterVolume:0.##}|" +
+                $"{game.CurrentTrackName}|{game.Tracks.Count}";
+            if (signature == _renderedState) return;
+            _renderedState = signature;
+        }
         _ = InvokeAsync(StateHasChanged);
     }
 
-    private DateTime _lastRender = DateTime.MinValue;
+    private string? _renderedState;
 
     private Game1? CrossfadeGame => _game as Game1;
 
@@ -98,11 +108,6 @@ public partial class Index
     private void TogglePlayPause() => CrossfadeGame?.TogglePlayPause();
 
     private void StopPlayback() => CrossfadeGame?.StopPlayback();
-
-    /// <summary>Elapsed - total while the track's duration is known (the element reports it once
-    /// loaded); elapsed alone until then.</summary>
-    private static string Format(TimeSpan elapsed, TimeSpan duration) =>
-        duration > TimeSpan.Zero ? $"{elapsed:mm\\:ss} - {duration:mm\\:ss}" : $"{elapsed:mm\\:ss}";
 
     private void ToggleCrossfade() => CrossfadeGame?.ToggleCrossfade();
 

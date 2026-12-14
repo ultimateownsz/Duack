@@ -63,12 +63,22 @@ public partial class Index
     {
         if (!_started) return;
         _game?.Tick();
+        // The game (and the audio behind it) ticks at full frame rate; the Blazor
+        // re-render does not: diffing the whole card at 60fps outruns the browser's
+        // frame budget and the meter arrives late and unevenly (seen as flicker on
+        // Edge). ~20fps re-renders keep every readout live; the meter's short CSS
+        // width transition smooths between the steps.
+        if ((DateTime.UtcNow - _lastRender).TotalMilliseconds < 45)
+            return;
+        _lastRender = DateTime.UtcNow;
         // The pad's stick adjust moved the volume outside this slider: mark the
         // new value as the one to render, so the next render updates the thumb.
         if (CrossfadeGame is { } game && Math.Abs(game.MasterVolume - _syncedVolume) > 0.0001f)
             _syncedVolume = game.MasterVolume;
         _ = InvokeAsync(StateHasChanged);
     }
+
+    private DateTime _lastRender = DateTime.MinValue;
 
     private Game1? CrossfadeGame => _game as Game1;
 

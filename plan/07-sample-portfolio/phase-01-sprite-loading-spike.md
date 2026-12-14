@@ -48,7 +48,7 @@ a `Refs: #N` footer so `git log --grep '#N'` gives the exact set to review,
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] exp branch proves the KNI web head decodes sprite PNGs via
+- [x] exp branch proves the KNI web head decodes sprite PNGs via
   `Texture2D.FromStream` (#157)
 - [ ] pin the AnimationEditor `.achj` wire format the sample loader
   reads (#158)
@@ -58,6 +58,8 @@ comments as evidence, never as status.
   heads (#161)
 - [ ] exp branch proves the web SFX burst holds under the voice limit
   (#162)
+- [ ] exp branch proves direct-interop gamepad input reaches the game
+  loop on the web head (#165)
 - [ ] record the loading, input, text, and burst recipes the verdicts
   support (#156)
 

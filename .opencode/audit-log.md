@@ -32,6 +32,42 @@ file), around the release-preparation commits of 2026-10-25/26
 regrouped under one heading per date, and recategorized against their
 content; the dates cross-check against git history.
 
+- **Issue triage closed the sweep's dispatchable work.** #165: the direct-interop
+  reader was already implemented on `exp/prerequisite-spikes` (`fb7877d`, JS poller
+  + C# `PollDirectPad` with edge detection, pad A/B fires the burst); the remaining
+  gate is the maintainer's Chromium run, so it is labeled waiting-on-user with the
+  run instructions in a comment. #158/#161: parse/path halves proven in the
+  `f414ed2` run; the real-asset remainders (editor-authored `.achj`, KernSmith
+  atlas on both heads) are the maintainer's - waiting-on-user with instructions.
+  #157 closed as solved (box ticked by merged #163); #160 closed as parked with
+  its reopening condition (`design/deferred.md`). #171/#173 stay blocked behind
+  those remainders per the dependency rule. Ledger updated (`plan/issue-ledger.md`).
+
+## 2026-12-14
+
+### Internal
+
+- **Issue-queue sweep, PR cleanup pass (orchestrator).** Re-reviewed the moved
+  #172 head (`79b9001`): the delta after the `ab24747` pass is one plan-doc
+  hunk widening the hoarde-arena paragraph for #171/#173, no plan-state
+  claims - pass stands; [re-review comment](https://github.com/ultimateownsz/Duack/pull/172#issuecomment-7709386330).
+  Fresh verdicts: #163 good at `d3a59be` (box #157 tick verified against the
+  `f414ed2` run evidence; [comment](https://github.com/ultimateownsz/Duack/pull/163#issuecomment-7709418493)),
+  #164 good at `7ab8144` (parked gamepad question with reopening condition;
+  [comment](https://github.com/ultimateownsz/Duack/pull/164#issuecomment-7709419218)),
+  #166 good at `6d94e42` (new experiment 08 + box #165, no widening;
+  [comment](https://github.com/ultimateownsz/Duack/pull/166#issuecomment-7709420101)),
+  #167 **blocked** at `7428952` - missing `### Internal` changelog entry.
+- **#167 fix (orchestrator).** The changelog hunk from `c234e77` had been
+  resolved away by the `7428952` master merge; restored the entry at the top
+  of the current `### Internal` section in `da0cee1`; `build-and-test` +
+  `workspace-checks` green; re-review good at `da0cee1`
+  ([comment](https://github.com/ultimateownsz/Duack/pull/167#issuecomment-7711125749)).
+- **Merges.** The maintainer merged the five verdict-good PRs (#178, #172,
+  #163, #164, #166). #179 remains waiting-on-user (audible/gamepad halves of
+  the crossfade sample's browser run). The sandbox refuses `gh pr merge`, so
+  merges stay with the maintainer.
+
 ## 2026-12-04
 
 ### Internal

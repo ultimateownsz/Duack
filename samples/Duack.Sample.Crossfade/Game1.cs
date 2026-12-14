@@ -248,8 +248,6 @@ public class Game1 : Game, IDisposable
             _previousStickY = stickY;
             _previousStickX = stickX;
         }
-            _previousStickX = stickX;
-        }
 
         _previousKeyboard = keyboard;
         _previousPad = pad;

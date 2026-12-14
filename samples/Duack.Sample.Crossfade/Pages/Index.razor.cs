@@ -67,11 +67,17 @@ public partial class Index
         // does NOT re-render per frame. Diffing the whole card per frame outran
         // Edge's WASM/style budget (Firefox kept up; Edge delivered the meter's
         // width changes late and uneven - the reported flicker), so the card
-        // re-renders only when a discrete state changes: everything continuously
+        // re-renders only when a discrete state changes. Everything continuously
         // moving (the transition meter, the status counters) lives in the
-        // TransitionStatus/TransitionMeter children, which render on their own
-        // ~10fps cadence. The card still re-renders for the volume slider: the
-        // pad's stick adjust moves it from outside the page's event handlers.
+        // TransitionStatus/TransitionMeter children, which refresh from HERE, once
+        // per game tick: a small subtree both browsers diff cheaply. A threadpool
+        // timer's queued renders starved behind Edge's game ticks and only landed
+        // after the fade ended - the follow-up report; the same-dispatch refresh
+        // delivers every step the tick produced. The card still re-renders for the
+        // volume slider: the pad's stick adjust moves it from outside the page's
+        // event handlers.
+        _meter?.Refresh();
+        _status?.Refresh();
         if (CrossfadeGame is { } game)
         {
             // The pad's stick adjust moved the volume outside this slider: mark
@@ -90,6 +96,8 @@ public partial class Index
     }
 
     private string? _renderedState;
+    private TransitionMeter? _meter;
+    private TransitionStatus? _status;
 
     private Game1? CrossfadeGame => _game as Game1;
 

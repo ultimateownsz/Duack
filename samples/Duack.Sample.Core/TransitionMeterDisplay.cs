@@ -1,22 +1,15 @@
 namespace Duack.Sample.Core;
 
 /// <summary>
-/// The transition meter's bar widths, engine-free so the headless sample tests
-/// pin the rule and the web head's Razor component stays a thin renderer. A
-/// fresh fade-in (no outgoing track - the manager starts from silence) must not
-/// fabricate a declining outgoing bar: only a real crossfade between two tracks
-/// moves both bars.
+/// The transition meter's fill rule: one bar, filling with the incoming
+/// track's progress (0 when stopped, full while a track plays steady).
 /// </summary>
 public static class TransitionMeterDisplay
 {
-    /// <returns>The outgoing and incoming bar widths in percent.</returns>
-    public static (float Out, float In) Widths(bool isTransitioning, bool hasActiveTrack, float progress, bool hasOutgoingTrack)
+    public static float FillPercent(bool isTransitioning, bool hasActiveTrack, float progress)
     {
-        if (isTransitioning)
-        {
-            var clamped = Math.Clamp(progress, 0f, 1f);
-            return (hasOutgoingTrack ? (1f - clamped) * 100f : 0f, clamped * 100f);
-        }
-        return (0f, hasActiveTrack ? 100f : 0f);
+        if (!isTransitioning)
+            return hasActiveTrack ? 100f : 0f;
+        return Math.Clamp(progress, 0f, 1f) * 100f;
     }
 }

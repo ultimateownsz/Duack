@@ -1,7 +1,6 @@
 <div class="crossfade-meter" aria-label="Duack transition progress">
     <div class="meter-track">
-        <div class="meter-out" style="width:@($"{_out:0.##}%")"></div>
-        <div class="meter-in" style="width:@($"{_in:0.##}%")"></div>
+        <div class="meter-fill" style="width:@($"{_fill:0.##}%")"></div>
     </div>
     <div class="meter-label">
         <span>@(Game.IsTransitioning ? Game.TransitionFromTrack ?? "—" : Game.IsPlaying || Game.IsPaused ? Game.CurrentTrackName : "stopped")</span>
@@ -17,16 +16,15 @@
     [Parameter] public Game1 Game { get; set; } = null!;
 
     private System.Threading.Timer? _timer;
-    private float _out;
-    private float _in;
+    private float _fill;
     private DateTime _last = DateTime.UtcNow;
     private float _lastSim;
 
-    /// <summary>The meter's widths move every frame of a fade, so it renders on its
+    /// <summary>The meter's fill moves every frame of a fade, so it renders on its
     /// own ~10fps cadence: a small subtree Edge can diff steadily, where the whole
     /// card's re-render outran the browser's frame budget (the reported flicker).
     /// The console line is temporary instrumentation for the flicker report: it names
-    /// each update's widths and the gap since the previous one, so an irregular
+    /// each update's fill and the gap since the previous one, so an irregular
     /// cadence or a jumping width is diagnosable from the log alone.</summary>
     protected override void OnInitialized()
     {
@@ -40,11 +38,9 @@
     {
         var gap = (DateTime.UtcNow - _last).TotalMilliseconds;
         _last = DateTime.UtcNow;
-        (_out, _in) = TransitionMeterDisplay.Widths(
-            Game.IsTransitioning, Game.HasActiveTrack, Game.TransitionProgress,
-            Game.TransitionFromTrack is not null);
+        _fill = TransitionMeterDisplay.FillPercent(Game.IsTransitioning, Game.HasActiveTrack, Game.TransitionProgress);
         var simRate = gap >= 1f ? (Game.SimSeconds - _lastSim) / (gap / 1000f) : 0f;
-        Console.WriteLine($"[Duack meter] +{gap:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##}");
+        Console.WriteLine($"[Duack meter] +{gap:0}ms fill={_fill:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##}");
         _lastSim = Game.SimSeconds;
     }
 

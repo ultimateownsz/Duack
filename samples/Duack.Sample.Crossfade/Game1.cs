@@ -215,11 +215,11 @@ public class Game1 : Game, IDisposable
                 if (Math.Abs(stickY) > _stickAdjustDeadzone)
                     SetMasterVolume(_manager.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
             }
-            else if (CrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
+            else if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
             {
                 _focus.Move(stickY > 0 ? -1 : 1);
             }
-            else if (CrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
+            else if (StickCrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
             {
                 _focus.Move(stickX > 0 ? 1 : -1);
             }
@@ -253,6 +253,11 @@ public class Game1 : Game, IDisposable
         _previousPad = pad;
         base.Update(gameTime);
     }
+
+    /// <summary>True on the frame the stick pushes past deadzone - one move per push,
+    /// not one per frame while held.</summary>
+    private static bool StickCrossedDeadzone(float current, float previous, float deadzone) =>
+        Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
 
     /// <summary>Runs the action the focus model returns for the highlighted control.</summary>
     private void RunAction(ControlAction action)

@@ -44,12 +44,18 @@
                             <input type="checkbox" checked="@game.CrossfadeEnabled" @onchange="ToggleCrossfade" />
                             <span>Crossfade enabled</span>
                         </label>
+                        <div class="volume-control @(game.SelectedControl == 8 ? "pad-focus" : "")">
+                            <span class="volume-glyph" aria-hidden="true">🔊</span>
+                            <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
+                                   value="@game.MasterVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
+                            <span class="volume-value">@($"{game.MasterVolume:0%}")</span>
+                        </div>
                         <div class="duration-controls">
                             <span class="duration-label">Transition duration:</span>
                             @for (var i = 0; i < 4; i++)
                             {
                                 var presetIndex = i;
-                                <button class="@(presetIndex == game.CrossfadePresetIndex ? "selected" : "") @(presetIndex + 8 == game.SelectedControl ? "pad-focus" : "")"
+                                <button class="@(presetIndex == game.CrossfadePresetIndex ? "selected" : "") @(presetIndex + 9 == game.SelectedControl ? "pad-focus" : "")"
                                         @onclick="() => SelectPreset(presetIndex)">@($"{game.CrossfadePresets[presetIndex]:0}s")</button>
                             }
                         </div>
@@ -92,37 +98,34 @@
                 </div>
             </div>
             <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
-            <div class="control-row">
-                <span class="control-label">Keyboard</span>
-                <span class="control-chip"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> track</span>
-                <span class="control-chip"><kbd>Space</kbd> next</span>
-                <span class="control-chip"><kbd>X</kbd> crossfade on/off</span>
-                <span class="control-chip"><kbd>P</kbd> play/pause</span>
-                <span class="control-chip"><kbd>S</kbd> stop</span>
-            </div>
-            <div class="control-row">
-                <span class="control-label">Gamepad</span>
-                <span class="control-note">any button starts</span>
-                <span class="control-chip"><kbd class="pad-btn cap-a">A</kbd> select</span>
-                <span class="control-chip"><kbd class="pad-btn cap-b">B</kbd> stop</span>
-                <span class="control-chip"><kbd class="pad-btn cap-x">X</kbd> crossfade on/off</span>
-                <span class="control-chip"><kbd class="pad-btn cap-y">Y</kbd> play/pause</span>
-                <span class="control-chip"><kbd class="pad-btn wide">LT</kbd> ◄ prev track</span>
-                <span class="control-chip"><kbd class="pad-btn wide">RT</kbd> next ►</span>
-            </div>
-            <div class="control-row @(game.SelectedControl == 12 ? "pad-focus" : "")">
-                <span class="control-label volume-label"><span class="volume-glyph">🔊</span> Volume</span>
-                <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
-                       value="@game.MasterVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
-                <span class="volume-value">@($"{game.MasterVolume:0%}")</span>
-            </div>
+            <table class="control-table">
+                <tbody>
+                    <tr><th>Keyboard</th><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>track</td></tr>
+                    <tr><th></th><td><kbd>Space</kbd></td><td>next track</td></tr>
+                    <tr><th></th><td><kbd>X</kbd></td><td>crossfade on/off</td></tr>
+                    <tr><th></th><td><kbd>P</kbd></td><td>play / pause</td></tr>
+                    <tr><th></th><td><kbd>S</kbd></td><td>stop</td></tr>
+                </tbody>
+            </table>
+            <table class="control-table">
+                <tbody>
+                    <tr><th>Gamepad</th><td><span class="control-note">any button starts</span></td><td></td></tr>
+                    <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
+                    <tr><th><kbd class="pad-btn wide">Stick</kbd></th><td>move the highlight (adjusts the volume while it is highlighted)</td></tr>
+                    <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
+                    <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
+                    <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
+                    <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
+                    <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
+                </tbody>
+            </table>
 
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>
                 <p>The selected duration is applied by Duack's <code>MusicManager</code>. Desktop can overlap tracks for an equal-power crossfade; the web backend uses fade-out, track swap, and fade-in because it has one active media player.</p>
-                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one (keys 1/2/3 or Space) — this keeps the transition meter focused on one crossfade at a time. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
+                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one (keys 1/2/3, Space, the Previous/Next buttons, or the gamepad's `LT`/`RT`) — this keeps the transition meter focused on one crossfade at a time. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
                 <p>The sample UI only displays state and sends commands to C#. It does not create audio elements or implement fade timing in JavaScript.</p>
-                <p>Further reading: <code>`duack-skills/crossfade`</code> and <code>`duack-skills/playlists`</code> document the full API and sequencing modes.</p>
+                <p>Further reading: <code>duack-skills/crossfade</code> and <code>duack-skills/playlists</code> document the full API and sequencing modes.</p>
             </details>
         </div>
     </div>
@@ -186,18 +189,19 @@
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
-    .control-row { display: flex; align-items: center; gap: .6rem .55rem; flex-wrap: wrap; margin: .55rem 0 0; color: #374151; font-size: .8rem; }
-    .control-label { display: inline-flex; align-items: center; gap: .35rem; min-width: 6.4rem; color: #1a1a1a; font-weight: 700; }
-    .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
-    .control-chip { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
-    .control-chip kbd { display: inline-block; min-width: 1.5rem; padding: .18rem .5rem; text-align: center; border: 0; border-radius: 6px; background: #1f2937; color: #fff; box-shadow: 0 2px 0 #0f172a; font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .control-chip kbd.pad-btn { min-width: 1.65rem; padding: .18rem .1rem; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
-    .control-chip kbd.wide { min-width: 1.9rem; border-radius: 6px; }
+    .control-table { margin: .55rem 0 0; border-collapse: collapse; color: #374151; font-size: .8rem; }
+    .control-table th { padding: .22rem .6rem .22rem 0; text-align: right; vertical-align: middle; color: #1a1a1a; font-weight: 700; white-space: nowrap; }
+    .control-table td { padding: .22rem .75rem .22rem 0; vertical-align: middle; }
+    .control-table td + td { color: #5f6368; }
+    .control-table kbd { display: inline-block; min-width: 1.5rem; padding: .18rem .5rem; text-align: center; border: 0; border-radius: 6px; background: #1f2937; color: #fff; box-shadow: 0 2px 0 #0f172a; font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .control-table kbd.pad-btn { min-width: 1.65rem; padding: .18rem .1rem; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+    .control-table kbd.wide { min-width: 2.2rem; padding: .18rem .45rem; border-radius: 6px; }
     .cap-a { background: #2e7d32; }
     .cap-b { background: #c62828; }
     .cap-x { background: #1565c0; }
     .cap-y { background: #b8860b; }
-    .volume-label { min-width: 0; }
+    .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
+    .volume-control { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
     .volume-glyph { font-size: .95rem; }
     .volume-slider { writing-mode: vertical-lr; direction: rtl; appearance: slider-vertical; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
     .volume-value { min-width: 2.6rem; color: #5f6368; font-variant-numeric: tabular-nums; }

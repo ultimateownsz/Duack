@@ -59,10 +59,11 @@ public class Game1 : Game, IDisposable
     private const int ControlStop = 5;
     private const int ControlNext = 6;
     private const int ControlCrossfade = 7;
-    private const int ControlFirstPreset = 8;
-    private const int ControlVolume = 12;
+    private const int ControlVolume = 8;
+    private const int ControlFirstPreset = 9;
     private const int ControlCount = 13;
     private int _selectedControl;
+    private float _previousStickX;
     private float _stickAdjustDeadzone = 0.35f;
     private float _stickMoveDeadzone = 0.5f;
     private float _stickAdjustRate = 0.75f;
@@ -206,16 +207,18 @@ public class Game1 : Game, IDisposable
         if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
             StopPlayback();
 
-        // Gamepad: a visible focus the stick/D-Pad moves and A activates, like a console
-        // UI (C8/C9: keyboard-or-gamepad playability; any pad button starts the boot
-        // screen, see frb-host.js). Shortcuts work without moving the focus: B stop,
-        // X crossfade, Y play/pause, LT/RT previous/next track. On the volume slider
-        // the stick adjusts the volume instead of moving the focus (the D-Pad still
-        // moves, so the slider is never a trap).
+        // Gamepad: a visible focus the stick/D-Pad moves in either axis (up/down
+        // or left/right) and A activates, like a console UI (C8/C9:
+        // keyboard-or-gamepad playability; any pad button starts the boot screen,
+        // see frb-host.js). Shortcuts work without moving the focus: B stop,
+        // X crossfade, Y play/pause, LT/RT previous/next track. On the volume
+        // slider the stick adjusts the volume instead of moving the focus (the
+        // D-Pad still moves, so the slider is never a trap).
         var pad = GamePad.GetState(PlayerIndex.One);
         if (pad.IsConnected)
         {
             var stickY = pad.ThumbSticks.Left.Y;
+            var stickX = pad.ThumbSticks.Left.X;
             if (_selectedControl == ControlVolume)
             {
                 if (Math.Abs(stickY) > _stickAdjustDeadzone)
@@ -225,9 +228,15 @@ public class Game1 : Game, IDisposable
             {
                 MoveSelection(stickY > 0 ? -1 : 1);
             }
-            if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp))
+            else if (CrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
+            {
+                MoveSelection(stickX > 0 ? 1 : -1);
+            }
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadLeft))
                 MoveSelection(-1);
-            if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown))
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadRight))
                 MoveSelection(1);
             if (WasButtonPressed(pad, _previousPad, Buttons.A))
                 ActivateSelected();
@@ -242,6 +251,7 @@ public class Game1 : Game, IDisposable
             if (pad.Triggers.Right > 0.5f && _previousPad.Triggers.Right <= 0.5f)
                 NextTrack();
             _previousStickY = stickY;
+            _previousStickX = stickX;
         }
 
         _previousKeyboard = keyboard;

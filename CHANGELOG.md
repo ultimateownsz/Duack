@@ -34,13 +34,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 - **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
   opening the published sample with a controller - any pad button starts the boot screen,
-  and the sample then drives a visible highlight with the stick or D-Pad, `A` activating
-  the highlighted control (on the volume slider the stick adjusts the volume; the D-Pad
-  still moves, so the slider is never a trap). Shortcuts work without moving the highlight:
+  and the sample then drives a visible highlight with the stick or D-Pad in either
+  axis, `A` activating the highlighted control (on the volume slider the stick
+  adjusts the level; the D-Pad always moves the highlight, so the slider is never
+  a trap). Shortcuts work without moving the highlight:
   `B` stop, `X` toggle crossfade, `Y` play/pause, `LT`/`RT` previous/next track. The page
-  shows both input maps as a legend of key-cap chips, the boot screen names the pad start,
-  a vertical volume slider (master bus volume, applied live) joins the controls, and the
-  keyboard's crossfade key moves from `C` to `X` to match the pad. The web host also ships
+  shows both input maps as two-column tables, the boot screen names the pad start,
+  a vertical volume slider (master bus volume, applied live) joins the crossfade
+  controls, and the keyboard's crossfade key moves from `C` to `X` to match the
+  pad. The web host also ships
   the KNI pad-registration workaround proven on the experiment branch (a synthetic
   `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
   KNI's input factory explicitly, and attempts the audio resume on a pad start. What to do:

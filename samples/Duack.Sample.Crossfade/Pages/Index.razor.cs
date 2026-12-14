@@ -64,11 +64,12 @@ public partial class Index
         if (!_started) return;
         _game?.Tick();
         // The game (and the audio behind it) ticks at full frame rate; the Blazor
-        // re-render does not: diffing the whole card at 60fps outruns the browser's
-        // frame budget and the meter arrives late and unevenly (seen as flicker on
-        // Edge). ~20fps re-renders keep every readout live; the meter's short CSS
-        // width transition smooths between the steps.
-        if ((DateTime.UtcNow - _lastRender).TotalMilliseconds < 45)
+        // re-render does not. Diffing the whole card per animation frame outruns
+        // Edge's WASM/style budget (Firefox keeps up; Edge delivers the meter's
+        // width changes late and unevenly - seen as flicker during a fade), so the
+        // render runs at ~10fps and the meter's 100ms CSS width ease bridges the
+        // steps. Discrete states (buttons, selection) still update within 100ms.
+        if ((DateTime.UtcNow - _lastRender).TotalMilliseconds < 100)
             return;
         _lastRender = DateTime.UtcNow;
         // The pad's stick adjust moved the volume outside this slider: mark the

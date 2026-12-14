@@ -30,22 +30,34 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   to do: nothing; the drift-guard tests pin the new contract. (#175)
 
 
+### Fixed
+
+- **The crossfade meter no longer flickers while a transition runs.** Who notices: anyone
+  watching the transition meter during a crossfade or a track load - the meter bars carried
+  a CSS `width` transition while the game loop sets their width every animation frame, so
+  each frame retargeted a 150ms animation and the bar visibly stuttered through the fade
+  instead of following it. The bars now take each frame's width directly, which is already
+  smooth at frame rate. What to do: nothing. (#160)
+
 ### Added
 
 - **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
   opening the published sample with a controller - any pad button starts the boot screen,
   and the sample then drives a visible highlight with the stick or D-Pad in either
-  axis, `A` activating the highlighted control (on the volume slider the stick
-  adjusts the level; the D-Pad always moves the highlight, so the slider is never
-  a trap). Shortcuts work without moving the highlight:
-  `B` stop, `X` toggle crossfade, `Y` play/pause, `LT`/`RT` previous/next track. The page
-  shows both input maps as two-column tables, the boot screen names the pad start,
+  axis, `A` activating the highlighted control - a track row answers like the
+  mouse click on it, so the current track (playing or paused) play/pauses and
+  any other row crossfades into it (on the volume slider the stick adjusts the
+  level; the D-Pad always moves the highlight, so the slider is never a trap).
+  Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
+  `Y` play/pause, `LB`/`RB` previous/next crossfade duration, `LT`/`RT`
+  previous/next track. The page shows both input maps as two-column tables,
+  the boot screen names the pad start,
   a vertical volume slider (master bus volume, applied live) joins the crossfade
   controls, and the keyboard's crossfade key moves from `C` to `X` to match the
   pad. The web host also ships
   the KNI pad-registration workaround proven on the experiment branch (a synthetic
   `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
-  KNI's input factory explicitly, and attempts the audio resume on a pad start. What to do:
+  KNI's input factory explicitly, and attempts the audio resume on a pad start. The volume slider no longer fights a mouse drag that follows a pad selection: the page renders it from its own synced copy of the value, not the live game state, so a drag is never written back over. What to do:
   nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
   still needs one click or keypress for audio when started from a pad (the amber hint covers
   it), while Firefox resumes from the pad alone. (#160)

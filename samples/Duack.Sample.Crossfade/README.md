@@ -13,8 +13,10 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 
 **Gamepad (#160):** any button starts the game from the boot screen. The left stick or D-Pad
 moves a visible highlight across the page's controls — up/down or left/right — and `A`
-activates the highlighted one; on the volume slider the stick adjusts the level. Shortcuts
-work without moving the highlight: `B` stop, `X` toggle crossfade, `Y` play/pause,
+activates the highlighted one, answering like a mouse click on it: the current track
+(playing or paused) play/pauses, any other row crossfades into it; on the volume slider
+the stick adjusts the level. Shortcuts work without moving the highlight: `B` stop,
+`X` toggle crossfade, `Y` play/pause, `LB`/`RB` previous/next crossfade duration,
 `LT`/`RT` previous/next track. Chromium does not count a pad press as a user-activation
 gesture, so a run started from the pad needs one click or keypress before audio is audible
 (Firefox resumes from the pad alone) — the on-screen amber hint says so until then.

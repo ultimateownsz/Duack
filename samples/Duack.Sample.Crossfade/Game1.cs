@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Duack;
+using Duack.Sample.Core;
 using Duack.KNI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,10 +15,11 @@ namespace Duack.Sample.Crossfade;
 /// <summary>
 /// Minimal crossfade showcase: keys 1/2/3 switch between tracks (triggering a crossfade),
 /// X toggles crossfade on/off (hard cut vs equal-power ramp), Space plays the next track.
-/// A gamepad drives a visible focus: the left stick or D-Pad moves the highlight across the
-/// page's controls and A activates the highlighted one (on the volume slider the stick
-/// adjusts the volume instead), with shortcuts that work without moving it: B stop,
-/// X crossfade, Y play/pause, LT/RT previous/next track. Any pad button starts the boot
+/// A gamepad drives a visible focus: the left stick or D-Pad moves the highlight
+/// across the page's controls in either axis and A activates the highlighted one
+/// (on the volume slider the stick adjusts the level instead), with shortcuts that
+/// work without moving it: B stop, X crossfade, Y play/pause, LB/RB crossfade
+/// duration, LT/RT previous/next track. Any pad button starts the boot
 /// screen - KNI's web pad registration needs the workaround documented in index.html
 /// (#160 evidence). A corner indicator shows green (ramp) / red (hard cut).
 /// </summary>
@@ -49,20 +51,10 @@ public class Game1 : Game, IDisposable
     private float _previousStickY;
     private float _repeatedBadgeSeconds;
 
-    // Control-focus model: the gamepad moves a visible highlight across the page's controls
-    // (see SelectedControl) and A activates the highlighted one. The indices are the page's
-    // visual order: the three track rows, then the right column top-down (previous,
-    // play/pause, stop, next, crossfade toggle, the four duration presets), then the volume
-    // slider in the legend area at the card's bottom.
-    private const int ControlPrevious = 3;
-    private const int ControlPlayPause = 4;
-    private const int ControlStop = 5;
-    private const int ControlNext = 6;
-    private const int ControlCrossfade = 7;
-    private const int ControlVolume = 8;
-    private const int ControlFirstPreset = 9;
-    private const int ControlCount = 13;
-    private int _selectedControl;
+    // Gamepad focus model: which control the pad highlights and what activating
+    // it means live in the engine-free ControlFocus (Duack.Sample.Core), pinned
+    // headlessly by Duack.Sample.Tests; this class only translates input.
+    private readonly ControlFocus _focus = new();
     private float _previousStickX;
     private float _stickAdjustDeadzone = 0.35f;
     private float _stickMoveDeadzone = 0.5f;
@@ -79,8 +71,8 @@ public class Game1 : Game, IDisposable
     public TimeSpan Duration => _manager.Duration;
 
     /// <summary>The page control the gamepad highlight sits on; the page keys its
-    /// pad-focus styling off this. See the Control* constants for the order.</summary>
-    public int SelectedControl => _selectedControl;
+    /// pad-focus styling off this (the Control* constants live on ControlFocus).</summary>
+    public int SelectedControl => _focus.Selected;
 
     /// <summary>Master bus volume, live: the page's volume slider and the gamepad's
     /// stick-while-volume-focused both write through here.</summary>
@@ -207,50 +199,55 @@ public class Game1 : Game, IDisposable
         if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
             StopPlayback();
 
-        // Gamepad: a visible focus the stick/D-Pad moves in either axis (up/down
-        // or left/right) and A activates, like a console UI (C8/C9:
-        // keyboard-or-gamepad playability; any pad button starts the boot screen,
-        // see frb-host.js). Shortcuts work without moving the focus: B stop,
-        // X crossfade, Y play/pause, LT/RT previous/next track. On the volume
-        // slider the stick adjusts the volume instead of moving the focus (the
-        // D-Pad still moves, so the slider is never a trap).
+        // Gamepad: a visible focus the stick/D-Pad moves in either axis and A activates,
+        // like a console UI (C8/C9: keyboard-or-gamepad playability; any pad button starts
+        // the boot screen, see frb-host.js). Shortcuts work without moving the focus: B
+        // stop, X crossfade, Y play/pause, LB/RB previous/next crossfade duration, LT/RT
+        // previous/next track. On the volume slider the stick adjusts the volume instead
+        // of moving the focus (the D-Pad still moves, so the slider is never a trap).
         var pad = GamePad.GetState(PlayerIndex.One);
         if (pad.IsConnected)
         {
             var stickY = pad.ThumbSticks.Left.Y;
             var stickX = pad.ThumbSticks.Left.X;
-            if (_selectedControl == ControlVolume)
+            if (_focus.Selected == ControlFocus.Volume)
             {
                 if (Math.Abs(stickY) > _stickAdjustDeadzone)
                     SetMasterVolume(_manager.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
             }
             else if (CrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
             {
-                MoveSelection(stickY > 0 ? -1 : 1);
+                _focus.Move(stickY > 0 ? -1 : 1);
             }
             else if (CrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
             {
-                MoveSelection(stickX > 0 ? 1 : -1);
+                _focus.Move(stickX > 0 ? 1 : -1);
             }
             if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp) ||
                 WasButtonPressed(pad, _previousPad, Buttons.DPadLeft))
-                MoveSelection(-1);
+                _focus.Move(-1);
             if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown) ||
                 WasButtonPressed(pad, _previousPad, Buttons.DPadRight))
-                MoveSelection(1);
+                _focus.Move(1);
             if (WasButtonPressed(pad, _previousPad, Buttons.A))
-                ActivateSelected();
+                RunAction(_focus.Activate(_current, _manager.IsPlaying || _manager.IsPaused));
             if (WasButtonPressed(pad, _previousPad, Buttons.B))
                 StopPlayback();
             if (WasButtonPressed(pad, _previousPad, Buttons.X))
                 ToggleCrossfade();
             if (WasButtonPressed(pad, _previousPad, Buttons.Y))
                 TogglePlayPause();
+            if (WasButtonPressed(pad, _previousPad, Buttons.LeftShoulder))
+                SelectCrossfadePreset(ControlFocus.Cycle(_crossfadePresetIndex, _crossfadePresets.Length, -1));
+            if (WasButtonPressed(pad, _previousPad, Buttons.RightShoulder))
+                SelectCrossfadePreset(ControlFocus.Cycle(_crossfadePresetIndex, _crossfadePresets.Length, 1));
             if (pad.Triggers.Left > 0.5f && _previousPad.Triggers.Left <= 0.5f)
                 PreviousTrack();
             if (pad.Triggers.Right > 0.5f && _previousPad.Triggers.Right <= 0.5f)
                 NextTrack();
             _previousStickY = stickY;
+            _previousStickX = stickX;
+        }
             _previousStickX = stickX;
         }
 
@@ -259,38 +256,31 @@ public class Game1 : Game, IDisposable
         base.Update(gameTime);
     }
 
-    private void MoveSelection(int delta) =>
-        _selectedControl = Math.Clamp(_selectedControl + delta, 0, ControlCount - 1);
-
-    /// <summary>True on the frame the stick pushes past <paramref name="deadzone"/> in
-    /// either direction - one move per push, not one per frame while held.</summary>
-    private static bool CrossedDeadzone(float current, float previous, float deadzone) =>
-        Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
-
-    private void ActivateSelected()
+    /// <summary>Runs the action the focus model returns for the highlighted control.</summary>
+    private void RunAction(ControlAction action)
     {
-        switch (_selectedControl)
+        switch (action)
         {
-            case >= 0 and < ControlPrevious:
-                SelectTrack(_selectedControl);
+            case ControlAction.PlayTrack:
+                SelectTrack(_focus.Selected);
                 break;
-            case ControlPrevious:
-                PreviousTrack();
-                break;
-            case ControlPlayPause:
+            case ControlAction.TogglePlayPause:
                 TogglePlayPause();
                 break;
-            case ControlStop:
-                StopPlayback();
+            case ControlAction.PreviousTrack:
+                PreviousTrack();
                 break;
-            case ControlNext:
+            case ControlAction.NextTrack:
                 NextTrack();
                 break;
-            case ControlCrossfade:
+            case ControlAction.Stop:
+                StopPlayback();
+                break;
+            case ControlAction.ToggleCrossfade:
                 ToggleCrossfade();
                 break;
-            case >= ControlFirstPreset:
-                SelectCrossfadePreset(_selectedControl - ControlFirstPreset);
+            case ControlAction.SelectPreset:
+                SelectCrossfadePreset(_focus.PresetIndex);
                 break;
         }
     }

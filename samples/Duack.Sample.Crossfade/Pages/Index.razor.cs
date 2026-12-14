@@ -63,10 +63,20 @@ public partial class Index
     {
         if (!_started) return;
         _game?.Tick();
+        // The pad's stick adjust moved the volume outside this slider: mark the
+        // new value as the one to render, so the next render updates the thumb.
+        if (CrossfadeGame is { } game && Math.Abs(game.MasterVolume - _syncedVolume) > 0.0001f)
+            _syncedVolume = game.MasterVolume;
         _ = InvokeAsync(StateHasChanged);
     }
 
     private Game1? CrossfadeGame => _game as Game1;
+
+    /// <summary>The volume value the page last rendered into the slider. The slider is an
+    /// uncontrolled input: it owns its own value while the user drags (a render-loop
+    /// write-back fights the drag and snaps the thumb back), so the page only re-renders
+    /// the value when it moved from somewhere else — the gamepad's stick adjust.</summary>
+    private float _syncedVolume = 1f;
 
     private void SelectTrack(int index) => CrossfadeGame?.SelectTrack(index);
 
@@ -90,6 +100,9 @@ public partial class Index
     private void OnVolumeInput(ChangeEventArgs e)
     {
         if (float.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var volume))
+        {
+            _syncedVolume = volume;
             CrossfadeGame?.SetMasterVolume(volume);
+        }
     }
 }

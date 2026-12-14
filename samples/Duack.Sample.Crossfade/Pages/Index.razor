@@ -47,7 +47,7 @@
                         <div class="volume-control @(game.SelectedControl == 8 ? "pad-focus" : "")">
                             <span class="volume-glyph" aria-hidden="true">🔊</span>
                             <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
-                                   value="@game.MasterVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
+                                   value="@_syncedVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
                             <span class="volume-value">@($"{game.MasterVolume:0%}")</span>
                             <span class="control-note">stick adjusts while highlighted</span>
                         </div>
@@ -119,6 +119,8 @@
                         <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
                         <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
                         <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LB</kbd></th><td>◄ shorter duration</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RB</kbd></th><td>next duration ►</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -187,8 +189,8 @@
     .transition-dot { background: #ef6c00; }
     .crossfade-meter { margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
     .meter-track { display: flex; height: 24px; overflow: hidden; border-radius: 4px; background: #c9cdd3; }
-    .meter-out { height: 100%; background: #ef6c00; transition: width .15s linear; }
-    .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .15s linear; }
+    .meter-out { height: 100%; background: #ef6c00; }
+    .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; }
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }

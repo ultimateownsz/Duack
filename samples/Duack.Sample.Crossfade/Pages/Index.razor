@@ -21,7 +21,7 @@
                         @for (var i = 0; i < game.Tracks.Count; i++)
                         {
                             var trackIndex = i;
-                            <li class="@(game.HasActiveTrack && trackIndex == game.CurrentTrackIndex ? "active" : "")">
+                            <li class="@(game.HasActiveTrack && trackIndex == game.CurrentTrackIndex ? "active" : "") @(trackIndex == game.SelectedControl ? "pad-focus" : "")">
                                 <button @onclick="() => SelectTrack(trackIndex)">
                                     <span>@game.Tracks[trackIndex]</span>
                                     <span class="track-number">@(trackIndex + 1)</span>
@@ -34,13 +34,13 @@
                 <section>
                     <h2>2. Play the transition</h2>
                     <div class="transport-controls">
-                        <button @onclick="PreviousTrack" title="Previous track" aria-label="Previous track">⏮ <span>Previous</span></button>
-                        <button @onclick="TogglePlayPause" class="primary transport-main" title="Play, pause or resume (pause preserves position)" aria-label="@(game.IsPaused ? "Resume" : game.IsPlaying ? "Pause" : "Play")">@(game.IsPaused ? "▶ Resume" : game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
-                        <button @onclick="StopPlayback" title="Stop (ends the current track)">⏹ <span>Stop</span></button>
-                        <button @onclick="NextTrack" title="Next track" aria-label="Next track"><span>Next</span> ⏭</button>
+                        <button @onclick="PreviousTrack" title="Previous track" aria-label="Previous track" class="@(game.SelectedControl == 3 ? "pad-focus" : "")">⏮ <span>Previous</span></button>
+                        <button @onclick="TogglePlayPause" class="primary transport-main @(game.SelectedControl == 4 ? "pad-focus" : "")" title="Play, pause or resume (pause preserves position)" aria-label="@(game.IsPaused ? "Resume" : game.IsPlaying ? "Pause" : "Play")">@(game.IsPaused ? "▶ Resume" : game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
+                        <button @onclick="StopPlayback" title="Stop (ends the current track)" class="@(game.SelectedControl == 5 ? "pad-focus" : "")">⏹ <span>Stop</span></button>
+                        <button @onclick="NextTrack" title="Next track" aria-label="Next track" class="@(game.SelectedControl == 6 ? "pad-focus" : "")"><span>Next</span> ⏭</button>
                     </div>
                     <div class="crossfade-controls">
-                        <label class="crossfade-toggle">
+                        <label class="crossfade-toggle @(game.SelectedControl == 7 ? "pad-focus" : "")">
                             <input type="checkbox" checked="@game.CrossfadeEnabled" @onchange="ToggleCrossfade" />
                             <span>Crossfade enabled</span>
                         </label>
@@ -49,7 +49,7 @@
                             @for (var i = 0; i < 4; i++)
                             {
                                 var presetIndex = i;
-                                <button class="@(presetIndex == game.CrossfadePresetIndex ? "selected" : "")"
+                                <button class="@(presetIndex == game.CrossfadePresetIndex ? "selected" : "") @(presetIndex + 8 == game.SelectedControl ? "pad-focus" : "")"
                                         @onclick="() => SelectPreset(presetIndex)">@($"{game.CrossfadePresets[presetIndex]:0}s")</button>
                             }
                         </div>
@@ -96,19 +96,25 @@
                 <span class="control-label">Keyboard</span>
                 <span class="control-chip"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> track</span>
                 <span class="control-chip"><kbd>Space</kbd> next</span>
-                <span class="control-chip"><kbd>C</kbd> crossfade on/off</span>
+                <span class="control-chip"><kbd>X</kbd> crossfade on/off</span>
                 <span class="control-chip"><kbd>P</kbd> play/pause</span>
                 <span class="control-chip"><kbd>S</kbd> stop</span>
             </div>
             <div class="control-row">
                 <span class="control-label">Gamepad</span>
                 <span class="control-note">any button starts</span>
-                <span class="control-chip"><kbd class="pad-btn">A</kbd> next track</span>
-                <span class="control-chip"><kbd class="pad-btn">B</kbd> stop</span>
-                <span class="control-chip"><kbd class="pad-btn">X</kbd> crossfade on/off</span>
-                <span class="control-chip"><kbd class="pad-btn">Y</kbd> play/pause</span>
-                <span class="control-chip"><kbd class="pad-btn">◄►</kbd> switch</span>
-                <span class="control-chip"><kbd class="pad-btn">Back</kbd> exit</span>
+                <span class="control-chip"><kbd class="pad-btn cap-a">A</kbd> select</span>
+                <span class="control-chip"><kbd class="pad-btn cap-b">B</kbd> stop</span>
+                <span class="control-chip"><kbd class="pad-btn cap-x">X</kbd> crossfade on/off</span>
+                <span class="control-chip"><kbd class="pad-btn cap-y">Y</kbd> play/pause</span>
+                <span class="control-chip"><kbd class="pad-btn wide">LT</kbd> ◄ prev track</span>
+                <span class="control-chip"><kbd class="pad-btn wide">RT</kbd> next ►</span>
+            </div>
+            <div class="control-row @(game.SelectedControl == 12 ? "pad-focus" : "")">
+                <span class="control-label volume-label"><span class="volume-glyph">🔊</span> Volume</span>
+                <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
+                       value="@game.MasterVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
+                <span class="volume-value">@($"{game.MasterVolume:0%}")</span>
             </div>
 
             <details class="crossfade-details">
@@ -180,12 +186,22 @@
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
-    .control-row { display: flex; align-items: center; gap: .55rem .5rem; flex-wrap: wrap; margin: .5rem 0 0; color: #5f6368; font-size: .8rem; }
-    .control-label { min-width: 4.3rem; font-weight: 600; }
-    .control-note { color: #8a9099; font-size: .72rem; }
-    .control-chip { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
-    .control-chip kbd { display: inline-block; min-width: 1.35rem; padding: .1rem .4rem; text-align: center; border: 1px solid #d0d3d9; border-radius: 6px; background: #fff; box-shadow: 0 1px 0 #c9cdd3; color: #1a1a1a; font: 600 .72rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .control-chip kbd.pad-btn { min-width: 1.55rem; border-radius: 50%; }
+    .control-row { display: flex; align-items: center; gap: .6rem .55rem; flex-wrap: wrap; margin: .55rem 0 0; color: #374151; font-size: .8rem; }
+    .control-label { display: inline-flex; align-items: center; gap: .35rem; min-width: 6.4rem; color: #1a1a1a; font-weight: 700; }
+    .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
+    .control-chip { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+    .control-chip kbd { display: inline-block; min-width: 1.5rem; padding: .18rem .5rem; text-align: center; border: 0; border-radius: 6px; background: #1f2937; color: #fff; box-shadow: 0 2px 0 #0f172a; font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .control-chip kbd.pad-btn { min-width: 1.65rem; padding: .18rem .1rem; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+    .control-chip kbd.wide { min-width: 1.9rem; border-radius: 6px; }
+    .cap-a { background: #2e7d32; }
+    .cap-b { background: #c62828; }
+    .cap-x { background: #1565c0; }
+    .cap-y { background: #b8860b; }
+    .volume-label { min-width: 0; }
+    .volume-glyph { font-size: .95rem; }
+    .volume-slider { writing-mode: vertical-lr; direction: rtl; appearance: slider-vertical; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
+    .volume-value { min-width: 2.6rem; color: #5f6368; font-variant-numeric: tabular-nums; }
+    .pad-focus { box-shadow: 0 0 0 3px #90caf9 !important; border-radius: 8px; }
     .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }
     .crossfade-details summary { color: #2e7d32; cursor: pointer; font-weight: 600; }
     .crossfade-details p { margin: .65rem 0 0; line-height: 1.45; }

@@ -8,13 +8,17 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 - `P` or the transport button — one state-driven button: ▶ Play → ⏸ Pause → ▶ Resume (pausing preserves the exact position)
 - `S` or the Stop button — ends the current track (full `Stop` teardown)
 - Click preset buttons at the bottom: `4s` / `8s` / `12s` / `16s`
-- Click the bottom-left toggle or press `C` — toggle crossfade on/off (green = equal-power ramp, red = hard cut)
+- Click the bottom-left toggle or press `X` — toggle crossfade on/off (green = equal-power ramp, red = hard cut)
+- Drag the vertical volume slider (bottom of the card) — master bus volume, applied live
 
-**Gamepad (mirrors the keyboard, #160):** any button starts the game from the boot screen;
-`A` next track, `B` stop, `X` toggle crossfade, `Y` play/pause, D-Pad left/right previous/next
-track, `Back` exits. Chromium does not count a pad press as a user-activation gesture, so a
-run started from the pad needs one click or keypress before audio is audible (Firefox resumes
-from the pad alone) — the on-screen amber hint says so until then.
+**Gamepad (#160):** any button starts the game from the boot screen. The left stick or D-Pad
+moves a visible highlight across the page's controls and `A` activates the highlighted one;
+on the volume slider the stick adjusts the volume (the D-Pad still moves, so the slider is
+never a trap). Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
+`Y` play/pause, `LT`/`RT` previous/next track. Chromium does not count a pad press as a
+user-activation gesture, so a run started from the pad needs one click or keypress before
+audio is audible (Firefox resumes from the pad alone) — the on-screen amber hint says so
+until then.
 
 **Pause/resume (Duack #67):** `P` or the Pause button pauses the active track preserving its
 exact position and resumes from it — distinct from the Play button's full `Stop`/`Play` teardown,

@@ -86,4 +86,10 @@ public partial class Index
     private void ToggleCrossfade() => CrossfadeGame?.ToggleCrossfade();
 
     private void SelectPreset(int index) => CrossfadeGame?.SelectCrossfadePreset(index);
+
+    private void OnVolumeInput(ChangeEventArgs e)
+    {
+        if (float.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var volume))
+            CrossfadeGame?.SetMasterVolume(volume);
+    }
 }

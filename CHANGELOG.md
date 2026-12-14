@@ -33,17 +33,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ### Added
 
 - **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
-  opening the published sample with a controller - any pad button starts the boot screen, and
-  `A` next track, `B` stop, `X` toggle crossfade, `Y` play/pause, D-Pad left/right previous/
-  next track, and `Back` exits, mirroring the keyboard controls (the same actions, no separate
-  pad code path in the gameplay). The page shows the mapping as a legend line next to the
-  keyboard's, and the boot screen names the pad start. The web host also ships the KNI
-  pad-registration workaround proven on the experiment branch (a synthetic `gamepadconnected`
-  re-dispatch, removable when the upstream KNI fix lands) and registers KNI's input factory
-  explicitly, and a pad start attempts the audio resume itself. What to do: nothing - this is
-  the input standard the sample portfolio's C8/C9 caveats state; Chromium still needs one
-  click or keypress for audio when started from a pad (the amber hint covers it), while
-  Firefox resumes from the pad alone. (#160)
+  opening the published sample with a controller - any pad button starts the boot screen,
+  and the sample then drives a visible highlight with the stick or D-Pad, `A` activating
+  the highlighted control (on the volume slider the stick adjusts the volume; the D-Pad
+  still moves, so the slider is never a trap). Shortcuts work without moving the highlight:
+  `B` stop, `X` toggle crossfade, `Y` play/pause, `LT`/`RT` previous/next track. The page
+  shows both input maps as a legend of key-cap chips, the boot screen names the pad start,
+  a vertical volume slider (master bus volume, applied live) joins the controls, and the
+  keyboard's crossfade key moves from `C` to `X` to match the pad. The web host also ships
+  the KNI pad-registration workaround proven on the experiment branch (a synthetic
+  `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
+  KNI's input factory explicitly, and attempts the audio resume on a pad start. What to do:
+  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
+  still needs one click or keypress for audio when started from a pad (the amber hint covers
+  it), while Firefox resumes from the pad alone. (#160)
 
 
 ### Added

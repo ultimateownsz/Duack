@@ -13,7 +13,7 @@ internal sealed class FakeMediaPlayerHost : IMediaPlayerHost
 
     public bool IsStopped => !IsPlaying;
     private bool _isPlaying;
-    public bool IsPlaying => !_forceNotPlaying && _isPlaying;
+    public bool IsPlaying => !ForceNotPlaying && _isPlaying;
 
     /// <summary>Models a platform element that reports not-playing while a swapped src
     /// loads (Chromium's audio element during a crossfade's swap); tests flip it to

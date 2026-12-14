@@ -29,12 +29,12 @@ public class CrossfadeMeterStateTests
             ["track-a"] = new PlaylistDefinition
             {
                 Tracks = { new PlaylistTrack { Name = "track-a", Context = "Overworld" } },
-                Repeat = true,
+                Repeat = PlaylistRepeatMode.Track,
             },
             ["track-b"] = new PlaylistDefinition
             {
                 Tracks = { new PlaylistTrack { Name = "track-b", Context = "Overworld" } },
-                Repeat = true,
+                Repeat = PlaylistRepeatMode.Track,
             },
         },
     };

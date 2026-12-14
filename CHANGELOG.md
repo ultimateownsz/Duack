@@ -11,6 +11,41 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The deployed GitHub Pages site now shows the audio-unlock hint: the Crossfade sample's
+  web script is synced with the shared web host.** Who notices: anyone opening the published
+  Crossfade sample - the Pages workflow publishes that sample, and its `webaudio-sfx.js` was
+  an older copy without the unlock flow added in #175/#176, so the deployed site carried the
+  pre-hint script and the hint never appeared on it. The sample is music-only (the old
+  script's SFX surface was unused) and the shared script is a superset of the old exports,
+  so the swap is behavior-neutral apart from adding the hint and the first-gesture resume.
+  What to do: nothing; the drift-guard sync test now covers both samples so a deployed copy
+  can never silently miss the shared flow again. (#162)
+
+- **The web audio-unlock hint now shows from page load, not just after the first sound.**
+  Who notices: anyone opening a web sample that was started without audio playing yet - the
+  hint previously waited for the audio backend to construct, which happens at the start
+  click, and that click is itself the gesture that unlocks audio, so the hint appeared for a
+  split second and vanished (seen on a GitHub Pages deployment). It now shows whenever the
+  page's audio is not yet running, matching the exp-branch behavior it was ported from. What
+  to do: nothing; the drift-guard tests pin the new contract. (#175)
+
+
+### Added
+
+- **Web samples now show an amber hint and resume audio on the first click or keypress.**
+  Who notices: anyone playing a web sample that was started without a click or keypress -
+  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
+  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
+  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
+  now resumes the context on the first real gesture and keeps a "Click the page or press any
+  key to enable audio" hint on screen until the context runs, created by the script itself so
+  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
+  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
+  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
+  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
+
+### Fixed
+
 - **The audio-core skill's bus quick reference now matches the shipped bus and mix-state
   model.** Who notices: anyone using `duack-skills/audio-core` as the entry-point reference -
   its bus section now states the full gain composition (including the state-factor layer,
@@ -38,6 +73,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   record, not a compatibility promise. (#154)
 
 ### Internal
+
+- **New orchestrator tool `tools/agent_timeline.py` prints a stuck-agent timeline.** Who
+  notices: review and orchestration sessions - when a sub-agent runs long, the watchdog runs
+  the tool on the agent's transcript instead of reading it, getting one line per tool call
+  with elapsed minutes and the gap since the previous call, so a long gap (a hung command,
+  an endless loop) shows what the agent waited on. Non-dict and non-tool-use transcript
+  lines are skipped instead of crashing the read. What to do: nothing.
+
+- **The Blazor web samples' `Microsoft.AspNetCore.Components.WebAssembly` packages are
+  bumped from 10.0.11 to 10.0.16**, matching the December 2026 ASP.NET Core servicing
+  release (CVE-2026-136568 hardening). Who notices: contributors - the samples now build
+  against the patched components; consumers of the Duack library itself are unaffected, as
+  `src/Duack` is pure BCL. What to do: nothing. (#174)
 
 - **Behavior changes now review the docs above them.** Who notices: contributors and review
   agents - `qa` and `api-reviewer` gained a doc-drift lens: a behavior change in a method body
@@ -231,6 +279,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   behavior change. (#102)
 
 ### Internal
+
+- **The sprite-loading spike came back green.** A maintainer browser run
+  decoded a raw sprite PNG on the web head via `Texture2D.FromStream`
+  (evidence on #157), so the experiment verdict is Adopted and the
+  portfolio's no-pipeline loading recipe stands on run evidence; the
+  same run parsed a hand-authored `.achj` through the MIT
+  `FlatRedBall.AnimationChain.Common` package (#158) and a generated
+  BMFont atlas (#161), whose boxes keep their real-asset remainders.
+  Plan-workspace only; no library behavior change.
 
 - **The preview.6 GitHub Release lists each change once, with scopes spelled the repo's way.**
   Who notices: anyone reading the release body - 17 changes were listed twice: 16 appeared as a

@@ -47,6 +47,13 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **Upstream KNI gamepad report filed: kniEngine/kni#2787** (by the
+  maintainer, after the session's integration was refused createIssue on
+  that repo). The two Blazor registration gaps (constructor enumeration
+  loop, lazy connect-handler subscribe) are now upstream's; the deferred
+  register entry reopens only on that fix landing. Link cross-posted to
+  #160.
+
 - **qa verdict on PR #187 (docs: open experiment 09 - LDtk orthogonal maps
   on both heads): good (merge-ready)** — head `cfe416d`, base `master`;
   2 files, docs-only. Experiment 09 opened per the protocol (yes/no

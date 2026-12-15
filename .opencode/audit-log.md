@@ -46,6 +46,13 @@ content; the dates cross-check against git history.
 ## 2026-12-15
 
 ### Internal
+- **qa verdict on PR #189 (docs: describe the crossfade sample as one mix
+  across browser Chromium and Gecko (Firefox)): good** — head `de00b28`,
+  base `master`; docs-only (README samples table, changelog entry, committed
+  screenshot). Two non-blocking findings recorded in the verdict comment: the
+  screenshot `width="1420"` exceeds the PNG's native 1022 px (browser upscale
+  plus horizontal scrolling on narrow viewports), and a double blank line
+  after the IMPORTANT callout. Detail: PR #189 comment (`issuecomment-7752225597`).
 
 - **Upstream KNI gamepad report filed: kniEngine/kni#2787** (by the
   maintainer, after the session's integration was refused createIssue on

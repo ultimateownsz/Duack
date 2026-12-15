@@ -12,12 +12,14 @@ public partial class Index
     private Game? _game;
     private bool _started;
     private bool _gameRunning;
+    private IJSInProcessRuntime? _js;
 
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
         if (firstRender)
         {
+            _js = JsRuntime as IJSInProcessRuntime;
             JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
         }
     }
@@ -81,9 +83,15 @@ public partial class Index
         if (CrossfadeGame is { } game)
         {
             // The pad's stick adjust moved the volume outside this slider: mark
-            // the new value as the one to render, so the next render updates the thumb.
+            // the new value as the one to render, and set the slider's DOM value
+            // directly - an interacted range input keeps its own value on Chromium
+            // and ignores the attribute write-back, so the thumb would stay behind
+            // the label (the reported Edge slider inaccuracy).
             if (Math.Abs(game.MasterVolume - _syncedVolume) > 0.0001f)
+            {
                 _syncedVolume = game.MasterVolume;
+                try { _js?.Invoke<string>("duackSetVolume", game.MasterVolume); } catch { }
+            }
             var signature =
                 $"{game.IsPlaying}|{game.IsPaused}|{game.CurrentTrackIndex}|" +
                 $"{game.HasActiveTrack}|{game.SelectedControl}|{game.CrossfadePresetIndex}|" +

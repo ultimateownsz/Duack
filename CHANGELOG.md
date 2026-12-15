@@ -32,6 +32,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The volume slider's thumb follows the gamepad's stick adjustment on every browser.**
+  The slider is an uncontrolled input: once interacted with, Chromium keeps its own DOM
+  value and ignores Blazor's attribute write-back, so a pad's stick adjust moved the
+  level (and the percentage label) while the thumb stayed behind - the reported Edge
+  slider inaccuracy (Firefox propagated the attribute and masked it). The pad's adjust
+  now also sets the slider's DOM value directly through the synchronous interop, like
+  the transition meter's widths. What to do: nothing. (#160, PR #179)
+
 - **The crossfade sample's docs no longer describe removed UI.** The README and the game
   class's doc comment still documented a corner indicator (green ramp / red hard cut) that
   no longer exists - the toggle is the "Crossfade enabled" checkbox in the transition

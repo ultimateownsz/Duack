@@ -107,3 +107,11 @@ window.duackSetMeter = function (outPct, inPct) {
     if (out) out.style.width = outPct + '%';
     if (inn) inn.style.width = inPct + '%';
 };
+
+// The volume slider is an uncontrolled input: Chromium keeps its DOM value after
+// interaction and ignores Blazor's attribute write-back, so a gamepad stick adjust
+// moved the level but not the thumb. The pad path sets the DOM value directly.
+window.duackSetVolume = function (v) {
+    var s = document.getElementById('volume-slider');
+    if (s) s.value = v;
+};

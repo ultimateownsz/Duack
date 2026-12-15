@@ -46,6 +46,12 @@ content; the dates cross-check against git history.
 ## 2026-12-15
 
 ### Internal
+- **qa verdict on PR #192 (docs(design): open experiment 10 - two-worlds
+  beatmatch puzzle sample): good** — head `110c787`, base `master`; docs-only
+  (experiment doc + changelog entry, issue #191 behind it). Two low findings:
+  "Crossfade lab" naming in the positioning section conflicts with the #189
+  decision to keep "lab" unclaimed, and the positioning section extends the
+  register's four-field template. Detail: PR #192 verdict comment.
 - **qa verdict on PR #190 (docs: feature-table rows for voice limiting,
   spatial SFX, mix states, track duration, plus the 1022 px screenshot cap):
   good** — head `1d25128`, base `master`; docs-only. Every API name in the new

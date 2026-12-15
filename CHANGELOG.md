@@ -11,6 +11,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The README now leads with the samples section and shows the Crossfade sample
+  as a screenshot.** Who notices: anyone reading the README. The samples table
+  moved directly under the opening paragraph, gained a screenshot column, and
+  lists only the Crossfade sample with its deployed live-demo link; the
+  Concurrency sample is left out until its planned refactor replaces it. What
+  to do: nothing; the deployed demos are unchanged. Ships with no test because
+  it is a docs-only change touching no code or wire format.
+
 - **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
   notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which
   GitHub's Markdown sanitizer strips, so the badge is the static shields.io form of it.

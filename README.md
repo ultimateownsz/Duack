@@ -38,29 +38,31 @@ Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desk
 
 ### Samples
 
-Each sample is a complete runnable game/tool built on the library — open the source to see real usage patterns.
+Each sample is a complete runnable demo built on the library — open the source to see real usage patterns.
 
-| Sample | Description | Play |
-|--------|-------------|------|
-| [Duack.Sample.Concurrency](samples/Duack.Sample.Concurrency) | **Voice-limit demo** (MonoGame DesktopGL): clickable PLAY / MANY / STOP buttons fire one or fifty overlapping SFX cues against a cap of 8 voices with oldest-voice stealing; a two-digit counter and eight slot bars show the capped active-voice count, so the cap is visible without listening. | — |
-| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade** (Blazor WASM / KNI): an interactive front-end for the crossfade API — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
+| | Sample | Play |
+|---|--------|------|
+| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="180"> | **[Crossfade](samples/Duack.Sample.Crossfade)**<br>An interactive front-end for the crossfade API — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need a click before sound plays — browsers suspend audio until a real user gesture on the screen.
 
+
 If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:
 
-- **Crossfading** — overlap two songs on desktop; on web, sequence fade-out → swap → fade-in. Also standalone fade-in and fade-out.
-- **Runtime playlist control** — a `MusicPlaylistController` with `Play`, `Next`, and `Stop`, repeat modes, and bag-style shuffle so tracks don't repeat until the bag empties.
-- **Centralized volume chain** — compose volume deterministically from Master → music/SFX buses, per-context scales, and player settings. User buses (ambience, UI...) add one more named factor, routed per cue.
-- **User-defined buses** — name buses in code (`AudioConfigBuilder.WithBus`) alongside the pre-registered master/music/sfx entries of one flat table (`AudioConfig.Buses`), route cues with a per-play `bus` argument, and control each at runtime with volume, mute, pause, a global master mute, and ref-counted duck holds, with a unified per-bus readback (`Views`). Buses are volume arithmetic — no mixer graph.
-- **Music [ducking](https://en.wikipedia.org/wiki/Ducking)** — duck music under sound effects. Declare duck sources with ratio, attack, hold, and release; trigger them by cue, meter live gain, and support hot updates with `ReloadDuckSources()` if available.
-- **Cue variation** — [XACT](https://en.wikipedia.org/wiki/Cross-platform_Audio_Creation_Tool)-style via the `MarbleBag` class for variant selection and authored per-play jitter: pitch for music, and pitch plus volume for SFX.
-- **Persistent player settings** — file, `localStorage`, and in-memory stores; sanitize settings and layer them over the authored mix.
-- **Shared desktop and web mix** — one core over `IMusicBackend` and `ISfxBackend`; MonoGame and KNI adapters share configuration, playlists, and ducking.
-- **Code-first authoring** — an `AudioConfigBuilder`; use the `SFX/` and `Tracks/` directory convention to avoid cue registration.
-- **Self-sequencing playlists** — playlists sequence and shuffle tracks while preventing the same track from playing twice in a row.
-- **Lightweight dependencies** — the core stays pure BCL, with heavyweight codec tooling outside the game.
+| Features                   | Description                                                                                                                                                                                                    |
+|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Crossfading                | Overlap two songs on desktop; on web, sequence fade-out → swap → fade-in. Also support standalone fade-in and fade-out.                                                                                        |
+| Runtime playlist control   | Provide a `MusicPlaylistController` with `Play`, `Next`, and `Stop`, repeat modes, and bag-style shuffle so tracks don’t repeat until the bag empties.                                                         |
+| Centralized volume chain   | Compose volume deterministically from Master → music/SFX buses, per-context scales, and player settings. User buses (ambience, UI...) add one more named factor, routed per cue.                              |
+| User-defined buses         | Name buses in code (`AudioConfigBuilder.WithBus`) alongside the pre-registered master/music/sfx entries of one flat table (`AudioConfig.Buses`), route cues with a per-play `bus` argument, and control each at runtime with volume, mute, pause, a global master mute, and ref-counted duck holds, with a unified per-bus readback (`Views`). Buses are volume arithmetic — no mixer graph.  |
+| Music [ducking](https://en.wikipedia.org/wiki/Ducking)              | Duck music under sound effects. Declare duck sources with ratio, attack, hold, and release; trigger them by cue, meter live gain, and support hot updates with `ReloadDuckSources()` if available.             |
+| Cue variation              | Offer [XACT](https://en.wikipedia.org/wiki/Cross-platform_Audio_Creation_Tool)-style via the `MarbleBag` class for variant selection and authored per-play jitter: pitch for music, and pitch plus volume for SFX. |
+| Persistent player settings | Support file, `localStorage`, and in-memory stores; sanitize settings and layer them over the authored mix.                                                                                                    |
+| Shared desktop and web mix | Use one core over `IMusicBackend` and `ISfxBackend`; MonoGame and KNI adapters share configuration, playlists, and ducking.                                                                                    |
+| Code-first authoring       | Provide an `AudioConfigBuilder`; use the `SFX/` and `Tracks/` directory convention to avoid cue registration.                                                                                                  |
+| Self-sequencing playlists  | Let playlists sequence and shuffle tracks while preventing the same track from playing twice in a row.                                                                                                         |
+| Lightweight dependencies   | Keep the core pure BCL, with heavyweight codec tooling outside the game.                                                                                                                                       |
 
 **What it's not**: middleware.
 - No editor, no mixer graph, no content pipeline beyond your audio files. Buses are volume arithmetic on one chain and effects (when they land) are baked at build time. The engine APIs play sounds; Duack owns the mix.
@@ -79,7 +81,6 @@ duackcli scan <audioRoot>
 
 Install the DuackCli version matching your Duack package preview; the CLI
 tags (`cli-v*`) release in lockstep with library previews.
-
 
 ## Documentation
 Each topic is one self-contained Markdown guide in duack-skills/. Read them yourself, or copy the folder into .claude/skills/ so your AI coding assistant works with Duack's real API instead of guessing.

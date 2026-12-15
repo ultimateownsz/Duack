@@ -26,7 +26,7 @@ master - #179 shipped the sample-side KNI shim workaround instead
 registration), which makes KNI's shim connect in Chromium without
 bypassing it. The maintainer verified the merged crossfade sample with
 a real controller on both Firefox and Chromium (evidence on #165,
-closed superseded). The bypass reader is deleted, not adapted, per its
+closed superseded). The reader never leaves the exp branch, per its
 own removable-code criterion - exactly the end state that criterion
 wanted, reached via the workaround rather than the upstream fix. The
 upstream KNI report (constructor enumeration loop + lazy subscribe,

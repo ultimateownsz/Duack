@@ -47,6 +47,12 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #179 (gamepad playability for the crossfade
+  sample): good** — head `74c8ec9`, base `master`; diff reviewed against
+  AGENTS.md (TDD coverage in Sample.Tests/Adapters.Tests/Tests,
+  changelog entries per change, pure-BCL core untouched); both checks
+  green. Full record: the PR comment.
+
 - **Issue-queue sweep, PR cleanup pass (orchestrator).** Re-reviewed the moved
   #172 head (`79b9001`): the delta after the `ab24747` pass is one plan-doc
   hunk widening the hoarde-arena paragraph for #171/#173, no plan-state

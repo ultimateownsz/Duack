@@ -8,9 +8,9 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #156 | audio-led dungeon sample portfolio | open — umbrella | unassigned | — | closes when its five spike boxes + sample phases land |
 | #157 | KNI web decodes sprite PNGs | done (evidence) | orchestrator | #163 merged | box ticked by #163; issue closes with the phase |
 | #158 | pin AnimationEditor .achj wire format | open | unassigned | — | parse half proven in the #157 run; real-asset remainder open |
-| #160 | verify KNI web game controller input | open (blocked) | unassigned | #164 parked it | blocker: only available test pad is a driver-level virtual XInput device |
+| #160 | verify KNI web game controller input | closed (verified) | maintainer | #179 merged | reopen condition met via the #179 workaround; upstream fix tracked in deferred register |
 | #161 | HUD text without a content pipeline font | open | unassigned | — | BMFont atlas path proven in the #157 run; real-asset remainder open |
-| #165 | direct-interop web gamepad reader | open | unassigned | #166 opened experiment 08 | removable sample-side code; doubles as upstream KNI report input |
+| #165 | direct-interop web gamepad reader | closed (superseded) | maintainer | #179 merged | superseded by #179's shim workaround; maintainer verified Firefox+Chromium on master; experiment 08 Rejected |
 | #171 | hoarde arena gameplay-driven mix states | open | unassigned | — | plan scope recorded via #172; implementation phase next |
 | #173 | audio-tweaks upgrade menu in hoarde arena | open | unassigned | — | builds on #171's mix states |
-| #179 | crossfade sample gamepad playability | waiting-on-user | maintainer | #179 open | audible/gamepad halves need the maintainer's browser run |
+| #179 | crossfade sample gamepad playability | merged | maintainer | #179 merged | maintainer run on master: real pad green on Firefox and Chromium |

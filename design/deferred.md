@@ -100,6 +100,11 @@ Format:
   driver-level virtual XInput pad whose button bits stay all-zero, and
   Chromium sees the real pad's bits fine but KNI's gamepad strategy
   never connects there at all.
-- Reopens when: KNI's Blazor gamepad strategy connects in a
-  Chromium-based browser (upstream report or fix with the paired log) -
-  rerun the spike in Chromium, expect green.
+- Reopens when: the upstream KNI fix lands (constructor enumeration
+  loop + lazy subscribe in `Platforms/Input/.Blazor/ConcreteGamePad.cs`,
+  report drafted from the #160 evidence, filing blocked by the
+  maintainer's tooling access). Sample-side, the reopen condition was
+  already met by #179's workaround (synthetic `gamepadconnected`
+  re-dispatch), verified in Chromium by the maintainer (#165 evidence):
+  the workaround is deleted, not adapted, once the upstream fix lands
+  and a Chromium rerun of the spike stays green without it.

@@ -43,8 +43,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 - **The crossfade sample's docs no longer describe removed UI.** The README and the game
   class's doc comment still documented a corner indicator (green ramp / red hard cut) that
   no longer exists - the toggle is the "Crossfade enabled" checkbox in the transition
-  section - and pointed at the volume slider's old position. Both now match the page.
-  (#160, PR #179)
+  section - and pointed at the volume slider's old position. Both now match the page, and
+  `duack-skills/crossfade` gained a browser/WASM UI pitfalls section (the game clock race
+  on slow hosts, the Chromium-only interpreted runtime in Debug, per-frame UI values
+  bypassing Blazor's render pipeline, and interacted inputs keeping their DOM value) so
+  the next web head meets these without rediscovering them. (#160, PR #179)
 
 - **A skip no longer restarts the track it skipped away from.** Symptom: skipping to the next
   track while the outgoing track's natural end landed inside its fade-out restarted that

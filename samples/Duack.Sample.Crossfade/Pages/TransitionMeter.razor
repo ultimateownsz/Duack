@@ -14,52 +14,70 @@
 </div>
 
 @code {
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+
     [Parameter] public Game1 Game { get; set; } = null!;
 
     private float _out;
     private float _in;
     private int _transitionMs = 100;
-    private int _ticks;
-    private DateTime _last = DateTime.UtcNow;
+    private DateTime _lastRender = DateTime.MinValue;
     private DateTime _lastLog = DateTime.UtcNow;
     private float _lastSim;
+    private int _ticks;
 
     private string BarStyle(float width) => $"width:{width:0.##}%;transition:width {_transitionMs}ms linear";
 
-    /// <summary>The meter's widths move every frame of a fade, but it re-renders only
-    /// when the page calls this, once per game tick: a small subtree Edge can diff
-    /// steadily, where the whole card's re-render outran the browser's frame budget
-    /// (the reported flicker) and a threadpool timer's renders starved behind the game
-    /// ticks, delivering the widths only after the fade ended (the Edge follow-up).
-    /// The bars' transition length adapts to the measured refresh gap, so a sparse
-    /// cadence still reads as continuous motion. The console line is temporary
-    /// instrumentation, logged at most every ~100ms.</summary>
+    /// <summary>The meter's widths move every frame of a fade, but a re-render per
+    /// game tick outran Edge's frame budget at high tick rates (the tick plus the
+    /// Blazor diff exceeded the frame, so frames dropped and the bar stepped and
+    /// flashed where Firefox kept up). It re-renders at most ~30fps - enough for
+    /// smooth motion - and the bars' transition length adapts to the measured
+    /// refresh gap, so sparser cadences still read as continuous motion. The
+    /// console line is temporary instrumentation: at most ~10fps, and it reads the
+    /// live DOM width back so a value/DOM disagreement is visible in the log.</summary>
     public void Refresh()
     {
-        Sample();
+        _ticks++;
+        var now = DateTime.UtcNow;
+        if ((now - _lastRender).TotalMilliseconds < 33)
+        {
+            SampleValues(now);
+            return;
+        }
+        _lastRender = now;
+        SampleValues(now);
         StateHasChanged();
     }
 
-    private void Sample()
+    private void SampleValues(DateTime now)
     {
-        var now = DateTime.UtcNow;
-        var gap = (now - _last).TotalMilliseconds;
-        _last = now;
-        _ticks++;
+        var gap = (now - _lastRender).TotalMilliseconds;
         _transitionMs = TransitionMeterDisplay.TransitionMilliseconds(gap);
         _out = Game.IsTransitioning ? (1f - Game.TransitionProgress) * 100f : 0f;
         _in = Game.IsTransitioning
             ? Game.TransitionProgress * 100f
             : Game.IsPlaying || Game.IsPaused ? 100f : 0f;
+        _ = LogAsync(now);
+    }
+
+    private async Task LogAsync(DateTime now)
+    {
         var sinceLog = (now - _lastLog).TotalMilliseconds;
-        if (sinceLog >= 100)
+        if (sinceLog < 100)
+            return;
+        _lastLog = now;
+        var simRate = sinceLog >= 1f ? (Game.SimSeconds - _lastSim) / (sinceLog / 1000f) : 0f;
+        var tickRate = sinceLog >= 1f ? _ticks / (sinceLog / 1000f) : 0;
+        string dom = "n/a";
+        try
         {
-            _lastLog = now;
-            var simRate = sinceLog >= 1f ? (Game.SimSeconds - _lastSim) / (sinceLog / 1000f) : 0f;
-            var tickRate = sinceLog >= 1f ? _ticks / (sinceLog / 1000f) : 0;
-            Console.WriteLine($"[Duack meter] +{sinceLog:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##} ticks/s={tickRate:0.#}");
-            _lastSim = Game.SimSeconds;
-            _ticks = 0;
+            dom = await JsRuntime.InvokeAsync<string>("eval",
+                "JSON.stringify((function(){var e=document.querySelector('.meter-in');return e?{style:e.style.width,px:Math.round(e.getBoundingClientRect().width)}:{}})())");
         }
+        catch { }
+        Console.WriteLine($"[Duack meter] +{sinceLog:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##} ticks/s={tickRate:0.#} dom={dom}");
+        _lastSim = Game.SimSeconds;
+        _ticks = 0;
     }
 }

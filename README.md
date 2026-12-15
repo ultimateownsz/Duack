@@ -34,7 +34,7 @@ var config = new AudioConfigBuilder()
 
 ## What is Duack
 
-Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it:
+Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it. [Hear it work live — open the Crossfade lab in your browser.](https://ultimateownsz.github.io/Duack/)
 
 
 If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:
@@ -78,7 +78,7 @@ Each sample is a complete runnable game/tool built on the library — open the s
 | Sample | Description | Play                                                                          |
 |--------|-------------|-------------------------------------------------------------------------------|
 | [Duack.Sample.Concurrency](samples/Duack.Sample.Concurrency) | **Voice-limit demo** (MonoGame DesktopGL): clickable PLAY / MANY / STOP buttons fire one or fifty overlapping SFX cues against a cap of 8 voices with oldest-voice stealing; a two-digit counter and eight slot bars show the capped active-voice count, so the cap is visible without listening. | —                                                                             |
-| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade demo** (Blazor WASM / KNI): minimal showcase to A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off, and hear hard cut vs equal-power ramp. | [▶ Play crossfade demo](https://ultimateownsz.github.io/Duack/) |
+| [Duack.Sample.Crossfade](samples/Duack.Sample.Crossfade) | **Crossfade lab** (Blazor WASM / KNI): an interactive front-end for the crossfade engine — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need a click before sound plays — browsers suspend audio until a real user gesture on the screen.

@@ -30,7 +30,20 @@ JSON, and commit the outputs:
 
 Level contents the spike expects (small dungeon):
 
-1. A tile layer or two of rooms/walls/floor.
+Tileset art: **Debts in the Depths** by Reaktori
+(https://reaktori.itch.io/debts-in-the-depths-asset-pack, CC0, Comfy52
+palette) — the pack the portfolio overview's C2 already names for
+committed art. Use its wall tiles (stone/brick/brimstone, 3 variants
+each) for the map; the animated water/lava tiles are a good fit for a
+later dungeon sample phase, not this spike. Credit the pack per C2 (CC0
+does not require it, the project does) wherever the level's art lands:
+
+    Tileset: "Debts in the Depths" by Reaktori — CC0
+    (https://reaktori.itch.io/debts-in-the-depths-asset-pack)
+
+1. A tile layer or two of rooms/walls/floor built from the pack's wall
+   tiles (the PNG spritesheet exported from the pack is the LDtk
+   tileset).
 2. A tile layer named **`Doors`** — the spike toggles its visibility when
    Space is pressed (`DOOR PASS`).
 3. An **entity** named or classed **`Trigger`** carrying **at least one

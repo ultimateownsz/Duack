@@ -9,6 +9,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+### Internal
+
+- **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
+  notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which
+  GitHub's Markdown sanitizer strips, so the badge is the static shields.io form of it.
+  What to do: nothing; it links out only. Ships with no test because it is a docs-only
+  change touching no code or wire format.
+
 ### Fixed
 
 - **The deployed GitHub Pages site now shows the audio-unlock hint: the Crossfade sample's

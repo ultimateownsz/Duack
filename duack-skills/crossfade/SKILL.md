@@ -332,10 +332,12 @@ right after the last action in the previous scene.
 
 ## 9a. Browser/WASM UI pitfalls (web heads)
 
-A transition meter, progress bar or volume thumb is UI the game drives per frame.
-Three things break such UI in a Blazor/KNI web head that desktop never sees - the
-crossfade sample (`samples/Duack.Sample.Crossfade`) carries the working code for all
-three.
+The game-clock race and the debug-runtime split are adapter wiring, not
+crossfade logic - see the `adapters` skill's web-specific concerns. What remains
+here is transition UI: a meter, progress bar or volume thumb the game drives
+per frame. Three things break such UI in a Blazor/KNI web head that desktop
+never sees - the crossfade sample (`samples/Duack.Sample.Crossfade`) carries
+the working code for all three.
 
 **The game clock races the wall clock when the host delivers ticks slowly.** KNI's
 default fixed timestep drains a slow host tick into up to ~29 catch-up updates of

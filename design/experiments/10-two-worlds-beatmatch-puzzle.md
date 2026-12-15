@@ -31,8 +31,8 @@ one run per head per browser.
 
 ## Reviewed against the shipped Crossfade sample
 
-Reviewed before running, because adoption may refactor the Crossfade sample
-into the game rather than add a new sample:
+Reviewed before running, to settle how adoption relates to the shipped
+Crossfade sample:
 
 - The progress-readback criterion is already demonstrated by the shipped
   sample: `Game1` exposes `IsTransitioning`, `TransitionProgress`
@@ -50,13 +50,14 @@ into the game rather than add a new sample:
   gain, not transition progress. "Duck pulls the fade toward world A" is the
   game combining `DuckRatio` with `TransitionProgress` - no engine surface,
   which strengthens the no-new-API premise.
-- Refactor path: `Duack.Sample.Core` already holds the engine-free logic
-  (`TransitionMeterDisplay` is test-pinned and headless), with thin heads. A
-  game refactor would add gameplay to Sample.Core and keep the meter as the
-  fade-state HUD. If adoption takes this path, the positioning section's
-  "second beat after the Crossfade demo" wording changes: the demo's live
-  link in the README Play column needs a successor (the game's lab mode or
-  the deployed game itself).
+- Coexistence, not replacement: if adopted, the puzzle game lands as its own
+  sample *next to* the shipped Crossfade demo - the demo keeps both lives, the
+  deployed GitHub Pages front-end and the locally runnable KNI sample, and
+  remains the README's live-demo link. The game is the demo's sibling, showing
+  what the crossfade feature does inside a playable context, not its
+  successor. `Duack.Sample.Core` already holds the engine-free logic
+  (`TransitionMeterDisplay` is test-pinned and headless) with thin heads, so
+  the game sample can follow the same shape without touching the demo.
 
 ## Positioning on adoption
 

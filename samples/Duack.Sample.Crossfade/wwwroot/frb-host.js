@@ -107,8 +107,3 @@ window.duackSetMeter = function (outPct, inPct) {
     if (out) out.style.width = outPct + '%';
     if (inn) inn.style.width = inPct + '%';
 };
-
-window.duackReadMeter = function () {
-    var e = document.querySelector('.meter-in');
-    return e ? JSON.stringify({ style: e.style.width, px: Math.round(e.getBoundingClientRect().width) }) : '{}';
-};

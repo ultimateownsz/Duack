@@ -20,19 +20,15 @@
 
     private IJSInProcessRuntime? _js;
     private DateTime _lastRender = DateTime.MinValue;
-    private DateTime _lastLog = DateTime.UtcNow;
-    private float _lastSim;
-    private int _ticks;
 
-    /// <summary>The meter's widths move every frame of a fade, but they no longer ride
+    /// <summary>The meter's widths move every frame of a fade, but they do not ride
     /// Blazor's render pipeline: on Edge the render batches landed late (the DOM kept
-    /// its old width mid-fade and popped to the end state after the fade - the reported
-    /// "only shows when the crossfade is done") and stale batches overwrote fresh widths
-    /// (the flashing). The widths are applied straight from the game tick through the
-    /// synchronous JS interop instead, so they land inside the tick that computed them.
-    /// The re-render stays for the label only, throttled to ~30fps; widths are never in
-    /// the render tree, so no batch can carry a stale width. The console line is
-    /// temporary instrumentation, at most ~10fps.</summary>
+    /// its old width mid-fade and popped to the end state after the fade) and stale
+    /// batches overwrote fresh widths (the flashing). The widths are applied straight
+    /// from the game tick through the synchronous JS interop, so they land inside the
+    /// tick that computed them, identical on every browser. The re-render stays for
+    /// the label only, throttled to ~30fps; widths are never in the render tree, so
+    /// no batch can carry a stale width.</summary>
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
@@ -42,36 +38,15 @@
 
     public void Refresh()
     {
-        _ticks++;
-        var now = DateTime.UtcNow;
         var outWidth = Game.IsTransitioning ? (1f - Game.TransitionProgress) * 100f : 0f;
         var inWidth = Game.IsTransitioning
             ? Game.TransitionProgress * 100f
             : (Game.IsPlaying || Game.IsPaused) ? 100f : 0f;
         _js?.Invoke<string>("duackSetMeter", outWidth, inWidth);
 
-        if ((now - _lastRender).TotalMilliseconds < 33)
-        {
-            _ = LogAsync(now, outWidth, inWidth);
+        if ((DateTime.UtcNow - _lastRender).TotalMilliseconds < 33)
             return;
-        }
-        _lastRender = now;
+        _lastRender = DateTime.UtcNow;
         StateHasChanged();
-        _ = LogAsync(now, outWidth, inWidth);
-    }
-
-    private async Task LogAsync(DateTime now, float outWidth, float inWidth)
-    {
-        var sinceLog = (now - _lastLog).TotalMilliseconds;
-        if (sinceLog < 100)
-            return;
-        _lastLog = now;
-        var simRate = sinceLog >= 1f ? (Game.SimSeconds - _lastSim) / (sinceLog / 1000f) : 0f;
-        var tickRate = sinceLog >= 1f ? _ticks / (sinceLog / 1000f) : 0;
-        var dom = "n/a";
-        try { dom = _js?.Invoke<string>("duackReadMeter") ?? "n/a"; } catch { }
-        Console.WriteLine($"[Duack meter] +{sinceLog:0}ms out={outWidth:0.##}% in={inWidth:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##} ticks/s={tickRate:0.#} dom={dom}");
-        _lastSim = Game.SimSeconds;
-        _ticks = 0;
     }
 }

@@ -70,8 +70,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   at variable timestep, which makes exactly one update per tick with the real elapsed time, so
   simulated time always equals real time on every browser. What to do: nothing; no surface changed.
   This head is outside `tests/Duack.Sample.Tests` (which pins the shared `Duack.Sample.Core`), so it
-  ships without a headless test; the meter's console line carries a `simx=` sim/real ratio so the
-  fix is verifiable from the browser log. (#160)
+  ships without a headless test; the fix was verified against the browser's console log. (#160)
 
 - **The crossfade meter no longer flickers while a transition runs.** Who notices: anyone
   watching the transition meter during a crossfade or a track load - the meter bars carried

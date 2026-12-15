@@ -178,15 +178,9 @@ public class Game1 : Game, IDisposable
     {
     }
 
-    /// <summary>Simulated seconds accumulated since the game started; the meter's
-    /// log divides this by real time to name a slow game clock (the Edge report).</summary>
-    public float SimSeconds => _simSeconds;
-    private float _simSeconds;
-
     protected override void Update(GameTime gameTime)
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-        _simSeconds += dt;
         if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
         _manager.Update(dt);
         if (_repeatedBadgeSeconds > 0f)

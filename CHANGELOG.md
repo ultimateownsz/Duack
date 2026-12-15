@@ -18,6 +18,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   Concurrency sample is left out until its planned refactor replaces it. What
   to do: nothing; the deployed demos are unchanged. Ships with no test because
   it is a docs-only change touching no code or wire format.
+- **A two-worlds beatmatch puzzle sample is registered as design experiment 10
+  (#191).** Who notices: anyone reading the design docs. The experiment asks
+  whether live mix state can drive gameplay on both heads - crossfade-gated
+  platform solidity, duck pulls on the fade, and a beatmatch riddle - with no
+  new engine surface; the pre-authored pitch-variant path counts as a pass.
+  What to do: nothing; the doc records the criteria and the effort time box.
+  Ships with no test because it is a docs-only change touching no code or wire
+  format.
 - **The README feature table lists voice limiting, 2D positional SFX, named mix
   states, and track duration/position.** Who notices: anyone comparing Duack's
   feature surface. All four shipped with their own duack-skills guides but had

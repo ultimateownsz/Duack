@@ -39,14 +39,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   outside an in-flight transition: the pending swap already plays the track the skip asked
   for. What to do: nothing. (#160)
 
-- **The transition meter's updates now land during the fade on Edge, not after it.** The
-  meter and status line refreshed from a background timer whose queued renders Edge starved
-  behind the game ticks, so the widths appeared only when the fade ended (Firefox delivered
-  them throughout). Both children now refresh once per game tick from the same dispatch,
-  which every browser delivers on time, while the full card still re-renders only on
-  discrete state changes. The bars' CSS transition now adapts to the measured refresh gap
-  (twice the gap, clamped 60-400ms), so a browser that delivers updates sparsely still
-  shows continuous motion - one adaptive rule, no browser sniffing. What to do: nothing. (#160)
+- **The transition meter's widths now land during the fade on every browser.** On Edge the
+  widths rode Blazor's render pipeline and its batches landed late: the DOM kept its old
+  width mid-fade and popped to the end state only after the fade finished, with stale
+  batches occasionally overwriting fresh ones (the reported flashing) - Firefox delivered
+  the same batches on time and masked the problem. The bar widths are now applied straight
+  from the game tick through the synchronous JS interop, inside the tick that computed
+  them, so the motion is identical on every browser; the meter's labels still ride the
+  render pipeline (throttled to ~30fps). What to do: nothing. (#160)
 
 - **The transition meter no longer fabricates an outgoing bar on a fresh fade-in.** A play
   from a stopped mix runs a fade-in with no outgoing track, but the meter drew a declining

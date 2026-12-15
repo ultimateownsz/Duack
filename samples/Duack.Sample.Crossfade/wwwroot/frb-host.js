@@ -97,3 +97,18 @@ window.addEventListener('DOMContentLoaded', () => {
         } catch (e) { /* pad not readable yet */ }
     }, 100);
 });
+
+// The transition meter's bar widths are applied straight from the game tick through
+// the synchronous interop (IJSInProcessRuntime): Blazor's render batches landed late
+// on Edge and the bars stepped. Widths only - the meter's labels still ride Blazor.
+window.duackSetMeter = function (outPct, inPct) {
+    var out = document.querySelector('.meter-out');
+    var inn = document.querySelector('.meter-in');
+    if (out) out.style.width = outPct + '%';
+    if (inn) inn.style.width = inPct + '%';
+};
+
+window.duackReadMeter = function () {
+    var e = document.querySelector('.meter-in');
+    return e ? JSON.stringify({ style: e.style.width, px: Math.round(e.getBoundingClientRect().width) }) : '{}';
+};

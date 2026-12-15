@@ -19,6 +19,7 @@
     private float _out;
     private float _in;
     private int _transitionMs = 100;
+    private int _ticks;
     private DateTime _last = DateTime.UtcNow;
     private DateTime _lastLog = DateTime.UtcNow;
     private float _lastSim;
@@ -44,6 +45,7 @@
         var now = DateTime.UtcNow;
         var gap = (now - _last).TotalMilliseconds;
         _last = now;
+        _ticks++;
         _transitionMs = TransitionMeterDisplay.TransitionMilliseconds(gap);
         _out = Game.IsTransitioning ? (1f - Game.TransitionProgress) * 100f : 0f;
         _in = Game.IsTransitioning
@@ -54,8 +56,10 @@
         {
             _lastLog = now;
             var simRate = sinceLog >= 1f ? (Game.SimSeconds - _lastSim) / (sinceLog / 1000f) : 0f;
-            Console.WriteLine($"[Duack meter] +{sinceLog:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##}");
+            var tickRate = sinceLog >= 1f ? _ticks / (sinceLog / 1000f) : 0;
+            Console.WriteLine($"[Duack meter] +{sinceLog:0}ms out={_out:0.##}% in={_in:0.##}% trans={Game.IsTransitioning} prog={Game.TransitionProgress:0.###} simx={simRate:0.##} ticks/s={tickRate:0.#}");
             _lastSim = Game.SimSeconds;
+            _ticks = 0;
         }
     }
 }

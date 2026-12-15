@@ -21,7 +21,7 @@
                         @for (var i = 0; i < game.Tracks.Count; i++)
                         {
                             var trackIndex = i;
-                            <li class="@(game.HasActiveTrack && trackIndex == game.CurrentTrackIndex ? "active" : "")">
+                            <li class="@(game.HasActiveTrack && trackIndex == game.CurrentTrackIndex ? "active" : "") @(trackIndex == game.SelectedControl ? "pad-focus" : "")">
                                 <button @onclick="() => SelectTrack(trackIndex)">
                                     <span>@game.Tracks[trackIndex]</span>
                                     <span class="track-number">@(trackIndex + 1)</span>
@@ -34,42 +34,34 @@
                 <section>
                     <h2>2. Play the transition</h2>
                     <div class="transport-controls">
-                        <button @onclick="PreviousTrack" title="Previous track" aria-label="Previous track">⏮ <span>Previous</span></button>
-                        <button @onclick="TogglePlayPause" class="primary transport-main" title="Play, pause or resume (pause preserves position)" aria-label="@(game.IsPaused ? "Resume" : game.IsPlaying ? "Pause" : "Play")">@(game.IsPaused ? "▶ Resume" : game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
-                        <button @onclick="StopPlayback" title="Stop (ends the current track)">⏹ <span>Stop</span></button>
-                        <button @onclick="NextTrack" title="Next track" aria-label="Next track"><span>Next</span> ⏭</button>
+                        <button @onclick="PreviousTrack" title="Previous track" aria-label="Previous track" class="@(game.SelectedControl == 3 ? "pad-focus" : "")">⏮ <span>Previous</span></button>
+                        <button @onclick="TogglePlayPause" class="primary transport-main @(game.SelectedControl == 4 ? "pad-focus" : "")" title="Play, pause or resume (pause preserves position)" aria-label="@(game.IsPaused ? "Resume" : game.IsPlaying ? "Pause" : "Play")">@(game.IsPaused ? "▶ Resume" : game.IsPlaying ? "⏸ Pause" : "▶ Play")</button>
+                        <button @onclick="StopPlayback" title="Stop (ends the current track)" class="@(game.SelectedControl == 5 ? "pad-focus" : "")">⏹ <span>Stop</span></button>
+                        <button @onclick="NextTrack" title="Next track" aria-label="Next track" class="@(game.SelectedControl == 6 ? "pad-focus" : "")"><span>Next</span> ⏭</button>
                     </div>
                     <div class="crossfade-controls">
-                        <label class="crossfade-toggle">
+                        <label class="crossfade-toggle @(game.SelectedControl == 7 ? "pad-focus" : "")">
                             <input type="checkbox" checked="@game.CrossfadeEnabled" @onchange="ToggleCrossfade" />
                             <span>Crossfade enabled</span>
                         </label>
+                        <div class="volume-control @(game.SelectedControl == 8 ? "pad-focus" : "")">
+                            <span class="volume-glyph" aria-hidden="true">🔊</span>
+                            <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
+                                   value="@_syncedVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
+                            <span class="volume-value">@($"{game.MasterVolume:0%}")</span>
+                            <span class="control-note">stick adjusts while highlighted</span>
+                        </div>
                         <div class="duration-controls">
                             <span class="duration-label">Transition duration:</span>
                             @for (var i = 0; i < 4; i++)
                             {
                                 var presetIndex = i;
-                                <button class="@(presetIndex == game.CrossfadePresetIndex ? "selected" : "")"
+                                <button class="@(presetIndex == game.CrossfadePresetIndex ? "selected" : "") @(presetIndex + 9 == game.SelectedControl ? "pad-focus" : "")"
                                         @onclick="() => SelectPreset(presetIndex)">@($"{game.CrossfadePresets[presetIndex]:0}s")</button>
                             }
                         </div>
                     </div>
-                    <p class="crossfade-status">
-                        @if (game.IsTransitioning)
-                        {
-                            @(game.TransitionFromTrack is not { } from
-                                ? $"Fading in: {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
-                                : from == game.TransitionToTrack
-                                    ? $"Restarting: {from} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)"
-                                    : $"Transitioning: {from} → {game.TransitionToTrack} ({game.TransitionElapsedSeconds:0.0}s / {game.TransitionDurationSeconds:0.0}s)")
-                        }
-                        else
-                        {
-                            @(game.IsPaused ? $"Paused: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
-                                : game.IsPlaying ? $"Now playing: {game.CurrentTrackName} ({Format(game.Position, game.Duration)})"
-                                : $"Ready to play: {game.CurrentTrackName}")
-                        }
-                    </p>
+                    <TransitionStatus @ref="_status" Game="game" />
                     <div class="crossfade-legend">
                         <span><i class="legend-dot active-dot"></i>active</span>
                         <span><i class="legend-dot transition-dot"></i>Duack transition</span>
@@ -77,28 +69,40 @@
                 </section>
             </div>
 
-            <div class="crossfade-meter" aria-label="Duack transition progress">
-                <div class="meter-track">
-                    <div class="meter-out" style="width:@($"{(game.IsTransitioning ? (1f - game.TransitionProgress) : 0f) * 100f:0.##}%")"></div>
-                    <div class="meter-in" style="width:@($"{(game.IsTransitioning ? game.TransitionProgress : game.IsPlaying || game.IsPaused ? 1f : 0f) * 100f:0.##}%")"></div>
-                </div>
-                <div class="meter-label">
-                    <span>@(game.IsTransitioning ? game.TransitionFromTrack ?? "—" : game.IsPlaying || game.IsPaused ? game.CurrentTrackName : "stopped")</span>
-                    @if (game.ShowRepeatedBadge)
-                    {
-                        <span class="repeated-badge">↻ looped</span>
-                    }
-                    <span>@(game.IsTransitioning ? game.TransitionToTrack : game.IsPlaying || game.IsPaused ? "steady" : "—")</span>
-                </div>
+            <TransitionMeter @ref="_meter" Game="game" />
+            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
+            <div class="control-tables">
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Keyboard</th><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>track</td></tr>
+                        <tr><th></th><td><kbd>Space</kbd></td><td>next track</td></tr>
+                        <tr><th></th><td><kbd>X</kbd></td><td>crossfade on/off</td></tr>
+                        <tr><th></th><td><kbd>P</kbd></td><td>play / pause</td></tr>
+                        <tr><th></th><td><kbd>S</kbd></td><td>stop</td></tr>
+                    </tbody>
+                </table>
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Gamepad</th><td><span class="control-note">any button starts</span></td><td></td></tr>
+                        <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
+                        <tr><th><kbd class="pad-btn wide">L-Stick</kbd></th><td>move the highlight</td></tr>
+                        <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
+                        <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
+                        <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LB</kbd></th><td>◄ shorter duration</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RB</kbd></th><td>next duration ►</td></tr>
+                    </tbody>
+                </table>
             </div>
-            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade. Keyboard: 1/2/3, Space, C, P (play/pause/resume), S (stop).</p>
 
             <details class="crossfade-details">
                 <summary>How Duack handles this transition</summary>
                 <p>The selected duration is applied by Duack's <code>MusicManager</code>. Desktop can overlap tracks for an equal-power crossfade; the web backend uses fade-out, track swap, and fade-in because it has one active media player.</p>
-                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one (keys 1/2/3 or Space) — this keeps the transition meter focused on one crossfade at a time. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
+                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Without any interaction, the track keeps playing forever: every restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief <code>↻ looped</code> badge on the meter so the repeat is visible. Tracks only advance when you pick one — the control legend below lists the ways. For auto-advancing playlists, build one multi-track playlist with <code>Repeat = Playlist</code>.</p>
                 <p>The sample UI only displays state and sends commands to C#. It does not create audio elements or implement fade timing in JavaScript.</p>
-                <p>Further reading: <code>`duack-skills/crossfade`</code> and <code>`duack-skills/playlists`</code> document the full API and sequencing modes.</p>
+                <p>Further reading: <code>duack-skills/crossfade</code> and <code>duack-skills/playlists</code> document the full API and sequencing modes.</p>
             </details>
         </div>
     </div>
@@ -116,11 +120,12 @@
     }
 
     .crossfade-card {
+        will-change: transform;
         max-width: 980px;
         margin: 0 auto;
         padding: 1.25rem;
         color: #1a1a1a;
-        background: rgba(255, 255, 255, .96);
+        background: #fff;
         border: 1px solid #d0d3d9;
         border-radius: 12px;
         box-shadow: 0 2px 14px rgba(0, 0, 0, .35);
@@ -155,13 +160,31 @@
     .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: .3rem; border-radius: 50%; vertical-align: middle; }
     .active-dot { background: #2e7d32; }
     .transition-dot { background: #ef6c00; }
-    .crossfade-meter { margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
+    .crossfade-meter { will-change: width; margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
     .meter-track { display: flex; height: 24px; overflow: hidden; border-radius: 4px; background: #c9cdd3; }
-    .meter-out { height: 100%; background: #ef6c00; transition: width .15s linear; }
-    .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .15s linear; }
+    .meter-out { height: 100%; background: #ef6c00; transition: width .3s linear; }
+    .meter-in { height: 100%; margin-left: -1px; background: #2e7d32; transition: width .3s linear; }
     .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
     .repeated-badge { color: #b3541e; font-weight: 600; }
     .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
+    .control-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: start; }
+    .control-table { margin: .55rem 0 0; border-collapse: collapse; color: #374151; font-size: .8rem; }
+    .control-table th { padding: .22rem .6rem .22rem 0; text-align: right; vertical-align: middle; color: #1a1a1a; font-weight: 700; white-space: nowrap; }
+    .control-table td { padding: .22rem .75rem .22rem 0; vertical-align: middle; }
+    .control-table td + td { color: #5f6368; }
+    .control-table kbd { display: inline-block; min-width: 1.5rem; padding: .18rem .5rem; text-align: center; border: 0; border-radius: 6px; background: #1f2937; color: #fff; box-shadow: 0 2px 0 #0f172a; font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .control-table kbd.pad-btn { min-width: 1.65rem; padding: .18rem .1rem; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+    .control-table kbd.wide { min-width: 2.2rem; padding: .18rem .45rem; border-radius: 6px; }
+    .cap-a { background: #2e7d32; }
+    .cap-b { background: #c62828; }
+    .cap-x { background: #1565c0; }
+    .cap-y { background: #b8860b; }
+    .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
+    .volume-control { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
+    .volume-glyph { font-size: .95rem; }
+    .volume-slider { writing-mode: vertical-lr; direction: rtl; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
+    .volume-value { min-width: 2.6rem; color: #5f6368; font-variant-numeric: tabular-nums; }
+    .pad-focus { box-shadow: 0 0 0 3px #90caf9 !important; border-radius: 8px; }
     .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }
     .crossfade-details summary { color: #2e7d32; cursor: pointer; font-weight: 600; }
     .crossfade-details p { margin: .65rem 0 0; line-height: 1.45; }
@@ -170,5 +193,5 @@
     @@media (max-width: 680px) {
         .crossfade-overlay { padding: .75rem; }
         .crossfade-player { grid-template-columns: 1fr; }
-    }
-</style>
+        .control-tables { grid-template-columns: 1fr; }
+    }</style>

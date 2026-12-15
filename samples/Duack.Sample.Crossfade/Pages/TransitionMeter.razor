@@ -1,0 +1,52 @@
+<div class="crossfade-meter" aria-label="Duack transition progress">
+    <div class="meter-track">
+        <div class="meter-out"></div>
+        <div class="meter-in"></div>
+    </div>
+    <div class="meter-label">
+        <span>@(Game.IsTransitioning ? Game.TransitionFromTrack ?? "—" : Game.IsPlaying || Game.IsPaused ? Game.CurrentTrackName : "stopped")</span>
+        @if (Game.ShowRepeatedBadge)
+        {
+            <span class="repeated-badge">↻ looped</span>
+        }
+        <span>@(Game.IsTransitioning ? Game.TransitionToTrack : Game.IsPlaying || Game.IsPaused ? "steady" : "—")</span>
+    </div>
+</div>
+
+@code {
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+
+    [Parameter] public Game1 Game { get; set; } = null!;
+
+    private IJSInProcessRuntime? _js;
+    private DateTime _lastRender = DateTime.MinValue;
+
+    /// <summary>The meter's widths move every frame of a fade, but they do not ride
+    /// Blazor's render pipeline: on Edge the render batches landed late (the DOM kept
+    /// its old width mid-fade and popped to the end state after the fade) and stale
+    /// batches overwrote fresh widths (the flashing). The widths are applied straight
+    /// from the game tick through the synchronous JS interop, so they land inside the
+    /// tick that computed them, identical on every browser. The re-render stays for
+    /// the label only, throttled to ~30fps; widths are never in the render tree, so
+    /// no batch can carry a stale width.</summary>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if (firstRender)
+            _js = JsRuntime as IJSInProcessRuntime;
+    }
+
+    public void Refresh()
+    {
+        var outWidth = Game.IsTransitioning ? (1f - Game.TransitionProgress) * 100f : 0f;
+        var inWidth = Game.IsTransitioning
+            ? Game.TransitionProgress * 100f
+            : (Game.IsPlaying || Game.IsPaused) ? 100f : 0f;
+        _js?.Invoke<string>("duackSetMeter", outWidth, inWidth);
+
+        if ((DateTime.UtcNow - _lastRender).TotalMilliseconds < 33)
+            return;
+        _lastRender = DateTime.UtcNow;
+        StateHasChanged();
+    }
+}

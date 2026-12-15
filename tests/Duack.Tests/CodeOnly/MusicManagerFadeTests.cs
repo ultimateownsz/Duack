@@ -486,6 +486,24 @@ public class MusicManagerFadeTests
     };
 
     [Fact]
+    public void Natural_end_of_the_outgoing_track_during_a_pending_skip_keeps_the_skip()
+    {
+        var backend = new FakeMusicBackend(supportsOverlap: false);
+        var manager = new MusicManager(backend, new MusicPlaylistController(TwoSingleTrackPlaylists()), new MusicConfig { CrossfadeSeconds = 2f });
+
+        manager.Play("first");
+        manager.Update(0.016f);
+        manager.Play("second");
+
+        backend.RaiseTrackEnded();
+
+        manager.Update(1f);
+        manager.Update(2f);
+
+        Assert.Equal(new[] { "a", "b" }, backend.Played.Select(p => p.Name).ToArray());
+    }
+
+    [Fact]
     public void Pause_mid_crossfade_freezes_the_transition()
     {
         // Dogfooded in the crossfade sample: pausing mid-crossfade kept the sequencer running -

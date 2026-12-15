@@ -12,7 +12,13 @@ internal sealed class FakeMediaPlayerHost : IMediaPlayerHost
     public event EventHandler<EventArgs>? StateChanged;
 
     public bool IsStopped => !IsPlaying;
-    public bool IsPlaying { get; private set; }
+    private bool _isPlaying;
+    public bool IsPlaying => !ForceNotPlaying && _isPlaying;
+
+    /// <summary>Models a platform element that reports not-playing while a swapped src
+    /// loads (Chromium's audio element during a crossfade's swap); tests flip it to
+    /// reproduce the load gap without driving the backend's own state machine.</summary>
+    public bool ForceNotPlaying { get; set; }
     public float Volume { get; set; }
     public bool IsRepeating { get; set; }
 
@@ -65,14 +71,14 @@ internal sealed class FakeMediaPlayerHost : IMediaPlayerHost
             throw ThrowOnPlay;
         LastUri = relativeUri;
         PlayCount++;
-        IsPlaying = true;
+        _isPlaying = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Stop()
     {
         StopCount++;
-        IsPlaying = false;
+        _isPlaying = false;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -83,7 +89,7 @@ internal sealed class FakeMediaPlayerHost : IMediaPlayerHost
     /// <summary>Simulates the platform finishing the current track (state -> stopped + event).</summary>
     public void SimulateNaturalEnd()
     {
-        IsPlaying = false;
+        _isPlaying = false;
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -91,7 +97,7 @@ internal sealed class FakeMediaPlayerHost : IMediaPlayerHost
     public void StopWithoutEvent()
     {
         StopCount++;
-        IsPlaying = false;
+        _isPlaying = false;
     }
 
     /// <summary>Raises a state change WITHOUT altering playback, to model a late/stale event.</summary>

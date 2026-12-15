@@ -12,12 +12,14 @@ public partial class Index
     private Game? _game;
     private bool _started;
     private bool _gameRunning;
+    private IJSInProcessRuntime? _js;
 
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
         if (firstRender)
         {
+            _js = JsRuntime as IJSInProcessRuntime;
             JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
         }
     }
@@ -63,10 +65,55 @@ public partial class Index
     {
         if (!_started) return;
         _game?.Tick();
+        // The game (and the audio behind it) ticks at full frame rate; the card
+        // does NOT re-render per frame. Diffing the whole card per frame outran
+        // Edge's WASM/style budget (Firefox kept up; Edge delivered the meter's
+        // width changes late and uneven - the reported flicker), so the card
+        // re-renders only when a discrete state changes. Everything continuously
+        // moving (the transition meter, the status counters) lives in the
+        // TransitionStatus/TransitionMeter children, which refresh from HERE, once
+        // per game tick: a small subtree both browsers diff cheaply. A threadpool
+        // timer's queued renders starved behind Edge's game ticks and only landed
+        // after the fade ended - the follow-up report; the same-dispatch refresh
+        // delivers every step the tick produced. The card still re-renders for the
+        // volume slider: the pad's stick adjust moves it from outside the page's
+        // event handlers.
+        _meter?.Refresh();
+        _status?.Refresh();
+        if (CrossfadeGame is { } game)
+        {
+            // The pad's stick adjust moved the volume outside this slider: mark
+            // the new value as the one to render, and set the slider's DOM value
+            // directly - an interacted range input keeps its own value on Chromium
+            // and ignores the attribute write-back, so the thumb would stay behind
+            // the label (the reported Edge slider inaccuracy).
+            if (Math.Abs(game.MasterVolume - _syncedVolume) > 0.0001f)
+            {
+                _syncedVolume = game.MasterVolume;
+                try { _js?.Invoke<string>("duackSetVolume", game.MasterVolume); } catch { }
+            }
+            var signature =
+                $"{game.IsPlaying}|{game.IsPaused}|{game.CurrentTrackIndex}|" +
+                $"{game.HasActiveTrack}|{game.SelectedControl}|{game.CrossfadePresetIndex}|" +
+                $"{game.CrossfadeEnabled}|{game.MasterVolume:0.##}|" +
+                $"{game.CurrentTrackName}|{game.Tracks.Count}";
+            if (signature == _renderedState) return;
+            _renderedState = signature;
+        }
         _ = InvokeAsync(StateHasChanged);
     }
 
+    private string? _renderedState;
+    private TransitionMeter? _meter;
+    private TransitionStatus? _status;
+
     private Game1? CrossfadeGame => _game as Game1;
+
+    /// <summary>The volume value the page last rendered into the slider. The slider is an
+    /// uncontrolled input: it owns its own value while the user drags (a render-loop
+    /// write-back fights the drag and snaps the thumb back), so the page only re-renders
+    /// the value when it moved from somewhere else — the gamepad's stick adjust.</summary>
+    private float _syncedVolume = 1f;
 
     private void SelectTrack(int index) => CrossfadeGame?.SelectTrack(index);
 
@@ -78,12 +125,16 @@ public partial class Index
 
     private void StopPlayback() => CrossfadeGame?.StopPlayback();
 
-    /// <summary>Elapsed - total while the track's duration is known (the element reports it once
-    /// loaded); elapsed alone until then.</summary>
-    private static string Format(TimeSpan elapsed, TimeSpan duration) =>
-        duration > TimeSpan.Zero ? $"{elapsed:mm\\:ss} - {duration:mm\\:ss}" : $"{elapsed:mm\\:ss}";
-
     private void ToggleCrossfade() => CrossfadeGame?.ToggleCrossfade();
 
     private void SelectPreset(int index) => CrossfadeGame?.SelectCrossfadePreset(index);
+
+    private void OnVolumeInput(ChangeEventArgs e)
+    {
+        if (float.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var volume))
+        {
+            _syncedVolume = volume;
+            CrossfadeGame?.SetMasterVolume(volume);
+        }
+    }
 }

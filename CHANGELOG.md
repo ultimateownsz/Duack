@@ -30,6 +30,101 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   to do: nothing; the drift-guard tests pin the new contract. (#175)
 
 
+### Fixed
+
+- **The volume slider's thumb follows the gamepad's stick adjustment on every browser.**
+  The slider is an uncontrolled input: once interacted with, Chromium keeps its own DOM
+  value and ignores Blazor's attribute write-back, so a pad's stick adjust moved the
+  level (and the percentage label) while the thumb stayed behind - the reported Edge
+  slider inaccuracy (Firefox propagated the attribute and masked it). The pad's adjust
+  now also sets the slider's DOM value directly through the synchronous interop, like
+  the transition meter's widths. What to do: nothing. (#160, PR #179)
+
+- **The crossfade sample's docs no longer describe removed UI.** The README and the game
+  class's doc comment still documented a corner indicator (green ramp / red hard cut) that
+  no longer exists - the toggle is the "Crossfade enabled" checkbox in the transition
+  section - and pointed at the volume slider's old position. Both now match the page, and
+  the gotchas this PR met live in the skills where the next web head finds them:
+  `duack-skills/adapters` carries the web head's game-clock race and the Chromium-only
+  interpreted debug runtime, `duack-skills/crossfade` the per-frame UI pitfalls (render
+  batches landing late, interacted inputs keeping their DOM value), with the crossfade
+  sample as the working reference. (#160, PR #179)
+
+- **A skip no longer restarts the track it skipped away from.** Symptom: skipping to the next
+  track while the outgoing track's natural end landed inside its fade-out restarted that
+  outgoing track from its start and dropped the pending one - the skipped-away track played
+  again ("it started from the start twice"). Repeat=Track restarts still happen, but only
+  outside an in-flight transition: the pending swap already plays the track the skip asked
+  for. What to do: nothing. (#160)
+
+- **The transition meter's widths now land during the fade on every browser.** On Edge the
+  widths rode Blazor's render pipeline and its batches landed late: the DOM kept its old
+  width mid-fade and popped to the end state only after the fade finished, with stale
+  batches occasionally overwriting fresh ones (the reported flashing) - Firefox delivered
+  the same batches on time and masked the problem. The bar widths are now applied straight
+  from the game tick through the synchronous JS interop, inside the tick that computed
+  them, so the motion is identical on every browser; the meter's labels still ride the
+  render pipeline (throttled to ~30fps). What to do: nothing. (#160)
+
+- **The transition meter no longer fabricates an outgoing bar on a fresh fade-in.** A play
+  from a stopped mix runs a fade-in with no outgoing track, but the meter drew a declining
+  out bar as if a track were fading out. The bar widths now come from a shared, headlessly
+  tested rule (`TransitionMeterDisplay`), which also keeps the outgoing bar at zero whenever
+  there is no outgoing track. (#160, PR #179)
+
+- **The transition meter now follows the fade in real time on Chromium browsers (the "wild flicker").**
+  Symptom: on Edge the meter raced through the fade (a 4s crossfade compressed into ~0.3-1.1s of
+  erratic bursts and finished "late" against the audio), while Firefox was steady. Root cause: the
+  Blazor host ticks `Game.Tick()` from `requestAnimationFrame`, and KNI's default fixed timestep
+  drains a slow host tick into up to 29 catch-up updates of 16.7ms each - Edge under WASM
+  interpretation delivers ticks at ~5fps, so the game's simulated clock ran 8-16x faster than the
+  wall clock and `MusicManager`'s fade ran on that inflated clock. The sample's web head now runs
+  at variable timestep, which makes exactly one update per tick with the real elapsed time, so
+  simulated time always equals real time on every browser. What to do: nothing; no surface changed.
+  This head is outside `tests/Duack.Sample.Tests` (which pins the shared `Duack.Sample.Core`), so it
+  ships without a headless test; the fix was verified against the browser's console log. (#160)
+
+- **The crossfade meter no longer flickers while a transition runs.** Who notices: anyone
+  watching the transition meter during a crossfade or a track load - the meter bars carried
+  a CSS `width` transition while the game loop sets their width every animation frame, so
+  each frame retargeted a 150ms animation and the bar visibly stuttered through the fade
+  instead of following it. The bars now take each frame's width directly, which is already
+  smooth at frame rate. What to do: nothing. (#160)
+
+- **A crossfade no longer restarts while the web player is still loading the swapped track.**
+  Symptom: on Chromium browsers the platform `<audio>` element reports not-playing while it
+  fetches and decodes the src the swap just set - a gap that outlasts the end-detection
+  settle window - and the KNI backend read that as the NEW track having ended naturally:
+  the playlist advanced, the fade restarted from the top, and the transition meter jumped
+  back mid-fade, repeating for as long as the load took (Firefox reports playing through
+  the load and was unaffected). The end detection now requires the started track to have
+  actually produced sound (at least 2s of played time) before a not-playing report can
+  count as a natural end. What to do: nothing; no surface changed. (#160)
+
+### Added
+
+- **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
+  opening the published sample with a controller - any pad button starts the boot screen,
+  and the sample then drives a visible highlight with the stick or D-Pad in either
+  axis, `A` activating the highlighted control - a track row answers like the
+  mouse click on it, so the current track (playing or paused) play/pauses and
+  any other row crossfades into it (on the volume slider the stick adjusts the
+  level; the D-Pad always moves the highlight, so the slider is never a trap).
+  Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
+  `Y` play/pause, `LB`/`RB` previous/next crossfade duration, `LT`/`RT`
+  previous/next track. The page shows both input maps as two-column tables,
+  the boot screen names the pad start,
+  a vertical volume slider (master bus volume, applied live) joins the crossfade
+  controls, and the keyboard's crossfade key moves from `C` to `X` to match the
+  pad. The web host also ships
+  the KNI pad-registration workaround proven on the experiment branch (a synthetic
+  `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
+  KNI's input factory explicitly, and attempts the audio resume on a pad start. The volume slider no longer fights a mouse drag that follows a pad selection: the page renders it from its own synced copy of the value, not the live game state, so a drag is never written back over. What to do:
+  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
+  still needs one click or keypress for audio when started from a pad (the amber hint covers
+  it), while Firefox resumes from the pad alone. (#160)
+
+
 ### Added
 
 - **Web samples now show an amber hint and resume audio on the first click or keypress.**

@@ -330,6 +330,49 @@ right after the last action in the previous scene.
 - **Dialog SFX overlap**: Long SFX (like dialog cues) should be cut with `sfx.Stop()` on
   scene switch to prevent audio overlap with the next track's crossfade.
 
+## 9a. Browser/WASM UI pitfalls (web heads)
+
+The game-clock race and the debug-runtime split are adapter wiring, not
+crossfade logic - see the `adapters` skill's web-specific concerns. What remains
+here is transition UI: a meter, progress bar or volume thumb the game drives
+per frame. Three things break such UI in a Blazor/KNI web head that desktop
+never sees - the crossfade sample (`samples/Duack.Sample.Crossfade`) carries
+the working code for all three.
+
+**The game clock races the wall clock when the host delivers ticks slowly.** KNI's
+default fixed timestep drains a slow host tick into up to ~29 catch-up updates of
+`TargetElapsedTime` each, so a browser that delivers `requestAnimationFrame` at a
+few fps runs the simulation 8-16x faster than the wall clock - a 4s crossfade
+compresses into ~1s of erratic bursts and the transition meter flickers. Run the web
+head at variable timestep (`IsFixedTimeStep = false`): exactly one update per tick
+with the real elapsed time, so `MusicManager.Update(dt)` always advances by wall-clock
+seconds and fade durations stay accurate on every browser.
+
+**Debug builds interpret, and only Chromium gets the slow interpreter.** A Debug
+build (or a Development environment) serves the debug runtime so DevTools can step;
+only Chromium supports that debugging protocol, so Chromium runs the WASM
+interpreter (several times slower ticks) while Firefox gets the JIT and masks the
+problem. The giveaway is the `Debugging hotkey: Shift+Alt+D` console line - if it
+prints, you are not testing real speed. Verify timing work in Release.
+
+**Per-frame UI values must not ride Blazor's render pipeline.** Blazor's render
+batches land late on Chromium: a meter width keeps its old value mid-fade and pops
+to the end state only after the fade finishes, and stale batches occasionally
+overwrite fresh ones (flashing) - Firefox applies the same batches on time and
+masks the bug. Apply per-frame values straight from the game tick through the
+SYNCHRONOUS interop (`IJSInProcessRuntime.Invoke`, e.g. a small
+`duackSetMeter(outPct, inPct)` helper setting the bars' `style.width`), inside the
+tick that computed them, and keep per-frame values out of the render tree entirely
+so no batch can ever carry a stale one. Re-renders stay for the labels, throttled
+to ~30fps.
+
+**An interacted input keeps its own DOM value on Chromium.** Once a user has touched
+a range input (the volume slider), Chromium no longer follows Blazor's `value`
+attribute write-back - a gamepad stick adjust moves the audio level but the thumb
+stays behind (Firefox propagates and masks it). When the game changes such a value
+outside its own input events, also write the element's `.value` through the sync
+interop.
+
 ## Studio & DAW concepts
 
 - **Crossfade / Ramp**: In DAWs and mixing consoles, transitions between signals and automation ramps are drawn as fades/crossfades. Duack's equal-power crossfade curve preserves acoustic power across track transitions.

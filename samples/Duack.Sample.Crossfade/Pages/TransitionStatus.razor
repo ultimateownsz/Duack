@@ -1,0 +1,32 @@
+@inherits ComponentBase
+
+<p class="crossfade-status">
+    @if (Game.IsTransitioning)
+    {
+        @(Game.TransitionFromTrack is not { } from
+            ? $"Fading in: {Game.TransitionToTrack} ({Game.TransitionElapsedSeconds:0.0}s / {Game.TransitionDurationSeconds:0.0}s)"
+            : from == Game.TransitionToTrack
+                ? $"Restarting: {from} ({Game.TransitionElapsedSeconds:0.0}s / {Game.TransitionDurationSeconds:0.0}s)"
+                : $"Transitioning: {from} → {Game.TransitionToTrack} ({Game.TransitionElapsedSeconds:0.0}s / {Game.TransitionDurationSeconds:0.0}s)")
+    }
+    else
+    {
+        @(Game.IsPaused ? $"Paused: {Game.CurrentTrackName} ({Format(Game.Position, Game.Duration)})"
+            : Game.IsPlaying ? $"Now playing: {Game.CurrentTrackName} ({Format(Game.Position, Game.Duration)})"
+            : $"Ready to play: {Game.CurrentTrackName}")
+    }
+</p>
+
+@code {
+    [Parameter] public Game1 Game { get; set; } = null!;
+
+    /// <summary>This line's counters (transition elapsed, playback position) move
+    /// continuously, but it re-renders only when the page calls this, once per game
+    /// tick: a small subtree both browsers diff cheaply, where the whole card's
+    /// re-render outran Edge's frame budget and a threadpool timer's renders starved
+    /// behind the game ticks (the Edge follow-up).</summary>
+    public void Refresh() => StateHasChanged();
+
+    private static string Format(TimeSpan elapsed, TimeSpan duration) =>
+        duration > TimeSpan.Zero ? $"{elapsed:mm\\:ss} - {duration:mm\\:ss}" : $"{elapsed:mm\\:ss}";
+}

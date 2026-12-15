@@ -68,4 +68,50 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Gamepad can start the game too (#160): any pressed button on any connected
+    // pad starts it, so the whole input path is playable without touching the
+    // mouse/keyboard. The same press attempts the audio resume: Firefox counts a
+    // gamepad press as a user-activation gesture, so a pad-started run is audible
+    // without a click there; Chromium is not, and the amber hint stays until the
+    // first real click/keypress (the shared webaudio-sfx.js hint covers that).
+    setInterval(function () {
+        try {
+            var bootEl = document.getElementById('boot-screen');
+            if (!bootEl || bootEl.style.display === 'none') return;
+            var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (var i = 0; i < pads.length; i++) {
+                var pad = pads[i];
+                if (!pad || !pad.connected) continue;
+                for (var b = 0; b < pad.buttons.length; b++) {
+                    if (pad.buttons[b] && pad.buttons[b].pressed) {
+                        console.log('[Duack] gamepad start: pad=' + i + ' button=' + b);
+                        startGame();
+                        if (window.DuackWebAudio && DuackWebAudio.resumeAudioContext) {
+                            DuackWebAudio.resumeAudioContext();
+                        }
+                        return;
+                    }
+                }
+            }
+        } catch (e) { /* pad not readable yet */ }
+    }, 100);
 });
+
+// The transition meter's bar widths are applied straight from the game tick through
+// the synchronous interop (IJSInProcessRuntime): Blazor's render batches landed late
+// on Edge and the bars stepped. Widths only - the meter's labels still ride Blazor.
+window.duackSetMeter = function (outPct, inPct) {
+    var out = document.querySelector('.meter-out');
+    var inn = document.querySelector('.meter-in');
+    if (out) out.style.width = outPct + '%';
+    if (inn) inn.style.width = inPct + '%';
+};
+
+// The volume slider is an uncontrolled input: Chromium keeps its DOM value after
+// interaction and ignores Blazor's attribute write-back, so a gamepad stick adjust
+// moved the level but not the thumb. The pad path sets the DOM value directly.
+window.duackSetVolume = function (v) {
+    var s = document.getElementById('volume-slider');
+    if (s) s.value = v;
+};

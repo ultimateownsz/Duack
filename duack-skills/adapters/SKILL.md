@@ -101,6 +101,19 @@ semantics must not be assumed on web).
 - `OperatingSystem.IsBrowser()` gates browser-only behavior; the core has no authored-config
   JSON document (`AudioConfig` is code-first), so browser hosts read playlists and manifests
   through `PlaylistJson` and `AudioLibraryManifestJson`.
+- **The game clock races the wall clock on slow hosts.** KNI's default fixed timestep drains
+  a slow host tick into up to ~29 catch-up updates of `TargetElapsedTime` each, so a browser
+  delivering rAF at a few fps runs the simulation 8-16x faster than the wall clock - fades
+  compress and transition UIs flicker. Run the web head at variable timestep
+  (`IsFixedTimeStep = false`): exactly one update per tick with the real elapsed time, so
+  `MusicManager.Update(dt)` always advances by wall-clock seconds on every browser.
+- **Debug builds interpret - and only Chromium gets the interpreter.** A Debug build or
+  Development environment serves the debug runtime so DevTools can step; only Chromium
+  supports that protocol, so Chromium runs the WASM interpreter (several times slower ticks)
+  while Firefox gets the JIT and masks the whole difference. The giveaway is the
+  `Debugging hotkey: Shift+Alt+D` console line; verify timing work in Release.
+  The per-frame UI consequences (render batches landing late, interacted inputs keeping
+  their DOM value) are the crossfade skill's browser pitfalls section.
 
 ## Wiring example
 

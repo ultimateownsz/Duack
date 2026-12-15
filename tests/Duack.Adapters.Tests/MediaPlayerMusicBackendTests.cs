@@ -83,6 +83,7 @@ public class MediaPlayerMusicBackendTests
         backend.TrackEnded += (_, _) => ended++;
 
         DrainSettle(backend);            // leave the churn window
+        backend.Update(MediaPlayerMusicBackend.MinPlayedSecondsForNaturalEnd);
         host.SimulateNaturalEnd();       // platform reports stopped + event
 
         Assert.Equal(1, ended);
@@ -151,9 +152,11 @@ public class MediaPlayerMusicBackendTests
         var ended = 0;
         backend.TrackEnded += (_, _) => ended++;
 
-        // Platform stops silently (no StateChanged), then a later poll notices.
+        // The platform plays past the floor, then stops silently (no StateChanged);
+        // a later poll notices the end.
+        backend.Update(MediaPlayerMusicBackend.MinPlayedSecondsForNaturalEnd);
         host.StopWithoutEvent();
-        DrainSettle(backend);
+        backend.Update(0.016f); // the poll that notices the silent stop
 
         Assert.Equal(1, ended);
     }

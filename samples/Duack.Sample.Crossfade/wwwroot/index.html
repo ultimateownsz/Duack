@@ -23,7 +23,7 @@
     <div id="app">Loading Duack Crossfade demo…</div>
     <div id="boot-screen">
         <h1>Duack — Crossfade Demo</h1>
-        <p>Click on the start button</p>
+        <p>Click Start — or press any button on your controller.</p>
         <button class="start-btn" id="start-btn">Start</button>
     </div>
     <div id="blazor-error-ui" style="display:none; position:fixed; bottom:0; left:0; width:100%; padding:0.6rem 1.25rem; background:lightyellow; z-index:1000;">
@@ -55,6 +55,39 @@
         })();
     </script>
     <script src="webaudio-sfx.js"></script>
+    <script>
+        // KNI Blazor web gamepad registration workaround (#160 evidence): KNI's
+        // ConcreteGamePad constructor guards its startup enumeration with an internal
+        // all-null array, so a pad already visible at boot is never added, and its
+        // connect handler subscribes only at the first GamePad.GetState - so a
+        // gamepadconnected fired before that (like a press on the boot screen) is lost
+        // and the browser never refires it. Re-dispatching a synthetic gamepadconnected
+        // every 500 ms routes through KNI's working AddDevice path (idempotent via its
+        // index map) and registers the pad whenever KNI gets around to listening. This
+        // block is removable once the upstream KNI fix lands.
+        (function () {
+            var logged = {};
+            function fixup() {
+                try {
+                    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+                    for (var i = 0; i < pads.length; i++) {
+                        var pad = pads[i];
+                        if (!pad || !pad.connected) continue;
+                        if (!logged[pad.index]) {
+                            logged[pad.index] = true;
+                            console.log('[Duack] gamepad fixup: re-dispatching synthetic gamepadconnected index='
+                                + pad.index + ' id=' + pad.id);
+                        } else {
+                            console.debug('[Duack] gamepad fixup re-dispatch index=' + pad.index);
+                        }
+                        window.dispatchEvent(new GamepadEvent('gamepadconnected', { gamepad: pad }));
+                    }
+                } catch (e) { /* navigator not ready yet */ }
+            }
+            setInterval(fixup, 500);
+            fixup();
+        })();
+    </script>
     <script src="frb-host.js"></script>
 </body>
 </html>

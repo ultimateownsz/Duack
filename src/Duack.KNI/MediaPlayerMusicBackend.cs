@@ -23,6 +23,13 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
     /// frames at 60 fps.</summary>
     public const int MaxSeekVerifyFrames = 300;
 
+    /// <summary>Minimum playing time a started track must accumulate before a not-playing
+    /// report can read as a natural end. Chromium's <c>&lt;audio&gt;</c> element reports
+    /// not-playing while a swapped src loads - a gap that outlasts the settle window - from
+    /// zero played time; a track that has produced no sound cannot have ended naturally
+    /// (tracks are minutes long, per the end-detection contract).</summary>
+    public const float MinPlayedSecondsForNaturalEnd = 2f;
+
     private readonly IMediaPlayerHost _host;
     private readonly string _contentRoot;
     private readonly string _extension;
@@ -181,17 +188,20 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
             _elapsed += deltaSeconds;
         _end.Advance(deltaSeconds);
 
-        // Safety net: if the platform never raised the state-change event, poll. The MediaEndState
-        // latch guarantees the end is reported at most once across both paths.
+        // Safety net: if the platform never raised the state-change event, poll. The
+        // MediaEndState latch guarantees the end is reported at most once across both
+        // paths, and the played-time floor keeps a swap's src-load gap (the element
+        // reports not-playing while it fetches/decodes, from zero played time) from
+        // reading as a natural end - which restarted the transition on Chromium.
         VerifySeekSettled();
 
-        if (_end.IsRunning && _host.IsStopped && _end.ObserveStopped())
+        if (_end.IsRunning && _host.IsStopped && _elapsed >= MinPlayedSecondsForNaturalEnd && _end.ObserveStopped())
             TrackEnded?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnHostStateChanged(object? sender, EventArgs e)
     {
-        if (_host.IsStopped && _end.ObserveStopped())
+        if (_host.IsStopped && _elapsed >= MinPlayedSecondsForNaturalEnd && _end.ObserveStopped())
             TrackEnded?.Invoke(this, EventArgs.Empty);
     }
 }

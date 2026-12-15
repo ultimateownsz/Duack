@@ -18,6 +18,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   Concurrency sample is left out until its planned refactor replaces it. What
   to do: nothing; the deployed demos are unchanged. Ships with no test because
   it is a docs-only change touching no code or wire format.
+- **The README feature table lists voice limiting, 2D positional SFX, named mix
+  states, and track duration/position.** Who notices: anyone comparing Duack's
+  feature surface. All four shipped with their own duack-skills guides but had
+  no feature-table row, so a reader scanning the README could not tell they
+  exist. What to do: nothing; each row names the public members it describes
+  and was written from the code, not the request that produced it. No
+  duack-skills change: the guides already exist, only the README lagged. Ships
+  with no test because it is a docs-only change touching no code or wire
+  format.
 
 - **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
   notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which

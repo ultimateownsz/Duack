@@ -29,6 +29,35 @@ and the KNI web head:
 Time box: one afternoon - one two-room level, one spike per backend seam,
 one run per head per browser.
 
+## Reviewed against the shipped Crossfade sample
+
+Reviewed before running, because adoption may refactor the Crossfade sample
+into the game rather than add a new sample:
+
+- The progress-readback criterion is already demonstrated by the shipped
+  sample: `Game1` exposes `IsTransitioning`, `TransitionProgress`
+  (elapsed/duration clamped 0-1), and from/to track names per frame
+  (`samples/Duack.Sample.Crossfade/Game1.cs:92-99`), over
+  `MusicManager.TransitionElapsedSeconds` (`src/Duack/MusicManager.cs:87-98`).
+  The prototype should not re-prove readback; the open question is only
+  whether *physics gated on it* stays playable per frame.
+- Web caveat: on the web head the transition is fade-out -> swap -> fade-in,
+  so `TransitionElapsedSeconds` covers both phases and the progress curve is
+  not the desktop overlap. Solidity gating must define the progress mapping
+  per head up front, or the same room plays differently per head.
+- Duck pull is game-side composition, not engine behavior: `DuckRatio`
+  readback exists (`src/Duack/MusicManager.cs:71-78`), and a duck changes
+  gain, not transition progress. "Duck pulls the fade toward world A" is the
+  game combining `DuckRatio` with `TransitionProgress` - no engine surface,
+  which strengthens the no-new-API premise.
+- Refactor path: `Duack.Sample.Core` already holds the engine-free logic
+  (`TransitionMeterDisplay` is test-pinned and headless), with thin heads. A
+  game refactor would add gameplay to Sample.Core and keep the meter as the
+  fade-state HUD. If adoption takes this path, the positioning section's
+  "second beat after the Crossfade demo" wording changes: the demo's live
+  link in the README Play column needs a successor (the game's lab mode or
+  the deployed game itself).
+
 ## Positioning on adoption
 
 If adopted, the sample ships as the second marketing beat after the Crossfade

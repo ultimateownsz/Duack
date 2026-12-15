@@ -50,7 +50,6 @@ Each sample is a complete runnable demo built on the library — open the source
 > press alone unlocks audio; in Chromium a run started from the pad also needs one click
 > or keypress (the on-screen hint stays until then).
 
-
 If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:
 
 | Features                   | Description                                                                                                                                                                                                    |

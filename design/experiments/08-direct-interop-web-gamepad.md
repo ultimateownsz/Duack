@@ -18,3 +18,17 @@ non-connecting shim, same binary, same browser) is the upstream KNI
 report's input.
 
 Time box: one afternoon - one poller, one reader, one run.
+
+Result: Rejected (superseded): the direct-interop reader was fully
+implemented on the exp head (commit fb7877d) but never landed in
+master - #179 shipped the sample-side KNI shim workaround instead
+(synthetic `gamepadconnected` re-dispatch plus explicit input factory
+registration), which makes KNI's shim connect in Chromium without
+bypassing it. The maintainer verified the merged crossfade sample with
+a real controller on both Firefox and Chromium (evidence on #165,
+closed superseded). The bypass reader is deleted, not adapted, per its
+own removable-code criterion - exactly the end state that criterion
+wanted, reached via the workaround rather than the upstream fix. The
+upstream KNI report (constructor enumeration loop + lazy subscribe,
+one-line fix plus timing change) is drafted from the #160 evidence and
+awaits filing by the maintainer.

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Spike.Ldtk</RootNamespace>
+    <AssemblyName>Duack.Spike.Ldtk.Desktop</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+    <!-- Experiment 09: the tilemaps system ships in the main package. -->
+    <PackageReference Include="MonoGame.Extended" Version="6.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\LdtkSpikeGame.cs" Link="LdtkSpikeGame.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The maintainer authors this in the LDtk editor (see README); it is
+         committed alongside its external level/tileset files and the
+         tileset PNG, never built through the content pipeline. -->
+    <None Include="Content\maps\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Spike.Ldtk.Web</RootNamespace>
+    <AssemblyName>Duack.Spike.Ldtk.Web</AssemblyName>
+    <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
+    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="nkast.Xna.Framework" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Content" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Graphics" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Input" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Game" Version="4.3.9001" />
+    <PackageReference Include="nkast.Kni.Platform.Blazor.GL" Version="4.3.9001" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.11" PrivateAssets="all" />
+    <!-- Experiment 09: NuGet MonoGame.Extended 6.1.1 has no framework dependency
+         entries, so which framework flavor the shipped binaries were compiled
+         against is part of what this run decides (see README, restore facts). -->
+    <PackageReference Include="MonoGame.Extended" Version="6.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\LdtkSpikeGame.cs" Link="LdtkSpikeGame.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\Content\maps\**\*.*" />
+  </ItemGroup>
+
+</Project>

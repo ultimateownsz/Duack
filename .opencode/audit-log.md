@@ -48,10 +48,14 @@ content; the dates cross-check against git history.
 ### Internal
 
 - **qa verdict on PR #179 (gamepad playability for the crossfade
-  sample): good** — head `74c8ec9`, base `master`; diff reviewed against
-  AGENTS.md (TDD coverage in Sample.Tests/Adapters.Tests/Tests,
-  changelog entries per change, pure-BCL core untouched); both checks
-  green. Full record: the PR comment.
+  sample): good (final, merge-ready)** — head `7f3fcb5`, base `master`;
+  23 files +1063/−67. Diff reviewed against AGENTS.md: TDD coverage
+  (Sample.Tests, Adapters.Tests, Tests), changelog entries per change,
+  pure-BCL core untouched, web-head changes documented in the changelog,
+  no secrets, instrumentation stripped. Skill additions reviewed:
+  crossfade 9a (browser UI pitfalls) + adapters web-specific concerns
+  (clock race, debug runtime). Both checks green; user acceptance on
+  Edge and Firefox, Release build. Full record: the PR comment.
 
 - **Issue-queue sweep, PR cleanup pass (orchestrator).** Re-reviewed the moved
   #172 head (`79b9001`): the delta after the `ab24747` pass is one plan-doc

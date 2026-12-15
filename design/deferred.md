@@ -115,3 +115,11 @@ Format:
   re-opens the Tiled question (Extended's Tiled support covers
   isometric/staggered/hexagonal) and needs its own experiment doc
   before adoption.
+- Reopens when: the upstream KNI fix lands (constructor enumeration
+  loop + lazy subscribe in `Platforms/Input/.Blazor/ConcreteGamePad.cs`,
+  report drafted from the #160 evidence, filing blocked by the
+  maintainer's tooling access). Sample-side, the reopen condition was
+  already met by #179's workaround (synthetic `gamepadconnected`
+  re-dispatch), verified in Chromium by the maintainer (#165 evidence):
+  the workaround is deleted, not adapted, once the upstream fix lands
+  and a Chromium rerun of the spike stays green without it.

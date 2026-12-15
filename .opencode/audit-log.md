@@ -43,6 +43,22 @@ content; the dates cross-check against git history.
   its reopening condition (`design/deferred.md`). #171/#173 stay blocked behind
   those remainders per the dependency rule. Ledger updated (`plan/issue-ledger.md`).
 
+## 2026-12-15
+
+### Internal
+
+- **#165 closed (superseded) + qa verdict on PR #186 (docs: record #165
+  superseded by the #179 shim workaround): good (merge-ready)** — head
+  `1f43208`, base `master`; 3 files, docs-only. Maintainer verified the
+  merged crossfade sample (#179) with a real controller on Firefox and
+  Chromium, superseding the direct-interop bypass reader; evidence
+  posted to #165, which closed superseded. Experiment 08 ended
+  Rejected (superseded), deferred register and ledger updated. Upstream
+  kniEngine/kni report drafted but not filed: `gh issue create`
+  refused (`Resource not accessible by integration`) - the app is not
+  installed on that repo; filing is the maintainer's. Full record: the
+  PR #186 verdict comment.
+
 ## 2026-12-14
 
 ### Internal

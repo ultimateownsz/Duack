@@ -34,10 +34,10 @@ Result: open.
 ## Positioning on adoption
 
 If adopted, the sample ships as the second marketing beat after the Crossfade
-lab, and the plan initiative spawned from this doc carries this positioning
+demo, and the plan initiative spawned from this doc carries this positioning
 verbatim:
 
-- **The Crossfade lab = "hear the knobs."** Live demo, first beat, already
+- **The Crossfade demo = "hear the knobs."** Live demo, first beat, already
   shipped: watch the playlist sequence, A/B durations, ride the master
   volume slider.
 - **The puzzle sample = "play the knobs."** Second beat, working title

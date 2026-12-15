@@ -100,6 +100,21 @@ Format:
   driver-level virtual XInput pad whose button bits stay all-zero, and
   Chromium sees the real pad's bits fine but KNI's gamepad strategy
   never connects there at all.
+- Reopens when: KNI's Blazor gamepad strategy connects in a
+  Chromium-based browser (upstream report or fix with the paired log) -
+  rerun the spike in Chromium, expect green.
+
+### Isometric dungeon maps (Tiled)
+- What: a portfolio sample whose dungeon map renders isometrically.
+- Why not built: the map format decision for the dungeon samples is
+  LDtk (`design/experiments/09-ldtk-orthogonal-maps.md`), and MonoGame
+  Extended's LDtk support is orthogonal-only; every planned sample
+  (hoarde survivor, MGS-style stealth, Tetris-like shooter) is
+  top-down orthogonal, so isometric has no consumer.
+- Reopens when: a sample actually wants an isometric look - that
+  re-opens the Tiled question (Extended's Tiled support covers
+  isometric/staggered/hexagonal) and needs its own experiment doc
+  before adoption.
 - Reopens when: the upstream KNI fix lands (constructor enumeration
   loop + lazy subscribe in `Platforms/Input/.Blazor/ConcreteGamePad.cs`,
   report drafted from the #160 evidence, filing blocked by the

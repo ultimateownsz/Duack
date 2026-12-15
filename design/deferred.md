@@ -116,9 +116,9 @@ Format:
   isometric/staggered/hexagonal) and needs its own experiment doc
   before adoption.
 - Reopens when: the upstream KNI fix lands (constructor enumeration
-  loop + lazy subscribe in `Platforms/Input/.Blazor/ConcreteGamePad.cs`,
-  report drafted from the #160 evidence, filing blocked by the
-  maintainer's tooling access). Sample-side, the reopen condition was
+  loop + lazy subscribe in `Platforms/Input/.Blazor/ConcreteGamePad.cs`;
+  report filed as kniEngine/kni#2787, drafted from the #160 evidence).
+  Sample-side, the reopen condition was
   already met by #179's workaround (synthetic `gamepadconnected`
   re-dispatch), verified in Chromium by the maintainer (#165 evidence):
   the workaround is deleted, not adapted, once the upstream fix lands

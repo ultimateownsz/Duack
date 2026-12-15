@@ -32,6 +32,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Fixed
 
+- **The crossfade sample's docs no longer describe removed UI.** The README and the game
+  class's doc comment still documented a corner indicator (green ramp / red hard cut) that
+  no longer exists - the toggle is the "Crossfade enabled" checkbox in the transition
+  section - and pointed at the volume slider's old position. Both now match the page.
+  (#160, PR #179)
+
 - **A skip no longer restarts the track it skipped away from.** Symptom: skipping to the next
   track while the outgoing track's natural end landed inside its fade-out restarted that
   outgoing track from its start and dropped the pending one - the skipped-away track played

@@ -21,7 +21,8 @@ namespace Duack.Sample.Crossfade;
 /// work without moving it: B stop, X crossfade, Y play/pause, LB/RB crossfade
 /// duration, LT/RT previous/next track. Any pad button starts the boot
 /// screen - KNI's web pad registration needs the workaround documented in index.html
-/// (#160 evidence). A corner indicator shows green (ramp) / red (hard cut).
+/// (#160 evidence). The crossfade toggle is the "Crossfade enabled" checkbox
+/// in the transition section; the keyboard's crossfade key is `X`, matching the pad.
 /// </summary>
 public class Game1 : Game, IDisposable
 {

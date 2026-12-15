@@ -8,8 +8,8 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 - `P` or the transport button — one state-driven button: ▶ Play → ⏸ Pause → ▶ Resume (pausing preserves the exact position)
 - `S` or the Stop button — ends the current track (full `Stop` teardown)
 - Click preset buttons at the bottom: `4s` / `8s` / `12s` / `16s`
-- Click the bottom-left toggle or press `X` — toggle crossfade on/off (green = equal-power ramp, red = hard cut)
-- Drag the vertical volume slider (bottom of the card) — master bus volume, applied live
+- The "Crossfade enabled" checkbox in the transition section — toggle crossfade on/off
+- Drag the vertical volume slider in the transition section — master bus volume, applied live
 
 **Gamepad (#160):** any button starts the game from the boot screen. The left stick or D-Pad
 moves a visible highlight across the page's controls — up/down or left/right — and `A`

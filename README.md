@@ -42,14 +42,13 @@ Each sample is a complete runnable demo built on the library — open the source
 
 |                                                                                | Sample | Play |
 |--------------------------------------------------------------------------------|--------|------|
-| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1420"> | **[Crossfade](samples/Duack.Sample.Crossfade)**<br>An interactive front-end for the crossfade API — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
+| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade](samples/Duack.Sample.Crossfade)**<br>An interactive front-end for the crossfade API — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need one gesture before sound plays — browsers suspend audio until a
 > real user interaction: a click, a keypress, or a gamepad button. In Firefox a gamepad
 > press alone unlocks audio; in Chromium a run started from the pad also needs one click
 > or keypress (the on-screen hint stays until then).
-
 
 If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:
 
@@ -61,6 +60,10 @@ If the built-in path were enough, you would not be reading this. Duack is for th
 | User-defined buses         | Name buses in code (`AudioConfigBuilder.WithBus`) alongside the pre-registered master/music/sfx entries of one flat table (`AudioConfig.Buses`), route cues with a per-play `bus` argument, and control each at runtime with volume, mute, pause, a global master mute, and ref-counted duck holds, with a unified per-bus readback (`Views`). Buses are volume arithmetic — no mixer graph.  |
 | Music [ducking](https://en.wikipedia.org/wiki/Ducking)              | Duck music under sound effects. Declare duck sources with ratio, attack, hold, and release; trigger them by cue, meter live gain, and support hot updates with `ReloadDuckSources()` if available.             |
 | Cue variation              | Offer [XACT](https://en.wikipedia.org/wiki/Cross-platform_Audio_Creation_Tool)-style via the `MarbleBag` class for variant selection and authored per-play jitter: pitch for music, and pitch plus volume for SFX. |
+| Voice limiting            | Bound simultaneous SFX with `WithVoiceLimit` / `WithCueVoiceLimit` — global and per-cue caps, `VoiceStealingPolicy` (oldest, quietest, priority) stealing, `PlayDetailed` refusal reasons, and an `ActiveVoiceCount` readback. |
+| 2D positional SFX         | Place one-shots in the world with `PlayAt` and `SetListener`: saturating pan, distance models with an exact mute floor, and `SfxSpatialVoice` re-mix for moving sources — on both heads over `ISfxPositionalBackend`. |
+| Named mix states          | Author per-bus target vectors with `WithMixState`; `MixStateManager.ApplyState` applies a state instantly and `TransitionTo` eases to it over a duration. States are a factor layer over authored bus volumes, so they compose with player settings instead of overwriting them. |
+| Track duration and position | Read `MusicManager.Position` and `MusicManager.Duration` for a now-playing timer; the duration comes from your clip library, since the core does not probe audio files. |
 | Persistent player settings | Support file, `localStorage`, and in-memory stores; sanitize settings and layer them over the authored mix.                                                                                                    |
 | Shared desktop and web mix | Use one core over `IMusicBackend` and `ISfxBackend`; MonoGame and KNI adapters share configuration, playlists, and ducking.                                                                                    |
 | Code-first authoring       | Provide an `AudioConfigBuilder`; use the `SFX/` and `Tracks/` directory convention to avoid cue registration.                                                                                                  |

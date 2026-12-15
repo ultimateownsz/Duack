@@ -46,6 +46,13 @@ content; the dates cross-check against git history.
 ## 2026-12-15
 
 ### Internal
+- **qa verdict on PR #190 (docs: feature-table rows for voice limiting,
+  spatial SFX, mix states, track duration, plus the 1022 px screenshot cap):
+  good** — head `1d25128`, base `master`; docs-only. Every API name in the new
+  rows verified against `src/` at the reviewed head; the width fix resolves
+  PR #189's medium finding. One low finding (double blank line after the
+  IMPORTANT callout, inherited from #189) recorded as out of scope. Detail: PR
+  #190 verdict comment.
 - **qa verdict on PR #189 (docs: describe the crossfade sample as one mix
   across browser Chromium and Gecko (Firefox)): good** — head `de00b28`,
   base `master`; docs-only (README samples table, changelog entry, committed

@@ -7,7 +7,7 @@ music backends expose either a live per-frame pitch nudge on the playing voice
 (the live variant) or pre-authored pitch-shifted playlist entries (the authored
 variant), with no new engine surface added to make it work?
 
-Criteria, measured on one small two-room prototype running on the desktop head
+Criteria: measured on one small two-room prototype running on the desktop head
 and the KNI web head:
 
 - Crossfade progress is queryable every frame at 60fps on both heads, and
@@ -28,8 +28,6 @@ and the KNI web head:
 
 Time box: one afternoon - one two-room level, one spike per backend seam,
 one run per head per browser.
-
-Result: open.
 
 ## Positioning on adoption
 

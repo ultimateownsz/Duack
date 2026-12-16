@@ -946,3 +946,11 @@ ame, description) and focused instructions/examples. No production code
   one that arrives later than the window can still be misread as a natural end. Tracks are
   minutes long and the window is a few frames, so this is not reachable by ordinary
   playback; it has not been verified on a real browser from this environment.
+- **qa verdict on PR #198 (the codec deferred entries): good** — head `2100686`,
+  base `master`; no blocking findings. Docs-only diff (design/deferred.md + the
+  `[Unreleased]` `### Internal` changelog entry): no production code, so no
+  test required and the changelog states the docs-only reason. Both register
+  entries match the What / Why not built / Reopens when format with concrete
+  reopening conditions (a real web game with a stated browser matrix for Opus;
+  a real cross-head cue divergence for the codec-resolution contract).
+  `tools/plan_check.py` prints pass.

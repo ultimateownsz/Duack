@@ -43,6 +43,21 @@ content; the dates cross-check against git history.
   its reopening condition (`design/deferred.md`). #171/#173 stay blocked behind
   those remainders per the dependency rule. Ledger updated (`plan/issue-ledger.md`).
 
+- **qa verdict on PR #195 (release prep: version bump to 0.1.0-preview.7,
+  skills restamped, the owed #184 skills-changelog line): good** — head
+  `b0b1bd6`, base `master`; release meta only, no library code. All 15 skill
+  diffs verified stamp-only; `Directory.Build.props` matches the tag the
+  release will carry; `MIGRATION.md` correctly untouched (no breaking
+  changes since preview.6). Detail: PR #195 verdict comment.
+- **qa verdict on PR #197 (skills-prep gates: release stamp/MIGRATION gate,
+  plan_check skill-sync gate, stamp-only exemption): good** — head `5a142c6`,
+  base `master`; tooling/docs, no library code. One blocking finding (the
+  naming gate false-failed stamp-only restamps — proven against #195's real
+  15-file diff) fixed on the branch in `1ad6f04` with pinning tests; two low
+  (contradictory docstring, version literal in the workflow) fixed the same
+  pass. 121 tool tests OK, `plan_check` pass. Detail: PR #197 verdict
+  comment.
+
 ## 2026-12-16
 
 ### Internal

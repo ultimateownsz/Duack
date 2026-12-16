@@ -37,6 +37,10 @@ Documentation itself (plain-English tone, minimal why-only comments, the
 XML doc contract for public API) is the `docs-writer` agent's brief; consult
 `.opencode/agents/docs-writer.md` before writing or reviewing prose docs.
 
+Version numbers follow CONTRIBUTING.md's "Versioning" section: 0.x while in
+preview, the preview suffix increments per release, and a breaking API change
+bumps the minor; 1.0.0 is a later decision, not a planned milestone.
+
 ## Test-Driven Development (non-negotiable)
 
 Any refactor of existing behavior and any creation of new behavior is written test-first:

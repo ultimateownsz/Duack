@@ -21,6 +21,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   but not the other. What to do: nothing; no code or API changed. Ships with no
   test because it is a plan-workspace docs-only change.
 
+- **The README intro now names what Duack handles instead of gesturing at it.**
+  Who notices: anyone reading the README before the feature table. The intro
+  sentence "the audio work every game eventually needs" required context a
+  first-time reader does not have; it now reads "smooth music transitions and
+  volume control, plus the rest of the audio work you would otherwise
+  hand-roll," the same plain words the #libraries listing uses. What to do:
+  nothing; wording only, no API or behavior change. Ships with no test because
+  it is a docs-only change touching no code or wire format.
+
 ## [0.1.0-preview.7] - 2026-12-16
 
 ### Added

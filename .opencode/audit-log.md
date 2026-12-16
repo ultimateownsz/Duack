@@ -61,6 +61,11 @@ content; the dates cross-check against git history.
 ## 2026-12-16
 
 ### Internal
+- **qa verdict on PR #200 (docs(readme): name the handled audio work in plain
+  words in the intro): good** — head `e814dc5`, base `master`; docs-only (one
+  intro sentence + the changelog entry that re-opens Unreleased after preview.7).
+  No findings; the new wording matches the #199 listing candidate. Detail: PR
+  #200 verdict comment.
 
 - **qa verdict on PR #196 (changelog heading gate + style-guide move to
   `.opencode/`): good** — head `869ff3d`, base `master`; tooling/docs, no

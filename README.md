@@ -34,7 +34,7 @@ var config = new AudioConfigBuilder()
 
 ## What is Duack
 
-Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles the audio work every game eventually needs so you don't need to hand-roll it.
+Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles smooth music transitions and volume control, plus the rest of the audio work you would otherwise hand-roll.
 
 ### Samples
 

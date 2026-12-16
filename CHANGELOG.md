@@ -301,6 +301,27 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   `docs/style-guide.md`. Ships with no test beyond the plan check's path validation
   because it is a file move touching no code or wire format. (PR #196)
 
+- **Skills prep is now gated instead of remembered.** Who notices: contributors and the
+  maintainer releasing a preview - two mechanical gates remove the "did anyone check the
+  skills?" step. The release workflow (`release.yml`) fails the release when a skill's
+  `metadata.duack` stamp does not match the tag, or when the release carries a "What
+  breaks for consumers" entry without a matching `duack-skills/MIGRATION.md` section
+  (`tools/update_skill_versions.py --check`; the restamp itself stays a manual release-prep
+  step after the samples are re-verified, because the stamp means "verified"). On pull
+  requests, `tools/plan_check.py` (which `docs-check.yml` runs with full history now)
+  fails a diff that changes public API in `src/` without touching `duack-skills/` - the
+  escape is the docs-writer contract's own, stated in the changelog entry
+  (`no duack-skills change: <why>`) - and a changed skill with no line in the skills
+  changelog's Unreleased block, the gap the #184-era crossfade/adapters additions had.
+  A stamp-only restamp needs no naming line: the gate strips version tokens from the
+  changed lines and requires the two sides to match, so a release-prep restamp of all
+  15 skills never false-fails while any content change alongside a stamp still does.
+  What to do: nothing for consumers; restamp in release prep as before, and let a skill
+  diff or the stated escape ride any public-API PR. Ships with unit tests for both gates
+  (stale stamp, missing MIGRATION section, unnamed changed skill, public-API diff without
+  skills touch, stamp-only exemption, and their passing counterparts).
+  (PR #197)
+
 ## [0.1.0-preview.6] - 2026-12-04
 
 ### Added

@@ -2,9 +2,11 @@
 tools/update_skill_versions.py (stdlib only): the three stamp patterns,
 the migration-notes warning, and the failure gates."""
 
+import io
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
@@ -167,6 +169,90 @@ class StampUpdaterTests(unittest.TestCase):
         result = usv.update(self.root, TARGET, dry_run=True)
         self.assertEqual(len(result), 1)
         self.assertEqual(path.read_text(encoding="utf-8"), before)
+
+    def changelog_unreleased(self, body=""):
+        p = self.root / "CHANGELOG.md"
+        p.write_text("# Changelog\n\n## [Unreleased]\n\n" + body + "\n", encoding="utf-8")
+        return p
+
+    def test_check_passes_when_all_stamps_match(self):
+        self.skill("demo", version=TARGET)
+        self.assertEqual(usv.check_release(self.root, TARGET), [])
+
+    def test_check_flags_a_stale_stamp(self):
+        self.skill("demo", version=CURRENT)
+        problems = usv.check_release(self.root, TARGET)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("demo", problems[0])
+        self.assertIn(CURRENT, problems[0])
+        self.assertIn(TARGET, problems[0])
+
+    def test_check_flags_breaking_change_without_migration_section(self):
+        self.skill("demo", version=TARGET)
+        self.changelog_unreleased(
+            "- **Breaking: gone.** What breaks for consumers: everything.\n"
+        )
+        problems = usv.check_release(self.root, TARGET)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("MIGRATION.md", problems[0])
+
+    def test_check_passes_breaking_change_with_migration_section(self):
+        self.skill("demo", version=TARGET)
+        self.migration(version=TARGET)
+        self.changelog_unreleased(
+            "- **Breaking: gone.** What breaks for consumers: everything.\n"
+        )
+        self.assertEqual(usv.check_release(self.root, TARGET), [])
+
+    def test_check_passes_without_breaking_entry(self):
+        self.skill("demo", version=TARGET)
+        self.changelog_unreleased("- A normal fix. (#1)\n")
+        self.assertEqual(usv.check_release(self.root, TARGET), [])
+
+    def test_main_check_exits_nonzero_on_stale_stamp(self):
+        self.skill("demo", version=CURRENT)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = usv.main([TARGET, "--check", "--root", str(self.root)])
+        self.assertEqual(code, 1)
+
+    def test_main_check_exits_zero_when_current(self):
+        self.skill("demo", version=TARGET)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = usv.main([TARGET, "--check", "--root", str(self.root)])
+        self.assertEqual(code, 0)
+
+    def props(self, version=TARGET):
+        (self.root / "Directory.Build.props").write_text(
+            '<Project>\n  <Version>' + version + '</Version>\n</Project>\n',
+            encoding="utf-8",
+        )
+
+    def test_version_defaults_to_the_props_version(self):
+        self.props()
+        self.skill("demo", version=TARGET)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = usv.main(["--check", "--root", str(self.root)])
+        self.assertEqual(code, 0)
+
+    def test_props_version_drives_the_gate(self):
+        self.props(version=TARGET)
+        self.skill("demo", version=CURRENT)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = usv.main(["--check", "--root", str(self.root)])
+        self.assertEqual(code, 1)
+
+    def test_restamp_without_version_reads_props(self):
+        self.props()
+        path = self.skill("demo", version=CURRENT)
+        with redirect_stdout(io.StringIO()):
+            usv.main(["--root", str(self.root)])
+        self.assertIn(TARGET, path.read_text(encoding="utf-8"))
+
+    def test_missing_props_fails_the_derived_version(self):
+        self.skill("demo", version=TARGET)
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            code = usv.main(["--check", "--root", str(self.root)])
+        self.assertEqual(code, 1)
 
 
 if __name__ == "__main__":

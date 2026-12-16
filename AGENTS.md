@@ -256,7 +256,15 @@ creation), not by documentation.
   refresh covers every skill, the ones added since the previous release first.
   `duack-skills/MIGRATION.md` counts breaking changes since the last shipped
   package; the skills changelog records every skill change, additions included,
-  naming the additive APIs they ride.
+  naming the additive APIs they ride. Both rules are gated, not trusted: the
+  release workflow fails when a stamp does not match the tag
+  (`tools/update_skill_versions.py --check`) or when the release carries a "What
+  breaks for consumers" entry without a matching MIGRATION section, and
+  `tools/plan_check.py` fails a diff that changes public API in `src/` without
+  touching `duack-skills/` - the escape is the rule above, stated in the
+  changelog entry (`no duack-skills change: <why>`) - or a changed skill with no
+  line in the skills changelog. Skills are the per-API documentation; API drift
+  without a skills diff is a finding, mechanically caught.
 
 ## OpenCode agent
 

@@ -8,7 +8,7 @@ Phase 02: style-contract
 - Shape: `AGENTS.md` gains the preview-breaking rule (breaking changes
   need an additive-first justification, a CHANGELOG "preview breaking"
   entry with a "What breaks for consumers" paragraph, and matching
-  skills updates); `docs/style-guide.md` carries seven starter UX laws
+  skills updates); `.opencode/style-guide.md` carries seven starter UX laws
   (Paradox of the Active User, Cognitive Load/Chunking, Jakob's Law,
   Miller's Law, Peak-End Rule, Von Restorff Effect, Postel's Law), each
   as law → one-line Duack rule → citation to https://lawsofux.com, plus
@@ -19,7 +19,7 @@ Phase 02: style-contract
 - Caveats: C1, C3, C4.
 - Done: `AGENTS.md` states the preview-breaking rule; the style guide
   exists with the seven laws and the add-on trigger; the docs-writer
-  brief cites `docs/style-guide.md` as its style contract; the backlog
+  brief cites `.opencode/style-guide.md` as its style contract; the backlog
   note exists in `design/`; `plan_check.py` passes.
 
 ## Pinned metric
@@ -33,8 +33,8 @@ seven-entry count and the `AGENTS.md` line here when the phase lands.
 Landed 2026-11-29 (#81): the preview-breaking rule is stated once, in
 `AGENTS.md` (the "Preview API discipline: additive changes first"
 architectural bullet); the guide holds exactly seven law entries
-(`grep -c "Citation:" docs/style-guide.md` \u2192 7), the add-on trigger
-stated once (`grep -c "Add-on trigger" docs/style-guide.md` \u2192 1);
+(`grep -c "Citation:" .opencode/style-guide.md` \u2192 7), the add-on trigger
+stated once (`grep -c "Add-on trigger" .opencode/style-guide.md` \u2192 1);
 the SHARED.md \u00a79 line now points at `AGENTS.md` (C1).
 
 ## Work
@@ -48,7 +48,7 @@ number, created before the work starts: `- [ ] <step> (#N)`.
   matching skills updates; each breaking surface gets its own entry so
   it stays an independent revert unit. Keep the SHARED.md §9 statement
   as a pointer, per C1. (#81)
-- [ ] Write `docs/style-guide.md`: the seven starter laws grouped by
+- [ ] Write `.opencode/style-guide.md`: the seven starter laws grouped by
   use case (API surface, skills and docs, error messages, runtime),
   each entry law → one-line Duack rule → lawsofux.com citation; a top
   note that `AGENTS.md` already implements several laws (Zeigarnik,
@@ -60,7 +60,7 @@ number, created before the work starts: `- [ ] <step> (#N)`.
 - [ ] Write the UX-law mapping backlog note in `design/` (full
   lawsofux.com catalog mapped to Duack use cases, marked as backlog:
   entries join the guide only per the add-on trigger). (#81)
-- [ ] Point the `docs-writer` brief at `docs/style-guide.md` as its
+- [ ] Point the `docs-writer` brief at `.opencode/style-guide.md` as its
   style contract, without restating the laws (C1). (#81)
 - [ ] Record the pinned-metric counts in this doc and tick the boxes
   in the same commit as the work. (#81)

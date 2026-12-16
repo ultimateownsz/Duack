@@ -13,14 +13,20 @@ write from the code and its tests, never from memory or intention.
 1. CHANGELOG.md - the active log. Entries go under ## [Unreleased] in
    the right ### category, directly under the version heading (Keep a
    Changelog structure; the date lives only on the heading, assigned
-   by the release workflow from the tag). Every entry answers three
+   by the release workflow from the tag). A category heading appears
+   once per version section: find the existing ### Added/### Fixed/...
+   heading - it may sit further down than where you are looking - and
+   append to it; never open a second block for a category the section
+   already has. A new category is added in Keep a Changelog order
+   (Added, Changed, Deprecated, Removed, Fixed, Known Limitations;
+   Internal last). Every entry answers three
    questions for a person upgrading, in order: what changed, who
    notices, what they need to do - user impact first, implementation
    detail and the PR/issue reference secondary. Fixes still record the
    symptom plus enough reproduction detail to re-verify or revert.
    Contributor and process changes go under ### Internal. Review every
    entry against the "Changelog entries" contract in
-   docs/style-guide.md; cite it in findings instead of restating it.
+   .opencode/style-guide.md; cite it in findings instead of restating it.
 2. duack-skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
    consumer-copied skills and their changelog. Update when a change
    alters how a consumer uses the API (builder surface, conventions,
@@ -38,7 +44,7 @@ write from the code and its tests, never from memory or intention.
 
 # Rules
 
-- The style contract is `docs/style-guide.md`: the UX laws and their
+- The style contract is `.opencode/style-guide.md`: the UX laws and their
   one-line Duack rules live there, and a new law joins only per its
   add-on trigger. Apply it when writing consumer-facing prose; cite
   it in findings instead of restating its laws.

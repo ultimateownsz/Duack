@@ -196,5 +196,59 @@ class SkillFrontmatterIntegrationTests(unittest.TestCase):
         self.assertIn("duack-skills", plan_check.PROBLEMS[0])
 
 
+class ChangelogHeadingTests(unittest.TestCase):
+    def setUp(self):
+        self.saved_problems = plan_check.PROBLEMS
+        plan_check.PROBLEMS = []
+
+    def tearDown(self):
+        plan_check.PROBLEMS = self.saved_problems
+
+    def test_duplicate_category_heading_flagged(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## [Unreleased]\n\n### Fixed\n\n- a (#1)\n\n"
+            "### Fixed\n\n- b (#2)\n",
+            encoding="utf-8",
+        )
+        plan_check.check_changelog_headings(root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("### Fixed", plan_check.PROBLEMS[0])
+        self.assertIn("[Unreleased]", plan_check.PROBLEMS[0])
+
+    def test_distinct_categories_and_later_sections_ok(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- a (#1)\n\n"
+            "### Fixed\n\n- b (#2)\n\n"
+            "## [0.1.0-preview.6] - 2026-12-04\n\n### Fixed\n\n### Fixed\n\n"
+            "- historical shape stays\n",
+            encoding="utf-8",
+        )
+        plan_check.check_changelog_headings(root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_fenced_heading_is_not_a_category(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## [Unreleased]\n\n### Fixed\n\n- a (#1)\n\n"
+            "A quoted format example:\n\n"
+            "```\n"
+            "## [Unreleased]\n\n"
+            "### Fixed\n"
+            "```\n\n"
+            "### Added\n\n- b (#2)\n",
+            encoding="utf-8",
+        )
+        plan_check.check_changelog_headings(root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+
 if __name__ == "__main__":
     unittest.main()

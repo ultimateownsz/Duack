@@ -286,6 +286,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   gate (duplicate flagged, distinct categories and grandfathered released sections pass).
   (PR #196)
 
+- **The style guide moved from `docs/` to `.opencode/style-guide.md`, next to the agent
+  briefs that enforce it.** Who notices: contributors and review agents - the guide is the
+  working contract (the UX laws no other rule owns and the changelog entry contract),
+  cited by AGENTS.md and the briefs, while everything else in `docs/` is consumer-facing
+  published documentation; the move puts it beside the briefs that cite it. References
+  across AGENTS.md, the docs-writer brief, the design docs and the plan records now point
+  at the new path, and `tools/plan_check.py` validates `.opencode/` backticked paths like
+  it validated `docs/` ones. What to do: update any saved pointer to
+  `docs/style-guide.md`. Ships with no test beyond the plan check's path validation
+  because it is a file move touching no code or wire format. (PR #196)
+
 ## [0.1.0-preview.6] - 2026-12-04
 
 ### Added
@@ -1363,7 +1374,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   user-facing changes from contributor/process notes (the latter live under `### Internal`
   in each section), spell out internal shorthand on first use (e.g. the web head's engine),
   carry a migration link for breaking or config changes, and describe fixes by their
-  effect. The contract lives in `docs/style-guide.md` ("Changelog entries"); `AGENTS.md`'s
+  effect. The contract lives in `.opencode/style-guide.md` ("Changelog entries"); `AGENTS.md`'s
   changelog-discipline rule points at it, and the `docs-writer` brief reviews entries
   against it. Unreleased was converted in this change; one mis-filed entry moved from
   Changed to Removed. No library behavior change.
@@ -1374,7 +1385,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   first; a breaking change needs an additive-first justification, a changelog "preview breaking"
   entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
   entry per breaking surface so each stays an independent revert unit), and the plan workspace's
-  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
+  old statement points at it. `.opencode/style-guide.md` carries the UX laws no other rule owns — four
   entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
   Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
   citation, plus the add-on trigger: a new law joins only on a real incident,

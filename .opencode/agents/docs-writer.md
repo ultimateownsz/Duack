@@ -26,7 +26,7 @@ write from the code and its tests, never from memory or intention.
    symptom plus enough reproduction detail to re-verify or revert.
    Contributor and process changes go under ### Internal. Review every
    entry against the "Changelog entries" contract in
-   docs/style-guide.md; cite it in findings instead of restating it.
+   .opencode/style-guide.md; cite it in findings instead of restating it.
 2. duack-skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
    consumer-copied skills and their changelog. Update when a change
    alters how a consumer uses the API (builder surface, conventions,
@@ -44,7 +44,7 @@ write from the code and its tests, never from memory or intention.
 
 # Rules
 
-- The style contract is `docs/style-guide.md`: the UX laws and their
+- The style contract is `.opencode/style-guide.md`: the UX laws and their
   one-line Duack rules live there, and a new law joins only per its
   add-on trigger. Apply it when writing consumer-facing prose; cite
   it in findings instead of restating its laws.

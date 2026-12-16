@@ -27,7 +27,7 @@ SEEN = set()
 
 DOC_PATH_ROOTS = (
     "plan/", "design/", "tools/", "AGENTS.md", "CONTRIBUTING.md",
-    "CHANGELOG.md",
+    "CHANGELOG.md", ".opencode/",
 )
 STATUSES = ("Not started", "In progress", "Blocked", "Landed")
 EXPERIMENT_OUTCOMES = ("Adopted", "Parked", "Rejected")

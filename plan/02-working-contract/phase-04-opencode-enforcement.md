@@ -86,7 +86,7 @@ number, created before the work starts: `- [ ] <step> (#N)`.
   playlists, depth/property-count sanity), no path traversal in CLI
   file arguments, stream disposal on malformed input, and the Postel
   trust-boundary wording (liberal within a format version, strict at
-  the boundary) cited from `docs/style-guide.md` per C1. (#85)
+  the boundary) cited from `.opencode/style-guide.md` per C1. (#85)
 - [x] Update the agent list in `AGENTS.md` to cover the fourth
   subagent and second command, with their launch conditions, without
   restating their briefs. (#85)

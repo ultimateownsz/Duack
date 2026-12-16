@@ -25,7 +25,7 @@ breaking or configuration changes. Contributor and process changes (CI, review t
 plan-workspace work) go under `### Internal` so the user-facing categories stay clean. For
 fixes, still record the symptom plus enough reproduction detail to re-verify or revert. Do
 not edit code without reflecting it there. The entry contract's full form is
-`docs/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
+`.opencode/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
 entries against it.
 
 Identify changes by PR/issue number only — never by plan-slice or

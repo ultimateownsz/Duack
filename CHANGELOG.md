@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log.md).
 
 ## [Unreleased]
+### Internal
+
+- **Two codec ideas are registered in the deferred register.** Who notices: anyone
+  reading `design/deferred.md`. Opus content for the web head (the extension is
+  already a `MediaPlayerMusicBackend` constructor parameter and browsers decode
+  Ogg-Opus, but Safari does not and the CLI has no Opus encoder) and a core-owned
+  codec-resolution contract for runtime consistency across adapters (blocked from
+  the core by the pure-BCL rule until a real cross-head divergence is reported)
+  each get an entry with a concrete reopening condition - a real web game with a
+  stated browser matrix, or a real game reporting a cue that plays on one head
+  but not the other. What to do: nothing; no code or API changed. Ships with no
+  test because it is a plan-workspace docs-only change.
 
 ## [0.1.0-preview.7] - 2026-12-16
 

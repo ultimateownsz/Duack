@@ -36,7 +36,9 @@ write from the code and its tests, never from memory or intention.
    version its samples were last verified against; the release-bookkeeping
    rule in `AGENTS.md` owns when it refreshes (release time, every skill). A diff touching public API
    surface must touch the matching skill and skills-changelog line, or
-   state why not in the changelog entry.
+   state why not in the changelog entry - both are mechanically gated
+   (the release workflow's stamp check and plan_check's skill-sync
+   gate), so the rule fails a build instead of relying on review.
 3. docs/ and README.md - published documentation. Update when the API
    or its workflows moved.
 4. .opencode/audit-log.md is a historical archive; new entries do not

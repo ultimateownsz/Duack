@@ -260,6 +260,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   no-scope `feat` commits render under `Features` while no-scope `ci`/`build` commits render
   under `CI/CD`. (#152)
 
+- **The versioning scheme is now written down: Duack stays on 0.x while in preview, the
+  preview suffix increments per release, and a breaking API change bumps the minor
+  (`0.2.0-preview.1`).** Who notices: consumers deciding when to upgrade - under 0.x a
+  minor bump is the ecosystem's understood "this stream may break you" signal, so the
+  number itself now carries the warning the changelog entry states, and each breaking
+  wave gets a version to hang its migration guide on. `1.0.0` is not planned and carries
+  no date: it becomes a decision when real usage exists and the API has held unchanged
+  across releases. What to do: nothing; the practice is unchanged (preview.1 through .6
+  all shipped under 0.1.0) - the rule now lives in CONTRIBUTING.md's "Versioning"
+  section. Ships with no test because it is a docs-only change touching no code or wire
+  format. (PR #194)
+
 ## [0.1.0-preview.6] - 2026-12-04
 
 ### Added

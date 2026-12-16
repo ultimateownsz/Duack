@@ -43,6 +43,20 @@ content; the dates cross-check against git history.
   its reopening condition (`design/deferred.md`). #171/#173 stay blocked behind
   those remainders per the dependency rule. Ledger updated (`plan/issue-ledger.md`).
 
+## 2026-12-16
+
+### Internal
+
+- **qa verdict on PR #196 (changelog heading gate + style-guide move to
+  `.opencode/`): good** — head `869ff3d`, base `master`; tooling/docs, no
+  library code. One medium finding (the new `check_changelog_headings` gate
+  was fence-blind: a `### Fixed` line inside a quoted markdown fence would
+  false-fail the docs check - the heading-in-a-fence class
+  `tools/plan_split.py` fixed after #22) fixed on the branch in `869ff3d`
+  with a pinning unit test; one low (the qa brief's own stale "dated
+  subsection" coverage wording) fixed in the same commit. 101 tool tests OK,
+  `plan_check` pass. Detail: PR #196 verdict comment.
+
 ## 2026-12-15
 
 ### Internal

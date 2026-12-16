@@ -10,7 +10,10 @@ Every code change is recorded in `CHANGELOG.md` under `## [Unreleased]`, in the 
 `### Known Limitations` category, before it lands. The format follows Keep a Changelog:
 categories sit directly under the version heading and the date lives only on that heading -
 the release workflow assigns it from the tag (`release.yml` promotes `## [Unreleased]` on
-publish); entries carry no date subheadings. Released sections written before this
+publish); entries carry no date subheadings. A category heading appears once per version
+section: append the entry to the existing `###` heading, never a second block
+(`tools/plan_check.py` fails the docs check on a duplicate in `[Unreleased]`). Released
+sections written before this
 convention keep their historical shape.
 
 Every entry answers three questions for a person upgrading, in this order: what changed,
@@ -22,7 +25,7 @@ breaking or configuration changes. Contributor and process changes (CI, review t
 plan-workspace work) go under `### Internal` so the user-facing categories stay clean. For
 fixes, still record the symptom plus enough reproduction detail to re-verify or revert. Do
 not edit code without reflecting it there. The entry contract's full form is
-`docs/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
+`.opencode/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
 entries against it.
 
 Identify changes by PR/issue number only — never by plan-slice or
@@ -36,6 +39,10 @@ belongs where it is maintained automatically: the plan workspace
 Documentation itself (plain-English tone, minimal why-only comments, the
 XML doc contract for public API) is the `docs-writer` agent's brief; consult
 `.opencode/agents/docs-writer.md` before writing or reviewing prose docs.
+
+Version numbers follow CONTRIBUTING.md's "Versioning" section: 0.x while in
+preview, the preview suffix increments per release, and a breaking API change
+bumps the minor; 1.0.0 is a later decision, not a planned milestone.
 
 ## Test-Driven Development (non-negotiable)
 

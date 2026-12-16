@@ -69,7 +69,9 @@ Rules that implement the three questions:
   only what a person upgrading needs.
 - Structure follows Keep a Changelog: categories sit directly under
   the version heading and the date lives only on that heading,
-  assigned by the release workflow from the tag. `AGENTS.md` owns the
+  assigned by the release workflow from the tag. Each category heading
+  appears once per version section: append the entry to the existing
+  `###` heading, never a second block. `AGENTS.md` owns the
   rule; this section owns the voice.
 - `duack-skills/CHANGELOG.md` keeps its per-change dates on purpose:
   it is a "what changed since your copy" index for skill consumers,

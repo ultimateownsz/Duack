@@ -9,38 +9,40 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
-### Internal
+### Added
 
-- **The README now leads with the samples section and shows the Crossfade sample
-  as a screenshot.** Who notices: anyone reading the README. The samples table
-  moved directly under the opening paragraph, gained a screenshot column, and
-  lists only the Crossfade sample with its deployed live-demo link; the
-  Concurrency sample is left out until its planned refactor replaces it. What
-  to do: nothing; the deployed demos are unchanged. Ships with no test because
-  it is a docs-only change touching no code or wire format.
-- **A two-worlds beatmatch puzzle sample is registered as design experiment 10
-  (#191).** Who notices: anyone reading the design docs. The experiment asks
-  whether live mix state can drive gameplay on both heads - crossfade-gated
-  platform solidity, duck pulls on the fade, and a beatmatch riddle - with no
-  new engine surface; the pre-authored pitch-variant path counts as a pass.
-  What to do: nothing; the doc records the criteria and the effort time box.
-  Ships with no test because it is a docs-only change touching no code or wire
-  format.
-- **The README feature table lists voice limiting, 2D positional SFX, named mix
-  states, and track duration/position.** Who notices: anyone comparing Duack's
-  feature surface. All four shipped with their own duack-skills guides but had
-  no feature-table row, so a reader scanning the README could not tell they
-  exist. What to do: nothing; each row names the public members it describes
-  and was written from the code, not the request that produced it. No
-  duack-skills change: the guides already exist, only the README lagged. Ships
-  with no test because it is a docs-only change touching no code or wire
-  format.
+- **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
+  opening the published sample with a controller - any pad button starts the boot screen,
+  and the sample then drives a visible highlight with the stick or D-Pad in either
+  axis, `A` activating the highlighted control - a track row answers like the
+  mouse click on it, so the current track (playing or paused) play/pauses and
+  any other row crossfades into it (on the volume slider the stick adjusts the
+  level; the D-Pad always moves the highlight, so the slider is never a trap).
+  Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
+  `Y` play/pause, `LB`/`RB` previous/next crossfade duration, `LT`/`RT`
+  previous/next track. The page shows both input maps as two-column tables,
+  the boot screen names the pad start,
+  a vertical volume slider (master bus volume, applied live) joins the crossfade
+  controls, and the keyboard's crossfade key moves from `C` to `X` to match the
+  pad. The web host also ships
+  the KNI pad-registration workaround proven on the experiment branch (a synthetic
+  `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
+  KNI's input factory explicitly, and attempts the audio resume on a pad start. The volume slider no longer fights a mouse drag that follows a pad selection: the page renders it from its own synced copy of the value, not the live game state, so a drag is never written back over. What to do:
+  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
+  still needs one click or keypress for audio when started from a pad (the amber hint covers
+  it), while Firefox resumes from the pad alone. (#160)
 
-- **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
-  notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which
-  GitHub's Markdown sanitizer strips, so the badge is the static shields.io form of it.
-  What to do: nothing; it links out only. Ships with no test because it is a docs-only
-  change touching no code or wire format.
+- **Web samples now show an amber hint and resume audio on the first click or keypress.**
+  Who notices: anyone playing a web sample that was started without a click or keypress -
+  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
+  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
+  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
+  now resumes the context on the first real gesture and keeps a "Click the page or press any
+  key to enable audio" hint on screen until the context runs, created by the script itself so
+  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
+  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
+  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
+  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
 
 ### Fixed
 
@@ -61,9 +63,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   split second and vanished (seen on a GitHub Pages deployment). It now shows whenever the
   page's audio is not yet running, matching the exp-branch behavior it was ported from. What
   to do: nothing; the drift-guard tests pin the new contract. (#175)
-
-
-### Fixed
 
 - **The volume slider's thumb follows the gamepad's stick adjustment on every browser.**
   The slider is an uncontrolled input: once interacted with, Chromium keeps its own DOM
@@ -134,46 +133,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   actually produced sound (at least 2s of played time) before a not-playing report can
   count as a natural end. What to do: nothing; no surface changed. (#160)
 
-### Added
-
-- **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
-  opening the published sample with a controller - any pad button starts the boot screen,
-  and the sample then drives a visible highlight with the stick or D-Pad in either
-  axis, `A` activating the highlighted control - a track row answers like the
-  mouse click on it, so the current track (playing or paused) play/pauses and
-  any other row crossfades into it (on the volume slider the stick adjusts the
-  level; the D-Pad always moves the highlight, so the slider is never a trap).
-  Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
-  `Y` play/pause, `LB`/`RB` previous/next crossfade duration, `LT`/`RT`
-  previous/next track. The page shows both input maps as two-column tables,
-  the boot screen names the pad start,
-  a vertical volume slider (master bus volume, applied live) joins the crossfade
-  controls, and the keyboard's crossfade key moves from `C` to `X` to match the
-  pad. The web host also ships
-  the KNI pad-registration workaround proven on the experiment branch (a synthetic
-  `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
-  KNI's input factory explicitly, and attempts the audio resume on a pad start. The volume slider no longer fights a mouse drag that follows a pad selection: the page renders it from its own synced copy of the value, not the live game state, so a drag is never written back over. What to do:
-  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
-  still needs one click or keypress for audio when started from a pad (the amber hint covers
-  it), while Firefox resumes from the pad alone. (#160)
-
-
-### Added
-
-- **Web samples now show an amber hint and resume audio on the first click or keypress.**
-  Who notices: anyone playing a web sample that was started without a click or keypress -
-  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
-  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
-  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
-  now resumes the context on the first real gesture and keeps a "Click the page or press any
-  key to enable audio" hint on screen until the context runs, created by the script itself so
-  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
-  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
-  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
-  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
-
-### Fixed
-
 - **The audio-core skill's bus quick reference now matches the shipped bus and mix-state
   model.** Who notices: anyone using `duack-skills/audio-core` as the entry-point reference -
   its bus section now states the full gain composition (including the state-factor layer,
@@ -201,6 +160,37 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   record, not a compatibility promise. (#154)
 
 ### Internal
+
+- **The README now leads with the samples section and shows the Crossfade sample
+  as a screenshot.** Who notices: anyone reading the README. The samples table
+  moved directly under the opening paragraph, gained a screenshot column, and
+  lists only the Crossfade sample with its deployed live-demo link; the
+  Concurrency sample is left out until its planned refactor replaces it. What
+  to do: nothing; the deployed demos are unchanged. Ships with no test because
+  it is a docs-only change touching no code or wire format.
+- **A two-worlds beatmatch puzzle sample is registered as design experiment 10
+  (#191).** Who notices: anyone reading the design docs. The experiment asks
+  whether live mix state can drive gameplay on both heads - crossfade-gated
+  platform solidity, duck pulls on the fade, and a beatmatch riddle - with no
+  new engine surface; the pre-authored pitch-variant path counts as a pass.
+  What to do: nothing; the doc records the criteria and the effort time box.
+  Ships with no test because it is a docs-only change touching no code or wire
+  format.
+- **The README feature table lists voice limiting, 2D positional SFX, named mix
+  states, and track duration/position.** Who notices: anyone comparing Duack's
+  feature surface. All four shipped with their own duack-skills guides but had
+  no feature-table row, so a reader scanning the README could not tell they
+  exist. What to do: nothing; each row names the public members it describes
+  and was written from the code, not the request that produced it. No
+  duack-skills change: the guides already exist, only the README lagged. Ships
+  with no test because it is a docs-only change touching no code or wire
+  format.
+
+- **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
+  notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which
+  GitHub's Markdown sanitizer strips, so the badge is the static shields.io form of it.
+  What to do: nothing; it links out only. Ships with no test because it is a docs-only
+  change touching no code or wire format.
 
 - **XML doc drift now fails the build.** Who notices: contributors - a signature change that
   orphans a `<param>`, `<typeparam>`, or cref in a doc-generating project (`src/Duack`, both
@@ -269,6 +259,47 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   Web/WebAudio under `Adapters`. What to do: nothing; de-duplication is unchanged, and
   no-scope `feat` commits render under `Features` while no-scope `ci`/`build` commits render
   under `CI/CD`. (#152)
+
+- **The versioning scheme is now written down: Duack stays on 0.x while in preview, the
+  preview suffix increments per release, and a breaking API change bumps the minor
+  (`0.2.0-preview.1`).** Who notices: consumers deciding when to upgrade - under 0.x a
+  minor bump is the ecosystem's understood "this stream may break you" signal, so the
+  number itself now carries the warning the changelog entry states, and each breaking
+  wave gets a version to hang its migration guide on. `1.0.0` is not planned and carries
+  no date: it becomes a decision when real usage exists and the API has held unchanged
+  across releases. What to do: nothing; the practice is unchanged (preview.1 through .6
+  all shipped under 0.1.0) - the rule now lives in CONTRIBUTING.md's "Versioning"
+  section. Ships with no test because it is a docs-only change touching no code or wire
+  format. (PR #194)
+
+- **A duplicate category heading in the changelog's Unreleased section now fails the
+  docs check.** Who notices: contributors and documenting agents - `tools/plan_check.py`
+  (the gate `docs-check.yml` runs) fails on a second `### Added`/`### Fixed`/... heading
+  in `[Unreleased]`, the drift that had three `Fixed`, two `Added` and two `Internal`
+  blocks accumulate here before the consolidation. Released sections written before the
+  convention keep their historical shape, and a promoted Unreleased copies the clean
+  section verbatim, so the gate sits exactly where entries accumulate. The `docs-writer`
+  brief and the style guide's changelog contract now state the rule the brief left
+  ambiguous: a category heading appears once per version section; find the existing
+  heading - it may sit further down than where you are looking - and append to it. The
+  gate skips fenced code blocks, the heading-in-a-fence class `tools/plan_split.py` once
+  had (#22), and the `qa` brief's changelog-coverage lens now matches the contract (one
+  heading per category, no date subheadings) where it still said "dated subsection". What
+  to do: nothing; append entries to the existing heading. Ships with unit tests for the
+  gate (duplicate flagged, distinct categories, grandfathered released sections, and
+  fenced headings ignored).
+  (PR #196)
+
+- **The style guide moved from `docs/` to `.opencode/style-guide.md`, next to the agent
+  briefs that enforce it.** Who notices: contributors and review agents - the guide is the
+  working contract (the UX laws no other rule owns and the changelog entry contract),
+  cited by AGENTS.md and the briefs, while everything else in `docs/` is consumer-facing
+  published documentation; the move puts it beside the briefs that cite it. References
+  across AGENTS.md, the docs-writer brief, the design docs and the plan records now point
+  at the new path, and `tools/plan_check.py` validates `.opencode/` backticked paths like
+  it validated `docs/` ones. What to do: update any saved pointer to
+  `docs/style-guide.md`. Ships with no test beyond the plan check's path validation
+  because it is a file move touching no code or wire format. (PR #196)
 
 ## [0.1.0-preview.6] - 2026-12-04
 
@@ -1347,7 +1378,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   user-facing changes from contributor/process notes (the latter live under `### Internal`
   in each section), spell out internal shorthand on first use (e.g. the web head's engine),
   carry a migration link for breaking or config changes, and describe fixes by their
-  effect. The contract lives in `docs/style-guide.md` ("Changelog entries"); `AGENTS.md`'s
+  effect. The contract lives in `.opencode/style-guide.md` ("Changelog entries"); `AGENTS.md`'s
   changelog-discipline rule points at it, and the `docs-writer` brief reviews entries
   against it. Unreleased was converted in this change; one mis-filed entry moved from
   Changed to Removed. No library behavior change.
@@ -1358,7 +1389,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   first; a breaking change needs an additive-first justification, a changelog "preview breaking"
   entry with a "What breaks for consumers" paragraph, matching `duack-skills/` updates, and one
   entry per breaking surface so each stays an independent revert unit), and the plan workspace's
-  old statement points at it. `docs/style-guide.md` carries the UX laws no other rule owns — four
+  old statement points at it. `.opencode/style-guide.md` carries the UX laws no other rule owns — four
   entries (Paradox of the Active User, cognitive load/chunking, Miller's Law,
   Von Restorff Effect), each as law, one-line Duack rule, and lawsofux.com
   citation, plus the add-on trigger: a new law joins only on a real incident,

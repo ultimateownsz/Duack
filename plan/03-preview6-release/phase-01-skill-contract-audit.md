@@ -10,7 +10,7 @@
 - Shape: a read-only agent audit over every `SKILL.md` in three lenses
   — API contract accuracy against `src/` at HEAD (the api-reviewer
   lens), behavior claims against the tests that pin them (the `qa`
-  lens), and the docs-writer style contract (`docs/style-guide.md`).
+  lens), and the docs-writer style contract (`.opencode/style-guide.md`).
   Findings are fixed as doc edits; no library behavior changes.
 - Caveats: C1, C2.
 - Done: every API name, signature, parameter order, and return
@@ -63,7 +63,7 @@ never as status.
       table (skill, claim, evidence or finding) here (#92)
 - [x] Verify each skill's behavior claims against the tests that pin
       them; flag claims pinned by nothing (#92)
-- [x] Run the docs-writer style contract (`docs/style-guide.md` four
+- [x] Run the docs-writer style contract (`.opencode/style-guide.md` four
       laws, tone, no plan jargon) over all 15 skills (#92)
 - [x] Fix every finding as a doc edit, each with its
       `duack-skills/CHANGELOG.md` line and main changelog entry (#92)

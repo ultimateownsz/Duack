@@ -123,3 +123,35 @@ Format:
   re-dispatch), verified in Chromium by the maintainer (#165 evidence):
   the workaround is deleted, not adapted, once the upstream fix lands
   and a Chromium rerun of the spike stays green without it.
+
+### Opus content for the web head
+- What: author web tracks (and optionally SFX) as Opus instead of Vorbis -
+  passing `.opus` to `MediaPlayerMusicBackend` (the extension is already a
+  constructor parameter) and letting the browser decode, plus CLI support to
+  encode Opus at build time.
+- Why not built: the playback side is nearly free (the web head's music path
+  hands a URL to the browser, which decodes Ogg-Opus natively in
+  Chrome/Firefox/Edge), but no game has asked for it and Safari does not decode
+  Ogg-Opus (Opus only in CAF), so adopting it narrows the browser matrix for a
+  quality win nobody has reported needing; the CLI would also gain its first
+  Opus encoder dependency.
+- Reopens when: a real web game reports Vorbis size/quality pain (or names
+  Opus as a requirement) with its target browser matrix stated - Safari
+  coverage decides between Ogg-Opus content and a JS-side decode fallback.
+
+### Runtime codec consistency across adapters
+- What: one codec-resolution contract owned by the core (candidate extension
+  order, per-adapter capability query, a reported fallback on the
+  `BusFellBack` pattern) so both heads resolve the same cue names and report
+  the same misses, with each adapter implementing decode with its own decoder
+  (NVorbis on desktop, the browser on web).
+- Why not built: the pure-BCL rule bars decoder packages from `src/Duack`
+  (a from-scratch managed Vorbis/Opus decoder is a maintenance mountain), and
+  the policy the contract would own today lives in one adapter
+  (`SoundEffectClipLibrary`'s ogg-first candidate order) with no reported
+  cross-head divergence; promoting it to a core contract is a preview-additive
+  API shaped by no consumer yet.
+- Reopens when: a real game ships both heads and reports divergent behavior
+  (a cue that plays on one head but not the other, or per-head content trees
+  forced by extension conventions) - the contract is designed against that
+  repro, not against symmetry for its own sake.

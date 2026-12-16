@@ -9,38 +9,40 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
-### Internal
+### Added
 
-- **The README now leads with the samples section and shows the Crossfade sample
-  as a screenshot.** Who notices: anyone reading the README. The samples table
-  moved directly under the opening paragraph, gained a screenshot column, and
-  lists only the Crossfade sample with its deployed live-demo link; the
-  Concurrency sample is left out until its planned refactor replaces it. What
-  to do: nothing; the deployed demos are unchanged. Ships with no test because
-  it is a docs-only change touching no code or wire format.
-- **A two-worlds beatmatch puzzle sample is registered as design experiment 10
-  (#191).** Who notices: anyone reading the design docs. The experiment asks
-  whether live mix state can drive gameplay on both heads - crossfade-gated
-  platform solidity, duck pulls on the fade, and a beatmatch riddle - with no
-  new engine surface; the pre-authored pitch-variant path counts as a pass.
-  What to do: nothing; the doc records the criteria and the effort time box.
-  Ships with no test because it is a docs-only change touching no code or wire
-  format.
-- **The README feature table lists voice limiting, 2D positional SFX, named mix
-  states, and track duration/position.** Who notices: anyone comparing Duack's
-  feature surface. All four shipped with their own duack-skills guides but had
-  no feature-table row, so a reader scanning the README could not tell they
-  exist. What to do: nothing; each row names the public members it describes
-  and was written from the code, not the request that produced it. No
-  duack-skills change: the guides already exist, only the README lagged. Ships
-  with no test because it is a docs-only change touching no code or wire
-  format.
+- **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
+  opening the published sample with a controller - any pad button starts the boot screen,
+  and the sample then drives a visible highlight with the stick or D-Pad in either
+  axis, `A` activating the highlighted control - a track row answers like the
+  mouse click on it, so the current track (playing or paused) play/pauses and
+  any other row crossfades into it (on the volume slider the stick adjusts the
+  level; the D-Pad always moves the highlight, so the slider is never a trap).
+  Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
+  `Y` play/pause, `LB`/`RB` previous/next crossfade duration, `LT`/`RT`
+  previous/next track. The page shows both input maps as two-column tables,
+  the boot screen names the pad start,
+  a vertical volume slider (master bus volume, applied live) joins the crossfade
+  controls, and the keyboard's crossfade key moves from `C` to `X` to match the
+  pad. The web host also ships
+  the KNI pad-registration workaround proven on the experiment branch (a synthetic
+  `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
+  KNI's input factory explicitly, and attempts the audio resume on a pad start. The volume slider no longer fights a mouse drag that follows a pad selection: the page renders it from its own synced copy of the value, not the live game state, so a drag is never written back over. What to do:
+  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
+  still needs one click or keypress for audio when started from a pad (the amber hint covers
+  it), while Firefox resumes from the pad alone. (#160)
 
-- **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
-  notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which
-  GitHub's Markdown sanitizer strips, so the badge is the static shields.io form of it.
-  What to do: nothing; it links out only. Ships with no test because it is a docs-only
-  change touching no code or wire format.
+- **Web samples now show an amber hint and resume audio on the first click or keypress.**
+  Who notices: anyone playing a web sample that was started without a click or keypress -
+  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
+  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
+  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
+  now resumes the context on the first real gesture and keeps a "Click the page or press any
+  key to enable audio" hint on screen until the context runs, created by the script itself so
+  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
+  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
+  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
+  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
 
 ### Fixed
 
@@ -61,9 +63,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   split second and vanished (seen on a GitHub Pages deployment). It now shows whenever the
   page's audio is not yet running, matching the exp-branch behavior it was ported from. What
   to do: nothing; the drift-guard tests pin the new contract. (#175)
-
-
-### Fixed
 
 - **The volume slider's thumb follows the gamepad's stick adjustment on every browser.**
   The slider is an uncontrolled input: once interacted with, Chromium keeps its own DOM
@@ -134,46 +133,6 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   actually produced sound (at least 2s of played time) before a not-playing report can
   count as a natural end. What to do: nothing; no surface changed. (#160)
 
-### Added
-
-- **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone
-  opening the published sample with a controller - any pad button starts the boot screen,
-  and the sample then drives a visible highlight with the stick or D-Pad in either
-  axis, `A` activating the highlighted control - a track row answers like the
-  mouse click on it, so the current track (playing or paused) play/pauses and
-  any other row crossfades into it (on the volume slider the stick adjusts the
-  level; the D-Pad always moves the highlight, so the slider is never a trap).
-  Shortcuts work without moving the highlight: `B` stop, `X` toggle crossfade,
-  `Y` play/pause, `LB`/`RB` previous/next crossfade duration, `LT`/`RT`
-  previous/next track. The page shows both input maps as two-column tables,
-  the boot screen names the pad start,
-  a vertical volume slider (master bus volume, applied live) joins the crossfade
-  controls, and the keyboard's crossfade key moves from `C` to `X` to match the
-  pad. The web host also ships
-  the KNI pad-registration workaround proven on the experiment branch (a synthetic
-  `gamepadconnected` re-dispatch, removable when the upstream KNI fix lands), registers
-  KNI's input factory explicitly, and attempts the audio resume on a pad start. The volume slider no longer fights a mouse drag that follows a pad selection: the page renders it from its own synced copy of the value, not the live game state, so a drag is never written back over. What to do:
-  nothing - this is the input standard the sample portfolio's C8/C9 caveats state; Chromium
-  still needs one click or keypress for audio when started from a pad (the amber hint covers
-  it), while Firefox resumes from the pad alone. (#160)
-
-
-### Added
-
-- **Web samples now show an amber hint and resume audio on the first click or keypress.**
-  Who notices: anyone playing a web sample that was started without a click or keypress -
-  Chromium's autoplay policy does not count gamepad input as a user-activation gesture, so a
-  controller-started run leaves the `AudioContext` suspended and every sound queues silently.
-  The shared web host script (`src/Duack.KNI/wwwroot/webaudio-sfx.js`, served by the samples)
-  now resumes the context on the first real gesture and keeps a "Click the page or press any
-  key to enable audio" hint on screen until the context runs, created by the script itself so
-  no sample HTML changes are needed. What to do: nothing for consumers who copied the script
-  as-is - re-copy it to pick up the unlock flow; `DuackWebAudio.resumeAudioContext()` and
-  `DuackWebAudio.state()` are new diagnostic entry points. Regression tests pin the contract
-  (`tests/Duack.Adapters.Tests/WebAudioUnlockHintTests.cs`). (#162)
-
-### Fixed
-
 - **The audio-core skill's bus quick reference now matches the shipped bus and mix-state
   model.** Who notices: anyone using `duack-skills/audio-core` as the entry-point reference -
   its bus section now states the full gain composition (including the state-factor layer,
@@ -201,6 +160,37 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   record, not a compatibility promise. (#154)
 
 ### Internal
+
+- **The README now leads with the samples section and shows the Crossfade sample
+  as a screenshot.** Who notices: anyone reading the README. The samples table
+  moved directly under the opening paragraph, gained a screenshot column, and
+  lists only the Crossfade sample with its deployed live-demo link; the
+  Concurrency sample is left out until its planned refactor replaces it. What
+  to do: nothing; the deployed demos are unchanged. Ships with no test because
+  it is a docs-only change touching no code or wire format.
+- **A two-worlds beatmatch puzzle sample is registered as design experiment 10
+  (#191).** Who notices: anyone reading the design docs. The experiment asks
+  whether live mix state can drive gameplay on both heads - crossfade-gated
+  platform solidity, duck pulls on the fade, and a beatmatch riddle - with no
+  new engine surface; the pre-authored pitch-variant path counts as a pass.
+  What to do: nothing; the doc records the criteria and the effort time box.
+  Ships with no test because it is a docs-only change touching no code or wire
+  format.
+- **The README feature table lists voice limiting, 2D positional SFX, named mix
+  states, and track duration/position.** Who notices: anyone comparing Duack's
+  feature surface. All four shipped with their own duack-skills guides but had
+  no feature-table row, so a reader scanning the README could not tell they
+  exist. What to do: nothing; each row names the public members it describes
+  and was written from the code, not the request that produced it. No
+  duack-skills change: the guides already exist, only the README lagged. Ships
+  with no test because it is a docs-only change touching no code or wire
+  format.
+
+- **The README carries a "Keep Android Open" badge linking to keepandroidopen.org.** Who
+  notices: anyone reading the README - the campaign's own banner is a `<script>` tag, which
+  GitHub's Markdown sanitizer strips, so the badge is the static shields.io form of it.
+  What to do: nothing; it links out only. Ships with no test because it is a docs-only
+  change touching no code or wire format.
 
 - **XML doc drift now fails the build.** Who notices: contributors - a signature change that
   orphans a `<param>`, `<typeparam>`, or cref in a doc-generating project (`src/Duack`, both

@@ -8,7 +8,9 @@ Run from the repository root:
 Checks the chain of evidence the planning files describe: index rows point
 at real phase docs, reserved ID ranges match the phase docs that exist,
 links and internal paths in plan/ and design/ resolve, experiment docs
-keep their protocol shape, and statuses use the plan vocabulary. Standard
+keep their protocol shape, and statuses use the plan vocabulary. The
+changelog's Unreleased section keeps one ### heading per category: entries
+append to the existing heading, never a second block. Standard
 library only. Prints "pass", or "fail:" lines and exits 1: a fail stops
 the session there, per the ICM check rule.
 """
@@ -240,6 +242,32 @@ def check_skill_frontmatter(root=ROOT):
                  f"{exe} validate rejected the skill: {detail[-1] if detail else 'exit ' + str(proc.returncode)}")
 
 
+def check_changelog_headings(root=ROOT):
+    """The changelog's Unreleased section keeps one heading per category:
+    an entry appends to the existing ### heading instead of opening a
+    second block, which is the drift duplicate '### Fixed'/'### Added'
+    headings were before the consolidation. Released sections written
+    before the convention keep their historical shape (AGENTS.md), and a
+    promoted Unreleased copies the clean section verbatim, so the gate
+    sits exactly where entries accumulate."""
+    path = root / "CHANGELOG.md"
+    if not path.exists():
+        return
+    in_unreleased = False
+    seen = {}
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.startswith("## "):
+            in_unreleased = line.startswith("## [Unreleased]")
+        elif in_unreleased and line.startswith("### "):
+            name = line[4:].strip()
+            if name in seen:
+                fail("CHANGELOG.md",
+                     f"second '### {name}' heading in [Unreleased] (line {i}); "
+                     f"the first is at line {seen[name]} - append the entry "
+                     f"to the existing heading")
+            seen[name] = i
+
+
 def scan_workspace_docs():
     """Link-check every planning doc, including subsystem write-ups an
     agent adds later under design/."""
@@ -262,6 +290,7 @@ def main():
     check_experiments()
     check_todos(ROOT)
     check_jargon(ROOT)
+    check_changelog_headings(ROOT)
     check_skill_frontmatter(ROOT)
     scan_workspace_docs()
     if PROBLEMS:

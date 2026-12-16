@@ -272,6 +272,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   section. Ships with no test because it is a docs-only change touching no code or wire
   format. (PR #194)
 
+- **A duplicate category heading in the changelog's Unreleased section now fails the
+  docs check.** Who notices: contributors and documenting agents - `tools/plan_check.py`
+  (the gate `docs-check.yml` runs) fails on a second `### Added`/`### Fixed`/... heading
+  in `[Unreleased]`, the drift that had three `Fixed`, two `Added` and two `Internal`
+  blocks accumulate here before the consolidation. Released sections written before the
+  convention keep their historical shape, and a promoted Unreleased copies the clean
+  section verbatim, so the gate sits exactly where entries accumulate. The `docs-writer`
+  brief and the style guide's changelog contract now state the rule the brief left
+  ambiguous: a category heading appears once per version section; find the existing
+  heading - it may sit further down than where you are looking - and append to it. What
+  to do: nothing; append entries to the existing heading. Ships with unit tests for the
+  gate (duplicate flagged, distinct categories and grandfathered released sections pass).
+  (PR #196)
+
 ## [0.1.0-preview.6] - 2026-12-04
 
 ### Added

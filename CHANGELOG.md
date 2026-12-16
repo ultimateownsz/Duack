@@ -9,6 +9,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ## [Unreleased]
 
+## [0.1.0-preview.7] - 2026-12-16
+
 ### Added
 
 - **The crossfade sample is now playable with a gamepad end to end.** Who notices: anyone

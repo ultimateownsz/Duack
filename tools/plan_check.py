@@ -254,8 +254,13 @@ def check_changelog_headings(root=ROOT):
     if not path.exists():
         return
     in_unreleased = False
+    in_fence = False
     seen = {}
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        if in_fence:
+            continue
         if line.startswith("## "):
             in_unreleased = line.startswith("## [Unreleased]")
         elif in_unreleased and line.startswith("### "):

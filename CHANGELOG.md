@@ -281,9 +281,13 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   section verbatim, so the gate sits exactly where entries accumulate. The `docs-writer`
   brief and the style guide's changelog contract now state the rule the brief left
   ambiguous: a category heading appears once per version section; find the existing
-  heading - it may sit further down than where you are looking - and append to it. What
+  heading - it may sit further down than where you are looking - and append to it. The
+  gate skips fenced code blocks, the heading-in-a-fence class `tools/plan_split.py` once
+  had (#22), and the `qa` brief's changelog-coverage lens now matches the contract (one
+  heading per category, no date subheadings) where it still said "dated subsection". What
   to do: nothing; append entries to the existing heading. Ships with unit tests for the
-  gate (duplicate flagged, distinct categories and grandfathered released sections pass).
+  gate (duplicate flagged, distinct categories, grandfathered released sections, and
+  fenced headings ignored).
   (PR #196)
 
 - **The style guide moved from `docs/` to `.opencode/style-guide.md`, next to the agent

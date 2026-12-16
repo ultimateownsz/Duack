@@ -24,7 +24,8 @@ against its rules rather than restating them.
   - and that skip is recorded in the changelog the same way a
   no-reason skip is, so the trail stays grep-able.
 - Changelog coverage: every change appears in CHANGELOG.md under
-  `## Unreleased`, in the right category and dated subsection.
+  `## [Unreleased]`, in the right category (one heading per category
+  per version section; entries carry no date subheadings).
 - Architecture: src/Duack must stay pure BCL (System.Text.Json only).
   Any added package or project reference there is blocking. Engine,
   XNA and browser glue belongs in src/Duack.MonoGame or

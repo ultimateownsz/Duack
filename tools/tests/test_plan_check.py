@@ -232,6 +232,23 @@ class ChangelogHeadingTests(unittest.TestCase):
         plan_check.check_changelog_headings(root)
         self.assertEqual(plan_check.PROBLEMS, [])
 
+    def test_fenced_heading_is_not_a_category(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "CHANGELOG.md").write_text(
+            "# Changelog\n\n## [Unreleased]\n\n### Fixed\n\n- a (#1)\n\n"
+            "A quoted format example:\n\n"
+            "```\n"
+            "## [Unreleased]\n\n"
+            "### Fixed\n"
+            "```\n\n"
+            "### Added\n\n- b (#2)\n",
+            encoding="utf-8",
+        )
+        plan_check.check_changelog_headings(root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
 
 if __name__ == "__main__":
     unittest.main()

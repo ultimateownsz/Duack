@@ -8,6 +8,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+## 2026-12-16
+
 - crossfade, adapters - browser/WASM UI pitfalls so the next web head meets them without rediscovering them: the web head's game-clock race on slow hosts (variable timestep as the fix) and the Chromium-only interpreted runtime in Debug live in `adapters`, the per-frame UI pitfalls (render batches landing late, interacted inputs keeping their DOM value) in `crossfade`, with the crossfade sample as the working reference (#160, PR #179)
 - audio-core - the quick-reference now matches the shipped bus/mix-state model: bus composition includes the state-factor/mute-pause/duck layers, the core-types list names `BusMixer`/`BusView`/`MixStateManager` (and `MusicManager`/`SfxManager` bus surfaces), and the topic list links `buses` and `mix-states` (#154)
 - crossfade, sfx-variation, cli, adapters, player-settings, track-duration - corrected stale skill claims (per-call `Play` fade argument is named, `SfxManager.Play` returns true for `MutedZeroGain` and false for priority/backend refusals, `VolumeCurve` is quadratic with no dB floor, `convert` requires `--playlists` or `--all`, WebAudio SFX adapter also exposes voice-control/positional/live-mix surface, track-duration install is core-first) (#154)

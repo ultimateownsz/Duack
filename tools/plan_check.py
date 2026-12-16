@@ -10,11 +10,14 @@ at real phase docs, reserved ID ranges match the phase docs that exist,
 links and internal paths in plan/ and design/ resolve, experiment docs
 keep their protocol shape, and statuses use the plan vocabulary. The
 changelog's Unreleased section keeps one ### heading per category: entries
-append to the existing heading, never a second block. Standard
+append to the existing heading, never a second block. The skills-sync gate
+fails a diff that changes public API in src/ without touching duack-skills/,
+or a changed skill with no line in the skills changelog. Standard
 library only. Prints "pass", or "fail:" lines and exits 1: a fail stops
 the session there, per the ICM check rule.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -32,6 +35,16 @@ DOC_PATH_ROOTS = (
 STATUSES = ("Not started", "In progress", "Blocked", "Landed")
 EXPERIMENT_OUTCOMES = ("Adopted", "Parked", "Rejected")
 RESULT_RE = re.compile(r"Result:?\s*\**\s*(\w+)")
+PUBLIC_TYPE_RE = re.compile(
+    r"^[+-]\s*(public|protected)\s+"
+    r"(?:(?:sealed|static|abstract|override|virtual|readonly|partial|async|new|unsafe|extern|ref)\s+)*"
+    r"(?:class|record|struct|interface|enum|delegate|event)\b"
+)
+PUBLIC_MEMBER_RE = re.compile(
+    r"^[+-]\s*(public|protected)\s+"
+    r"(?:(?:sealed|static|abstract|override|virtual|readonly|partial|async|new|unsafe|extern|ref)\s+)*"
+    r"[A-Za-z_][\w<>\[\],\s.?]*?\s+\w+\s*(\(|\{|=>|;)"
+)
 RANGE_LINE_RE = re.compile(
     r"^-\s*phase-(\d+):\s*D(\d+)\s*to\s*D(\d+),\s*G(\d+)\s*to\s*G(\d+)\s*$"
 )
@@ -273,6 +286,118 @@ def check_changelog_headings(root=ROOT):
             seen[name] = i
 
 
+VERSION_TOKEN_RE = re.compile(r"\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?")
+
+
+def _stamp_only_diff(patch_text):
+    """A diff that only rewrites version stamps: strip every version token
+    from the changed lines and the two sides must match. A restamp touches
+    every SKILL.md at release prep, and the skills changelog records
+    content changes, not stamp rolls - so a stamp-only change needs no
+    naming line, while any content change alongside one still does."""
+    removed, added = [], []
+    for line in patch_text.splitlines():
+        if line[:1] == "-" and line[:3] != "---":
+            removed.append(VERSION_TOKEN_RE.sub("", line[1:]).strip())
+        elif line[:1] == "+" and line[:3] != "+++":
+            added.append(VERSION_TOKEN_RE.sub("", line[1:]).strip())
+    return sorted(removed) == sorted(added)
+
+
+def check_skill_sync(root=ROOT, base=None):
+    """Skills-sync gate for a working diff against `base`: a changed skill
+    needs its line in the skills changelog's Unreleased block, and a diff
+    that changes public API in src/ needs a duack-skills change - skills
+    are the per-API documentation, so API drift without a skills diff is a
+    finding. The escape hatch is the docs-writer contract's own: state
+    'no duack-skills change: <why>' in the CHANGELOG [Unreleased] entry.
+    The base resolves from the environment (CI), then origin/master; with
+    neither, the check skips - a local doc-only session without an upstream
+    is not a hygiene failure, and CI owns the enforcement."""
+    if base is None:
+        base = os.environ.get("DUACK_SKILL_SYNC_BASE")
+    if base is None:
+        probe = subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", "origin/master"],
+            cwd=root, capture_output=True, text=True,
+        )
+        if probe.returncode != 0:
+            return
+        base = "origin/master"
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", f"{base}...HEAD"],
+        cwd=root, capture_output=True, text=True,
+    )
+    if diff.returncode != 0:
+        return
+    files = [line.strip() for line in diff.stdout.splitlines() if line.strip()]
+
+    skills_changelog = root / "duack-skills" / "CHANGELOG.md"
+    unreleased = ""
+    if skills_changelog.exists():
+        match = re.search(
+            r"^## Unreleased[ \t]*\r?\n(.*?)(?=^## |\Z)",
+            skills_changelog.read_text(encoding="utf-8"), re.M | re.S,
+        )
+        if match:
+            unreleased = match.group(1)
+    changed_skills = []
+    for f in files:
+        skill = re.match(r"duack-skills/([^/]+)/SKILL\.md$", f)
+        if skill:
+            changed_skills.append(skill.group(1))
+        elif f == "duack-skills/MIGRATION.md":
+            changed_skills.append("migration")
+    for name in changed_skills:
+        if name in unreleased:
+            continue
+        patch = subprocess.run(
+            ["git", "diff", f"{base}...HEAD", "--",
+             f"duack-skills/{name}/SKILL.md"],
+            cwd=root, capture_output=True, text=True,
+        )
+        if _stamp_only_diff(patch.stdout):
+            continue
+        fail("duack-skills/CHANGELOG.md",
+             f"skill '{name}' changed against {base} but the Unreleased "
+             f"block has no line naming it")
+
+    skills_changed = bool(changed_skills) or any(
+        f.startswith("duack-skills/") for f in files
+    )
+    public_surface = False
+    for f in files:
+        if not f.startswith("src/"):
+            continue
+        patch = subprocess.run(
+            ["git", "diff", f"{base}...HEAD", "--", f],
+            cwd=root, capture_output=True, text=True,
+        )
+        for line in patch.stdout.splitlines():
+            if line[:1] in ("+", "-") and line[:3] not in ("+++", "---"):
+                if PUBLIC_TYPE_RE.search(line) or PUBLIC_MEMBER_RE.search(line):
+                    public_surface = True
+                    break
+        if public_surface:
+            break
+    if public_surface and not skills_changed:
+        marker = "no duack-skills change"
+        stated = False
+        main_changelog = root / "CHANGELOG.md"
+        if main_changelog.exists():
+            match = re.search(
+                r"^## \[Unreleased\][ \t]*\r?\n(.*?)(?=^## |\Z)",
+                main_changelog.read_text(encoding="utf-8"), re.M | re.S,
+            )
+            stated = bool(match) and marker in match.group(1).lower()
+        if not stated:
+            fail("duack-skills/",
+                 f"the diff changes public API in src/ against {base} but "
+                 f"touches no duack-skills file; update the matching skills, "
+                 f"or state '{marker}: <why>' in the CHANGELOG [Unreleased] "
+                 f"entry")
+
+
 def scan_workspace_docs():
     """Link-check every planning doc, including subsystem write-ups an
     agent adds later under design/."""
@@ -296,6 +421,7 @@ def main():
     check_todos(ROOT)
     check_jargon(ROOT)
     check_changelog_headings(ROOT)
+    check_skill_sync(ROOT)
     check_skill_frontmatter(ROOT)
     scan_workspace_docs()
     if PROBLEMS:

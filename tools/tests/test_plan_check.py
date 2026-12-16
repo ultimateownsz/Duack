@@ -5,6 +5,7 @@ gate."""
 
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -248,6 +249,153 @@ class ChangelogHeadingTests(unittest.TestCase):
         )
         plan_check.check_changelog_headings(root)
         self.assertEqual(plan_check.PROBLEMS, [])
+
+
+class SkillSyncTests(unittest.TestCase):
+    def setUp(self):
+        self.saved_problems = plan_check.PROBLEMS
+        plan_check.PROBLEMS = []
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self._git("init", "-b", "main")
+        self._git("config", "user.email", "test@example.com")
+        self._git("config", "user.name", "test")
+        self.skill_changelog("- audio-core - baseline (#1)\n")
+        self._git("add", "-A")
+        self._git("commit", "-m", "base")
+
+    def tearDown(self):
+        plan_check.PROBLEMS = self.saved_problems
+
+    def _git(self, *args):
+        subprocess.run(
+            ["git", *args], cwd=self.root, check=True, capture_output=True, text=True
+        )
+
+    def skill_changelog(self, unreleased_body):
+        p = self.root / "duack-skills" / "CHANGELOG.md"
+        p.parent.mkdir(exist_ok=True)
+        p.write_text(
+            "# Skills changelog\n\n## Unreleased\n\n"
+            + unreleased_body
+            + "\n## 2026-01-01\n\n- audio-core - dated line (#1)\n",
+            encoding="utf-8",
+        )
+        return p
+
+    def main_changelog(self, unreleased_body):
+        p = self.root / "CHANGELOG.md"
+        p.write_text(
+            "# Changelog\n\n## [Unreleased]\n\n" + unreleased_body + "\n",
+            encoding="utf-8",
+        )
+        return p
+
+    def changed_skill(self, name="audio-core"):
+        self._git("checkout", "-B", "work")
+        p = self.root / "duack-skills" / name / "SKILL.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("# skill\n", encoding="utf-8")
+        self._git("add", "-A")
+        self._git("commit", "-m", "change skill")
+
+    def restamped_skill(self, name="audio-core"):
+        p = self.root / "duack-skills" / name / "SKILL.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(
+            "---\nname: x\n---\n\n"
+            "duack: 0.1.0-preview.6\n\n"
+            "samples were verified against (0.1.0-preview.6)\n"
+            "Verified against 0.1.0-preview.6\n",
+            encoding="utf-8",
+        )
+        self._git("add", "-A")
+        self._git("commit", "-m", "base skill")
+        self._git("checkout", "-B", "work")
+        p.write_text(
+            "---\nname: x\n---\n\n"
+            "duack: 0.1.0-preview.7\n\n"
+            "samples were verified against (0.1.0-preview.7)\n"
+            "Verified against 0.1.0-preview.7\n",
+            encoding="utf-8",
+        )
+        self._git("add", "-A")
+        self._git("commit", "-m", "restamp skill")
+
+    def changed_src(self, line="+ public int Count() => 1;"):
+        self._git("checkout", "-B", "work")
+        p = self.root / "src" / "Duack" / "Demo.cs"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("class Demo {\n}\n", encoding="utf-8")
+        self._git("add", "-A")
+        self._git("commit", "-m", "base src")
+        p.write_text("class Demo {\n" + line[1:] + "\n}\n", encoding="utf-8")
+        self._git("add", "-A")
+        self._git("commit", "-m", "change src")
+
+    def test_changed_skill_without_changelog_line_flagged(self):
+        self.changed_skill("crossfade")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("crossfade", plan_check.PROBLEMS[0])
+        self.assertIn("Unreleased", plan_check.PROBLEMS[0])
+
+    def test_changed_skill_with_changelog_line_passes(self):
+        self.changed_skill("crossfade")
+        self.skill_changelog("- crossfade - browser/WASM UI pitfalls (#2)\n")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_public_api_change_without_skills_touch_flagged(self):
+        self.changed_src()
+        self.main_changelog("- A fix. (#2)\n")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("public API", plan_check.PROBLEMS[0])
+        self.assertIn("duack-skills", plan_check.PROBLEMS[0])
+
+    def test_public_api_change_with_stated_escape_passes(self):
+        self.changed_src()
+        self.main_changelog("- A fix. no duack-skills change: behavior-only sample. (#2)\n")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_public_api_change_with_skills_touch_passes(self):
+        self.changed_src()
+        self.changed_skill()
+        self.skill_changelog("- audio-core - documents Count (#2)\n")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_private_body_change_needs_nothing(self):
+        self.changed_src("+ count += 1;")
+        self.main_changelog("- A fix. (#2)\n")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_no_base_skips_silently(self):
+        self.changed_skill()
+        plan_check.check_skill_sync(self.root, base=None)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_stamp_only_restamp_needs_no_changelog_line(self):
+        self.restamped_skill("ducking")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_stamp_plus_content_change_still_needs_a_line(self):
+        self.restamped_skill("ducking")
+        p = self.root / "duack-skills" / "ducking" / "SKILL.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\nA new gotcha section.\n",
+            encoding="utf-8",
+        )
+        self._git("add", "-A")
+        self._git("commit", "-m", "content too")
+        plan_check.check_skill_sync(self.root, base="main")
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("ducking", plan_check.PROBLEMS[0])
 
 
 if __name__ == "__main__":

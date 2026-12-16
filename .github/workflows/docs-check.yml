@@ -32,6 +32,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the skill-sync gate diffs against the base branch
 
       - name: Setup Python
         uses: actions/setup-python@v5

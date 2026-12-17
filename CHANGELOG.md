@@ -10,6 +10,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **A SoLoud-style runtime-filter idea is registered in the deferred register.** Who
+  notices: anyone reading `design/deferred.md`. Per-voice runtime DSP filters (biquad
+  low/high/band pass, echo, reverb, parameter fading) get an entry naming MonoSound's
+  SoLoud-ported C# as the reference implementation - not a dependency candidate
+  (MonoGame-coupled, DesktopGL/Android only, barred from the pure-BCL core). Its
+  reopening condition is the same evidence bar the parked baked-effects work is already
+  held to: a real game reporting a runtime-effect need with a reproduction. What to do:
+  nothing; no code or API changed. Ships with no test because it is a plan-workspace
+  docs-only change.
+
 - **Two codec ideas are registered in the deferred register.** Who notices: anyone
   reading `design/deferred.md`. Opus content for the web head (the extension is
   already a `MediaPlayerMusicBackend` constructor parameter and browsers decode

@@ -10,6 +10,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Typed audio assets with authored metadata are registered in the deferred
+  register.** Who notices: anyone reading `design/deferred.md` or asking for
+  Stride-style asset properties (typed music/SFX/spatial source files,
+  filename conventions, embedded metadata, an extensible property surface,
+  a generated preset). The idea gets an entry with a concrete reopening
+  condition: a real user following the documented setup reporting a source
+  file that landed on the wrong surface with no signal, or a real consumer
+  asking to author asset properties the CLI or a config builder should
+  read. What to do: nothing; no code or API changed. Ships with no test
+  because it is a plan-workspace docs-only change.
+
 - **Two codec ideas are registered in the deferred register.** Who notices: anyone
   reading `design/deferred.md`. Opus content for the web head (the extension is
   already a `MediaPlayerMusicBackend` constructor parameter and browsers decode

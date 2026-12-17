@@ -4,7 +4,8 @@
   `Tracks/`. A newcomer following the setup can drop a multi-minute song into
   `SFX/` and it silently becomes a sound effect — no signal at scan, convert,
   or runtime — and moving or renaming files is the only remedy.
-- Tracking: none — the per-phase issues are #202, #203, #204, #205.
+- Tracking: none — the per-phase issues are #202, #203, #204, #205, #206,
+  #207.
 - Pinned metric: tagged WAVs sitting in `SFX/` that classify as track cues and
   probe their physical file, out of a fixture audio root: 0 today, all of the
   fixture after phase 2. Enforced by a headless classification test in
@@ -21,6 +22,7 @@ reused.
 - phase-01: D10 to D19, G10 to G19
 - phase-02: D20 to D29, G20 to G29
 - phase-03: D30 to D39, G30 to G39
+- phase-04: D40 to D49, G40 to G49
 
 ## Cross-cutting caveats
 
@@ -31,15 +33,46 @@ drift-apart copies.
 - C1: the duration heuristic is a warning, never a classification input.
   A long ambience loop in `SFX/` is legitimate; the heuristic must never
   move a cue between sets or alter the manifest.
-- C2: the embedded RIFF `LIST/INFO` tag is the single authoritative mark.
-  No filename infix, no sidecar list — one mark, embedded, strippable in
-  any audio editor, invisible in playback and file listings.
+- C2: the embedded RIFF `LIST/INFO` tag is the single authoritative mark,
+  as a role field with symmetric values (`DUACK=track`, `DUACK=sfx`): a
+  marked track classifies as a track anywhere, a marked SFX may sit in
+  `Tracks/`. `DUACK=spatial` is a reserved value, not honored until a
+  user asks for it. No filename infix, no sidecar list — one mark,
+  embedded, strippable in any audio editor, invisible in playback and
+  file listings.
 - C3: the core reads marks; the CLI writes them. Tag authoring lives in
   `duackcli` (Tesler's Law, `design/ux-law-mapping.md`), never in
   `src/Duack`.
 - C4: manifest schema changes bump `SchemaVersion` and keep every
   previously valid manifest loadable (`FromManifest` must not break
   existing two-array manifests).
+- C5: role resolution is a precedence chain — mark, then playlist
+  membership, then directory convention, then default. First match
+  decides; conflicts warn but never fail. The manifest records the
+  resolved role and the deciding source (provenance); provenance is
+  what makes clashes visible and testable.
+- C6: a tool that changes one representation keeps the others in sync
+  (the Opus consistency rule, RFC 7845): `convert` writes the mark's
+  equivalent Vorbis comment into OGG outputs, and `scan` and `tag`
+  keep mark and manifest together.
+- C7: the mark is a published, codec-independent spec (#206) before the
+  reader lands: carrier mapping per codec (LIST/INFO for WAV, Vorbis
+  comment for OGG/FLAC; reserved: TXXX for MP3, ilst for M4A) and the
+  rules of C5 and C6 stated normatively (the mark wins when present; a
+  missing or unknown mark must not fail; tools keep representations
+  consistent), so any consumer can author or strip the mark with
+  existing tag tools.
+- C8: tag libraries live in the tools only, and only if MIT. Atl.NET
+  (`z440.atl.core`) is the candidate for authoring and cross-codec
+  duration, adopted only after the round-trip spike (the role value
+  survives its LIST/AdditionalFields writing un-normalized). TagLib#
+  is out (LGPL-2.1). The game core keeps hand-rolled pure-BCL readers
+  and never references a tag library, so web builds are unaffected.
+- C9: scan findings are a report, not print statements (#207): role
+  resolution and warnings live in a component usable without the CLI,
+  exposing a ScanReport (resolved role, deciding source, warnings,
+  ambiguity count); the CLI adds strict-mode exit codes and
+  machine-readable output for CI.
 
 ## Gaps (filled when the initiative lands)
 

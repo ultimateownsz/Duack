@@ -83,6 +83,7 @@ How it is worked:
 | 08-embedded-track-marks | 01 | plan/08-embedded-track-marks/phase-01-duration-warnings.md | Not started |
 | 08-embedded-track-marks | 02 | plan/08-embedded-track-marks/phase-02-embedded-track-classification.md | Not started |
 | 08-embedded-track-marks | 03 | plan/08-embedded-track-marks/phase-03-tag-authoring.md | Not started |
+| 08-embedded-track-marks | 04 | plan/08-embedded-track-marks/phase-04-scan-report-ci.md | Not started |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
 AI assistant at Duack now hands it one working contract - `AGENTS.md`

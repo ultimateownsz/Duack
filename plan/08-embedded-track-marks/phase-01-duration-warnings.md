@@ -6,7 +6,9 @@
 - Shape: `duackcli scan` reads WAV headers for files in `SFX/`
   (data-chunk size over byte rate — header arithmetic, no decode) and
   prints one warning line per file above a threshold, alongside the
-  existing unsupported-type warnings.
+  existing unsupported-type warnings. OGG inputs get the same warning
+  once a duration source exists (Ogg page scan or the tools tag
+  library, C8).
 - Caveats: C1 (warning only, never classification).
 - Done: scan of a fixture root with a long WAV in `SFX/` prints the
   warning, and the manifest and cue sets are byte-identical with the
@@ -46,6 +48,7 @@ comments as evidence, never as status.
 - [ ] WAV header duration reader, test-first with fixture files (#202)
 - [ ] scan warns per long file in SFX, threshold as a named constant (#202)
 - [ ] manifest and cue sets asserted unchanged by the warnings (#202)
+- [ ] OGG/Opus duration for scan warnings, page-scan arithmetic or tools reader (#202)
 
 ## Decisions and gotchas
 

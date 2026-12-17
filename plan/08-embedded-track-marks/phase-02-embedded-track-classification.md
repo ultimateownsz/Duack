@@ -3,12 +3,15 @@
 - Problem: `AudioLibrary` classifies by directory only, so a tagged WAV
   in `SFX/` can never be a track cue — and even if it were, track cue
   probes never look in `SFX/`, so the loader would not find it.
-- Shape: a pure-BCL RIFF `LIST/INFO` reader in the core, a fixed tag
-  value as the mark, `ScanDirectory` honoring the mark and recording
+- Shape: a pure-BCL RIFF `LIST/INFO` reader in the core, a role-field mark
+  with symmetric values, `ScanDirectory` honoring the mark and recording
   role plus physical path in the manifest, and `CandidatePaths` probing
-  the physical path for marked cues.
-- Caveats: C2 (single embedded mark), C4 (schema bump, old manifests
-  keep loading).
+  the physical path for marked cues. The resolved role rides a
+  precedence chain (mark, playlist, convention, default) with the
+  deciding source recorded in the manifest (C5).
+- Caveats: C2 (role-field mark), C5 (precedence chain, provenance),
+  C7 (spec before reader), C4 (schema bump, old manifests keep
+  loading).
 - Done: the fixture-root test of the pinned metric is green — a tagged
   WAV in `SFX/` is a track cue whose candidates reach the file — and an
   untagged fixture scans exactly as before.
@@ -49,6 +52,9 @@ comments as evidence, never as status.
       with old manifests still loadable (#203)
 - [ ] CandidatePaths probes the recorded physical path for marked cues (#203)
 - [ ] pinned-metric fixture test in tests/Duack.Tests (#203)
+- [ ] published mark spec: carrier mapping, role values, normative rules (#206)
+- [ ] symmetric role resolution: DUACK=sfx honored, a marked SFX may sit
+      in Tracks/, provenance in the manifest (#203)
 
 ## Decisions and gotchas
 

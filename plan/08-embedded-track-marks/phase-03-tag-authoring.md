@@ -4,9 +4,13 @@
   still refuses a marked WAV in `SFX/` unless a playlist names it.
 - Shape: a `duackcli tag` command (with an untag counterpart) writes the
   `LIST/INFO` value the core reads, preserving audio bytes; `convert`
-  accepts the mark as a song-set source alongside the playlist.
-- Caveats: C3 (core reads, CLI writes), C1 (duration warnings never
-  classify).
+  accepts the mark as a song-set source alongside the playlist. The
+  tag command takes a role argument with the spec's values (#206);
+  authoring may use Atl.NET after the round-trip spike (C8), and
+  convert carries the mark into the OGG comment (C6).
+- Caveats: C3 (core reads, CLI writes), C6 (convert carries the mark
+  into OGG comments), C8 (tools-only tag library, MIT), C1 (duration
+  warnings never classify).
 - Done: a WAV tagged from the command line classifies as a track in the
   very next `scan`, and `convert` encodes it without a playlist entry.
 
@@ -45,6 +49,8 @@ comments as evidence, never as status.
 
 - [ ] tag/untag commands, test-first, audio bytes preserved (#204)
 - [ ] convert treats a marked WAV as a song without a playlist entry (#205)
+- [ ] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
+- [ ] convert writes the mark's Vorbis comment into OGG outputs (#205)
 
 ## Decisions and gotchas
 

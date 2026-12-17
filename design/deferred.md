@@ -157,26 +157,16 @@ Format:
   repro, not against symmetry for its own sake.
 
 ### Typed audio assets (music vs SFX vs spatial) with authored metadata
-- What: a typed classification model for source files so the CLI and the
-  library can tell a music track from a sound effect from a spatial (2D/3D)
-  source without relying on directory placement - Stride-style asset
-  properties. Candidate mechanisms, possibly combined: filename conventions
-  (`name.MusicTrack.ogg`, `name.SFX.wav`, `.Spatial2D`/`.Spatial3D`), metadata
-  embedded in the source file itself, and an extensible `<T>`-shaped property
-  surface so consumers can attach their own keys (e.g. custom codecs like
-  `.mp3`) without core support; possibly a generated preset or manifest so a
-  user following the documented setup gets correct classification for free.
-  A future `.Duack` container format could hold the same data, but the
-  container itself is deliberately out of scope here.
-- Why not built: nothing in Duack's surface today reads asset properties -
-  classification is directory- and call-site-driven (music backends vs SFX
-  backends vs the AudioLibrary), no user has reported a misclassified file
-  after following the setup, and filename-suffix conventions sit next to the
-  codec-resolution candidate-order question already registered separately
-  (per-head extension conventions are that entry's reopen condition, not
-  this one's). Stride compatibility is explicitly not a priority.
-- Reopens when: a real user following the documented setup reports a source
-  file that landed on the wrong surface with no signal (a music track treated
-  as an SFX or vice versa, silently misbehaving), or a real consumer asks to
-  author asset properties that the CLI, a config builder, or a preset
-  generator should read and validate at startup.
+- Moved: now plan/08-embedded-track-marks (issues #202-#205) - the duration
+  heuristic stays a warning and the embedded RIFF LIST/INFO tag is the single
+  authoritative track mark. The broader generic property model stays deferred
+  below.
+
+### Generic audio-asset property model (extensible <T> properties, presets, .Duack container)
+- What: an extensible per-asset property surface beyond the single track mark,
+  preset generation, and a future .Duack container holding the same data.
+- Why not built: the concrete reported gap (a track misfiled into SFX with no
+  signal) is solved by the warning plus the embedded mark; the generic
+  surface is shaped by no consumer yet.
+- Reopens when: a real consumer asks to author asset properties beyond the
+  track mark that the CLI, a config builder, or a preset generator should read.

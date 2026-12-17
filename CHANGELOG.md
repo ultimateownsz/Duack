@@ -10,6 +10,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **The typed-audio-assets idea moves from the deferred register into plan
+  08-embedded-track-marks, with issues #202-#205.** Who notices: anyone
+  reading `plan/plan.md` or asking how to mark a WAV as a music track
+  without moving it into `Tracks/`. The initiative holds three phases:
+  duration-based scan warnings for minute-long audio sitting in `SFX/`
+  (warning only, never classification, #202), the embedded RIFF LIST/INFO
+  tag as the single authoritative track mark honored by the core scanner,
+  the manifest, and runtime probing (#203), and CLI authoring plus
+  convert honoring the mark (#204, #205). The broader generic property
+  model (extensible properties, presets, a .Duack container) stays in the
+  deferred register with its reopening condition. What to do: nothing;
+  no code or API changed. Ships with no test because it is a plan-workspace
+  docs-only change.
+
 - **Typed audio assets with authored metadata are registered in the deferred
   register.** Who notices: anyone reading `design/deferred.md` or asking for
   Stride-style asset properties (typed music/SFX/spatial source files,

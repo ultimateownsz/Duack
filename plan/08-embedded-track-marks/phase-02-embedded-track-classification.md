@@ -1,0 +1,59 @@
+# Phase 02: the embedded track mark, read end to end
+
+- Problem: `AudioLibrary` classifies by directory only, so a tagged WAV
+  in `SFX/` can never be a track cue — and even if it were, track cue
+  probes never look in `SFX/`, so the loader would not find it.
+- Shape: a pure-BCL RIFF `LIST/INFO` reader in the core, a fixed tag
+  value as the mark, `ScanDirectory` honoring the mark and recording
+  role plus physical path in the manifest, and `CandidatePaths` probing
+  the physical path for marked cues.
+- Caveats: C2 (single embedded mark), C4 (schema bump, old manifests
+  keep loading).
+- Done: the fixture-root test of the pinned metric is green — a tagged
+  WAV in `SFX/` is a track cue whose candidates reach the file — and an
+  untagged fixture scans exactly as before.
+
+## Context
+
+- Do not load: other phases' plan files, superseded history, or the
+  landed initiatives — this doc plus `../overview.md` is the
+  contract; pulling in more drags stale state into the work.
+- Check: `dotnet test` green in `tests/Duack.Tests` (fixture scan,
+  manifest round-trip, candidate probing), `python tools/plan_check.py`
+  printing `pass`; the test run is the evidence, recorded on #203.
+
+## Pinned metric
+
+Before: 0. Target for this phase: all tagged fixture WAVs classify as
+tracks and probe their physical path. Record the actual effect here when
+the phase lands, including regressions on the way.
+
+## Work
+
+The checkbox list is the phase's truth. It is non-exhaustive: work
+discovered mid-phase becomes a new box or a new phase, never quiet
+widening of one. Every tick lands in the same commit as the work it
+describes.
+
+Each box carries its issue number, created before the work starts:
+`- [ ] <step> (#N)`. The issue title follows Conventional Commits
+(`type(scope): <what it ships>`), never the slice or phase name; the
+issue holds the problem, acceptance criteria and
+repro; this file holds the status. End every implementing commit with a
+`Refs: #N` footer so `git log --grep '#N'` gives the exact set to review,
+document or revert. Review verdicts and listening results go in issue
+comments as evidence, never as status.
+
+- [ ] RIFF LIST/INFO tag reader, test-first with fixture WAVs (#203)
+- [ ] mark value and scan classification, manifest schema version bump
+      with old manifests still loadable (#203)
+- [ ] CandidatePaths probes the recorded physical path for marked cues (#203)
+- [ ] pinned-metric fixture test in tests/Duack.Tests (#203)
+
+## Decisions and gotchas
+
+Stable IDs from the range reserved for this phase in ../overview.md,
+assigned in first-come order. The ID lands in both files in the same
+commit as the work the decision describes.
+
+- (none yet)

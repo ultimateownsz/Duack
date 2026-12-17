@@ -1,0 +1,55 @@
+# Phase 03: authoring the mark, and convert honoring it
+
+- Problem: writing the mark requires a binary file edit, and `convert`
+  still refuses a marked WAV in `SFX/` unless a playlist names it.
+- Shape: a `duackcli tag` command (with an untag counterpart) writes the
+  `LIST/INFO` value the core reads, preserving audio bytes; `convert`
+  accepts the mark as a song-set source alongside the playlist.
+- Caveats: C3 (core reads, CLI writes), C1 (duration warnings never
+  classify).
+- Done: a WAV tagged from the command line classifies as a track in the
+  very next `scan`, and `convert` encodes it without a playlist entry.
+
+## Context
+
+- Do not load: other phases' plan files, superseded history, or the
+  landed initiatives — this doc plus `../overview.md` is the
+  contract; pulling in more drags stale state into the work.
+- Check: `dotnet test` green in the CLI tool tests (tag/untag
+  round-trip, convert's mark-aware song set), `python
+  tools/plan_check.py` printing `pass`; the test run is the evidence,
+  recorded on #204 and #205.
+
+## Pinned metric
+
+Before: classification of fixture WAVs, unchanged by this phase.
+Target for this phase: a tag authored through the CLI flips the
+fixture's classification — the metric test of phase 02 goes red on an
+untagged fixture and green after `duackcli tag`, exercised as a test.
+
+## Work
+
+The checkbox list is the phase's truth. It is non-exhaustive: work
+discovered mid-phase becomes a new box or a new phase, never quiet
+widening of one. Every tick lands in the same commit as the work it
+describes.
+
+Each box carries its issue number, created before the work starts:
+`- [ ] <step> (#N)`. The issue title follows Conventional Commits
+(`type(scope): <what it ships>`), never the slice or phase name; the
+issue holds the problem, acceptance criteria and
+repro; this file holds the status. End every implementing commit with a
+`Refs: #N` footer so `git log --grep '#N'` gives the exact set to review,
+document or revert. Review verdicts and listening results go in issue
+comments as evidence, never as status.
+
+- [ ] tag/untag commands, test-first, audio bytes preserved (#204)
+- [ ] convert treats a marked WAV as a song without a playlist entry (#205)
+
+## Decisions and gotchas
+
+Stable IDs from the range reserved for this phase in ../overview.md,
+assigned in first-come order. The ID lands in both files in the same
+commit as the work the decision describes.
+
+- (none yet)

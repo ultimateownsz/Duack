@@ -63,6 +63,13 @@ comments as evidence, never as status.
 - [ ] record the loading, input, text, and burst recipes the verdicts
   support (#156)
 
+## Shipped notes
+
+One line per ticked box, written in the same commit as the tick;
+changelog voice or `internal (#N)` - see `_templates/phase.md`.
+
+- internal (#157) - spike verdict with its evidence, nothing shipped
+
 ## Decisions and gotchas
 
 Stable IDs from the range reserved for this phase in

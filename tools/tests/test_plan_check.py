@@ -1,7 +1,7 @@
 """Behavior tests for the workspace-hygiene checks in tools/plan_check.py
 (stdlib only, no external deps): slice-row/tick drift, TODOS staleness,
-the consumer-facing jargon scan, and the skill-frontmatter validator
-gate."""
+the consumer-facing jargon scan, the skill-frontmatter validator gate,
+the shipped-notes ledger, and the changelog-section ban."""
 
 import os
 import shutil
@@ -248,6 +248,151 @@ class ChangelogHeadingTests(unittest.TestCase):
             encoding="utf-8",
         )
         plan_check.check_changelog_headings(root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+
+class ShippedNotesLedgerTests(unittest.TestCase):
+    """The ledger gate: a ticked box in a live (not Landed) phase doc
+    must carry its '## Shipped notes' line citing the box's issue
+    number, in the same doc. Landed initiatives are frozen history."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.saved_problems = plan_check.PROBLEMS
+        plan_check.PROBLEMS = []
+
+    def tearDown(self):
+        plan_check.PROBLEMS = self.saved_problems
+
+    def write_index(self, doc, status):
+        plan = self.root / "plan"
+        plan.mkdir(parents=True, exist_ok=True)
+        (plan / "plan.md").write_text(
+            "| Initiative | Phase | Doc | Status |\n"
+            "|---|---|---|---|\n"
+            f"| 01-demo | 01 | {doc} | {status} |\n",
+            encoding="utf-8",
+        )
+
+    def write_phase(self, body, name="plan/01-demo/phase-01-demo.md"):
+        p = self.root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body, encoding="utf-8")
+        return p
+
+    def test_ticked_box_without_section_flagged(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase("## Work\n\n- [x] a step (#25)\n")
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("#25", plan_check.PROBLEMS[0])
+        self.assertIn("Shipped notes", plan_check.PROBLEMS[0])
+
+    def test_ticked_box_without_its_line_flagged(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n- [x] a step (#25)\n- [x] another (#26)\n\n"
+            "## Shipped notes\n\n- Added a thing (#25)\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("#26", plan_check.PROBLEMS[0])
+        self.assertIn("Shipped notes", plan_check.PROBLEMS[0])
+
+    def test_ledger_line_citing_the_box_passes(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n- [x] a step (#25)\n\n"
+            "## Shipped notes\n\n- Added a thing (#25)\n\n"
+            "## Decisions and gotchas\n\n- (none yet)\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_internal_marker_line_passes(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n- [x] a step (#25)\n\n"
+            "## Shipped notes\n\n- internal (#25)\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_landed_phase_is_frozen_history(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "Landed")
+        self.write_phase("## Work\n\n- [x] a step (#25)\n")
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_unticked_boxes_need_nothing(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "Not started")
+        self.write_phase("## Work\n\n- [ ] a step (#25)\n")
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_line_after_the_next_heading_is_not_ledger(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n- [x] a step (#25)\n\n"
+            "## Shipped notes\n\n- (none yet)\n\n"
+            "## Decisions and gotchas\n\n- cites (#25) but is not a ledger\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+
+
+class ChangelogSectionBanTests(unittest.TestCase):
+    """Plan and design docs carry no private changelog sections:
+    CHANGELOG.md is the only changelog, compiled from the ledgers."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.saved_problems = plan_check.PROBLEMS
+        plan_check.PROBLEMS = []
+
+    def tearDown(self):
+        plan_check.PROBLEMS = self.saved_problems
+
+    def write_doc(self, rel, text):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def test_changelog_heading_in_plan_doc_flagged(self):
+        self.write_doc("plan/01-demo/phase-01-demo.md", "## Changelog\n\n- a\n")
+        plan_check.check_no_changelog_sections(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("only changelog", plan_check.PROBLEMS[0])
+
+    def test_changelog_heading_in_design_doc_flagged(self):
+        self.write_doc("design/notes.md", "# Notes\n\n# Changelog\n\n- a\n")
+        plan_check.check_no_changelog_sections(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("design", plan_check.PROBLEMS[0])
+
+    def test_prose_mentioning_the_word_is_not_a_section(self):
+        self.write_doc(
+            "plan/01-demo/phase-01-demo.md",
+            "## Shipped notes\n\nThis is not a changelog: no headings.\n",
+        )
+        plan_check.check_no_changelog_sections(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_fenced_format_example_is_exempt(self):
+        self.write_doc(
+            "design/notes.md",
+            "A quoted shape:\n\n```\n## Changelog\n```\n",
+        )
+        plan_check.check_no_changelog_sections(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_templates_are_exempt(self):
+        self.write_doc("plan/_templates/phase.md", "## Changelog\n\n- a\n")
+        plan_check.check_no_changelog_sections(self.root)
         self.assertEqual(plan_check.PROBLEMS, [])
 
 

@@ -27,6 +27,11 @@ write from the code and its tests, never from memory or intention.
    Contributor and process changes go under ### Internal. Review every
    entry against the "Changelog entries" contract in
    .opencode/style-guide.md; cite it in findings instead of restating it.
+   For a plan-phase change, the phase doc's `## Shipped notes` ledger
+   is the source: compile its user-facing lines into their category,
+   skip `internal` lines, and copy each issue number from its ledger
+   line, never from memory. The changelog-auditor reviews your compile
+   afterwards; its findings route back to you, the only writer here.
 2. duack-skills/<topic>/SKILL.md and duack-skills/CHANGELOG.md -
    consumer-copied skills and their changelog. Update when a change
    alters how a consumer uses the API (builder surface, conventions,

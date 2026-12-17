@@ -8,7 +8,11 @@ Run from the repository root:
 Checks the chain of evidence the planning files describe: index rows point
 at real phase docs, reserved ID ranges match the phase docs that exist,
 links and internal paths in plan/ and design/ resolve, experiment docs
-keep their protocol shape, and statuses use the plan vocabulary. The
+keep their protocol shape, and statuses use the plan vocabulary. A
+ticked checkbox in a live (not Landed) phase doc carries its
+'## Shipped notes' line, and no plan or design doc opens a private
+changelog section: CHANGELOG.md is the only changelog, compiled from
+the ledgers. The
 changelog's Unreleased section keeps one ### heading per category: entries
 append to the existing heading, never a second block. The skills-sync gate
 fails a diff that changes public API in src/ without touching duack-skills/,
@@ -286,6 +290,97 @@ def check_changelog_headings(root=ROOT):
             seen[name] = i
 
 
+TICKED_BOX_RE = re.compile(r"^\s*- \[x\].*\(#(\d+)\)", re.M)
+DOC_CHANGELOG_HEADING_RE = re.compile(r"^#{1,6}\s*changelog\b.*$", re.I | re.M)
+
+
+def _index_doc_statuses(root=ROOT):
+    """Phase-doc path -> index status, from plan/plan.md rows."""
+    statuses = {}
+    index = root / "plan" / "plan.md"
+    if not index.exists():
+        return statuses
+    for line in index.read_text(encoding="utf-8").splitlines():
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = row_cells(line)
+        if len(cells) != 4 or cells[0] in ("Initiative",) or is_separator(cells[0]) or cells[0].startswith("("):
+            continue
+        initiative, phase, doc, status = cells
+        if doc and doc != "(none yet)":
+            statuses[doc] = status
+    return statuses
+
+
+def check_shipped_notes(root=ROOT):
+    """The ledger gate: a ticked checkbox in a live (not Landed) phase
+    doc must carry its one-line '## Shipped notes' entry in the same
+    doc, written in the same commit as the tick (AGENTS.md, Changelog
+    discipline). Landed initiatives are frozen history; the gate sits
+    on live work only. The line's issue number comes from the box, so
+    the check is mechanical: the ledger must cite it. The semantic half
+    (is an 'internal' marker plausible, does the compiled entry match
+    the ledger) belongs to the changelog-auditor subagent."""
+    statuses = _index_doc_statuses(root)
+    plan = root / "plan"
+    if not plan.exists():
+        return
+    for f in sorted(plan.rglob("phase-*.md")):
+        text = f.read_text(encoding="utf-8")
+        try:
+            where = str(f.relative_to(root))
+        except ValueError:
+            where = str(f)
+        status = statuses.get(where.replace(os.sep, "/"), "")
+        if status.startswith("Landed"):
+            continue
+        ticked = TICKED_BOX_RE.findall(text)
+        if not ticked:
+            continue
+        m = re.search(r"^## Shipped notes\s*$", text, re.M)
+        if m is None:
+            fail(where,
+                 f"ticked box(es) {', '.join('#' + n for n in ticked)} but "
+                 f"no '## Shipped notes' section; the tick and its ledger "
+                 f"line land in the same commit")
+            continue
+        ledger = text[m.end():]
+        nxt = re.search(r"^## ", ledger, re.M)
+        if nxt:
+            ledger = ledger[:nxt.start()]
+        for issue in ticked:
+            if f"(#{issue})" not in ledger:
+                fail(where,
+                     f"ticked box #{issue} has no '## Shipped notes' line "
+                     f"citing it; the tick and its line land in the same "
+                     f"commit")
+
+
+def check_no_changelog_sections(root=ROOT):
+    """Plan and design docs record outcomes in the phase's shipped-notes
+    ledger, not in private changelog sections: a second changelog per
+    spec is what drifts from the compiled one (AGENTS.md, Changelog
+    discipline). Fenced format examples are exempt; a quoted shape is
+    not a section."""
+    for base in (root / "plan", root / "design"):
+        if not base.exists():
+            continue
+        for f in sorted(base.rglob("*.md")):
+            if "_templates" in f.parts:
+                continue
+            text = f.read_text(encoding="utf-8")
+            m = DOC_CHANGELOG_HEADING_RE.search(prose_only(text))
+            if m:
+                try:
+                    where = str(f.relative_to(root))
+                except ValueError:
+                    where = str(f)
+                fail(where,
+                     f"a '{m.group(0).strip()}' heading in a plan/design "
+                     f"doc; CHANGELOG.md is the only changelog - outcomes "
+                     f"go in the phase doc's '## Shipped notes'")
+
+
 VERSION_TOKEN_RE = re.compile(r"\d+\.\d+\.\d+(?:-[A-Za-z0-9][A-Za-z0-9.-]*)?")
 
 
@@ -421,6 +516,8 @@ def main():
     check_todos(ROOT)
     check_jargon(ROOT)
     check_changelog_headings(ROOT)
+    check_shipped_notes(ROOT)
+    check_no_changelog_sections(ROOT)
     check_skill_sync(ROOT)
     check_skill_frontmatter(ROOT)
     scan_workspace_docs()

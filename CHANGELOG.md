@@ -10,6 +10,24 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Changelog entries are now compiled from a shipped-notes ledger in
+  the plan docs, with a read-only audit behind the compile.** Who
+  notices: anyone reading `AGENTS.md`, the plan templates, or the
+  subagent briefs. A plan doc now carries a `## Shipped notes`
+  section: one line per ticked checkbox, written in the same commit
+  as the tick, in changelog voice and citing the box's issue number,
+  or an `internal` marker when the user notices nothing. The
+  docs-writer compiles those lines into this changelog at QA, and a
+  new `changelog-auditor` subagent then reads the ledger against the
+  compiled section - every ticked box accounted for, every entry
+  traceable to a ledger line, no invented or duplicated issue
+  numbers. Plan and design docs no longer carry changelog sections;
+  `tools/plan_check.py` fails one, and fails a ticked box without
+  its ledger line. What to do: nothing; no code or API changed.
+  Ships with no test because it is a plan-workspace docs change -
+  the mechanical half of the gate rides `tools/plan_check.py`'s own
+  test suite.
+
 - **Phase 02 of initiative 08 pins the spec constants box.** Who notices:
   code-only consumers authoring role tags from their own build scripts and
   third-party tool implementers working against the published spec (#206).

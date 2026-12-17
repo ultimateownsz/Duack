@@ -36,6 +36,22 @@ manual fix-up none of the tooling can keep consistent. Slice/phase tracking
 belongs where it is maintained automatically: the plan workspace
 (`plan/`).
 
+Plan-phase entries are compiled, not recalled. A phase doc's
+`## Shipped notes` section is the ledger: one line per ticked box,
+written in the same commit as the tick, in changelog voice and citing
+the box's issue number — or `internal (#N)` when the user notices
+nothing. At QA the `docs-writer` compiles the user-facing lines into
+`[Unreleased]` (the full entry contract is `.opencode/style-guide.md`)
+and skips `internal` lines; the `changelog-auditor` then reads the
+ledger against the compiled section, read-only, findings only. An
+entry's issue number is copied from its ledger line, never
+reconstructed from memory: a duplicated or missing issue reference is
+a provenance failure. Plan and design docs never carry changelog
+sections (`tools/plan_check.py` fails one) — the ledger records
+outcomes, the changelog the compiled release view — and a one-off
+change outside the plan writes its entry directly, still before it
+lands.
+
 Documentation itself (plain-English tone, minimal why-only comments, the
 XML doc contract for public API) is the `docs-writer` agent's brief; consult
 `.opencode/agents/docs-writer.md` before writing or reviewing prose docs.
@@ -157,7 +173,9 @@ Rules of engagement:
 - Mark checkboxes and index statuses in the same commit as the work they
   describe. If a state changed but no file changed, it did not happen.
   Unplanned work becomes a new box or a new phase, never quiet widening
-  of the ones that exist. When a good qa verdict on the PR is the gate
+  of the ones that exist. Ticking a box also lands its `## Shipped
+  notes` line in the phase doc, in the same commit (see Changelog
+  discipline). When a good qa verdict on the PR is the gate
   that completes a checkbox, the review pass itself lands a small docs
   commit ticking the box and moving its plan index row, ending with the
   usual `Refs: #<issue>` footer. A checkbox whose acceptance items remain
@@ -268,7 +286,7 @@ creation), not by documentation.
 
 ## OpenCode agent
 
-`.opencode/agents/` holds four subagents launched with the `subagent`
+`.opencode/agents/` holds five subagents launched with the `subagent`
 tool. They treat this file as their constraint source and never
 restate its rules. None of them keeps state in memory: verdicts and
 notes land in the PR review or the planning files, re-derivable by a
@@ -287,6 +305,14 @@ fresh session (the walk test applies to agents too).
 - `docs-writer` - maps landed changes to `CHANGELOG.md`,
   `duack-skills/`, `docs/` and `README.md` before the shipping PR
   opens.
+- `changelog-auditor` - read-only like `qa`, never edits. After the
+  `docs-writer` compiles a phase's `## Shipped notes` ledger into
+  `CHANGELOG.md`, it reads the ledger against the compiled
+  `[Unreleased]` section: every ticked box accounted for, every entry
+  traceable to a ledger line or a stated one-off, `internal` markers
+  plausible against the diff, no entry the same change written twice,
+  every issue number the ledger's. It reports a pass or a list of
+  misses; the fixes are the `docs-writer`'s, never the auditor's.
 
 Use `/pr-review <number>` (`.opencode/commands/pr-review.md`) to run the full loop: `qa` on the
 PR diff, independent verification of blocking findings, and a dated verdict posted to the PR
@@ -306,7 +332,8 @@ Plan-phase PR gate: before its checkbox may tick, `qa` reviews the PR
 diff against the phase doc, which is the contract. The verdict is
 good only when the diff implements exactly the contract, adds no
 unplanned scope, carries green targeted tests and its changelog
-entry, and the checkbox and index status are ticked in the same
+entry compiled from its ledger lines, and the checkbox and index
+status are ticked in the same
 commit. Otherwise the verdict is blocked with the failing criterion
 and file and line proof, recorded as the PR review. A blocked PR
 never ticks its checkbox.

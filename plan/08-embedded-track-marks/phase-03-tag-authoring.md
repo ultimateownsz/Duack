@@ -59,6 +59,13 @@ comments as evidence, never as status.
 - [ ] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
 - [ ] convert writes the role tag's Vorbis comment into OGG outputs (#205)
 
+## Shipped notes
+
+One line per ticked box, written in the same commit as the tick;
+changelog voice or `internal (#N)` - see `_templates/phase.md`.
+
+- (none yet)
+
 ## Decisions and gotchas
 
 Stable IDs from the range reserved for this phase in ../overview.md,

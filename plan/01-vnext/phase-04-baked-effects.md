@@ -57,6 +57,13 @@ phase starts.
 - [ ] A/B sample (dry vs wet on an ambience cue) on both backends,
   human-verified
 
+## Shipped notes
+
+One line per ticked box, written in the same commit as the tick;
+changelog voice or `internal (#N)` - see `_templates/phase.md`.
+
+- (none yet)
+
 ## Decisions and gotchas
 
 Stable IDs from the D40-D49/G40-G49 block; none yet. The binding

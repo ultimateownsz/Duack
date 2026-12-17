@@ -342,6 +342,55 @@ class ShippedNotesLedgerTests(unittest.TestCase):
         plan_check.check_shipped_notes(self.root)
         self.assertEqual(len(plan_check.PROBLEMS), 1)
 
+    def test_ticked_box_without_issue_number_flagged(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase("## Work\n\n- [x] a step with no issue number\n")
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("issue number", plan_check.PROBLEMS[0])
+
+    def test_fenced_ticked_example_is_exempt(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n- [ ] a live step (#25)\n\n"
+            "A quoted convention:\n\n```\n- [x] done thing (#77)\n```\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_fenced_fake_section_does_not_count(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n- [x] a step (#25)\n\n"
+            "A quoted shape:\n\n```\n## Shipped notes\n```\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("no '## Shipped notes' section", plan_check.PROBLEMS[0])
+
+    def test_wrapped_box_joined_before_matching(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n"
+            "- [x] a step whose text wraps onto the next line\n"
+            "  and carries the number there (#25)\n\n"
+            "## Shipped notes\n\n- Added a thing (#25)\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(plan_check.PROBLEMS, [])
+
+    def test_wrapped_box_without_its_line_flagged(self):
+        self.write_index("plan/01-demo/phase-01-demo.md", "In progress")
+        self.write_phase(
+            "## Work\n\n"
+            "- [x] a step whose text wraps onto the next line\n"
+            "  and carries the number there (#25)\n\n"
+            "## Shipped notes\n\n- (none yet)\n"
+        )
+        plan_check.check_shipped_notes(self.root)
+        self.assertEqual(len(plan_check.PROBLEMS), 1)
+        self.assertIn("#25", plan_check.PROBLEMS[0])
+
 
 class ChangelogSectionBanTests(unittest.TestCase):
     """Plan and design docs carry no private changelog sections:

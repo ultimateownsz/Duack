@@ -290,8 +290,29 @@ def check_changelog_headings(root=ROOT):
             seen[name] = i
 
 
-TICKED_BOX_RE = re.compile(r"^\s*- \[x\].*\(#(\d+)\)", re.M)
 DOC_CHANGELOG_HEADING_RE = re.compile(r"^#{1,6}\s*changelog\b.*$", re.I | re.M)
+
+
+def _checkbox_items(scan_text):
+    """Join a wrapped checkbox into one logical item: a box may carry
+    its text and its (#N) onto indented continuation lines, and a
+    line-based scan would read the first line only."""
+    items = []
+    current = None
+    for line in scan_text.splitlines():
+        if line.startswith("- ["):
+            if current is not None:
+                items.append(current)
+            current = line
+        elif line[:1] in (" ", "\t") and current is not None:
+            current += " " + line.strip()
+        else:
+            if current is not None:
+                items.append(current)
+            current = None
+    if current is not None:
+        items.append(current)
+    return items
 
 
 def _index_doc_statuses(root=ROOT):
@@ -316,11 +337,13 @@ def check_shipped_notes(root=ROOT):
     """The ledger gate: a ticked checkbox in a live (not Landed) phase
     doc must carry its one-line '## Shipped notes' entry in the same
     doc, written in the same commit as the tick (AGENTS.md, Changelog
-    discipline). Landed initiatives are frozen history; the gate sits
-    on live work only. The line's issue number comes from the box, so
-    the check is mechanical: the ledger must cite it. The semantic half
-    (is an 'internal' marker plausible, does the compiled entry match
-    the ledger) belongs to the changelog-auditor subagent."""
+    discipline), and it must name its issue: the ledger line is cited
+    by that number, so a ticked box without one escapes the whole gate.
+    Landed initiatives are frozen history; the gate sits on live work
+    only. Fenced format examples are stripped first - a quoted box is
+    not a ticked one. The semantic half (is an 'internal' marker
+    plausible, does the compiled entry match the ledger) belongs to the
+    changelog-auditor subagent."""
     statuses = _index_doc_statuses(root)
     plan = root / "plan"
     if not plan.exists():
@@ -334,17 +357,29 @@ def check_shipped_notes(root=ROOT):
         status = statuses.get(where.replace(os.sep, "/"), "")
         if status.startswith("Landed"):
             continue
-        ticked = TICKED_BOX_RE.findall(text)
-        if not ticked:
+        scan = FENCE_RE.sub("", text)
+        ticked_items = [i for i in _checkbox_items(scan) if i.startswith("- [x]")]
+        ticked = []
+        for item in ticked_items:
+            m = re.search(r"\(#(\d+)\)", item)
+            if m is None:
+                fail(where,
+                     f"a ticked box without its issue number: '{item}' - "
+                     f"every checkbox names its issue, and its ledger line "
+                     f"is cited by that number")
+            else:
+                ticked.append(m.group(1))
+        if not ticked_items:
             continue
-        m = re.search(r"^## Shipped notes\s*$", text, re.M)
+        m = re.search(r"^## Shipped notes\s*$", scan, re.M)
         if m is None:
-            fail(where,
-                 f"ticked box(es) {', '.join('#' + n for n in ticked)} but "
-                 f"no '## Shipped notes' section; the tick and its ledger "
-                 f"line land in the same commit")
+            if ticked:
+                fail(where,
+                     f"ticked box(es) {', '.join('#' + n for n in ticked)} but "
+                     f"no '## Shipped notes' section; the tick and its ledger "
+                     f"line land in the same commit")
             continue
-        ledger = text[m.end():]
+        ledger = scan[m.end():]
         nxt = re.search(r"^## ", ledger, re.M)
         if nxt:
             ledger = ledger[:nxt.start()]

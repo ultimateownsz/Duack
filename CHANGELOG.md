@@ -23,7 +23,8 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   traceable to a ledger line, no invented or duplicated issue
   numbers. Plan and design docs no longer carry changelog sections;
   `tools/plan_check.py` fails one, and fails a ticked box without
-  its ledger line. What to do: nothing; no code or API changed.
+  its issue number or its ledger line. What to do: nothing; no code or
+  API changed.
   Ships with no test because it is a plan-workspace docs change -
   the mechanical half of the gate rides `tools/plan_check.py`'s own
   test suite.

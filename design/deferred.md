@@ -16,6 +16,19 @@ Format:
     - Reopens when: <concrete issue/repro/user report> | "never" (say why)
 
 
+### Runtime DSP filters (SoLoud-style)
+- What: per-voice runtime filters (biquad low/high/band pass, echo, reverb,
+  parameter fading) - `MonoSound` (absoluteAquarian, SoLoud-ported C#) is the
+  reference implementation, not a dependency candidate (MonoGame-coupled,
+  DesktopGL/Android only, barred from the pure-BCL core).
+- Why not built: no Gate 0 evidence of a runtime-effect need
+  (`plan/01-vnext/phase-04-baked-effects.md` is Blocked on exactly that);
+  MonoSound's existence is feasibility evidence (the DSP is portable,
+  known-working C#), never consumer evidence.
+- Reopens when: the same Gate 0 condition that unblocks phase-04 is met - a
+  real game reports a runtime-effect need with a reproduction; then phase-04
+  re-evaluates baked vs. runtime filters against this reference.
+
 ### Native audio backends (desktop)
 - What: bypass SoundEffectInstance with a native (e.g. miniaudio)
   backend.

@@ -92,6 +92,12 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **README's CLI section matches the shipped commands.** Who notices: anyone reading the repo
+  front page. The command table gains `tag`, `untag`, and `skill` alongside convert/scan/normalize,
+  and the "moments automation is faster than typing" bullets name classification-by-tag (the file,
+  not the filename) and the skill text that ships with the binary. What to do: nothing. Ships with
+  no test because it is a README-only change. (no issue - repo hygiene)
+
 - **CI's first-party GitHub Actions are pinned to their node24-based majors.** Who notices:
   contributors watching the CI logs - the Node.js 20 deprecation warnings on
   `actions/checkout@v4`, `actions/setup-dotnet@v4`, `actions/setup-python@v5`,

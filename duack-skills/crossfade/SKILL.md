@@ -2,7 +2,7 @@
 name: crossfade
 description: "Duack crossfades and scene transitions — sequential crossfades between any number of tracks, desktop (overlap) vs web (sequenced) backends, playlists, ducking during transitions, hard-reset vs natural-gate patterns. Triggers on: crossfade, scene transition, MusicManager.Play, ReleaseDucks, IsDuckReady, sound effects (SFX) ducking delay."
 metadata:
-  duack: 0.1.0-preview.7
+  duack: 0.1.0-preview.8
   packages:
     - Duack
     - Duack.MonoGame
@@ -11,7 +11,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.7). If your installed package is newer,
+samples were verified against (0.1.0-preview.8). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Crossfades and Scene Transitions

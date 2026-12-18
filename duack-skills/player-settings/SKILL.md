@@ -2,7 +2,7 @@
 name: player-settings
 description: Player audio settings in Duack — PlayerAudioSettings, PlayerSettings layering, persistence stores (file/web/in-memory), PlayerSettingsStoreSelector, VolumeCurve perceptual sliders, save/load/clear overrides. Use when adding a settings overlay, volume sliders, persisting player preferences, or choosing a storage backend.
 metadata:
-  duack: 0.1.0-preview.7
+  duack: 0.1.0-preview.8
   packages:
     - Duack
     - Duack.MonoGame
@@ -11,7 +11,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.7). If your installed package is newer,
+samples were verified against (0.1.0-preview.8). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Player Settings

@@ -2,14 +2,14 @@
 name: cli
 description: Duack CLI (tools/DuackCli) — duackcli convert, scan, normalize, tag, untag commands, NAudio/OggVorbisEncoder (desktop-only tooling). Use when converting WAV to OGG, scanning audio manifests, tagging audio roles, or normalizing loudness.
 metadata:
-  duack: 0.1.0-preview.7
+  duack: 0.1.0-preview.8
   packages:
     - DuackCli
 license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.7). If your installed package is newer,
+samples were verified against (0.1.0-preview.8). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack CLI

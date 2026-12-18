@@ -16,10 +16,13 @@ section: append the entry to the existing `###` heading, never a second block
 sections written before this
 convention keep their historical shape.
 
-Every entry answers three questions for a person upgrading, in this order: what changed,
-who notices, what they need to do. Lead with the user impact; keep implementation detail
-and the PR/issue reference (`(#123)`, which surfaces in the auto-generated release notes)
-secondary. Describe fixes by their effect, keep enough technical context to recognize the
+Every entry is the headline, not the article (#222): one to three lines, effect-first,
+with a scope qualifier when the change is not for everyone and an action only when it is
+not "nothing". The docs-writer still asks all three upgrade questions - what changed, who
+notices, what to do - but only the first prints inline by default; the full treatment
+lives in the phase doc's shipped-notes ledger and the audit log. Keep implementation
+detail and the PR/issue reference (`(#123)`, which surfaces in the auto-generated release
+notes) secondary. Describe fixes by their effect, keep enough technical context to recognize the
 fix, spell out internal shorthand on first use, and link `duack-skills/MIGRATION.md` from
 breaking or configuration changes. Contributor and process changes (CI, review tooling,
 plan-workspace work) go under `### Internal` so the user-facing categories stay clean. For

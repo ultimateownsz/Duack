@@ -52,7 +52,7 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] the spec (#206) states the precedence chain up front - role tag first,
+- [x] the spec (#206) states the precedence chain up front - role tag first,
       playlist next, directory the fallback - as its first normative rule,
       so every consumer meets the tag-first/directory-fallback contract
       before any field detail (#206)
@@ -75,12 +75,12 @@ comments as evidence, never as status.
       with old manifests still loadable (#203)
 - [x] CandidatePaths probes the recorded physical path for tagged cues (#203)
 - [x] pinned-metric fixture test in tests/Duack.Tests (#203)
-- [ ] docs: role-based classification and its effect on auto-playlists in
+- [x] docs: role-based classification and its effect on auto-playlists in
       the audio-library skill's established example-first shape - including
       the desktop note that desktop scans live and ships no manifest; the
       manifest is the web head's stand-in for the directory walk, not the
       feature itself (#203)
-- [ ] MIGRATION.md entry for the manifest schema bump, in the file's
+- [x] MIGRATION.md entry for the manifest schema bump, in the file's
       established shapes: a "New in <preview> (not a break)" section for the
       role tag and classification surfaces (duackcli tag, scan entries), and
       a "behavior/format changes" bullet stating that manifests gain per-cue
@@ -88,13 +88,13 @@ comments as evidence, never as status.
       loading unchanged, and that re-running `duackcli scan` picks up roles
       while doing nothing stays valid - plus the intro line updated from
       "the 0.1.0-preview.6 line" to the shipping preview (#203)
-- [ ] reserved-value tolerance fixture, test-first: a WAV carrying the
+- [x] reserved-value tolerance fixture, test-first: a WAV carrying the
       reserved `DUACK=spatial` value scans without failing, classifies by
       directory exactly as an untagged file, and warns - the C7
       unknown-value rule proven on disk, the extension path the spec (#206)
       promises its future readers (#203)
-- [ ] published role tag spec: carrier mapping, role values, normative rules (#206)
-- [ ] symmetric role resolution: DUACK=sfx honored, a tagged SFX may sit
+- [x] published role tag spec: carrier mapping, role values, normative rules (#206)
+- [x] symmetric role resolution: DUACK=sfx honored, a tagged SFX may sit
       in Tracks/, provenance in the manifest (#203)
 
 ## Shipped notes
@@ -109,6 +109,10 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
 - Scan honors the DUCK role tag both directions; the manifest (schema 2) records role, classified_by, and physical path per cue; version 1 manifests load unchanged (#203)
 - CandidatePaths probes a tag-classified cue's physical path first, convention probes as fallback, untagged order pinned unchanged; the manifest-rebuilt library (web head shape) probes the same path (#203)
 - The pinned metric is enforced headless: tagged WAVs in SFX/ classify as track cues and their candidates reach the physical files (#203)
+- The spec (docs/role-tag-spec.md) states the precedence chain as its first normative rule, then carriers, values, and tool rules; the reserved-value tolerance is proven on disk by the classification fixtures (#206)
+- Symmetric resolution pinned: an sfx-tagged WAV in Tracks/ classifies as sfx with no warning, its entry and probing recorded (#203)
+- audio-library skill: the DUCK role tag section (precedence, carriers, Entries, probing, auto-playlists, desktop note) and the schema 2 manifest note (#203)
+- MIGRATION.md: the schema bump as a behavior/format change (v1 keeps loading) and the role tag as new (#203)
   role values, SpatialValue reserved - one definition for core, CLI, and third-party
   tools (#206)
 

@@ -8,6 +8,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- audio-library - the DUCK role tag section: precedence (tag, playlist, directory), the carriers, `ScanDirectory(root, warnings)` with per-cue `Entries` (role/classified_by/path), physical-path probing for tagged cues, tagged tracks joining auto-playlists, the desktop-scans-live note, and schema 2's additive `entries` with v1 manifests loading unchanged; the spec lives at `docs/role-tag-spec.md` (#203, #206)
 - cli - `scan` now also warns about audio in `SFX/` running at least 30 s (`AudioDuration.SfxDurationWarningThreshold`), read from WAV chunk sizes and OGG page granule positions without decoding; the scan section documents the warning and its never-reclassify guarantee (#202)
 
 ## 2026-12-16

@@ -73,6 +73,27 @@ public class AudioLibraryScanClassificationTests : IDisposable
     }
 
     [Fact]
+    public void An_sfx_tagged_wav_in_tracks_classifies_as_sfx_symmetrically()
+    {
+        WriteWavWithRole(Path.Combine(_dir, "Tracks", "jingle.wav"), "sfx");
+
+        var library = ScanWithWarnings(_dir, out var warnings);
+
+        Assert.True(library.IsSfx("jingle"));
+        Assert.False(library.IsTrack("jingle"));
+        Assert.DoesNotContain("jingle", library.Tracks);
+        Assert.Empty(warnings); // a symmetric resolution is not a conflict
+
+        var manifest = library.ToManifest();
+        var entry = manifest.Entries["jingle"];
+        Assert.Equal(AudioRole.Sfx, entry.Role);
+        Assert.Equal(ClassificationSource.Tag, entry.ClassifiedBy);
+        Assert.Equal("Tracks/jingle.wav", entry.Path);
+
+        Assert.Equal("Tracks/jingle.wav", library.CandidatePaths("jingle")[0]); // probed where it is
+    }
+
+    [Fact]
     public void The_scan_records_role_source_and_physical_path_for_the_tagged_cue()
     {
         WriteTaggedWav("SFX", "battle.wav");

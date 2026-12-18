@@ -19,7 +19,7 @@ The full story lives in the main `CHANGELOG.md` under the referenced issue.
 
 - **The DUCK role tag** (#203, #206): a file can declare its role in its own metadata
   (WAV `LIST/INFO` `DUCK`, OGG Vorbis comment `DUCK`), classified tag-first with the directory
-  convention as fallback. The spec is `docs/role-tag-spec.md`; the constants ship as
+  convention as fallback. The spec is the audio-library skill's `references/role-tag-spec.md`; the constants ship as
   `Duack.AudioRoleTag` so no consumer types the strings.
 
 ## 0.1.0-preview.6

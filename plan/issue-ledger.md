@@ -18,5 +18,5 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #203 | embedded track classification | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 02 landed; issue closed by the PR |
 | #204 | tag command for the embedded mark | open | unassigned | — | phase 03; role argument, Atl.NET candidate (MIT) |
 | #205 | convert marked WAVs | open | unassigned | — | phase 03; carries the mark into the OGG comment |
-| #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | docs/role-tag-spec.md landed |
+| #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | skill references/role-tag-spec.md landed |
 | #207 | scan report and CI contract | open | unassigned | — | phase 04 |

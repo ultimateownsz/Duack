@@ -82,7 +82,7 @@ content; the dates cross-check against git history.
   Vorbis/OpusTags readers (pure BCL, fail-closed), scan classification with the
   precedence chain, manifest schema 2 (entries with role/classified_by/path; v1
   keeps loading), physical-path probing for tagged cues, the published spec
-  (docs/role-tag-spec.md, precedence rule first), the audio-library skill with
+  (the skill's references/role-tag-spec.md, precedence rule first), the audio-library skill with
   the desktop note, and the MIGRATION entry. 47 new red-first tests (525 core
   green, 691 across all suites); the red runs caught the 5-byte DUCK id (D22,
   RIFF INFO ids are 4CCs) and two doc findings fixed in-pass (CS0419 ambiguous

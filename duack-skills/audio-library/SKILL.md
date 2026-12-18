@@ -49,7 +49,9 @@ unsupported types, dotfiles ignored. Cue name = filename without extension, sort
 
 ### The DUCK role tag (tag first, directory fallback)
 
-A file can carry its role in its own metadata - the spec is `docs/role-tag-spec.md`:
+A file can carry its role in its own metadata - the normative spec is the bundled
+[`references/role-tag-spec.md`](references/role-tag-spec.md) (load it only when you need the
+format detail):
 
 - WAV: a `LIST/INFO` sub-chunk `DUCK` with the value `track` or `sfx`.
 - OGG Vorbis/Opus: a Vorbis comment field `DUCK=track` / `DUCK=sfx`.

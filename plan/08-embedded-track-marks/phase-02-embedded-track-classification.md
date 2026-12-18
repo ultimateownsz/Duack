@@ -109,7 +109,7 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
 - Scan honors the DUCK role tag both directions; the manifest (schema 2) records role, classified_by, and physical path per cue; version 1 manifests load unchanged (#203)
 - CandidatePaths probes a tag-classified cue's physical path first, convention probes as fallback, untagged order pinned unchanged; the manifest-rebuilt library (web head shape) probes the same path (#203)
 - The pinned metric is enforced headless: tagged WAVs in SFX/ classify as track cues and their candidates reach the physical files (#203)
-- The spec (docs/role-tag-spec.md) states the precedence chain as its first normative rule, then carriers, values, and tool rules; the reserved-value tolerance is proven on disk by the classification fixtures (#206)
+- The spec (the audio-library skill's references/role-tag-spec.md) states the precedence chain as its first normative rule, then carriers, values, and tool rules; the reserved-value tolerance is proven on disk by the classification fixtures (#206)
 - Symmetric resolution pinned: an sfx-tagged WAV in Tracks/ classifies as sfx with no warning, its entry and probing recorded (#203)
 - audio-library skill: the DUCK role tag section (precedence, carriers, Entries, probing, auto-playlists, desktop note) and the schema 2 manifest note (#203)
 - MIGRATION.md: the schema bump as a behavior/format change (v1 keeps loading) and the role tag as new (#203)

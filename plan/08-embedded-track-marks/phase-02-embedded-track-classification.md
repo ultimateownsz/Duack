@@ -51,7 +51,7 @@ comments as evidence, never as status.
       playlist next, directory the fallback - as its first normative rule,
       so every consumer meets the tag-first/directory-fallback contract
       before any field detail (#206)
-- [ ] ClassificationSource enum mapping, test-first: every value round-trips
+- [x] ClassificationSource enum mapping, test-first: every value round-trips
       through the source-generated context's wire strings, unknown wire values
       are rejected (strict at the trust boundary), and `Spatial` is absent
       from the enum until a user asks - the reserved-value rule made
@@ -62,7 +62,7 @@ comments as evidence, never as status.
       like its WAV counterpart - without it, classification silently
       depends on the file's codec, the very divergence the initiative
       exists to remove (#203)
-- [ ] spec constants published as public consts in the core (the `DUACK`
+- [x] spec constants published as public consts in the core (the `DUACK`
       field name and the role values) so code-only authors and third-party
       tool implementers reference one definition instead of hand-typing
       magic strings from the spec (#206)
@@ -97,7 +97,11 @@ comments as evidence, never as status.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- AudioRole/ClassificationSource round-trip their snake_case wire strings; unknown
+  values throw at the trust boundary; the enum carries no spatial member (#203)
+- Spec constants published: AudioRoleTag.FieldName (DUACK), ValueOf/Parse for the
+  role values, SpatialValue reserved - one definition for core, CLI, and third-party
+  tools (#206)
 
 ## Decisions and gotchas
 
@@ -105,4 +109,13 @@ Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- D20: the wire strings ride derived JsonStringEnumConverter classes
+  (AudioRoleJsonConverter, ClassificationSourceJsonConverter) with the
+  snake-case policy and allowIntegerValues:false baked into the base
+  call - net10.0's JsonSourceGenerationOptions has UseStringEnumConverter
+  but no EnumNamingPolicy, and attribute-usable constructors cannot take
+  the policy as an argument.
+- D21: the enum surface is exposed through a public wrapper
+  (AudioRoleTagJson over the internal context), mirroring the
+  AudioLibraryManifestJson precedent, so tests and consumers never touch
+  the source-generated context directly.

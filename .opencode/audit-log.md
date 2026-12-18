@@ -68,6 +68,9 @@ content; the dates cross-check against git history.
   unknown INFO field ids, D30) preserving the data chunk byte-for-byte; the OGG half rides
   Atl.NET's Vorbis comment writer with the playable-duration proxy test. duackcli skill
   prints the embedded cli SKILL.md, version-pinned to the running assembly by a test.
+  Final pre-merge pass at head `7fee4c3`: CI green (build-and-test, workspace-checks),
+  gates re-run, no new findings; merged on maintainer approval -
+  https://github.com/ultimateownsz/Duack/pull/212#issuecomment-7851335267
   Test-first: 8 RoleTagCommandTests + 3 SkillCommandTests red before green; all four
   suites green (525/71/67/41), plan_check pass. Verdict detail:
   https://github.com/ultimateownsz/Duack/pull/212#issuecomment-7850800507

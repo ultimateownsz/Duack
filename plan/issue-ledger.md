@@ -16,7 +16,7 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #179 | crossfade sample gamepad playability | merged | maintainer | #179 merged | maintainer run on master: real pad green on Firefox and Chromium |
 | #202 | warn on minute-long audio in SFX | done (merged via PR #209, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 01 landed; issue closed by the PR |
 | #203 | embedded track classification | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 02 landed; issue closed by the PR |
-| #204 | tag command for the embedded mark | fed — in flight | orchestrator (no subagent tool this session) | vibe/tag-command-6c08d2 | phase 03; both carriers |
+| #204 | tag command for the embedded mark | done (merged via PR #212, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03; tag/untag + skill commands landed; issue closed by the PR |
 | #205 | convert marked WAVs | open | unassigned | — | phase 03; carries the mark into the OGG comment |
 | #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | skill references/role-tag-spec.md landed |
 | #207 | scan report and CI contract | open | unassigned | — | phase 04 |

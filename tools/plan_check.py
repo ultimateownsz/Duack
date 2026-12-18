@@ -275,7 +275,7 @@ def check_skills_changelog_structure(root=ROOT):
                  f"'## Unreleased' (promoted at release) or '## <version>, never a date")
 
 
-def check_readme_version_history(root=ROOT):
+def check_changelog_at_a_glance(root=ROOT):
     """Every released version section in CHANGELOG.md has its one-liner
     in the changelog's '## At a glance' index: an agent or
     skim-reader gets the arc without the full sections, and the list
@@ -623,7 +623,7 @@ def main():
     check_skill_frontmatter(ROOT)
     check_no_planner_ids_in_code(ROOT)
     check_skills_changelog_structure(ROOT)
-    check_readme_version_history(ROOT)
+    check_changelog_at_a_glance(ROOT)
     scan_workspace_docs()
     if PROBLEMS:
         print("\n".join(PROBLEMS))

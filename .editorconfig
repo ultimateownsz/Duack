@@ -1,0 +1,8 @@
+# CA2014 is a build error, not a review-time warning: a stackalloc inside a loop
+# re-allocates stack per iteration and can overflow the stack on long loops. Found
+# twice in one day (duration readers #210, LIST writer #213), so the build now
+# refuses it. All stackallocs live beside the loop that reads into them.
+root = true
+
+[*.cs]
+dotnet_diagnostic.CA2014.severity = error

@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log.md).
 
 ## [Unreleased]
+### Changed
+
+- **CA2014 (stackalloc inside a loop) is now a build error, not a warning.** Who notices:
+  contributors - the second potential stack overflow in one day (the duration readers, then the
+  LIST writer) showed a review-time warning is not catching the pattern. A new `.editorconfig`
+  raises CA2014 to `error` for all C# in the repo, so `dotnet build` (and CI) refuses a loop
+  that stackallocs its scratch buffer per iteration; the gate was verified by building a
+  deliberately violating file and seeing the error fire before the file was removed.
+  `AGENTS.md` states the rule: declare the buffer once beside the loop. What to do: nothing -
+  the codebase builds clean under the gate. No duack-skills change: nothing a consumer calls
+  changed. (no issue - repo hygiene)
+
+## [Unreleased]
 ### Added
 
 - **`duackcli skill` prints the agent-facing skill text for the installed tool.** Who notices:

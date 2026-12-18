@@ -56,7 +56,7 @@ comments as evidence, never as status.
       are rejected (strict at the trust boundary), and `Spatial` is absent
       from the enum until a user asks - the reserved-value rule made
       compiler-enforced (#203)
-- [ ] Vorbis comment role tag reader, test-first with fixture OGGs: a
+- [x] Vorbis comment role tag reader, test-first with fixture OGGs: a
       pure-BCL OGG page walk to the comment header (header parsing only,
       no decode) so a `DUACK=track` OGG in `SFX/` classifies by tag exactly
       like its WAV counterpart - without it, classification silently
@@ -100,6 +100,7 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
 - AudioRole/ClassificationSource round-trip their snake_case wire strings; unknown
   values throw at the trust boundary; the enum carries no spatial member (#203)
 - Spec constants published: AudioRoleTag.FieldName (DUACK), ValueOf/Parse for the
+- Vorbis comment reader walks the OGG pages to the comment header (vorbis 0x03 packet and OpusTags share the structure) and finds the DUCK field among its KEY=value strings, both codecs, test-first (#203)
   role values, SpatialValue reserved - one definition for core, CLI, and third-party
   tools (#206)
 

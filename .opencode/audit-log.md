@@ -62,6 +62,13 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #226 (initiative 08 close-out bookkeeping): good** - head
+  `220bf95`, base `master`; no findings. Plan index rows for phases 03/04 move to
+  Landed (all boxes ticked and merged via PRs #212/#217/#219) and the #205/#207
+  ledger rows record their closing PRs like #202-#204. plan_check pass; plan/docs
+  only; no branch history rewritten. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/226#issuecomment-7854895734
+
 - **qa verdict on PR #225 (README version history): good** - head
   `3d7670c`, base `master`; no findings. One line per released preview (7/6/5/4,
   accuracy verified against each section), release prep owns adding the line with

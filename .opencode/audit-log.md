@@ -62,6 +62,13 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #218 (README CLI command table catch-up): good** - head
+  `0afe2d0`, base `master`; no findings. Docs-only: the command table gains
+  tag/untag/skill and the bullets name classification-by-tag and the skill text
+  that ships with the binary; every claim matches the shipped behavior from
+  PRs #211/#212/#217. plan_check pass. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/218#issuecomment-7852243896
+
 - **qa verdict on PR #217 (convert honors the DUCK role tag): good** - head
   `649752e`, base `master`; no findings. The tag is one more song-set source
   (a track-tagged WAV converts without a playlist entry; planner/SongSet stay

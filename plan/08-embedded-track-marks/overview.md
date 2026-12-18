@@ -81,7 +81,12 @@ drift-apart copies.
   distinction the mark exists to make (measured facts like channel count
   are derived, never authored). Renaming is cheap only until the spec
   (#206) is published; a real consumer misreading it is the incident that
-  reopens the naming per `design/ux-law-mapping.md`'s add-on trigger.
+  reopens the naming per `design/ux-law-mapping.md`'s add-on trigger. The
+  manifest's provenance field is `decided_by` (snake_case, like
+  `schema_version`), not `source`: OBS vocabulary reserves `source` for
+  audio inputs (Mic/Aux, Desktop Audio), and the field answers why a cue
+  classified as it did, not what feeds the signal chain. Same timing rule
+  applies - free until the spec (#206) publishes.
 ## Gaps (filled when the initiative lands)
 
 Anything this initiative deliberately does not do, with the stated

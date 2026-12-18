@@ -10,6 +10,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Initiative 08's provenance field is named `decided_by`, not `source`.**
+  Who notices: anyone reading `plan/08-embedded-track-marks/overview.md` or
+  the scan manifest once phase 02 lands. Caveat C10 now records why: OBS
+  vocabulary reserves `source` for audio inputs, and the field answers why
+  a cue classified as it did, not what feeds the signal chain; the
+  snake_case name matches the manifest's existing `schema_version` style.
+  What to do: nothing; no code or API changed - the name is committed
+  before the spec (#206) publishes, so no migration is involved. Ships
+  with no test because it is a plan-workspace docs-only change.
+
 - **Initiative 08's role-field naming is settled with its stated reason.**
   Who notices: anyone reading `plan/08-embedded-track-marks/overview.md` or
   proposing `type`/`category` for the embedded mark's field. Caveat C10 now

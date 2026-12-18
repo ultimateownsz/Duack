@@ -4,13 +4,17 @@
   `Tracks/`. A newcomer following the setup can drop a multi-minute song into
   `SFX/` and it silently becomes a sound effect — no signal at scan, convert,
   or runtime — and moving or renaming files is the only remedy.
-- Tracking: none — the per-phase issues are #202, #203, #204, #205, #206,
-  #207.
+- Tracking: landed 2026-12-18 — every phase is done (index rows Landed) and
+  every issue is closed: #202 via PR #209, #203/#206 via PR #211, #204 via
+  PR #212, #205 via PR #217, #207 via PR #219.
 - Pinned metric: tagged WAVs sitting in `SFX/` that classify as track cues and
-  probe their physical file, out of a fixture audio root: 0 today, all of the
-  fixture after phase 2. Enforced by a headless classification test in
-  `tests/Duack.Tests` (scan a fixture root, assert the cue lands in `Tracks`
-  and `CandidatePaths` reaches the file under `SFX/`).
+  probe their physical file, out of a fixture audio root. Actual effect at
+  landing: the metric holds green — the classification tests
+  (`AudioLibraryScanClassificationTests`, `CandidatePathsRoleTagTests`) scan a
+  fixture root and assert the tagged cue lands in `Tracks` and
+  `CandidatePaths` reaches the file under `SFX/`; the report phase added the
+  ambiguity-count metric (1 with the misfiled fixture, 0 with it removed,
+  strict exit follows the count) pinned by `ScanReportTests`.
 
 ## ID ranges
 
@@ -105,5 +109,7 @@ the question forever.
 
 | Gap | Reason |
 |---|---|
-| (none yet) | |
+| `DUACK=spatial` is a reserved value, not a role | No consumer has asked for spatial classification; honoring it would invent a third cue set nobody uses yet. The spec names it reserved so a reader knows it is deliberate. |
+| Unloadable-file findings stay CLI print-only | Wrong type or cased-extension files are skipped by the scan and never classify; they are a consumer-content typo, not a role finding, so the report carries classification and duration findings only in v1. |
+| Role-treatment composition is open | Experiment 11 asks whether a role cue played through the wrong manager's path applies the correct treatment or refuses loudly; it is a measured experiment, not a gap this initiative owed. |
 

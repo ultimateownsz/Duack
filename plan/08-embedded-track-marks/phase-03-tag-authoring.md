@@ -47,7 +47,9 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] tag/untag commands, test-first, audio bytes preserved (#204)
+- [ ] tag/untag commands for both spec carriers (#206) - `LIST/INFO`
+      for WAV, Vorbis comment for OGG, picked from the file extension -
+      test-first, audio bytes preserved (#204)
 - [ ] convert treats a tagged WAV as a song without a playlist entry (#205)
 - [ ] docs: wiring duackcli into a consumer project - a copyable MSBuild
       pre-build target example that runs scan (and convert where wanted)

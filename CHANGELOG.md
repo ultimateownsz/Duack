@@ -10,6 +10,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **The tag command's authoring scope now covers both carriers.** Who
+  notices: anyone reading #204 or the plan's authoring phase. The issue
+  body pinned `duackcli tag` to `LIST/INFO` (WAV) while the read path and
+  convert's carry both handle OGG - leaving `duackcli tag some.ogg`
+  undefined. The box and issue now state both spec (#206) carriers:
+  `LIST/INFO` for WAV, Vorbis comment for OGG, picked from the file
+  extension, so authoring is symmetric with reading across codecs. What
+  to do: nothing; no code or API changed - the phase has not started.
+  Ships with no test because it is a plan-workspace docs-only change.
+
 - **Phase 02 of initiative 08 gains the Vorbis comment reader box.** Who
   notices: anyone picking up the plan's classification phase. The work
   list now names the OGG half of the read path: a pure-BCL OGG page walk

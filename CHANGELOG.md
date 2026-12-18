@@ -10,6 +10,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 02 of initiative 08 gains an explicit first commit: the
+  `ClassificationSource` enum-mapping test.** Who notices: anyone picking up
+  plan/08-embedded-track-marks' classification phase. The work list now names
+  the test-first box: every enum value round-trips through the
+  source-generated context's wire strings, unknown wire values are rejected
+  (strict at the trust boundary, per Postel's law as qa owns it), and
+  `Spatial` stays absent from the enum until a user asks, so the
+  reserved-value rule is compiler-enforced. What to do: nothing; no code or
+  API changed - the phase has not started. Ships with no test because it is
+  a plan-workspace docs-only change.
+
 - **Initiative 08's provenance field is named `classified_by` (was
   `decided_by`).** Who notices: anyone reading
   `plan/08-embedded-track-marks/overview.md` or the scan manifest once

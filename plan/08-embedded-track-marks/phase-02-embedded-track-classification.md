@@ -48,6 +48,11 @@ document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
 - [ ] RIFF LIST/INFO tag reader, test-first with fixture WAVs (#203)
+- [ ] ClassificationSource enum mapping, test-first: every value round-trips
+      through the source-generated context's wire strings, unknown wire values
+      are rejected (strict at the trust boundary), and `Spatial` is absent
+      from the enum until a user asks - the reserved-value rule made
+      compiler-enforced (#203)
 - [ ] mark value and scan classification, manifest schema version bump
       with old manifests still loadable (#203)
 - [ ] CandidatePaths probes the recorded physical path for marked cues (#203)

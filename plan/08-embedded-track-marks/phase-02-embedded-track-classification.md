@@ -56,6 +56,12 @@ comments as evidence, never as status.
       are rejected (strict at the trust boundary), and `Spatial` is absent
       from the enum until a user asks - the reserved-value rule made
       compiler-enforced (#203)
+- [ ] Vorbis comment role tag reader, test-first with fixture OGGs: a
+      pure-BCL OGG page walk to the comment header (header parsing only,
+      no decode) so a `DUACK=track` OGG in `SFX/` classifies by tag exactly
+      like its WAV counterpart - without it, classification silently
+      depends on the file's codec, the very divergence the initiative
+      exists to remove (#203)
 - [ ] role tag value and scan classification, manifest schema version bump
       with old manifests still loadable (#203)
 - [ ] CandidatePaths probes the recorded physical path for tagged cues (#203)

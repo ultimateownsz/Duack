@@ -10,6 +10,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 02 of initiative 08 gains the Vorbis comment reader box.** Who
+  notices: anyone picking up the plan's classification phase. The work
+  list now names the OGG half of the read path: a pure-BCL OGG page walk
+  to the comment header (no decode) so a role-tagged OGG in `SFX/`
+  classifies by tag exactly like its WAV counterpart. Without the box,
+  the plan read tags from WAV only while both convention directories
+  accept `.ogg` - a silent, codec-dependent hole in the feature.
+  Deliberately still out: OGG duration for the #202 warning heuristic
+  (last-page granule read, warning-grade only; Atl.NET in the tools
+  covers it if ever needed, per C8) and Opus/FLAC readers (spec-reserved
+  carriers, per C7). What to do: nothing; no code or API changed - the
+  phase has not started. Ships with no test because it is a
+  plan-workspace docs-only change.
+
 - **Phase 02 of initiative 08 pins its MIGRATION.md entry as a box.** Who
   notices: anyone picking up the plan's classification phase or reviewing
   the release it ships in. The box names the entry's full content: a

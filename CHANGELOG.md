@@ -8,20 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log.md).
 
 ## [Unreleased]
-### Changed
-
-- **CA2014 (stackalloc inside a loop) is now a build error, not a warning.** Who notices:
-  contributors - the second potential stack overflow in one day (the duration readers, then the
-  LIST writer) showed a review-time warning is not catching the pattern. A new `.editorconfig`
-  raises CA2014 to `error` for all C# in the repo, so `dotnet build` (and CI) refuses a loop
-  that stackallocs its scratch buffer per iteration; the gate was verified by building a
-  deliberately violating file and seeing the error fire before the file was removed.
-  `AGENTS.md` states the rule: declare the buffer once beside the loop. What to do: nothing -
-  the codebase builds clean under the gate. No duack-skills change: nothing a consumer calls
-  changed. (no issue - repo hygiene)
-
-## [Unreleased]
 ### Added
+
+- **`duackcli convert` honors the DUCK role tag.** Who notices: anyone who tagged a track
+  sitting in `SFX/` (or anywhere outside the playlist's reach) and wants it encoded. A
+  track-tagged WAV is a song alongside the playlist source - it converts to OGG without a
+  playlist entry naming it; an sfx-tagged or untagged WAV keeps the existing behavior exactly
+  (`--all` semantics unchanged). The consistency rule lands with it (C6): a converted OGG
+  carries its source WAV's role tag in the Vorbis comment, loadable roles only, so the file -
+  not just the manifest - stays the classification truth after conversion; a comment-write
+  failure warns and never fails the conversion. The `ConversionPlanner`/`SongSet` policy stays
+  pure: the tag is read in the CLI and folded into the same `isSong` input the planner always
+  took. What to do: nothing - playlists keep working unchanged. duack-skills: the cli skill's
+  convert section documents the tag as a song-set source. (#205)
 
 - **`duackcli skill` prints the agent-facing skill text for the installed tool.** Who notices:
   AI agents (and their operators) that find a `duackcli` binary without the repo, README, or
@@ -78,6 +77,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   to do: nothing - the warning only ever warns; a long ambience loop in `SFX/` is legitimate,
   classification and the manifest are byte-identical with the warning code removed, and files
   whose headers cannot be walked stay silent instead of failing. (#202)
+
+### Changed
+
+- **CA2014 (stackalloc inside a loop) is now a build error, not a warning.** Who notices:
+  contributors - the second potential stack overflow in one day (the duration readers, then the
+  LIST writer) showed a review-time warning is not catching the pattern. A new `.editorconfig`
+  raises CA2014 to `error` for all C# in the repo, so `dotnet build` (and CI) refuses a loop
+  that stackallocs its scratch buffer per iteration; the gate was verified by building a
+  deliberately violating file and seeing the error fire before the file was removed.
+  `AGENTS.md` states the rule: declare the buffer once beside the loop. What to do: nothing -
+  the codebase builds clean under the gate. No duack-skills change: nothing a consumer calls
+  changed. (no issue - repo hygiene)
 
 ### Internal
 

@@ -31,7 +31,10 @@ The CLI references the `Duack` core package.
 ### `duackcli convert <contentDir> <outDir> (--playlists <file> | --all) [--quality <0..1>] [--force]`
 
 WAV -> OGG for web. One of `--playlists <file>` or `--all` is required (they are mutually
-exclusive). With a playlist, the playlist is the authoritative song list and SFX stay WAV;
+exclusive). With a playlist, the playlist is the authoritative song list and SFX stay WAV - and a
+track-tagged WAV is a song too (the DUCK role tag is one more song-set source, so a tagged
+track converts even without a playlist entry naming it); a converted OGG carries its source's
+role tag in the Vorbis comment, so the file stays the classification truth;
 `--all` converts every WAV.
 A content directory may also hold pre-encoded `.ogg` files (a cue with no WAV master):
 `convert` copies them through verbatim (`copied=` in the summary). Outputs newer than their

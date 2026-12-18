@@ -197,14 +197,19 @@ Nothing in Duack requires the CLI. The library is fully usable from code alone. 
   loaders emit a `[Audio] Could not load ...` debug trace per failed cue (visible in Debug
   builds) instead of failing silently. Silent audio failures are the XNA pain Duack refuses to repeat.
 
-- **Web builds without ceremony.** `convert` produces the OGG files a KNI/WASM project needs; SFX stay WAV unless asked. `scan` writes the AOT-safe audio manifest the web head loads instead of directory scanning.
+- **Web builds without ceremony.** `convert` produces the OGG files a KNI/WASM project needs; SFX stay WAV unless asked, and a track-tagged WAV converts without a playlist entry naming it. `scan` writes the AOT-safe audio manifest the web head loads instead of directory scanning.
+- **Classification pinned in the file, not the filename.** `tag`/`untag` write or remove the `DUCK` role tag (`track` or `sfx`) in a WAV's or OGG's own metadata; the next `scan` honors it wherever the file sits, and `convert` carries it into the OGG output.
 - **Loudness you can measure.** `normalize` measures track loudness and writes gain-adjusted WAVs.
+- **Docs that ship with the binary.** `skill` prints the agent-facing CLI guide for the installed tool version, so an AI assistant that finds `duackcli` gets matching docs without the repo.
 
 | Command | Syntax |
 |---------|--------|
 | `convert` | `duackcli convert <contentDir> <outDir> [--playlists <file> \| --all]` |
 | `scan` | `duackcli scan <audioRoot> [--out <file>]` |
 | `normalize` | `duackcli normalize <dir> [<outDir>] [--out <dir>]` |
+| `tag` | `duackcli tag <file> <track \| sfx>` |
+| `untag` | `duackcli untag <file>` |
+| `skill` | `duackcli skill` |
 
 Install the published tool and run it from anywhere:
 

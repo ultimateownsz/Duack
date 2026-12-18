@@ -10,6 +10,25 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Added
 
+- **`duackcli skill` prints the agent-facing skill text for the installed tool.** Who notices:
+  AI agents (and their operators) that find a `duackcli` binary without the repo, README, or
+  skills.sh. The cli skill text is embedded into the binary at build time and printed verbatim,
+  frontmatter and version stamp included; the printed `duack:` version is pinned to the running
+  assembly's version by a test, and the lockstep cli-v tags keep text and binary from the same
+  commit. What to do: point your agent at `duackcli skill` output. duack-skills: the cli skill
+  documents the command. (#204)
+
+- **`duackcli tag` and `duackcli untag` author the DUCK role tag from the command line.** Who
+  notices: anyone who wants a file classified by role without moving or renaming it - the gap the
+  tag exists for. `duackcli tag <file> <track|sfx>` writes the tag into the file's own metadata:
+  a hand-rolled RIFF `LIST/INFO` rewrite for WAV (audio `data` chunk preserved byte-for-byte,
+  written atomically) and Atl.NET's Vorbis comment writer for OGG (role survives save/load
+  un-normalized; the file stays playable). `untag` removes the field and succeeds as a no-op on
+  an untagged file; reserved (`spatial`) and unknown roles are rejected with exit 1 before
+  anything is written. The carrier is picked from the extension. What to do: run it on files
+  you want classified by tag - the very next `scan` honors it. duack-skills: the cli skill
+  documents the commands. (#204, #206)
+
 - **A scan now classifies by the DUCK role tag, and the manifest records why.** Who notices: anyone
   whose audio file sits in the wrong convention directory, and anyone reading an
   `audio-manifest.json`. `AudioLibrary.ScanDirectory` reads each file's DUCK role tag: a

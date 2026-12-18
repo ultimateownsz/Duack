@@ -28,7 +28,10 @@ public static class Cli
             {
                 "convert" => RunConvert(args[1..], output, error),
                 "scan" => RunScan(args[1..], output, error),
+                "tag" => RunTag(args[1..], output, error),
+                "untag" => RunUntag(args[1..], output, error),
                 "normalize" or "loudness" or "analyze" or "analyse" or "measure" or "loudnorm" => RunNormalize(args[1..], output, error),
+                "skill" => RunSkill(output, error),
                 "-h" or "--help" or "help" => PrintUsage(output),
                 _ => Unknown(args[0], error),
             };
@@ -57,8 +60,36 @@ public static class Cli
         writer.WriteLine("  scan     <audioRoot> [--out <file>]");
         writer.WriteLine("           (writes an audio-manifest.json of the SFX/ + Tracks/ cues;");
         writer.WriteLine("            warns about minute-long audio in SFX/ and unloadable files)");
+        writer.WriteLine("  tag      <file> <role>");
+        writer.WriteLine("           (writes the DUCK role tag into a .wav/.ogg; roles: track, sfx)");
+        writer.WriteLine("  untag    <file>");
+        writer.WriteLine("           (removes the DUCK role tag from a .wav/.ogg)");
         writer.WriteLine("  normalize <dir> [<outDir>] [--out <dir>]");
         writer.WriteLine("           (measures track loudness, finds the loudest, and writes gain-normalized WAVs)");
+        writer.WriteLine("  skill");
+        writer.WriteLine("           (prints the agent-facing skill text for this duackcli version)");
+        return 0;
+    }
+
+    // ---- skill ----
+
+    /// <summary>
+    /// Prints the embedded cli skill text (duack-skills/cli/SKILL.md): the agent-facing doc for
+    /// the installed tool, self-stamped with the Duack version its frontmatter carries. The
+    /// lockstep cli-v tags keep the embedded copy and the binary from the same commit.
+    /// </summary>
+    private static int RunSkill(TextWriter output, TextWriter error)
+    {
+        var assembly = typeof(Cli).Assembly;
+        using var stream = assembly.GetManifestResourceStream("duackcli.skill.md");
+        if (stream is null)
+        {
+            error.WriteLine("error: the skill text is missing from this build.");
+            return 1;
+        }
+
+        using var reader = new StreamReader(stream);
+        output.Write(reader.ReadToEnd());
         return 0;
     }
 
@@ -251,6 +282,53 @@ public static class Cli
         return hours > 0
             ? $"{hours}:{minutes:D2}:{seconds:D2}"
             : $"{minutes}:{seconds:D2}";
+    }
+
+    // ---- tag / untag ----
+
+    private static int RunTag(string[] args, TextWriter output, TextWriter error)
+    {
+        if (args.Length != 2)
+            return Fail(error, "tag requires <file> and <role> (track or sfx).");
+
+        var file = args[0];
+        var role = args[1];
+        if (!File.Exists(file))
+            return Fail(error, $"file not found: {file}");
+        if (!IsSupported(file))
+            return Fail(error, $"unsupported file type '{Path.GetExtension(file)}' (loadable: .wav, .ogg).");
+
+        var failure = RoleTagWriter.TryTag(file, role);
+        if (failure is not null)
+            return Fail(error, failure);
+
+        output.WriteLine($"[duackcli] tagged {Path.GetFileName(file)}: {role}");
+        return 0;
+    }
+
+    private static int RunUntag(string[] args, TextWriter output, TextWriter error)
+    {
+        if (args.Length != 1)
+            return Fail(error, "untag requires <file>.");
+
+        var file = args[0];
+        if (!File.Exists(file))
+            return Fail(error, $"file not found: {file}");
+        if (!IsSupported(file))
+            return Fail(error, $"unsupported file type '{Path.GetExtension(file)}' (loadable: .wav, .ogg).");
+
+        var failure = RoleTagWriter.TryUntag(file);
+        if (failure is not null)
+            return Fail(error, failure);
+
+        output.WriteLine($"[duackcli] untagged {Path.GetFileName(file)}");
+        return 0;
+    }
+
+    private static bool IsSupported(string file)
+    {
+        var extension = Path.GetExtension(file);
+        return extension == ".wav" || extension == ".ogg";
     }
 
     // ---- normalize / loudness ----

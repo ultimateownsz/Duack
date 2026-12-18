@@ -1,6 +1,6 @@
 ---
 name: cli
-description: Duack CLI (tools/DuackCli) — duackcli convert, scan, normalize commands, NAudio/OggVorbisEncoder (desktop-only tooling). Use when converting WAV to OGG, scanning audio manifests, or normalizing loudness.
+description: Duack CLI (tools/DuackCli) — duackcli convert, scan, normalize, tag, untag commands, NAudio/OggVorbisEncoder (desktop-only tooling). Use when converting WAV to OGG, scanning audio manifests, tagging audio roles, or normalizing loudness.
 metadata:
   duack: 0.1.0-preview.7
   packages:
@@ -58,6 +58,26 @@ arithmetic, no decode); it never reclassifies a cue or alters the manifest.
 Measures each WAV track's RMS/peak loudness, reports the loudest track, and (when an output
 directory is given) writes gain-normalized WAV copies so every track matches the loudest
 track's RMS level. Aliases: `loudness`, `analyze`, `analyse`, `measure`, `loudnorm`.
+
+### `duackcli tag <file> <track|sfx>` / `duackcli untag <file>`
+Writes or removes the DUCK role tag (`AudioRoleTag.FieldName`) in the file's own metadata —
+the WAV rides the RIFF LIST/INFO chunk, the OGG the Vorbis comment (carrier picked from the
+extension). The tag is the single authoritative classification: a track-tagged WAV sitting in
+`SFX/` classifies as a track in the next `scan` without moving or renaming the file. The
+WAV edit is a pure chunk rewrite — the `data` chunk survives byte-for-byte; the OGG path
+re-serializes the comment through Atl.NET and keeps the audio playable. `spatial` is
+reserved (rejected with exit 1), as is any unknown role; untagging an untagged file succeeds
+as a no-op. See the `audio-library` skill for the role-tag spec and the tag-first,
+directory-fallback precedence.
+
+```
+dotnet run --project tools/DuackCli -- tag <app>/Content/Audio/SFX/battle.wav track
+```
+
+### `duackcli skill`
+Prints this skill text — the agent-facing doc for the installed tool, embedded into the binary
+at build time and self-stamped with the Duack version its frontmatter carries. An agent that
+finds a `duackcli` binary gets matching docs without the repo, README, or skills.sh.
 
 ## Installation
 

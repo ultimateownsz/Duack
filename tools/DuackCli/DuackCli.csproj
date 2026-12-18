@@ -23,10 +23,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The agent-facing cli skill text, embedded so `duackcli skill` prints the text that
+         matches the running tool without the repo. The lockstep cli-v tags keep this copy and
+         the binary in step: both release from the same commit. -->
+    <EmbeddedResource Include="..\..\duack-skills\cli\SKILL.md" LogicalName="duackcli.skill.md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Pins chosen to match the original audio-converter pipeline so a converted OGG stays
          byte-comparable with builds produced by that tool. -->
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
+    <PackageReference Include="z440.atl.core" Version="8.1.0" />
   </ItemGroup>
 
 </Project>

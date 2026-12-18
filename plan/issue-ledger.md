@@ -19,4 +19,4 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #204 | tag command for the embedded mark | done (merged via PR #212, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03; tag/untag + skill commands landed; issue closed by the PR |
 | #205 | convert marked WAVs | fed — in flight | orchestrator (no subagent tool this session) | vibe/convert-tagged-wavs-6c08d2 | phase 03; song-set honors the tag, convert carries it into OGG |
 | #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | skill references/role-tag-spec.md landed |
-| #207 | scan report and CI contract | open | unassigned | — | phase 04 |
+| #207 | scan report and CI contract | fed — in flight | orchestrator (no subagent tool this session) | vibe/scan-report-6c08d2 | phase 03 docs box + phase 04 report, strict, code-only |

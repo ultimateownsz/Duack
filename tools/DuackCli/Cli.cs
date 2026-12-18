@@ -222,7 +222,7 @@ public static class Cli
 
     private static int RunScan(string[] args, TextWriter output, TextWriter error)
     {
-        if (!TryParseArgs(args, valueOptions: new[] { "--out" }, flags: Array.Empty<string>(), out var parsed, out var errorMessage))
+        if (!TryParseArgs(args, valueOptions: new[] { "--out", "--report" }, flags: new[] { "--strict" }, out var parsed, out var errorMessage))
             return Fail(error, errorMessage);
 
         if (parsed.Positional.Count != 1)
@@ -232,14 +232,32 @@ public static class Cli
         if (!Directory.Exists(audioRoot))
             return Fail(error, $"audio root not found: {audioRoot}");
 
-        var library = AudioLibrary.ScanDirectory(audioRoot);
+        // One scan answers both outputs (#207): the manifest the web head loads, and the
+        // ScanReport with the findings. Warnings still warn (C1); --strict turns findings
+        // into a non-zero exit so a CI step fails loudly.
+        var report = ScanReport.FromDirectory(audioRoot);
+        var library = report.Library;
         WarnAboutUnloadableFiles(audioRoot, error);
-        WarnAboutLongSfx(audioRoot, error);
+        foreach (var warning in report.Warnings)
+            error.WriteLine($"warning: {warning}");
+        foreach (var finding in report.LongSfxWarnings)
+            error.WriteLine($"warning: {finding}");
 
         var outPath = parsed.Value("--out") ?? Path.Combine(audioRoot, "audio-manifest.json");
         WriteAllText(outPath, AudioLibraryManifestJson.Serialize(library.ToManifest()));
 
+        if (parsed.Value("--report") is { } reportPath)
+            WriteAllText(reportPath, ScanReportJson.Serialize(report));
+
         output.WriteLine($"[duackcli] sfx={library.Sfx.Count} tracks={library.Tracks.Count} -> {outPath}");
+
+        if (parsed.Has("--strict") && report.StrictFailure)
+        {
+            error.WriteLine(
+                $"error: scan found {report.AmbiguityCount} ambiguous cue(s) and {report.LongSfxWarnings.Count} long-SFX finding(s); --strict fails the build.");
+            return 1;
+        }
+
         return 0;
     }
 
@@ -269,44 +287,6 @@ public static class Cli
                     $"(loadable: {string.Join(", ", supported)}); it was not listed in the manifest.");
             }
         }
-    }
-
-    /// <summary>
-    /// Warns about minute-long audio sitting in <see cref="AudioLibrary.SfxDirectoryName"/> - the
-    /// misfiled-music gap. Warning only, never classification: a long ambience loop is legitimate,
-    /// so the heuristic never moves a cue between sets or alters the manifest (caveat C1). Files
-    /// whose headers cannot be walked (including everything the loader cannot open) are left to
-    /// <see cref="WarnAboutUnloadableFiles"/>.
-    /// </summary>
-    private static void WarnAboutLongSfx(string audioRoot, TextWriter error)
-    {
-        var sfx = Path.Combine(audioRoot, AudioLibrary.SfxDirectoryName);
-        if (!Directory.Exists(sfx))
-            return;
-
-        foreach (var file in Directory.EnumerateFiles(sfx))
-        {
-            if (!AudioDuration.TryRead(file, out var duration))
-                continue;
-            if (duration < AudioDuration.SfxDurationWarningThreshold)
-                continue;
-
-            error.WriteLine(
-                $"warning: {AudioLibrary.SfxDirectoryName}/{Path.GetFileName(file)} runs {FormatDuration(duration)} " +
-                $"- music usually lives in {AudioLibrary.TracksDirectoryName}/");
-        }
-    }
-
-    /// <summary>Compact clock time (3:41, 1:07:29) for a warning line.</summary>
-    private static string FormatDuration(TimeSpan duration)
-    {
-        var totalSeconds = (long)duration.TotalSeconds;
-        var seconds = totalSeconds % 60;
-        var minutes = totalSeconds / 60 % 60;
-        var hours = totalSeconds / 3600;
-        return hours > 0
-            ? $"{hours}:{minutes:D2}:{seconds:D2}"
-            : $"{minutes}:{seconds:D2}";
     }
 
     // ---- tag / untag ----

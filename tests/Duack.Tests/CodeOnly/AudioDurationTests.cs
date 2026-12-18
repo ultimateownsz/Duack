@@ -1,9 +1,9 @@
-namespace DuackCli.Tests;
+namespace Duack.Tests.CodeOnly;
 
 /// <summary>
 /// Header arithmetic for <see cref="AudioDuration"/>: synthetic containers crafted in-memory pin the
 /// duration math (chunk sizes and granule positions, never decoded samples), plus one real encode
-/// through <see cref="WavToOggConverter"/> to prove the parser reads a produced file.
+/// (the end-to-end real-encode test stays in the tool suite, where the encoder lives).
 /// </summary>
 public class AudioDurationTests : IDisposable
 {
@@ -165,17 +165,4 @@ public class AudioDurationTests : IDisposable
         Assert.False(AudioDuration.TryRead(PathOf("truncated.ogg"), out _));
     }
 
-    [Fact]
-    public void A_real_encode_still_reads_a_duration()
-    {
-        var wav = PathOf("real.wav");
-        TestWav.WriteSine(wav, seconds: 0.25);
-        var ogg = PathOf("real.ogg");
-        WavToOggConverter.Encode(wav, ogg, WavToOggConverter.DefaultQuality);
-
-        var ok = AudioDuration.TryRead(ogg, out var duration);
-
-        Assert.True(ok);
-        Assert.InRange(duration.TotalSeconds, 0.05, 0.6);
-    }
 }

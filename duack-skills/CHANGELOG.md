@@ -8,6 +8,7 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- cli - `scan --strict` (non-zero exit on an ambiguous cue or a long-SFX finding) and `--report` (snake_case ScanReport JSON for CI annotation), plus the build-wiring section: MSBuild pre-build target, strict CI step, and the code-only `ScanReport.FromDirectory` call (#207, PR pending)
 - cli - `convert` honors the DUCK role tag: a track-tagged WAV is a song without a playlist entry, and a converted OGG carries the source's role tag in its Vorbis comment (#205, PR pending)
 - cli - `skill` command: prints the embedded agent-facing cli skill text, version-stamped for the running tool (#204, PR pending)
 - cli - `tag`/`untag` commands: write or remove the DUCK role tag in a WAV's LIST/INFO chunk or an OGG's Vorbis comment, audio bytes preserved, so a file classifies by tag without moving or renaming it (#204, PR pending)

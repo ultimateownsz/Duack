@@ -103,16 +103,21 @@ public sealed class AudioLibrary
     /// Scans <paramref name="audioRoot"/> for the convention directories and classifies every file
     /// in them. A missing subdirectory is an empty side; a missing root throws.
     /// </summary>
-    public static AudioLibrary ScanDirectory(string audioRoot) => ScanDirectory(audioRoot, warnings: null);
+    public static AudioLibrary ScanDirectory(string audioRoot) => ScanDirectory(audioRoot, warnings: null, ambiguousCues: null);
+
+    /// <summary>Same scan with a warnings collector; no ambiguity collection.</summary>
+    public static AudioLibrary ScanDirectory(string audioRoot, ICollection<string>? warnings) => ScanDirectory(audioRoot, warnings, ambiguousCues: null);
 
     /// <summary>
     /// Scans and classifies by role resolution: the DUCK role tag a file carries decides its role
     /// wherever the file sits (caveat C2); an untagged file keeps the directory convention. Every
     /// cue's resolved role, deciding source, and physical path ride <see cref="Entries"/>. The
     /// reserved value and unknown values warn (never fail) and classify by directory (C7); a cue
-    /// resolving to both roles warns and the first file wins (C5).
+    /// resolving to both roles warns and the first file wins (C5), and its cue name lands in
+    /// <paramref name="ambiguousCues"/> when given (#207: the report's ambiguity count reads it
+    /// instead of pattern-matching warning strings).
     /// </summary>
-    public static AudioLibrary ScanDirectory(string audioRoot, ICollection<string>? warnings)
+    public static AudioLibrary ScanDirectory(string audioRoot, ICollection<string>? warnings, ICollection<string>? ambiguousCues)
     {
         if (audioRoot is null) throw new ArgumentNullException(nameof(audioRoot));
         if (!Directory.Exists(audioRoot))
@@ -173,9 +178,12 @@ public sealed class AudioLibrary
                 if (entriesByCue.TryGetValue(cue, out var existing))
                 {
                     if (existing.Role != role)
+                    {
                         warnings?.Add(
                             $"cue '{cue}' resolves to both roles ({AudioRoleTag.ValueOf(existing.Role)} via {existing.Path}, " +
                             $"{AudioRoleTag.ValueOf(role)} via {conventionDirectory}/{fileName}); the first wins");
+                        ambiguousCues?.Add(cue);
+                    }
                     continue;
                 }
 

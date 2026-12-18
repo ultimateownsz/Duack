@@ -62,6 +62,15 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #219 (ScanReport, strict gate, machine-readable report): good** - head
+  `9f4079e`, base `master`; no findings. ScanReport lands in the core (pure BCL, C9),
+  one scan answers manifest + findings via `Library` (D40); AudioDuration moved core-ward
+  so the long-SFX finding is CLI-free (D41); scan gains --strict (exit 1 on ambiguity or
+  long-SFX, warnings alone still 0, manifest still lands) and --report (ScanReportJson).
+  Red-first: 6 core tests red on the missing API, 5 of 6 CLI tests red before wiring;
+  all four suites green (537/71/73/41), plan_check pass, CA2014 gate clean. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/219#issuecomment-7852587071
+
 - **qa verdict on PR #218 (README CLI command table catch-up): good** - head
   `0afe2d0`, base `master`; no findings. Docs-only: the command table gains
   tag/untag/skill and the bullets name classification-by-tag and the skill text

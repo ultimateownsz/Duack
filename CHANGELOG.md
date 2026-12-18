@@ -10,6 +10,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Initiative 08's role-field naming is settled with its stated reason.**
+  Who notices: anyone reading `plan/08-embedded-track-marks/overview.md` or
+  proposing `type`/`category` for the embedded mark's field. Caveat C10 now
+  records why `role` stays: `type` collides with file type in the same
+  manifest and warnings that speak in extensions, `category` blurs with
+  bus/mix-state grouping, and `role` names authored intent - the exact
+  distinction the mark exists to make. A real consumer misreading it is the
+  incident that reopens the naming per the UX-law mapping's add-on trigger.
+  What to do: nothing; no code or API changed. Ships with no test because
+  it is a plan-workspace docs-only change.
+
 - **Initiative 08's mark is settled as a symmetric role field.** Who notices:
   anyone reading `plan/08-embedded-track-marks/overview.md` or asking which way
   the embedded tag classifies. The mark carries a role (`DUACK=track`,

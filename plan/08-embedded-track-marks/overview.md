@@ -74,6 +74,14 @@ drift-apart copies.
   ambiguity count); the CLI adds strict-mode exit codes and
   machine-readable output for CI.
 
+- C10: the field is named `role` on purpose. The conventional audio terms
+  are taken or colliding here: `type` reads as file type next to the
+  extension talk in the same manifest and warnings, and `category` blurs
+  with bus/mix-state grouping. `role` names authored intent, which is the
+  distinction the mark exists to make (measured facts like channel count
+  are derived, never authored). Renaming is cheap only until the spec
+  (#206) is published; a real consumer misreading it is the incident that
+  reopens the naming per `design/ux-law-mapping.md`'s add-on trigger.
 ## Gaps (filled when the initiative lands)
 
 Anything this initiative deliberately does not do, with the stated

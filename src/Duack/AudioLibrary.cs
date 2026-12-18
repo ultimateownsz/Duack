@@ -7,7 +7,7 @@ namespace Duack;
 /// <summary>
 /// The two-directory audio convention: an audio root holds one directory of small one-shot sounds
 /// (<c>SFX/</c>, wav preferred) and one of loops and music tracks (<c>Tracks/</c>, ogg preferred).
-/// <see cref="FromFiles"/> classifies relative paths into cue names and <see cref="ScanDirectory"/>
+/// <see cref="FromFiles"/> classifies relative paths into cue names and <see cref="ScanDirectory(string)"/>
 /// reads the layout straight off disk — nothing is registered by hand, dropping a file in is enough.
 /// The legacy flat layout (<c>{name}.ogg</c> directly in the audio root) stays supported as a final
 /// candidate fallback, so existing content keeps loading unchanged.
@@ -382,7 +382,6 @@ public sealed class AudioLibrary
     }
 }
 
-/// <summary>Knobs for <see cref="AudioLibrary.BuildPlaylists"/>.</summary>
 /// <summary>
 /// One cue's classification as a scan resolved it: the role, what decided it, and the file's
 /// physical relative path. Empty for a purely path-based FromFiles build.
@@ -401,6 +400,8 @@ public sealed class AudioLibraryCueEntry
     /// <summary>The file's physical relative path (SFX/battle.wav for a tagged track).</summary>
     public string Path { get; init; } = "";
 }
+
+/// <summary>Knobs for <see cref="AudioLibrary.BuildPlaylists"/>.</summary>
 
 public sealed class AudioLibraryPlaylistOptions
 {

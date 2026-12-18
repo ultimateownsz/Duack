@@ -71,6 +71,13 @@ content; the dates cross-check against git history.
   plan_check pass. Also merges master's accidentally stacked [Unreleased]
   changelog sections into one. Verdict detail:
   https://github.com/ultimateownsz/Duack/pull/217#issuecomment-7851912623
+- **qa verdict on PR #216 (node24 action bumps, #215): good** - head `4ba2ab5`, base
+  `master`; no blocking findings. Pin-only diff (12 `uses:` lines + one `### Internal`
+  changelog entry); migration notes verified per major against the actions' own repos
+  (checkout v5/v6/v7, setup-dotnet v6, setup-python v7, upload-pages-artifact v5,
+  deploy-pages v5); no workflow uses the triggers checkout v7 restricts and the Pages
+  site ships no hidden files; third-party actions excluded by #215. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/216#issuecomment-7851665083
 
 - **qa verdict on PR #214 (CA2014 raised to a build error): good** - head
   `a59c9e1`, base `master`; no findings. New .editorconfig makes CA2014 an error

@@ -51,6 +51,11 @@ comments as evidence, never as status.
       for WAV, Vorbis comment for OGG, picked from the file extension -
       test-first, audio bytes preserved (#204)
 - [ ] convert treats a tagged WAV as a song without a playlist entry (#205)
+- [ ] `duackcli skill` command: prints the agent-facing skill text for the
+      installed CLI version (and its version stamp), so an agent that finds
+      the binary gets matching docs without the repo, README, or skills.sh -
+      the runtime-discoverability bridge the catalog cannot provide, made
+      drift-proof by the lockstep cli-v tags (#204)
 - [ ] docs: wiring duackcli into a consumer project - a copyable MSBuild
       pre-build target example that runs scan (and convert where wanted)
       before the game build, plus the CI-pipeline variant that gates on the

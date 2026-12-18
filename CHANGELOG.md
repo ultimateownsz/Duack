@@ -10,6 +10,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 03 of initiative 08 pins the `duackcli skill` box.** Who notices:
+  consumers' AI assistants that find an installed DuackCli binary without
+  knowing the repo. The command prints the agent-facing skill text for the
+  installed version, the runtime-discoverability bridge the duack-skills
+  catalog cannot provide (catalog, skills.sh publication, and version-stamp
+  discipline already exist); lockstep cli-v tags keep the printed skill from
+  describing any version other than the tool running it. What to do:
+  nothing; no code or API changed - the phase has not started. Ships with
+  no test because it is a plan-workspace docs-only change.
+
 - **Changelog entries are now compiled from a shipped-notes ledger in
   the plan docs, with a read-only audit behind the compile.** Who
   notices: anyone reading `AGENTS.md`, the plan templates, or the

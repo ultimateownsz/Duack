@@ -286,10 +286,11 @@ creation), not by documentation.
   publish otherwise. `release.ps1` detects an already-bumped version, skips the
   empty bump commit, and tags the current commit, so both paths still tag a commit
   whose packed version matches the tag.
-- Release prep also adds the new preview's one-liner to the README's `## Version history`
-  (headline voice, one line, newest first) when it promotes `## [Unreleased]` - the same
-  checklist step as the skills' `metadata.duack` stamp, and `tools/plan_check.py` fails a
-  released preview section without its README line.
+- Release prep also adds the new preview's one-liner to the changelog's `## At a glance`
+  index (headline voice, one line, newest first) when it promotes `## [Unreleased]` - the
+  same checklist step as the skills' `metadata.duack` stamp, and
+  `tools/plan_check.py` fails a released preview section without its index line. The
+  README stays the landing page: no version history there.
 - The skills' `metadata.duack` stamps name the package version they verify against
   and refresh in release prep, before the tag, to the version about to ship; the
   refresh covers every skill, the ones added since the previous release first.

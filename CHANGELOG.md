@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log.md).
 
+## At a glance
+
+One line per released preview; the detail follows below.
+
+- **0.1.0-preview.7** - gamepad-playable crossfade sample; audio-unlock hints on the web
+  samples and the deployed Pages site.
+- **0.1.0-preview.6** - named mix-state story demos on both heads; `PlayDetailed` result
+  detail; per-track repeat loops; 3.5 s default crossfade; player-settings overlays
+  preserving the authored config.
+- **0.1.0-preview.5** - Blazor control overlay for the crossfade sample (the legacy canvas
+  UI removed); web player-settings persistence; live transition meter.
+- **0.1.0-preview.4** - clip-based music/SFX backends in the core; the code-first config
+  surface (`audio-config.json` compatibility removed); the release process documented.
+
 ## [Unreleased]
 ### Added
 
@@ -44,10 +58,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
-- The README gains a one-line-per-preview `## Version history`; release prep adds the
-  line with the `[Unreleased]` promotion, and `plan_check` fails a released preview
-  without one. The audit log stays date-keyed on purpose (evidence journal, not a
-  consumer diff surface). (#224)
+- The changelog gains a one-line-per-preview `## At a glance` index at its top;
+  release prep adds the line with the `[Unreleased]` promotion, and `plan_check`
+  fails a released preview without one. The audit log stays date-keyed on purpose
+  (evidence journal, not a consumer diff surface). (#224)
 - The skills changelog is keyed by package preview, not date; `plan_check` fails a
   date-keyed section.
 - Plan-workspace IDs are swept out of code comments; `plan_check` fails one (issue

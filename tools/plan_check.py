@@ -277,17 +277,16 @@ def check_skills_changelog_structure(root=ROOT):
 
 def check_readme_version_history(root=ROOT):
     """Every released version section in CHANGELOG.md has its one-liner
-    in the README's '## Version history': an agent or skim-reader gets
-    the arc without the full changelog, and the list cannot silently
-    rot when a release forgets to add its line."""
+    in the changelog's '## At a glance' index: an agent or
+    skim-reader gets the arc without the full sections, and the list
+    cannot silently rot when a release forgets to add its line."""
     changelog = root / "CHANGELOG.md"
-    readme = root / "README.md"
-    if not changelog.exists() or not readme.exists():
+    if not changelog.exists():
         return
-    released = re.findall(r"^## \[([^\]]+)\]", changelog.read_text(encoding="utf-8"), re.M)
-    readme_text = readme.read_text(encoding="utf-8")
-    m = re.search(r"^## Version history\s*$", readme_text, re.M)
-    section = readme_text[m.end():] if m else ""
+    text = changelog.read_text(encoding="utf-8")
+    released = re.findall(r"^## \[([^\]]+)\]", text, re.M)
+    m = re.search(r"^## At a glance\s*$", text, re.M)
+    section = text[m.end():] if m else ""
     nxt = re.search(r"^## ", section, re.M)
     if nxt:
         section = section[:nxt.start()]
@@ -295,7 +294,7 @@ def check_readme_version_history(root=ROOT):
         if version == "Unreleased":
             continue
         if f"**{version}**" not in section:
-            fail("README.md", f"released version '{version}' has no '## Version history' line")
+            fail("CHANGELOG.md", f"released version '{version}' has no '## At a glance' line")
 
 
 SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")

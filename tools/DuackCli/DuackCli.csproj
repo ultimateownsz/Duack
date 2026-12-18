@@ -27,6 +27,7 @@
          byte-comparable with builds produced by that tool. -->
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
+    <PackageReference Include="z440.atl.core" Version="8.1.0" />
   </ItemGroup>
 
 </Project>

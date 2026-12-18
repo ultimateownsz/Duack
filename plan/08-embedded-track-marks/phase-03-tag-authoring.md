@@ -47,7 +47,7 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] tag/untag commands for both spec carriers (#206) - `LIST/INFO`
+- [x] tag/untag commands for both spec carriers (#206) - `LIST/INFO`
       for WAV, Vorbis comment for OGG, picked from the file extension -
       test-first, audio bytes preserved (#204)
 - [ ] convert treats a tagged WAV as a song without a playlist entry (#205)
@@ -61,7 +61,7 @@ comments as evidence, never as status.
       before the game build, plus the CI-pipeline variant that gates on the
       scan report's strict-mode exit code, in the cli skill's established
       example-first shape (#207)
-- [ ] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
+- [x] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
 - [ ] convert writes the role tag's Vorbis comment into OGG outputs (#205)
 
 ## Shipped notes
@@ -69,7 +69,13 @@ comments as evidence, never as status.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- `duackcli tag`/`untag` write the DUCK field on both carriers, picked
+  from the extension; the audio `data` chunk survives a WAV round-trip
+  byte-for-byte and an OGG stays playable after Atl.NET's comment
+  re-serialization (#206) (#204).
+- The Atl.NET spike passed on OGG (role survives save/load un-normalized)
+  and failed on WAV: the library drops INFO field ids it has no built-in
+  mapping for, so `DUCK` vanished on save (#204).
 
 ## Decisions and gotchas
 
@@ -77,4 +83,9 @@ Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- **D30** — Atl.NET is the OGG authoring path but not the WAV one: it
+  silently drops unknown `LIST/INFO` field ids (verified against 8.1.0:
+  `AdditionalFields["DUCK"]` never reaches the file), so the WAV half
+  of `RoleTagWriter` edits the RIFF by hand — parse chunks, rebuild the
+  `INFO` list (or append one), fix the RIFF size, write atomically.
+  Pure BCL, CLI-only per C3; the core reader is unchanged (#204).

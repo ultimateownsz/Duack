@@ -71,7 +71,7 @@ public class AudioRoleJsonTests
     [Fact]
     public void The_spec_constants_match_the_wire_values()
     {
-        Assert.Equal("DUACK", AudioRoleTag.FieldName);
+        Assert.Equal("DUCK", AudioRoleTag.FieldName); // RIFF INFO ids are 4-character codes (D22)
         Assert.Equal("track", AudioRoleTag.ValueOf(AudioRole.Track));
         Assert.Equal("sfx", AudioRoleTag.ValueOf(AudioRole.Sfx));
         Assert.Equal("track", AudioRoleTag.Parse("track", out var role) ? role.ToString().ToLowerInvariant() : null);

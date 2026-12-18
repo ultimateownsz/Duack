@@ -16,7 +16,7 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
   Playlist, Directory) round-trip their snake_case wire strings through the
   source-generated context, unknown values throw at the trust boundary, and a spatial
   role is reserved outside the enum (`AudioRoleTag.SpatialValue`) until a user asks.
-  The spec constants ship as one definition - `AudioRoleTag.FieldName` (`DUACK`),
+  The spec constants ship as one definition - `AudioRoleTag.FieldName` (`DUCK`),
   `ValueOf`/`Parse` - so code-only tag authors reference the library instead of
   hand-typing magic strings. What to do: nothing yet - nothing classifies by tag until
   the scan reads it later in this release. No duack-skills change: the vocabulary alone

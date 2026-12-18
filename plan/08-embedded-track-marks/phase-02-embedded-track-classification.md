@@ -119,3 +119,14 @@ commit as the work the decision describes.
   (AudioRoleTagJson over the internal context), mirroring the
   AudioLibraryManifestJson precedent, so tests and consumers never touch
   the source-generated context directly.
+
+- D22: the role tag's field id is `DUCK` (4 bytes), not `DUACK`: RIFF
+  LIST/INFO sub-chunk ids are four-character codes by format constraint,
+  and DUCK is equally valid as an OGG Vorbis comment field name - one
+  spelling across both carriers. The library name stays 5 letters; the
+  field id is its 4CC.
+- G20: the first reader draft compared against a 5-byte `DUACK` id and
+  silently matched nothing - the red run caught it test-first (a
+  well-formed tagged WAV read no tag), and the fixture helper now
+  defaults to AudioRoleTag.FieldName so the tests can never drift from
+  the spec constant again.

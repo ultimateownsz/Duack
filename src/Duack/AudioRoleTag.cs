@@ -40,7 +40,10 @@ public enum ClassificationSource
 public static class AudioRoleTag
 {
     /// <summary>The role tag's field name in a WAV <c>LIST/INFO</c> chunk or an OGG Vorbis comment.</summary>
-    public const string FieldName = "DUACK";
+    public const string FieldName = "DUCK";
+
+    /// <summary>The field name as ASCII bytes, for chunk-header comparisons.</summary>
+    public static ReadOnlySpan<byte> FieldNameUtf8 => "DUCK"u8;
 
     /// <summary>
     /// The reserved-but-unhonored role value: a file carrying it classifies by directory exactly

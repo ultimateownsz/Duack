@@ -62,6 +62,15 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #221 (skills changelog keyed by preview): good** - head
+  `f677447`, base `master`; no findings. The dated sections fold into
+  0.1.0-preview.7/preview.6 (entries verbatim, verified against the main changelog's
+  release dates); plan_check gains check_skills_changelog_structure (probe date
+  heading failed red-first); the changelog-auditor gains the skills-changelog remit
+  and release bookkeeping states the Unreleased-to-preview promotion. plan_check
+  pass, tools/tests OK. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/221#issuecomment-7853073996
+
 - **qa verdict on PR #220 (plan-ID sweep out of code comments): good** - head
   `d128fee`, base `master`; no findings. Comment-only sweep across 21 files (issue
   references kept, rules stated in words), plus check_no_planner_ids_in_code in

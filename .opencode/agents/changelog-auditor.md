@@ -13,6 +13,8 @@ docs-writer's to make, not yours.
 - The phase doc being landed: its `## Work` boxes and its
   `## Shipped notes` ledger.
 - `CHANGELOG.md`'s `## [Unreleased]` section.
+- `duack-skills/CHANGELOG.md` when the change touches a skill: its
+  `## Unreleased` (or preview) section holds the skills lines.
 - The working diff, when one exists, to judge `internal` markers
   against what actually changed.
 
@@ -35,6 +37,14 @@ docs-writer's to make, not yours.
    copied. A duplicated or missing reference is a provenance miss;
    and if the ledger's own number looks wrong (a duplicate issue, a
    stale number), flag that too instead of silently compiling it.
+7. When the diff touches a `duack-skills/<skill>/` surface, that
+   skill has a `duack-skills/CHANGELOG.md` line naming it, the line
+   summarizes what the consumer of that skill actually reads
+   (commands, API claims, install steps), and it sits under
+   `## Unreleased` or a package-preview section - a dated section or
+   a line the main entry does not back are both misses. The section
+   shape itself is `tools/plan_check.py`'s to fail mechanically; your
+   pass confirms the lines say true things.
 
 # Report
 

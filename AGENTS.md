@@ -322,7 +322,10 @@ fresh session (the walk test applies to agents too).
   `[Unreleased]` section: every ticked box accounted for, every entry
   traceable to a ledger line or a stated one-off, `internal` markers
   plausible against the diff, no entry the same change written twice,
-  every issue number the ledger's. It reports a pass or a list of
+  every issue number the ledger's. It also reads the
+  `duack-skills/CHANGELOG.md` lines against the skills changes they
+  summarize, and that every line sits under `## Unreleased` or a
+  package-preview section, never a dated one. It reports a pass or a list of
   misses; the fixes are the `docs-writer`'s, never the auditor's.
 
 Use `/pr-review <number>` (`.opencode/commands/pr-review.md`) to run the full loop: `qa` on the

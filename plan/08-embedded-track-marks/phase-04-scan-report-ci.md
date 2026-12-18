@@ -52,6 +52,13 @@ comments as evidence, never as status.
 - [ ] duackcli --strict exits non-zero on ambiguity; machine-readable report output (#207)
 - [ ] code-only consumer path test, no CLI dependency (#207)
 
+## Shipped notes
+
+One line per ticked box, written in the same commit as the tick;
+changelog voice or `internal (#N)` - see `_templates/phase.md`.
+
+- (none yet)
+
 ## Decisions and gotchas
 
 Stable IDs from the range reserved for this phase in ../overview.md,

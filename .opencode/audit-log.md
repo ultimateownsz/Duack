@@ -58,6 +58,19 @@ content; the dates cross-check against git history.
   pass. 121 tool tests OK, `plan_check` pass. Detail: PR #197 verdict
   comment.
 
+## 2026-12-18
+
+### Internal
+
+- **qa verdict on PR #208 (the shipped-notes ledger): good** - head `e08d290`,
+  base `master`; the PR was rebased onto the brainstorm session's plan work
+  (both sides' changelog entries kept) before the review. No blocking findings;
+  one low, no action required (the ledger gate trusts the plan index's status
+  text; the existing index checks constrain that vocabulary). The two new
+  `plan_check` gates ship with 17 tests (138 pass), no `src/` change, and the
+  post-rebase plan tree - including the heavily edited initiative-08 phase
+  docs - passes the gates. Full record: PR #208 comment.
+
 ## 2026-12-16
 
 ### Internal

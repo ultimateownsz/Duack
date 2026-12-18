@@ -10,6 +10,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Added
 
+- **A scan now classifies by the DUCK role tag, and the manifest records why.** Who notices: anyone
+  whose audio file sits in the wrong convention directory, and anyone reading an
+  `audio-manifest.json`. `AudioLibrary.ScanDirectory` reads each file's DUCK role tag: a
+  track-tagged WAV in `SFX/` classifies as a track (and an sfx-tagged OGG in `Tracks/` as a sound
+  effect), wherever the file physically sits; untagged files keep the directory convention
+  unchanged. The manifest (schema version 2) gains per-cue `entries` - each cue's resolved
+  `role`, what decided it (`classified_by`: `tag` or `directory`), and the file's physical `path` -
+  and version 1 manifests keep loading unchanged, so re-running `duackcli scan` picks up roles
+  while doing nothing stays valid. The reserved `spatial` value and unknown values warn (never
+  fail) and classify by directory; a cue resolving to both roles warns and the first file wins.
+  The optional warnings collector (`ScanDirectory(root, warnings)`) is the surface the future scan
+  report builds on. What to do: nothing unless you read the manifest - the entries map is additive.
+  No duack-skills change: the skills pass lands later in this phase with the desktop note, per
+  the plan. (#203)
 - **The `DUACK` role tag's vocabulary is published in the core.** Who notices: anyone
   preparing for the role tag before the scan honors it, and third-party tool authors
   implementing the spec. `AudioRole` (Sfx, Track) and `ClassificationSource` (Tag,

@@ -66,7 +66,7 @@ comments as evidence, never as status.
       field name and the role values) so code-only authors and third-party
       tool implementers reference one definition instead of hand-typing
       magic strings from the spec (#206)
-- [ ] role tag value and scan classification, manifest schema version bump
+- [x] role tag value and scan classification, manifest schema version bump
       with old manifests still loadable (#203)
 - [ ] CandidatePaths probes the recorded physical path for tagged cues (#203)
 - [ ] pinned-metric fixture test in tests/Duack.Tests (#203)
@@ -101,6 +101,7 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   values throw at the trust boundary; the enum carries no spatial member (#203)
 - Spec constants published: AudioRoleTag.FieldName (DUACK), ValueOf/Parse for the
 - Vorbis comment reader walks the OGG pages to the comment header (vorbis 0x03 packet and OpusTags share the structure) and finds the DUCK field among its KEY=value strings, both codecs, test-first (#203)
+- Scan honors the DUCK role tag both directions; the manifest (schema 2) records role, classified_by, and physical path per cue; version 1 manifests load unchanged (#203)
   role values, SpatialValue reserved - one definition for core, CLI, and third-party
   tools (#206)
 
@@ -126,6 +127,7 @@ commit as the work the decision describes.
   and DUCK is equally valid as an OGG Vorbis comment field name - one
   spelling across both carriers. The library name stays 5 letters; the
   field id is its 4CC.
+- D23: the scan's warning surface is an optional ICollection<string> collector on a ScanDirectory overload (the signature stays backward-compatible); the manifest stores entries as a cue-keyed map with role/classified_by/path, and FromManifest drops entries naming no discovered cue - hand edits survive only when they stay consistent with the sets.
 - G20: the first reader draft compared against a 5-byte `DUACK` id and
   silently matched nothing - the red run caught it test-first (a
   well-formed tagged WAV read no tag), and the fixture helper now

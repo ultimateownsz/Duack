@@ -60,6 +60,9 @@ public static class AudioDuration
     {
         // RIFF header (12 bytes) is already past "RIFF"; skip the size and "WAVE".
         Span<byte> header = stackalloc byte[8];
+        // Loop-invariant scratch: both chunk fields read into slices of this one buffer
+        // (CA2014 - no stackalloc inside a loop).
+        Span<byte> fmtScratch = stackalloc byte[16];
         uint byteRate = 0;
         var haveFmt = false;
         var haveData = false;
@@ -76,7 +79,8 @@ public static class AudioDuration
             var chunkSize = BitConverter.ToUInt32(header.Slice(4));
             if (header.Slice(0, 4).SequenceEqual("fmt "u8))
             {
-                Span<byte> fmt = chunkSize >= 16 ? stackalloc byte[16] : stackalloc byte[(int)chunkSize];
+                var fmtLength = (int)Math.Min(chunkSize, (uint)fmtScratch.Length);
+                var fmt = fmtScratch.Slice(0, fmtLength);
                 if (fmt.Length == 0 || stream.Read(fmt) < fmt.Length)
                 {
                     duration = TimeSpan.Zero;
@@ -122,6 +126,9 @@ public static class AudioDuration
         long lastGranule = -1;
         Span<byte> pageHeader = stackalloc byte[27];
         Span<byte> segmentTable = stackalloc byte[255];
+        // Loop-invariant scratch for the identification packet peek (CA2014 - no
+        // stackalloc inside a loop).
+        Span<byte> peekScratch = stackalloc byte[16];
 
         while (true)
         {
@@ -145,7 +152,8 @@ public static class AudioDuration
 
             if (codec == OggCodec.None)
             {
-                Span<byte> peek = stackalloc byte[Math.Min(bodyLength, 16)];
+                var peekLength = Math.Min(bodyLength, peekScratch.Length);
+                var peek = peekScratch.Slice(0, peekLength);
                 var read = stream.Read(peek);
                 if (read < peek.Length)
                     return false;

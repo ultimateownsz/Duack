@@ -5,10 +5,10 @@ namespace Duack;
 
 /// <summary>
 /// Header-arithmetic duration reading (moved core-ward from the CLI in #207 so the ScanReport
-/// component can surface long-SFX findings to code-only consumers, per C9): the container's own
+/// component can surface long-SFX findings to code-only consumers): the container's own
 /// numbers (WAV chunk sizes, OGG page granule positions) answer how long a file is, without
 /// decoding a single sample. A file whose headers cannot be walked reads no duration - the caller
-/// warns about nothing rather than guessing. Pure BCL, a read: the core reads, the CLI writes (C3).
+/// warns about nothing rather than guessing. Pure BCL, a read: the core reads, the CLI writes.
 /// </summary>
 public static class AudioDuration
 {

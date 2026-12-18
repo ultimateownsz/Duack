@@ -322,7 +322,7 @@ public class StoryControllerTests
     [Fact]
     public void Every_beat_outlasts_its_cue_so_no_sound_is_clipped_at_the_switch()
     {
-        // Maintainer clarification (Nov 25, round 4): D27/D28 mean "no lingering sound reaches
+        // Maintainer clarification (Nov 25, round 4): the fade rulings mean "no lingering sound reaches
         // the next screen", NOT truncation - each beat's cue must finish naturally on its
         // screen before the switch loads. ISfxBackend exposes no completion telemetry, so the
         // beat constants are sized from the shipped WAV assets plus the tail margin below.

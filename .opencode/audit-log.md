@@ -62,6 +62,13 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #220 (plan-ID sweep out of code comments): good** - head
+  `d128fee`, base `master`; no findings. Comment-only sweep across 21 files (issue
+  references kept, rules stated in words), plus check_no_planner_ids_in_code in
+  plan_check verified red-first with a probe (Keys.D1/:D code tokens exempt) and the
+  AGENTS.md hard rule. All four suites green, plan_check pass, tools/tests OK. Verdict
+  detail: https://github.com/ultimateownsz/Duack/pull/220#issuecomment-7852980422
+
 - **qa verdict on PR #219 (ScanReport, strict gate, machine-readable report): good** - head
   `9f4079e`, base `master`; no findings. ScanReport lands in the core (pure BCL, C9),
   one scan answers manifest + findings via `Library` (D40); AudioDuration moved core-ward

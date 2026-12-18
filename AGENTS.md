@@ -90,6 +90,12 @@ A change that ships with no test needs a written reason in the changelog entry.
   preview: an unused surface is removed (a preview break with its own entry) or kept
   with a stated reason. A deprecation attribute is one more thing a consumer reads
   past on an API that is still moving.
+- **Code comments state rules, not plan-file shorthands.** A `C7` or `D40` means
+  nothing to a reader without the planning workspace open - plan IDs (`C<n>`, `D<n>`,
+  `G<n>`) live in the plan docs, which cite issues. Code comments state the rule itself
+  or cite the issue number (`#207`); `tools/plan_check.py` fails a plan ID in a `.cs`
+  comment. Consumer-facing prose (README, skills, changelog) is checked separately and
+  has its own jargon rule.
 - **No stackalloc inside a loop** (CA2014, a build error via `.editorconfig`, not a
   review-time warning): a loop that stackallocs its scratch buffer every iteration
   can overflow the stack on long inputs. Declare the buffer once beside the loop and

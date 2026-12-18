@@ -3,7 +3,7 @@ namespace DuackCli.Tests;
 /// <summary>
 /// Convert honoring the DUCK role tag (#205): a track-tagged WAV is a song even without a
 /// playlist entry naming it, and a converted OGG carries the source's role tag in its Vorbis
-/// comment so the file stays the classification truth (C6 - the consistency rule).
+/// comment so the file stays the classification truth (the consistency rule).
 /// </summary>
 public class ConvertTagTests : IDisposable
 {
@@ -97,7 +97,7 @@ public class ConvertTagTests : IDisposable
         Run("convert", _dir, PathOf("out"), "--playlists", playlist);
 
         var ogg = PathOf(Path.Combine("out", "battle.ogg"));
-        Assert.Equal("track", AudioRoleTagReader.TryReadValue(ogg)); // the file stays the truth (C6)
+        Assert.Equal("track", AudioRoleTagReader.TryReadValue(ogg)); // the file stays the truth
     }
 
     [Fact]

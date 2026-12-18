@@ -110,10 +110,10 @@ public sealed class AudioLibrary
 
     /// <summary>
     /// Scans and classifies by role resolution: the DUCK role tag a file carries decides its role
-    /// wherever the file sits (caveat C2); an untagged file keeps the directory convention. Every
+    /// wherever the file sits; an untagged file keeps the directory convention. Every
     /// cue's resolved role, deciding source, and physical path ride <see cref="Entries"/>. The
-    /// reserved value and unknown values warn (never fail) and classify by directory (C7); a cue
-    /// resolving to both roles warns and the first file wins (C5), and its cue name lands in
+    /// reserved value and unknown values warn (never fail) and classify by directory; a cue
+    /// resolving to both roles warns and the first file wins, and its cue name lands in
     /// <paramref name="ambiguousCues"/> when given (#207: the report's ambiguity count reads it
     /// instead of pattern-matching warning strings).
     /// </summary>

@@ -68,7 +68,7 @@ public sealed class SfxManager
         _duckSource = duckSource ?? throw new ArgumentNullException(nameof(duckSource));
         _sfxConfig = sfxConfig;
         // One resolver for every bus: the mixer owns the whole table (master/music/sfx plus the
-        // user buses) and the Views readback reads the duck system live (D4).
+        // user buses) and the Views readback reads the duck system live (never stored in bus state).
         _buses = new BusMixer(sfxConfig?.Buses, target => _music.DuckRatioFor(target));
         var limits = voiceLimits ?? sfxConfig?.VoiceLimits;
         _voices = limits is null ? null : new VoiceLimiter(limits);
@@ -213,9 +213,9 @@ public sealed class SfxManager
         var finalPitch = variation is null ? pitch : Math.Clamp(pitch + cuePlay.Pitch, -1f, 1f);
         var baseVolume = Math.Clamp(volume * cuePlay.VolumeScale, 0f, 1f);
         // One resolver: master -> bus volume -> mute/pause (all inside the mixer's effective
-        // gains) -> per-play volume, then the resolved bus's live duck ratio (D5). The fixed
+        // gains) -> per-play volume, then the resolved bus's live duck ratio. The fixed
         // (un-routed) path lands on the "sfx" bus, so a duck source targeting "sfx" dips it too
-        // — one semantic, one path (the Gate D fold). The positional distance gain multiplies
+        // — one semantic, one path. The positional distance gain multiplies
         // the resolved gain — same chain, one more factor — never a side channel into "volume".
         var resolution = _buses.Resolve(bus);
         var finalVolume = Math.Clamp(baseVolume

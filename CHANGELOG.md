@@ -81,6 +81,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **CI's first-party GitHub Actions are pinned to their node24-based majors.** Who notices:
+  contributors watching the CI logs - the Node.js 20 deprecation warnings on
+  `actions/checkout@v4`, `actions/setup-dotnet@v4`, `actions/setup-python@v5`,
+  `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4` are gone. What to do:
+  nothing; the bump was verified against each action's migration notes (no workflow here
+  uses the triggers checkout v7 restricts, and the Pages site ships no hidden files), and
+  no workflow inputs changed. (#215)
+
 - **The scan duration reader no longer stackallocs inside its loops (CA2014).** Who notices:
   no one - behavior is unchanged and the analyzer finding is invisible at runtime. The WAV
   chunk walk and the OGG page walk now read into two loop-invariant scratch buffers

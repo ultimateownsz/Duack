@@ -62,6 +62,14 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #214 (CA2014 raised to a build error): good** - head
+  `a59c9e1`, base `master`; no findings. New .editorconfig makes CA2014 an error
+  for all C#, verified red-first with a violating probe file before removal;
+  AGENTS.md hard-rules gains the no-stackalloc-in-a-loop rule; changelog `### Changed`
+  entry records the gate and its verification. All four suites green under the gate
+  (525/71/67/41), plan_check pass. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/214#issuecomment-7851532637
+
 - **qa verdict on PR #213 (RoleTagWriter CA2014 hoist): good** - head
   `c190c61`, base `master`; no findings. One-line fix to the #212 code: the LIST
   writer's 4-byte size stackalloc moves out of the field loop, one allocation per

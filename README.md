@@ -88,6 +88,20 @@ duackcli scan <audioRoot>
 Install the DuackCli version matching your Duack package preview; the CLI
 tags (`cli-v*`) release in lockstep with library previews.
 
+## Version history
+
+One line per released preview; the full detail lives in [CHANGELOG.md](CHANGELOG.md).
+
+- **0.1.0-preview.7** - gamepad-playable crossfade sample; audio-unlock hints on the web
+  samples and the deployed Pages site.
+- **0.1.0-preview.6** - named mix-state story demos on both heads; `PlayDetailed` result
+  detail; per-track repeat loops; 3.5 s default crossfade; player-settings overlays
+  preserving the authored config.
+- **0.1.0-preview.5** - Blazor control overlay for the crossfade sample (the legacy canvas
+  UI removed); web player-settings persistence; live transition meter.
+- **0.1.0-preview.4** - clip-based music/SFX backends in the core; the code-first config
+  surface (`audio-config.json` compatibility removed); the release process documented.
+
 ## Documentation
 Each topic is one self-contained Markdown guide in duack-skills/. Read them yourself, or copy the folder into .claude/skills/ so your AI coding assistant works with Duack's real API instead of guessing.
 

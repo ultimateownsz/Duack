@@ -44,6 +44,10 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- The README gains a one-line-per-preview `## Version history`; release prep adds the
+  line with the `[Unreleased]` promotion, and `plan_check` fails a released preview
+  without one. The audit log stays date-keyed on purpose (evidence journal, not a
+  consumer diff surface). (#224)
 - The skills changelog is keyed by package preview, not date; `plan_check` fails a
   date-keyed section.
 - Plan-workspace IDs are swept out of code comments; `plan_check` fails one (issue

@@ -275,6 +275,29 @@ def check_skills_changelog_structure(root=ROOT):
                  f"'## Unreleased' (promoted at release) or '## <version>, never a date")
 
 
+def check_readme_version_history(root=ROOT):
+    """Every released version section in CHANGELOG.md has its one-liner
+    in the README's '## Version history': an agent or skim-reader gets
+    the arc without the full changelog, and the list cannot silently
+    rot when a release forgets to add its line."""
+    changelog = root / "CHANGELOG.md"
+    readme = root / "README.md"
+    if not changelog.exists() or not readme.exists():
+        return
+    released = re.findall(r"^## \[([^\]]+)\]", changelog.read_text(encoding="utf-8"), re.M)
+    readme_text = readme.read_text(encoding="utf-8")
+    m = re.search(r"^## Version history\s*$", readme_text, re.M)
+    section = readme_text[m.end():] if m else ""
+    nxt = re.search(r"^## ", section, re.M)
+    if nxt:
+        section = section[:nxt.start()]
+    for version in released:
+        if version == "Unreleased":
+            continue
+        if f"**{version}**" not in section:
+            fail("README.md", f"released version '{version}' has no '## Version history' line")
+
+
 SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")
 
 
@@ -601,6 +624,7 @@ def main():
     check_skill_frontmatter(ROOT)
     check_no_planner_ids_in_code(ROOT)
     check_skills_changelog_structure(ROOT)
+    check_readme_version_history(ROOT)
     scan_workspace_docs()
     if PROBLEMS:
         print("\n".join(PROBLEMS))

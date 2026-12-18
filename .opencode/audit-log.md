@@ -62,6 +62,13 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #213 (RoleTagWriter CA2014 hoist): good** - head
+  `c190c61`, base `master`; no findings. One-line fix to the #212 code: the LIST
+  writer's 4-byte size stackalloc moves out of the field loop, one allocation per
+  call, no behavior change (67/67 tools tests, 0 build warnings); same precedent
+  as #210. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/213#issuecomment-7851428041
+
 - **qa verdict on PR #212 (tag/untag + skill commands, #204/#206): good** - head
   `329d74c`, base `master`; no blocking findings. Atl.NET stays tools-only; the WAV half
   of RoleTagWriter is a hand-rolled atomic RIFF LIST/INFO rewrite (Atl.NET 8.1.0 drops

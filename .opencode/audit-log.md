@@ -77,6 +77,17 @@ content; the dates cross-check against git history.
   call); behavior identical, build warning-free, the unchanged 54-test suite green, no
   test needed for a no-behavior-change analyzer fix (reason stated in the changelog).
   Full record: PR #210 comment.
+- **PR #211 (the embedded DUCK role tag, phases 02 of plan/08) shipped; qa verdict: good** -
+  head `b29724c`, base `master`. The role tag read end to end: RIFF LIST/INFO and
+  Vorbis/OpusTags readers (pure BCL, fail-closed), scan classification with the
+  precedence chain, manifest schema 2 (entries with role/classified_by/path; v1
+  keeps loading), physical-path probing for tagged cues, the published spec
+  (docs/role-tag-spec.md, precedence rule first), the audio-library skill with
+  the desktop note, and the MIGRATION entry. 47 new red-first tests (525 core
+  green, 691 across all suites); the red runs caught the 5-byte DUCK id (D22,
+  RIFF INFO ids are 4CCs) and two doc findings fixed in-pass (CS0419 ambiguous
+  cref, CS1591 orphaned doc comment). All twelve boxes ticked with ledger
+  lines; D20-D23 and G20 recorded. Full record: PR #211 comment.
 - **qa verdict on PR #208 (the shipped-notes ledger): good** - head `e08d290`,
   base `master`; the PR was rebased onto the brainstorm session's plan work
   (both sides' changelog entries kept) before the review. No blocking findings;

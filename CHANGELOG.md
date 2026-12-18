@@ -10,6 +10,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Initiative 08's mark scope is settled as one-way for v1.** Who notices: anyone
+  reading `plan/08-embedded-track-marks/overview.md` or asking whether the
+  embedded tag can also mark a one-shot in `Tracks/` as an SFX. The gap table
+  now states the answer with its reason: the mark classifies tracks only,
+  because the reported gap (a misfiled track in `SFX/` playing wrong with no
+  signal) runs one way, and a symmetric `Duack:Sfx` sentinel later slots into
+  the same reader - extension, not redesign. What to do: nothing; no code or
+  API changed. Ships with no test because it is a plan-workspace docs-only
+  change.
+
 - **The typed-audio-assets idea moves from the deferred register into plan
   08-embedded-track-marks, with issues #202-#205.** Who notices: anyone
   reading `plan/plan.md` or asking how to mark a WAV as a music track

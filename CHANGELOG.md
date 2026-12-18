@@ -10,6 +10,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Initiative 08's provenance field is named `classified_by` (was
+  `decided_by`).** Who notices: anyone reading
+  `plan/08-embedded-track-marks/overview.md` or the scan manifest once
+  phase 02 lands. Caveat C10 now records the final name and the rejected
+  alternatives: `source` collides with OBS audio-input vocabulary,
+  `decided_by` points at the answer without naming the verb, and
+  sentence-shaped names like `source_is_classified_by` fail chunking and
+  reimport the colliding word. `classified_by` names what the scanner
+  performs and pairs with `role` as verb + result. What to do: nothing;
+  no code or API changed - the name is committed before the spec (#206)
+  publishes, so no migration is involved. Ships with no test because it
+  is a plan-workspace docs-only change.
+
 - **Initiative 08's provenance field is named `decided_by`, not `source`.**
   Who notices: anyone reading `plan/08-embedded-track-marks/overview.md` or
   the scan manifest once phase 02 lands. Caveat C10 now records why: OBS

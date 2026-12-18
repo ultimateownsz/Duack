@@ -82,11 +82,16 @@ drift-apart copies.
   are derived, never authored). Renaming is cheap only until the spec
   (#206) is published; a real consumer misreading it is the incident that
   reopens the naming per `design/ux-law-mapping.md`'s add-on trigger. The
-  manifest's provenance field is `decided_by` (snake_case, like
-  `schema_version`), not `source`: OBS vocabulary reserves `source` for
-  audio inputs (Mic/Aux, Desktop Audio), and the field answers why a cue
-  classified as it did, not what feeds the signal chain. Same timing rule
-  applies - free until the spec (#206) publishes.
+  manifest's provenance field is `classified_by` (snake_case, like
+  `schema_version`), not `source` and not `decided_by`: OBS vocabulary
+  reserves `source` for audio inputs (Mic/Aux, Desktop Audio), the
+  field answers how a cue got classified rather than what feeds the
+  signal chain, and `classified_by` names the verb the scanner performs
+  (AudioLibrary's own contract says it classifies), pairing with `role`
+  as verb + result. Verbose sentence-shaped names such as
+  `source_is_classified_by` fail chunking and reimport the colliding
+  word. Same timing rule applies - free until the spec (#206)
+  publishes.
 ## Gaps (filled when the initiative lands)
 
 Anything this initiative deliberately does not do, with the stated

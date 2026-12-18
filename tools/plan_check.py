@@ -257,6 +257,24 @@ def check_no_planner_ids_in_code(root=ROOT):
                                 f"(line {i}): state the rule or cite the issue instead")
 
 
+def check_skills_changelog_structure(root=ROOT):
+    """duack-skills/CHANGELOG.md groups entries by package preview: a
+    copied skill folder knows the version it stamped, not the day
+    something changed, so the preview is the only address it can diff
+    against. Sections are '## Unreleased' (promoted into the new
+    preview's section at release, like the main changelog) or
+    '## <version>'; date-keyed headings fail."""
+    p = root / "duack-skills" / "CHANGELOG.md"
+    if not p.exists():
+        return
+    version = re.compile(r"^## (Unreleased|\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$")
+    for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        if line.startswith("## ") and not version.match(line):
+            fail("duack-skills/CHANGELOG.md",
+                 f"section '{line}' (line {i}) is not a package-preview key: use "
+                 f"'## Unreleased' (promoted at release) or '## <version>, never a date")
+
+
 SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")
 
 
@@ -582,6 +600,7 @@ def main():
     check_skill_sync(ROOT)
     check_skill_frontmatter(ROOT)
     check_no_planner_ids_in_code(ROOT)
+    check_skills_changelog_structure(ROOT)
     scan_workspace_docs()
     if PROBLEMS:
         print("\n".join(PROBLEMS))

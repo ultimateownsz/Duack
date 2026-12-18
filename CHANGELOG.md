@@ -109,6 +109,17 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The skills changelog is keyed by package preview, not by date.** Who notices: anyone holding a
+  copied skill folder and asking "what changed since my copy" - the folder knows the package version
+  it stamped, so the preview is the only address it can diff against, not the day something changed.
+  The dated sections in `duack-skills/CHANGELOG.md` are folded into `## 0.1.0-preview.7` and
+  `## 0.1.0-preview.6` (entries unchanged); new entries land under `## Unreleased`, which release
+  prep promotes into the new preview's section - the same promotion the main changelog gives
+  `## [Unreleased]`. `tools/plan_check.py` fails a date-keyed section, and the `changelog-auditor`'s
+  remit now includes the skills changelog lines and their preview grouping. What to do: nothing -
+  formatting only, the entries are the same. No duack-skills content change: the changelog's own
+  structure is the change. (no issue - repo hygiene)
+
 - **Plan-workspace IDs are gone from code comments, and a gate keeps them out.** Who notices:
   contributors and AI agents reading the source without the planning workspace open - a `C7` or
   `D40` in a comment means nothing there. Every plan ID (`C<n>`/`D<n>`) in a `.cs` comment across

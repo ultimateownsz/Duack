@@ -50,7 +50,7 @@ comments as evidence, never as status.
 - [x] tag/untag commands for both spec carriers (#206) - `LIST/INFO`
       for WAV, Vorbis comment for OGG, picked from the file extension -
       test-first, audio bytes preserved (#204)
-- [ ] convert treats a tagged WAV as a song without a playlist entry (#205)
+- [x] convert treats a tagged WAV as a song without a playlist entry (#205)
 - [x] `duackcli skill` command: prints the agent-facing skill text for the
       installed CLI version (and its version stamp), so an agent that finds
       the binary gets matching docs without the repo, README, or skills.sh -
@@ -62,7 +62,7 @@ comments as evidence, never as status.
       scan report's strict-mode exit code, in the cli skill's established
       example-first shape (#207)
 - [x] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
-- [ ] convert writes the role tag's Vorbis comment into OGG outputs (#205)
+- [x] convert writes the role tag's Vorbis comment into OGG outputs (#205)
 
 ## Shipped notes
 
@@ -76,6 +76,11 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
 - `duackcli skill` prints the cli SKILL.md embedded into the binary at
   build time, frontmatter and version stamp included; a test pins the
   printed `duack:` version to the running assembly's version (#204).
+- Convert folds the tag into the same `isSong` bool the planner always
+  took (a track tag converts without a playlist entry; an sfx tag does
+  not), and a converted OGG carries its source's role tag in the
+  Vorbis comment, loadable roles only, write failure warns and never
+  fails the conversion (#205).
 - The Atl.NET spike passed on OGG (role survives save/load un-normalized)
   and failed on WAV: the library drops INFO field ids it has no built-in
   mapping for, so `DUCK` vanished on save (#204).

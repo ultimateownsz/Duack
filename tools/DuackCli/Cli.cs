@@ -152,7 +152,11 @@ public static class Cli
             var name = Path.GetFileNameWithoutExtension(wavPath);
             var oggPath = Path.Combine(outDir, name + ".ogg");
 
-            var isSong = songs?.Contains(name) ?? true;
+            // The tag is one more song-set source alongside the playlist (#205): a track-tagged
+            // WAV converts even without a playlist entry naming it. The planner stays pure - the
+            // tag is read here (IO) and folded into the same isSong bool it always took.
+            var tagValue = AudioRoleTagReader.TryReadValue(wavPath);
+            var isSong = songs is null || songs.Contains(name) || IsTrackTag(tagValue);
             var oggExists = File.Exists(oggPath);
             var oggUpToDate = oggExists &&
                               File.GetLastWriteTimeUtc(oggPath) >= File.GetLastWriteTimeUtc(wavPath);
@@ -161,6 +165,7 @@ public static class Cli
             {
                 case ConversionAction.Convert:
                     WavToOggConverter.Encode(wavPath, oggPath, quality);
+                    CarryRoleTagIntoOgg(wavPath, tagValue, oggPath, error);
                     converted++;
                     break;
                 case ConversionAction.SkipUpToDate:
@@ -191,6 +196,26 @@ public static class Cli
 
         output.WriteLine($"[duackcli] converted={converted} copied={copied} up-to-date={upToDate} not-song={notSong} ({outDir})");
         return 0;
+    }
+
+    /// <summary>True when the raw tag value names the track role (the only tag that makes a song).</summary>
+    private static bool IsTrackTag(string? tagValue)
+        => AudioRoleTag.Parse(tagValue, out var role) && role == AudioRole.Track;
+
+    /// <summary>
+    /// The consistency rule (C6): a converted OGG carries its source WAV's role tag in the Vorbis
+    /// comment, so the file stays the classification truth after conversion. Only loadable roles
+    /// are carried; a reserved or unknown value on the source is left behind (it never classifies
+    /// as anything). A comment-write failure warns but never fails the conversion.
+    /// </summary>
+    private static void CarryRoleTagIntoOgg(string wavPath, string? tagValue, string oggPath, TextWriter error)
+    {
+        if (tagValue is null || !AudioRoleTag.Parse(tagValue, out _))
+            return;
+
+        var failure = RoleTagWriter.TryTag(oggPath, tagValue);
+        if (failure is not null)
+            error.WriteLine($"[duackcli] warning: {Path.GetFileName(wavPath)} converted, but its role tag did not carry: {failure}");
     }
 
     // ---- scan ----

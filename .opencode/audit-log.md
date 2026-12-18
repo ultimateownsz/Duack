@@ -62,6 +62,15 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #217 (convert honors the DUCK role tag): good** - head
+  `649752e`, base `master`; no findings. The tag is one more song-set source
+  (a track-tagged WAV converts without a playlist entry; planner/SongSet stay
+  pure), and a converted OGG carries its source's role tag in the Vorbis
+  comment (C6, loadable roles only, warn-not-fail on write). Red-first: 3 of 6
+  new ConvertTagTests red before green; all four suites green (525/71/73/41),
+  plan_check pass. Also merges master's accidentally stacked [Unreleased]
+  changelog sections into one. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/217#issuecomment-7851912623
 - **qa verdict on PR #216 (node24 action bumps, #215): good** - head `4ba2ab5`, base
   `master`; no blocking findings. Pin-only diff (12 `uses:` lines + one `### Internal`
   changelog entry); migration notes verified per major against the actions' own repos

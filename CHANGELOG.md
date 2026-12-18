@@ -10,6 +10,20 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Experiment 11 opens: role-treatment composition.** Who notices: anyone
+  asking how a resolved role (track/sfx) interacts with the manager and
+  treatment layer (crossfade, buses, ducking) once initiative 08's CLI
+  features land. The doc asks the yes/no question - does a track-role cue
+  played through the SFX path (or an sfx-role cue through the music path)
+  either apply the correct per-role treatment or refuse loudly, rather
+  than silently misbehave - with measurable headless criteria (bus writes,
+  crossfade scope, duck scaling, loud refusal on wrong-manager plays) and
+  a one-afternoon, one-head time box on an exp/ branch. The gap is real
+  even after the CLI features land: role drives classification today, but
+  treatment is manager-driven, and nothing yet pins that the two compose.
+  What to do: nothing; no code or API changed. Ships with no test because
+  it is a plan-workspace docs-only change.
+
 - **Phase 03 of initiative 08 pins the `duackcli skill` box.** Who notices:
   consumers' AI assistants that find an installed DuackCli binary without
   knowing the repo. The command prints the agent-facing skill text for the

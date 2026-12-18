@@ -1100,3 +1100,10 @@ ame, description) and focused instructions/examples. No production code
   reopening conditions (a real web game with a stated browser matrix for Opus;
   a real cross-head cue divergence for the codec-resolution contract).
   `tools/plan_check.py` prints pass.
+- **qa verdict on PR #227 (release prep for 0.1.0-preview.8): good** — head
+  `d9c4335`, base `master`; no blocking findings. Release-prep-only diff
+  (version bump, the at-a-glance line, the skills-changelog fold with the
+  `PR pending` markers replaced by the merged PR numbers, 15 skill stamps):
+  no production code. `plan_check` pass, the stamp gate pass, 138 tool tests
+  OK; full build/test gates run in CI and in `release.yml` before publish.
+  Verdict comment: https://github.com/ultimateownsz/Duack/pull/227#issuecomment-7856256621

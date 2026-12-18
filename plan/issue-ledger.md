@@ -17,6 +17,6 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #202 | warn on minute-long audio in SFX | done (merged via PR #209, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 01 landed; issue closed by the PR |
 | #203 | embedded track classification | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 02 landed; issue closed by the PR |
 | #204 | tag command for the embedded mark | done (merged via PR #212, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03; tag/untag + skill commands landed; issue closed by the PR |
-| #205 | convert marked WAVs | fed — in flight | orchestrator (no subagent tool this session) | vibe/convert-tagged-wavs-6c08d2 | phase 03; song-set honors the tag, convert carries it into OGG |
+| #205 | convert marked WAVs | done (merged via PR #217, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03 landed; issue closed by the PR |
 | #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | skill references/role-tag-spec.md landed |
-| #207 | scan report and CI contract | fed — in flight | orchestrator (no subagent tool this session) | vibe/scan-report-6c08d2 | phase 03 docs box + phase 04 report, strict, code-only |
+| #207 | scan report and CI contract | done (merged via PR #219, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03 docs box + phase 04 landed; issue closed by the PR |

@@ -10,6 +10,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Initiative 08's embedded declaration is renamed `tag` (the `DUACK`
+  role tag), dropping `mark`.** Who notices: anyone reading the plan's
+  overview and phase docs. The vocabulary-rule test settles it: tagging
+  is the audio vocabulary (ID3, Vorbis comments, tag editors), the CLI
+  verb is already `duackcli tag`, and two names for one concept is
+  cognitive load with no payoff; the two-word spec term "the `DUACK`
+  role tag" keeps the precision `mark` was chosen for. Caveat C10
+  records the decision, and the `classified_by` wire value becomes
+  `tag`. What to do: nothing; no code or API changed - the rename lands
+  before the spec (#206) publishes, so no migration is involved. Ships
+  with no test because it is a plan-workspace docs-only change.
+
 - **Phase 02 of initiative 08 gains its docs box, with the desktop note.**
   Who notices: anyone picking up the plan's classification phase. The work
   list now names the docs pass: role-based classification and its effect

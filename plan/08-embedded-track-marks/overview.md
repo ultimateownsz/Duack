@@ -33,34 +33,34 @@ drift-apart copies.
 - C1: the duration heuristic is a warning, never a classification input.
   A long ambience loop in `SFX/` is legitimate; the heuristic must never
   move a cue between sets or alter the manifest.
-- C2: the embedded RIFF `LIST/INFO` tag is the single authoritative mark,
-  as a role field with symmetric values (`DUACK=track`, `DUACK=sfx`): a
-  marked track classifies as a track anywhere, a marked SFX may sit in
+- C2: the embedded RIFF `LIST/INFO` role tag is the single authoritative declaration,
+  a role field with symmetric values (`DUACK=track`, `DUACK=sfx`): a
+  tagged track classifies as a track anywhere, a tagged SFX may sit in
   `Tracks/`. `DUACK=spatial` is a reserved value, not honored until a
-  user asks for it. No filename infix, no sidecar list — one mark,
+  user asks for it. No filename infix, no sidecar list — one role tag,
   embedded, strippable in any audio editor, invisible in playback and
   file listings.
-- C3: the core reads marks; the CLI writes them. Tag authoring lives in
+- C3: the core reads role tags; the CLI writes them. Tag authoring lives in
   `duackcli` (Tesler's Law, `design/ux-law-mapping.md`), never in
   `src/Duack`.
 - C4: manifest schema changes bump `SchemaVersion` and keep every
   previously valid manifest loadable (`FromManifest` must not break
   existing two-array manifests).
-- C5: role resolution is a precedence chain — mark, then playlist
+- C5: role resolution is a precedence chain — role tag, then playlist
   membership, then directory convention, then default. First match
   decides; conflicts warn but never fail. The manifest records the
   resolved role and the deciding source (provenance); provenance is
   what makes clashes visible and testable.
 - C6: a tool that changes one representation keeps the others in sync
-  (the Opus consistency rule, RFC 7845): `convert` writes the mark's
+  (the Opus consistency rule, RFC 7845): `convert` writes the role tag's
   equivalent Vorbis comment into OGG outputs, and `scan` and `tag`
-  keep mark and manifest together.
-- C7: the mark is a published, codec-independent spec (#206) before the
+  keep tag and manifest together.
+- C7: the role tag is a published, codec-independent spec (#206) before the
   reader lands: carrier mapping per codec (LIST/INFO for WAV, Vorbis
   comment for OGG/FLAC; reserved: TXXX for MP3, ilst for M4A) and the
-  rules of C5 and C6 stated normatively (the mark wins when present; a
-  missing or unknown mark must not fail; tools keep representations
-  consistent), so any consumer can author or strip the mark with
+  rules of C5 and C6 stated normatively (the tag wins when present; a
+  missing or unknown tag must not fail; tools keep representations
+  consistent), so any consumer can author or strip the tag with
   existing tag tools.
 - C8: tag libraries live in the tools only, and only if MIT. Atl.NET
   (`z440.atl.core`) is the candidate for authoring and cross-codec
@@ -78,7 +78,7 @@ drift-apart copies.
   are taken or colliding here: `type` reads as file type next to the
   extension talk in the same manifest and warnings, and `category` blurs
   with bus/mix-state grouping. `role` names authored intent, which is the
-  distinction the mark exists to make (measured facts like channel count
+  distinction the tag exists to make (measured facts like channel count
   are derived, never authored). Renaming is cheap only until the spec
   (#206) is published; a real consumer misreading it is the incident that
   reopens the naming per `design/ux-law-mapping.md`'s add-on trigger. The
@@ -91,7 +91,12 @@ drift-apart copies.
   as verb + result. Verbose sentence-shaped names such as
   `source_is_classified_by` fail chunking and reimport the colliding
   word. Same timing rule applies - free until the spec (#206)
-  publishes.
+  publishes. The embedded declaration is named `tag` (the two-word
+  spec term is "the `DUACK` role tag"), not `mark`: tagging is the
+  audio vocabulary (ID3, Vorbis comments, tag editors) and the CLI
+  verb is already `duackcli tag` - two names for one concept is
+  cognitive load with no payoff. The `classified_by` wire value is
+  `"tag"` accordingly.
 ## Gaps (filled when the initiative lands)
 
 Anything this initiative deliberately does not do, with the stated

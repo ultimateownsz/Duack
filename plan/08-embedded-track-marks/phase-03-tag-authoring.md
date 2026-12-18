@@ -1,14 +1,14 @@
-# Phase 03: authoring the mark, and convert honoring it
+# Phase 03: authoring the role tag, and convert honoring it
 
-- Problem: writing the mark requires a binary file edit, and `convert`
-  still refuses a marked WAV in `SFX/` unless a playlist names it.
+- Problem: writing the role tag requires a binary file edit, and `convert`
+  still refuses a tagged WAV in `SFX/` unless a playlist names it.
 - Shape: a `duackcli tag` command (with an untag counterpart) writes the
   `LIST/INFO` value the core reads, preserving audio bytes; `convert`
-  accepts the mark as a song-set source alongside the playlist. The
+  accepts the tag as a song-set source alongside the playlist. The
   tag command takes a role argument with the spec's values (#206);
   authoring may use Atl.NET after the round-trip spike (C8), and
-  convert carries the mark into the OGG comment (C6).
-- Caveats: C3 (core reads, CLI writes), C6 (convert carries the mark
+  convert carries the tag into the OGG comment (C6).
+- Caveats: C3 (core reads, CLI writes), C6 (convert carries the tag
   into OGG comments), C8 (tools-only tag library, MIT), C1 (duration
   warnings never classify).
 - Done: a WAV tagged from the command line classifies as a track in the
@@ -20,7 +20,7 @@
   landed initiatives — this doc plus `../overview.md` is the
   contract; pulling in more drags stale state into the work.
 - Check: `dotnet test` green in the CLI tool tests (tag/untag
-  round-trip, convert's mark-aware song set), `python
+  round-trip, convert's tag-aware song set), `python
   tools/plan_check.py` printing `pass`; the test run is the evidence,
   recorded on #204 and #205.
 
@@ -48,14 +48,14 @@ document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
 - [ ] tag/untag commands, test-first, audio bytes preserved (#204)
-- [ ] convert treats a marked WAV as a song without a playlist entry (#205)
+- [ ] convert treats a tagged WAV as a song without a playlist entry (#205)
 - [ ] docs: wiring duackcli into a consumer project - a copyable MSBuild
       pre-build target example that runs scan (and convert where wanted)
       before the game build, plus the CI-pipeline variant that gates on the
       scan report's strict-mode exit code, in the cli skill's established
       example-first shape (#207)
 - [ ] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
-- [ ] convert writes the mark's Vorbis comment into OGG outputs (#205)
+- [ ] convert writes the role tag's Vorbis comment into OGG outputs (#205)
 
 ## Decisions and gotchas
 

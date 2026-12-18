@@ -1,15 +1,15 @@
-# Phase 02: the embedded track mark, read end to end
+# Phase 02: the embedded role tag, read end to end
 
 - Problem: `AudioLibrary` classifies by directory only, so a tagged WAV
   in `SFX/` can never be a track cue — and even if it were, track cue
   probes never look in `SFX/`, so the loader would not find it.
-- Shape: a pure-BCL RIFF `LIST/INFO` reader in the core, a role-field mark
-  with symmetric values, `ScanDirectory` honoring the mark and recording
+- Shape: a pure-BCL RIFF `LIST/INFO` reader in the core, the `DUACK=` role tag
+  with symmetric values, `ScanDirectory` honoring the tag and recording
   role plus physical path in the manifest, and `CandidatePaths` probing
-  the physical path for marked cues. The resolved role rides a
-  precedence chain (mark, playlist, convention, default) with the
+  the physical path for tagged cues. The resolved role rides a
+  precedence chain (tag, playlist, convention, default) with the
   deciding source recorded in the manifest (C5).
-- Caveats: C2 (role-field mark), C5 (precedence chain, provenance),
+- Caveats: C2 (role tag), C5 (precedence chain, provenance),
   C7 (spec before reader), C4 (schema bump, old manifests keep
   loading).
 - Done: the fixture-root test of the pinned metric is green — a tagged
@@ -47,7 +47,7 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] the spec (#206) states the precedence chain up front - mark first,
+- [ ] the spec (#206) states the precedence chain up front - role tag first,
       playlist next, directory the fallback - as its first normative rule,
       so every consumer meets the tag-first/directory-fallback contract
       before any field detail (#206)
@@ -56,9 +56,9 @@ comments as evidence, never as status.
       are rejected (strict at the trust boundary), and `Spatial` is absent
       from the enum until a user asks - the reserved-value rule made
       compiler-enforced (#203)
-- [ ] mark value and scan classification, manifest schema version bump
+- [ ] role tag value and scan classification, manifest schema version bump
       with old manifests still loadable (#203)
-- [ ] CandidatePaths probes the recorded physical path for marked cues (#203)
+- [ ] CandidatePaths probes the recorded physical path for tagged cues (#203)
 - [ ] pinned-metric fixture test in tests/Duack.Tests (#203)
 - [ ] docs: role-based classification and its effect on auto-playlists in
       the audio-library skill's established example-first shape - including
@@ -67,11 +67,11 @@ comments as evidence, never as status.
       feature itself (#203)
 - [ ] reserved-value tolerance fixture, test-first: a WAV carrying the
       reserved `DUACK=spatial` value scans without failing, classifies by
-      directory exactly as an unmarked file, and warns - the C7
+      directory exactly as an untagged file, and warns - the C7
       unknown-value rule proven on disk, the extension path the spec (#206)
       promises its future readers (#203)
-- [ ] published mark spec: carrier mapping, role values, normative rules (#206)
-- [ ] symmetric role resolution: DUACK=sfx honored, a marked SFX may sit
+- [ ] published role tag spec: carrier mapping, role values, normative rules (#206)
+- [ ] symmetric role resolution: DUACK=sfx honored, a tagged SFX may sit
       in Tracks/, provenance in the manifest (#203)
 
 ## Decisions and gotchas

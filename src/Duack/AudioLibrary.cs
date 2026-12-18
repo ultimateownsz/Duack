@@ -36,6 +36,7 @@ public sealed class AudioLibrary
 
     private readonly HashSet<string> _sfxSet;
     private readonly HashSet<string> _tracksSet;
+    private readonly Dictionary<string, AudioLibraryCueEntry> _entriesByCue;
 
     private AudioLibrary(IReadOnlyList<string> sfx, IReadOnlyList<string> tracks, IReadOnlyList<AudioLibraryCueEntry> entries)
     {
@@ -44,6 +45,10 @@ public sealed class AudioLibrary
         Entries = entries;
         _sfxSet = new HashSet<string>(sfx, StringComparer.Ordinal);
         _tracksSet = new HashSet<string>(tracks, StringComparer.Ordinal);
+        _entriesByCue = new Dictionary<string, AudioLibraryCueEntry>(StringComparer.Ordinal);
+        foreach (var entry in entries)
+            if (!_entriesByCue.ContainsKey(entry.Cue))
+                _entriesByCue[entry.Cue] = entry;
     }
 
     /// <summary>Discovered one-shot cue names (sorted ordinal, deduped across extensions).</summary>
@@ -207,6 +212,15 @@ public sealed class AudioLibrary
             throw new ArgumentException("Cue name must not be blank.", nameof(cueName));
 
         var results = new List<string>();
+        if (_entriesByCue.TryGetValue(cueName, out var entry) &&
+            entry.ClassifiedBy == ClassificationSource.Tag &&
+            !results.Contains(entry.Path))
+        {
+            // A tag-classified cue sits wherever its author put it: the physical path is probed
+            // first (the convention probes below stay as fallback, the flat layout last).
+            results.Add(entry.Path);
+        }
+
         if (_sfxSet.Contains(cueName))
         {
             AddProbes(results, SfxDirectoryName, cueName, SfxExtensions);

@@ -31,6 +31,11 @@ Before: 0. Target for this phase: all tagged fixture WAVs classify as
 tracks and probe their physical path. Record the actual effect here when
 the phase lands, including regressions on the way.
 
+Landed effect: both tagged fixture WAVs in SFX/ classify as track cues
+and their candidates reach the physical files on the first probe; the
+untagged and unknown-cue probe orders are pinned unchanged - the
+metric's target is met with no regressions on the way.
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work
@@ -68,8 +73,8 @@ comments as evidence, never as status.
       magic strings from the spec (#206)
 - [x] role tag value and scan classification, manifest schema version bump
       with old manifests still loadable (#203)
-- [ ] CandidatePaths probes the recorded physical path for tagged cues (#203)
-- [ ] pinned-metric fixture test in tests/Duack.Tests (#203)
+- [x] CandidatePaths probes the recorded physical path for tagged cues (#203)
+- [x] pinned-metric fixture test in tests/Duack.Tests (#203)
 - [ ] docs: role-based classification and its effect on auto-playlists in
       the audio-library skill's established example-first shape - including
       the desktop note that desktop scans live and ships no manifest; the
@@ -102,6 +107,8 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
 - Spec constants published: AudioRoleTag.FieldName (DUACK), ValueOf/Parse for the
 - Vorbis comment reader walks the OGG pages to the comment header (vorbis 0x03 packet and OpusTags share the structure) and finds the DUCK field among its KEY=value strings, both codecs, test-first (#203)
 - Scan honors the DUCK role tag both directions; the manifest (schema 2) records role, classified_by, and physical path per cue; version 1 manifests load unchanged (#203)
+- CandidatePaths probes a tag-classified cue's physical path first, convention probes as fallback, untagged order pinned unchanged; the manifest-rebuilt library (web head shape) probes the same path (#203)
+- The pinned metric is enforced headless: tagged WAVs in SFX/ classify as track cues and their candidates reach the physical files (#203)
   role values, SpatialValue reserved - one definition for core, CLI, and third-party
   tools (#206)
 

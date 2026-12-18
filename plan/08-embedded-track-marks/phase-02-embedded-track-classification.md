@@ -62,6 +62,10 @@ comments as evidence, never as status.
       like its WAV counterpart - without it, classification silently
       depends on the file's codec, the very divergence the initiative
       exists to remove (#203)
+- [ ] spec constants published as public consts in the core (the `DUACK`
+      field name and the role values) so code-only authors and third-party
+      tool implementers reference one definition instead of hand-typing
+      magic strings from the spec (#206)
 - [ ] role tag value and scan classification, manifest schema version bump
       with old manifests still loadable (#203)
 - [ ] CandidatePaths probes the recorded physical path for tagged cues (#203)

@@ -10,6 +10,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 02 of initiative 08 pins the spec constants box.** Who notices:
+  code-only consumers authoring role tags from their own build scripts and
+  third-party tool implementers working against the published spec (#206).
+  The work list now names publishing the `DUACK` field name and the role
+  values as public consts in the core, so authors reference one
+  definition instead of hand-typing magic strings. Consumers of the
+  package itself need no new constants: `AudioRole`/`ClassificationSource`
+  ship in the core, and cue-name lookups stay the existing string +
+  userland-constant pattern playlists use. What to do: nothing; no code
+  or API changed - the phase has not started. Ships with no test because
+  it is a plan-workspace docs-only change.
+
 - **The tag command's authoring scope now covers both carriers.** Who
   notices: anyone reading #204 or the plan's authoring phase. The issue
   body pinned `duackcli tag` to `LIST/INFO` (WAV) while the read path and

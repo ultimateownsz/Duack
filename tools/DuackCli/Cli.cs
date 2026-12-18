@@ -55,7 +55,8 @@ public static class Cli
         writer.WriteLine("           [--quality <0..1>] [--force] [--all]");
         writer.WriteLine("           (a playlist source is required; --all converts every WAV)");
         writer.WriteLine("  scan     <audioRoot> [--out <file>]");
-        writer.WriteLine("           (writes an audio-manifest.json of the SFX/ + Tracks/ cues)");
+        writer.WriteLine("           (writes an audio-manifest.json of the SFX/ + Tracks/ cues;");
+        writer.WriteLine("            warns about minute-long audio in SFX/ and unloadable files)");
         writer.WriteLine("  normalize <dir> [<outDir>] [--out <dir>]");
         writer.WriteLine("           (measures track loudness, finds the loudest, and writes gain-normalized WAVs)");
         return 0;
@@ -177,6 +178,7 @@ public static class Cli
 
         var library = AudioLibrary.ScanDirectory(audioRoot);
         WarnAboutUnloadableFiles(audioRoot, error);
+        WarnAboutLongSfx(audioRoot, error);
 
         var outPath = parsed.Value("--out") ?? Path.Combine(audioRoot, "audio-manifest.json");
         WriteAllText(outPath, AudioLibraryManifestJson.Serialize(library.ToManifest()));
@@ -211,6 +213,44 @@ public static class Cli
                     $"(loadable: {string.Join(", ", supported)}); it was not listed in the manifest.");
             }
         }
+    }
+
+    /// <summary>
+    /// Warns about minute-long audio sitting in <see cref="AudioLibrary.SfxDirectoryName"/> - the
+    /// misfiled-music gap. Warning only, never classification: a long ambience loop is legitimate,
+    /// so the heuristic never moves a cue between sets or alters the manifest (caveat C1). Files
+    /// whose headers cannot be walked (including everything the loader cannot open) are left to
+    /// <see cref="WarnAboutUnloadableFiles"/>.
+    /// </summary>
+    private static void WarnAboutLongSfx(string audioRoot, TextWriter error)
+    {
+        var sfx = Path.Combine(audioRoot, AudioLibrary.SfxDirectoryName);
+        if (!Directory.Exists(sfx))
+            return;
+
+        foreach (var file in Directory.EnumerateFiles(sfx))
+        {
+            if (!AudioDuration.TryRead(file, out var duration))
+                continue;
+            if (duration < AudioDuration.SfxDurationWarningThreshold)
+                continue;
+
+            error.WriteLine(
+                $"warning: {AudioLibrary.SfxDirectoryName}/{Path.GetFileName(file)} runs {FormatDuration(duration)} " +
+                $"- music usually lives in {AudioLibrary.TracksDirectoryName}/");
+        }
+    }
+
+    /// <summary>Compact clock time (3:41, 1:07:29) for a warning line.</summary>
+    private static string FormatDuration(TimeSpan duration)
+    {
+        var totalSeconds = (long)duration.TotalSeconds;
+        var seconds = totalSeconds % 60;
+        var minutes = totalSeconds / 60 % 60;
+        var hours = totalSeconds / 3600;
+        return hours > 0
+            ? $"{hours}:{minutes:D2}:{seconds:D2}"
+            : $"{minutes}:{seconds:D2}";
     }
 
     // ---- normalize / loudness ----

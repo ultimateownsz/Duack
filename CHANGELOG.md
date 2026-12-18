@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log.md).
 
 ## [Unreleased]
+### Added
+
+- **`duackcli scan` now warns about minute-long audio sitting in `SFX/`.** Who notices: anyone
+  who drops a music file into the wrong directory - the misfiled song scanned, converted and
+  loaded as a sound effect with no signal anywhere. Scan reads each `SFX/` file's duration from
+  its own headers (WAV chunk sizes, OGG page granule positions for Vorbis and Opus - no decode)
+  and prints one warning line per file at or above 30 s (`AudioDuration.SfxDurationWarningThreshold`,
+  a named constant): `warning: SFX/battle.wav runs 3:41 - music usually lives in Tracks/`. What
+  to do: nothing - the warning only ever warns; a long ambience loop in `SFX/` is legitimate,
+  classification and the manifest are byte-identical with the warning code removed, and files
+  whose headers cannot be walked stay silent instead of failing. (#202)
+
 ### Internal
 
 - **Experiment 11 opens: role-treatment composition.** Who notices: anyone

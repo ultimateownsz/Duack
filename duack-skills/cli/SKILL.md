@@ -49,7 +49,10 @@ dotnet run --project tools/DuackCli -- convert <app>/Content/Audio/_masters <app
 ### `duackcli scan <audioRoot> [--out <file>]`
 Writes `<audioRoot>/audio-manifest.json` (or `--out`) from the two-directory layout. Exits 1
 on missing root. Warns (without failing) about files the loader can never open (wrong type
-or upper-cased extension).
+or upper-cased extension), and about audio in `SFX/` running at least 30 s
+(`AudioDuration.SfxDurationWarningThreshold`) - almost always a misfiled music track. The
+warning reads WAV chunk sizes and OGG page granule positions (Vorbis and Opus, header
+arithmetic, no decode); it never reclassifies a cue or alters the manifest.
 
 ### `duackcli normalize <dir> [<outDir>]`
 Measures each WAV track's RMS/peak loudness, reports the loudest track, and (when an output

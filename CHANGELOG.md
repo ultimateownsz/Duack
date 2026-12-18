@@ -25,6 +25,9 @@ One line per released preview; the detail follows below.
   surface (`audio-config.json` compatibility removed); the release process documented.
 
 ## [Unreleased]
+
+## [0.1.0-preview.8] - 2026-12-18
+
 ### Added
 
 - `duackcli scan` now classifies by the DUCK role tag: a tagged file classifies as its role

@@ -203,7 +203,7 @@ public class BusRoutingTests
         var sfx = CreateSfx(backend, music, ConfigBus("ambience", 1f));
 
         // Every bus is in the readback - fixed three and user bus - and the duck contribution
-        // is read live from the duck system at snapshot time (D4: never embedded in bus state).
+        // is read live from the duck system at snapshot time (never embedded in bus state).
         var views = sfx.Buses.Views;
         Assert.Equal(1f, views.Single(v => v.Name == BusNames.Master).DuckRatio);
         Assert.Equal(1f, views.Single(v => v.Name == BusNames.Music).DuckRatio);

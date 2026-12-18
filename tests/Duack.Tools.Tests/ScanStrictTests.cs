@@ -4,8 +4,7 @@ namespace DuackCli.Tests;
 /// The strict CI gate and machine-readable report (#207): <c>scan --strict</c> exits non-zero when
 /// the ScanReport carries findings (an ambiguous cue or a long-SFX misfile), so a CI step fails
 /// loudly; <c>scan --report</c> writes the report's snake_case JSON for CI annotation. Warnings
-/// alone (non-strict) keep exiting 0 - the report never classifies and never fails on its own
-/// (C1, C9).
+/// alone (non-strict) keep exiting 0 - the report never classifies and never fails on its own.
 /// </summary>
 public class ScanStrictTests : IDisposable
 {
@@ -87,7 +86,7 @@ public class ScanStrictTests : IDisposable
 
         var (code, _, _) = Run("scan", _dir);
 
-        Assert.Equal(0, code); // warnings warn (C1); only --strict turns findings into a failure
+        Assert.Equal(0, code); // warnings warn; only --strict turns findings into a failure
     }
 
     [Fact]

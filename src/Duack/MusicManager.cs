@@ -151,7 +151,7 @@ public class MusicManager
         _playlist = playlist ?? throw new ArgumentNullException(nameof(playlist));
         _music = music ?? new MusicConfig();
         // One resolver: the master and music buses resolve through the same mixer chain the
-        // SFX path uses, seeded from the same flat table the config carries (D7: the only
+        // SFX path uses, seeded from the same flat table the config carries (the only
         // constructor is unchanged; the table rides in on the existing MusicConfig transport).
         _buses = new BusMixer(_music.Buses);
         _transitionDuration = _music.CrossfadeSeconds;
@@ -664,7 +664,7 @@ public class MusicManager
 
         // One resolver: master -> music bus volume -> mute/pause (the mixer's effective
         // gains), then the music-only context scale, duck and fade (Gate M: contexts stay
-        // music-only; the duck ratio is read live, D4).
+        // music-only; the duck ratio is read live, never stored).
         var busGain = _buses.Resolve(BusNames.Master).Gain * _buses.Resolve(BusNames.Music).Gain;
         return MusicVolumeMath.Effective(busGain, scale, _duck.EffectiveRatio, fade);
     }

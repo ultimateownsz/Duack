@@ -1,10 +1,10 @@
 namespace Duack.Tests.CodeOnly;
 
 /// <summary>
-/// Scan classification honors the DUCK role tag (caveat C2): a tagged file classifies as its role
+/// Scan classification honors the DUCK role tag: a tagged file classifies as its role
 /// wherever it sits, provenance and physical path ride the manifest's entries map, and an untagged
 /// fixture scans exactly as before. Reserved and unknown values warn and fall back to the
-/// directory (C7); conflicting roles for one cue warn and never fail (C5).
+/// directory; conflicting roles for one cue warn and never fail.
 /// </summary>
 public class AudioLibraryScanClassificationTests : IDisposable
 {

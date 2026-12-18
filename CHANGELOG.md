@@ -109,6 +109,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **Plan-workspace IDs are gone from code comments, and a gate keeps them out.** Who notices:
+  contributors and AI agents reading the source without the planning workspace open - a `C7` or
+  `D40` in a comment means nothing there. Every plan ID (`C<n>`/`D<n>`) in a `.cs` comment across
+  src, tools, samples, and tests now states the rule itself or cites the issue number (issue
+  references stay allowed); `tools/plan_check.py` fails the build on a plan ID in a code comment
+  (verified red-first with a probe file, and code tokens like `Keys.D1` or a `:D2` format are
+  exempt), and `AGENTS.md` states the rule. What to do: nothing - comments only, no behavior
+  change. (no issue - repo hygiene)
+
 - **README's CLI section matches the shipped commands.** Who notices: anyone reading the repo
   front page. The command table gains `tag`, `untag`, and `skill` alongside convert/scan/normalize,
   and the "moments automation is faster than typing" bullets name classification-by-tag (the file,

@@ -60,7 +60,7 @@ public sealed class BusMixer
     /// </summary>
     /// <param name="buses">The authored bus table (see <see cref="AudioConfig.Buses"/>).</param>
     /// <param name="duckRatioFor">
-    /// Live per-target duck ratio read at snapshot time (D4: duck never embeds in bus state);
+    /// Live per-target duck ratio read at snapshot time (duck never embeds in bus state);
     /// <see cref="Views"/> reports it as the per-bus duck contribution. Null means no duck
     /// system (every bus reports a contribution of 1).
     /// </param>
@@ -206,7 +206,7 @@ public readonly record struct BusResolution(string Bus, float Gain, bool FellBac
 /// <summary>
 /// Diagnostics view of one bus: as authored (volume, mute, pause), as currently effective
 /// (gain), the live duck contribution the duck system currently applies to it (1 = no
-/// ducking; D4: the ratio is read at snapshot time, never stored in bus state), and the
+/// ducking; the ratio is read at snapshot time, never stored in bus state), and the
 /// mix-state factor the state layer currently applies (1 = no state naming this bus).
 /// </summary>
 public readonly record struct BusView(string Name, float Volume, bool Muted, bool Paused, float EffectiveGain, float DuckRatio, float StateFactor = 1f);

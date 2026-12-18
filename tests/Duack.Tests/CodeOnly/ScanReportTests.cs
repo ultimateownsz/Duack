@@ -3,7 +3,7 @@ namespace Duack.Tests.CodeOnly;
 /// <summary>
 /// The ScanReport component (#207): a code-only consumer (no CLI dependency) reads scan findings
 /// as data - per-cue resolved role and provenance, warnings, long-SFX findings, and an ambiguity
-/// count - and a strict consumer can fail on it. The report never classifies (C1): the precedence
+/// count - and a strict consumer can fail on it. The report never classifies: the precedence
 /// chain decides roles, the report surfaces them.
 /// </summary>
 public class ScanReportTests : IDisposable

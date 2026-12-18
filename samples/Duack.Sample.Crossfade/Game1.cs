@@ -212,7 +212,7 @@ public class Game1 : Game, IDisposable
             StopPlayback();
 
         // Gamepad: a visible focus the stick/D-Pad moves in either axis and A activates,
-        // like a console UI (C8/C9: keyboard-or-gamepad playability; any pad button starts
+        // like a console UI (keyboard-or-gamepad playability; any pad button starts
         // the boot screen, see frb-host.js). Shortcuts work without moving the focus: B
         // stop, X crossfade, Y play/pause, LB/RB previous/next crossfade duration, LT/RT
         // previous/next track. On the volume slider the stick adjusts the volume instead

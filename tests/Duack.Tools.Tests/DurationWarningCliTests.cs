@@ -3,7 +3,7 @@ namespace DuackCli.Tests;
 /// <summary>
 /// The duration warning in <c>duackcli scan</c>: minute-long audio sitting in <c>SFX/</c> warns
 /// (the misfiled-music gap), the threshold is a named constant, and the warnings never change the
-/// manifest or the cue sets (caveat C1).
+/// manifest or the cue sets.
 /// </summary>
 public class DurationWarningCliTests : IDisposable
 {

@@ -2,7 +2,7 @@ namespace DuackCli.Tests;
 
 /// <summary>
 /// The tag/untag commands (#204): authoring the DUCK role tag on both spec carriers, picked from
-/// the file extension, audio bytes preserved. The OGG round-trips are the Atl.NET spike (C8):
+/// the file extension, audio bytes preserved. The OGG round-trips are the Atl.NET spike:
 /// a role value must survive the library's comment writing and read back through the core reader.
 /// </summary>
 public class RoleTagCommandTests : IDisposable

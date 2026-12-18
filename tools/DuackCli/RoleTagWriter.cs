@@ -11,8 +11,8 @@ namespace DuackCli;
 /// <summary>
 /// Authoring half of the DUCK role tag (#204): writes or removes the <c>DUCK</c> field on both spec
 /// carriers, picked from the file extension. The OGG half goes through Atl.NET's Vorbis comment
-/// writing (MIT, tools-only per C8); the WAV half edits the RIFF <c>LIST/INFO</c> chunk by hand,
-/// because Atl.NET silently drops field ids it has no built-in mapping for (D30). Audio bytes are
+/// writing (MIT, tools-only); the WAV half edits the RIFF <c>LIST/INFO</c> chunk by hand,
+/// because Atl.NET silently drops field ids it has no built-in mapping for. Audio bytes are
 /// preserved: only the metadata changes.
 /// </summary>
 public static class RoleTagWriter
@@ -39,7 +39,7 @@ public static class RoleTagWriter
     private static bool IsWav(string path)
         => path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase);
 
-    // ---- WAV: hand-rolled LIST/INFO editing (Atl.NET drops unknown INFO field ids, D30) ----
+    // ---- WAV: hand-rolled LIST/INFO editing (Atl.NET drops unknown INFO field ids) ----
 
     /// <summary>Rewrites the DUCK field of a WAV's LIST/INFO chunk; a null role removes it.</summary>
     private static string? RewriteWav(string path, string? role)
@@ -180,7 +180,7 @@ public static class RoleTagWriter
         }
     }
 
-    // ---- OGG: Atl.NET Vorbis comment writing (the C8 spike) ----
+    // ---- OGG: Atl.NET Vorbis comment writing ----
 
     private static string? TagWithAtl(string path, string role)
     {

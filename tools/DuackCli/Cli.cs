@@ -203,7 +203,7 @@ public static class Cli
         => AudioRoleTag.Parse(tagValue, out var role) && role == AudioRole.Track;
 
     /// <summary>
-    /// The consistency rule (C6): a converted OGG carries its source WAV's role tag in the Vorbis
+    /// The consistency rule: a converted OGG carries its source WAV's role tag in the Vorbis
     /// comment, so the file stays the classification truth after conversion. Only loadable roles
     /// are carried; a reserved or unknown value on the source is left behind (it never classifies
     /// as anything). A comment-write failure warns but never fails the conversion.
@@ -233,7 +233,7 @@ public static class Cli
             return Fail(error, $"audio root not found: {audioRoot}");
 
         // One scan answers both outputs (#207): the manifest the web head loads, and the
-        // ScanReport with the findings. Warnings still warn (C1); --strict turns findings
+        // ScanReport with the findings. Warnings still warn; --strict turns findings
         // into a non-zero exit so a CI step fails loudly.
         var report = ScanReport.FromDirectory(audioRoot);
         var library = report.Library;

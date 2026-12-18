@@ -231,6 +231,32 @@ def check_jargon(root=ROOT):
                 fail(where, f"planning jargon '{m.group(0)}' in consumer-facing prose (line {i})")
 
 
+def check_no_planner_ids_in_code(root=ROOT):
+    """Code comments state rules, not plan-file shorthands: a C7 or D40
+    means nothing to a reader (human or agent) without the planning
+    workspace open, so the plan IDs stay in the plan docs, which cite
+    issues instead. Issue references (#207) remain allowed. Comment
+    lines only; code tokens like Keys.D1 or a :D2 format are exempt."""
+    pattern = re.compile(r"\b[CD][0-9]{1,2}\b")
+    code_dirs = ["src", "tools", "samples", "tests"]
+    for code_dir in code_dirs:
+        base = root / code_dir
+        if not base.exists():
+            continue
+        for f in base.rglob("*.cs"):
+            if "obj" in f.parts or "bin" in f.parts:
+                continue
+            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if "//" not in line:
+                    continue
+                comment = line[line.index("//"):]
+                m = pattern.search(comment)
+                if m and not re.search(r"(Keys\.|:D)[0-9]", comment[: m.start()] + m.group(0)):
+                    where = str(f.relative_to(ROOT))
+                    fail(where, f"plan-workspace id '{m.group(0)}' in a code comment "
+                                f"(line {i}): state the rule or cite the issue instead")
+
+
 SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")
 
 
@@ -555,6 +581,7 @@ def main():
     check_no_changelog_sections(ROOT)
     check_skill_sync(ROOT)
     check_skill_frontmatter(ROOT)
+    check_no_planner_ids_in_code(ROOT)
     scan_workspace_docs()
     if PROBLEMS:
         print("\n".join(PROBLEMS))

@@ -7,18 +7,18 @@ using System.Text.Json.Serialization;
 namespace Duack;
 
 /// <summary>
-/// One cue's scan finding: the resolved role, what decided it (the provenance C9 asks the report to
-/// carry), and the physical file. Read-only data - the precedence chain decided the role before the
-/// report existed (C1: the report surfaces, it never classifies).
+/// One cue's scan finding: the resolved role, what decided it (the provenance the report
+/// carries), and the physical file. Read-only data - the precedence chain decided the role
+/// before the report existed; the report surfaces, it never classifies.
 /// </summary>
 public sealed record ScanReportCue(string Cue, AudioRole Role, ClassificationSource ClassifiedBy, string Path);
 
 /// <summary>
-/// Scan findings as data (#207, C9): per-cue resolved role and deciding source, classification
+/// Scan findings as data (#207): per-cue resolved role and deciding source, classification
 /// warnings, long-SFX findings, and an ambiguity count - built by <see cref="FromDirectory"/> from
 /// the same role resolution the loader uses, so a code-only consumer (build script, game-side
 /// check) reads findings and decides what they mean with no CLI dependency. The report never
-/// classifies (C1) and never fails: reserved values, unknown values, and both-role cues warn; the
+/// classifies and never fails: reserved values, unknown values, and both-role cues warn; the
 /// consumer decides severity, optionally through <see cref="StrictFailure"/>.
 /// </summary>
 public sealed class ScanReport
@@ -54,7 +54,7 @@ public sealed class ScanReport
     /// Scans <paramref name="audioRoot"/> and builds the report from the same role resolution the loader
     /// uses: <see cref="AudioLibrary.ScanDirectory(string, ICollection{string}?, ICollection{string}?)"/> for
     /// cues, warnings, and ambiguity, plus the long-SFX duration findings (header arithmetic, no decode -
-    /// a warning that never reclassifies, C1).
+    /// a warning that never reclassifies).
     /// </summary>
     public static ScanReport FromDirectory(string audioRoot)
     {

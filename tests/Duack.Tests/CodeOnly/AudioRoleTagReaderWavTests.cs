@@ -27,7 +27,7 @@ public class AudioRoleTagReaderWavTests : IDisposable
     {
         var listBody = new MemoryStream();
         listBody.Write(System.Text.Encoding.ASCII.GetBytes(listType));
-        fieldId ??= AudioRoleTag.FieldName; // the spec's field id, never a re-typed literal (D22)
+        fieldId ??= AudioRoleTag.FieldName; // the spec's field id, never a re-typed literal
         if (tagValue is not null)
         {
             listBody.Write(System.Text.Encoding.ASCII.GetBytes(fieldId));

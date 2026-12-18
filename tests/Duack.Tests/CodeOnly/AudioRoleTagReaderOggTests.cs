@@ -3,7 +3,7 @@ namespace Duack.Tests.CodeOnly;
 /// <summary>
 /// The OGG half of the role tag reader: the <c>DUCK</c> field fetched from a Vorbis comment
 /// header (Vorbis's 0x03 packet and Opus's OpusTags share the comment structure), so a tagged OGG
-/// classifies exactly like its WAV counterpart - one field spelling across both carriers (D22).
+/// classifies exactly like its WAV counterpart - one field spelling across both carriers.
 /// Header-only page walk, never a decode; malformed input reads no tag rather than throwing.
 /// </summary>
 public class AudioRoleTagReaderOggTests : IDisposable

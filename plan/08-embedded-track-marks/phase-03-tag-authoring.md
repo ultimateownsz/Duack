@@ -51,7 +51,7 @@ comments as evidence, never as status.
       for WAV, Vorbis comment for OGG, picked from the file extension -
       test-first, audio bytes preserved (#204)
 - [ ] convert treats a tagged WAV as a song without a playlist entry (#205)
-- [ ] `duackcli skill` command: prints the agent-facing skill text for the
+- [x] `duackcli skill` command: prints the agent-facing skill text for the
       installed CLI version (and its version stamp), so an agent that finds
       the binary gets matching docs without the repo, README, or skills.sh -
       the runtime-discoverability bridge the catalog cannot provide, made
@@ -73,6 +73,9 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   from the extension; the audio `data` chunk survives a WAV round-trip
   byte-for-byte and an OGG stays playable after Atl.NET's comment
   re-serialization (#206) (#204).
+- `duackcli skill` prints the cli SKILL.md embedded into the binary at
+  build time, frontmatter and version stamp included; a test pins the
+  printed `duack:` version to the running assembly's version (#204).
 - The Atl.NET spike passed on OGG (role survives save/load un-normalized)
   and failed on WAV: the library drops INFO field ids it has no built-in
   mapping for, so `DUCK` vanished on save (#204).

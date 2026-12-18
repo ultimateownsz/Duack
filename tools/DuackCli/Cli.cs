@@ -31,6 +31,7 @@ public static class Cli
                 "tag" => RunTag(args[1..], output, error),
                 "untag" => RunUntag(args[1..], output, error),
                 "normalize" or "loudness" or "analyze" or "analyse" or "measure" or "loudnorm" => RunNormalize(args[1..], output, error),
+                "skill" => RunSkill(output, error),
                 "-h" or "--help" or "help" => PrintUsage(output),
                 _ => Unknown(args[0], error),
             };
@@ -65,6 +66,30 @@ public static class Cli
         writer.WriteLine("           (removes the DUCK role tag from a .wav/.ogg)");
         writer.WriteLine("  normalize <dir> [<outDir>] [--out <dir>]");
         writer.WriteLine("           (measures track loudness, finds the loudest, and writes gain-normalized WAVs)");
+        writer.WriteLine("  skill");
+        writer.WriteLine("           (prints the agent-facing skill text for this duackcli version)");
+        return 0;
+    }
+
+    // ---- skill ----
+
+    /// <summary>
+    /// Prints the embedded cli skill text (duack-skills/cli/SKILL.md): the agent-facing doc for
+    /// the installed tool, self-stamped with the Duack version its frontmatter carries. The
+    /// lockstep cli-v tags keep the embedded copy and the binary from the same commit.
+    /// </summary>
+    private static int RunSkill(TextWriter output, TextWriter error)
+    {
+        var assembly = typeof(Cli).Assembly;
+        using var stream = assembly.GetManifestResourceStream("duackcli.skill.md");
+        if (stream is null)
+        {
+            error.WriteLine("error: the skill text is missing from this build.");
+            return 1;
+        }
+
+        using var reader = new StreamReader(stream);
+        output.Write(reader.ReadToEnd());
         return 0;
     }
 

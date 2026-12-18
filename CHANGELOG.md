@@ -10,6 +10,14 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Added
 
+- **`duackcli skill` prints the agent-facing skill text for the installed tool.** Who notices:
+  AI agents (and their operators) that find a `duackcli` binary without the repo, README, or
+  skills.sh. The cli skill text is embedded into the binary at build time and printed verbatim,
+  frontmatter and version stamp included; the printed `duack:` version is pinned to the running
+  assembly's version by a test, and the lockstep cli-v tags keep text and binary from the same
+  commit. What to do: point your agent at `duackcli skill` output. duack-skills: the cli skill
+  documents the command. (#204)
+
 - **`duackcli tag` and `duackcli untag` author the DUCK role tag from the command line.** Who
   notices: anyone who wants a file classified by role without moving or renaming it - the gap the
   tag exists for. `duackcli tag <file> <track|sfx>` writes the tag into the file's own metadata:

@@ -74,6 +74,11 @@ directory-fallback precedence.
 dotnet run --project tools/DuackCli -- tag <app>/Content/Audio/SFX/battle.wav track
 ```
 
+### `duackcli skill`
+Prints this skill text — the agent-facing doc for the installed tool, embedded into the binary
+at build time and self-stamped with the Duack version its frontmatter carries. An agent that
+finds a `duackcli` binary gets matching docs without the repo, README, or skills.sh.
+
 ## Installation
 
 Install the published tool (no clone needed):

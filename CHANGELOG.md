@@ -10,6 +10,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 02 of initiative 08 gains the reserved-value tolerance fixture.**
+  Who notices: anyone picking up plan/08-embedded-track-marks'
+  classification phase. The work list now names the on-disk test of the
+  extension path: a WAV carrying the reserved `DUACK=spatial` value must
+  scan without failing, classify by directory exactly as an unmarked
+  file, and warn - proving caveat C7's unknown-value rule before the
+  spec (#206) promises it to future readers. Deliberately not an example
+  preset: preset generation stays in the deferred register's generic
+  property model. What to do: nothing; no code or API changed - the
+  phase has not started. Ships with no test because it is a
+  plan-workspace docs-only change.
+
 - **Phase 02 of initiative 08 gains an explicit first commit: the
   `ClassificationSource` enum-mapping test.** Who notices: anyone picking up
   plan/08-embedded-track-marks' classification phase. The work list now names

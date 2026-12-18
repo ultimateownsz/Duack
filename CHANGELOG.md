@@ -22,6 +22,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 ### Internal
 
+- **The scan duration reader no longer stackallocs inside its loops (CA2014).** Who notices:
+  no one - behavior is unchanged and the analyzer finding is invisible at runtime. The WAV
+  chunk walk and the OGG page walk now read into two loop-invariant scratch buffers
+  allocated once per call, instead of carving stack space per iteration that is only
+  reclaimed when the method returns; a scan of a hostile content tree (thousands of
+  chunks or pages) can no longer grow stack use with the file's structure. What to do:
+  nothing; no API or output changed. Pinned by the existing 54 tool tests, which are
+  unchanged by the fix.
+
 - **Experiment 11 opens: role-treatment composition.** Who notices: anyone
   asking how a resolved role (track/sfx) interacts with the manager and
   treatment layer (crossfade, buses, ducking) once initiative 08's CLI

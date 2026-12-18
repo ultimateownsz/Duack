@@ -71,6 +71,12 @@ content; the dates cross-check against git history.
   finding, no action (a long upper-cased-extension file gets both warnings - both true).
   Full record: PR #209 comment. Phase 01 of plan/08-embedded-track-marks landed; boxes
   ticked with ledger lines, D10/G10/G11 recorded.
+- **PR #210 (CA2014 fix on the scan duration reader) shipped; qa verdict: good** - head
+  `2f21d68`, base `master`. The WAV chunk walk and OGG page walk in `AudioDuration` no
+  longer stackallocate per iteration (loop-invariant scratch buffers, allocated once per
+  call); behavior identical, build warning-free, the unchanged 54-test suite green, no
+  test needed for a no-behavior-change analyzer fix (reason stated in the changelog).
+  Full record: PR #210 comment.
 - **qa verdict on PR #208 (the shipped-notes ledger): good** - head `e08d290`,
   base `master`; the PR was rebased onto the brainstorm session's plan work
   (both sides' changelog entries kept) before the review. No blocking findings;

@@ -146,10 +146,10 @@ public static class RoleTagWriter
     {
         using var body = new MemoryStream();
         body.Write("INFO"u8);
+        Span<byte> size = stackalloc byte[4]; // CA2014: hoisted, never inside the field loop
         foreach (var field in fields)
         {
             body.Write(field.Id);
-            Span<byte> size = stackalloc byte[4];
             BinaryPrimitives.WriteInt32LittleEndian(size, field.Data.Length);
             body.Write(size);
             body.Write(field.Data);

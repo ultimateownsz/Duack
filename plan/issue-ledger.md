@@ -15,7 +15,7 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #173 | audio-tweaks upgrade menu in hoarde arena | open | unassigned | — | builds on #171's mix states |
 | #179 | crossfade sample gamepad playability | merged | maintainer | #179 merged | maintainer run on master: real pad green on Firefox and Chromium |
 | #202 | warn on minute-long audio in SFX | done (merged via PR #209, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 01 landed; issue closed by the PR |
-| #203 | embedded track classification | open | unassigned | — | phase 02; role field, symmetric values, precedence, provenance |
+| #203 | embedded track classification | fed — in flight | orchestrator (no subagent tool this session) | vibe/role-tag-read-6c08d2 | phase 02 |
 | #204 | tag command for the embedded mark | open | unassigned | — | phase 03; role argument, Atl.NET candidate (MIT) |
 | #205 | convert marked WAVs | open | unassigned | — | phase 03; carries the mark into the OGG comment |
 | #206 | publish the embedded mark spec | open | unassigned | — | phase 02; gates the reader |

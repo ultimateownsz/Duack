@@ -62,6 +62,15 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **PR #209 (the scan duration warning, #202) shipped; qa verdict: good** - head
+  `7ddb52c`, base `master`. Header-arithmetic duration reading (WAV chunk sizes, OGG
+  page-granule walk for Vorbis and Opus, no decode) behind the named 30 s constant
+  `AudioDuration.SfxDurationWarningThreshold`; warning only, never classification.
+  Test-first: 14 new tests (synthetic container fixtures, truncation edge caught red),
+  `Duack.Tools.Tests` 54/54 and `Duack.Tests` 477/477 green, `plan_check` pass. One low
+  finding, no action (a long upper-cased-extension file gets both warnings - both true).
+  Full record: PR #209 comment. Phase 01 of plan/08-embedded-track-marks landed; boxes
+  ticked with ledger lines, D10/G10/G11 recorded.
 - **qa verdict on PR #208 (the shipped-notes ledger): good** - head `e08d290`,
   base `master`; the PR was rebased onto the brainstorm session's plan work
   (both sides' changelog entries kept) before the review. No blocking findings;

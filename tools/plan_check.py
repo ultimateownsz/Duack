@@ -275,6 +275,28 @@ def check_skills_changelog_structure(root=ROOT):
                  f"'## Unreleased' (promoted at release) or '## <version>, never a date")
 
 
+def check_changelog_at_a_glance(root=ROOT):
+    """Every released version section in CHANGELOG.md has its one-liner
+    in the changelog's '## At a glance' index: an agent or
+    skim-reader gets the arc without the full sections, and the list
+    cannot silently rot when a release forgets to add its line."""
+    changelog = root / "CHANGELOG.md"
+    if not changelog.exists():
+        return
+    text = changelog.read_text(encoding="utf-8")
+    released = re.findall(r"^## \[([^\]]+)\]", text, re.M)
+    m = re.search(r"^## At a glance\s*$", text, re.M)
+    section = text[m.end():] if m else ""
+    nxt = re.search(r"^## ", section, re.M)
+    if nxt:
+        section = section[:nxt.start()]
+    for version in released:
+        if version == "Unreleased":
+            continue
+        if f"**{version}**" not in section:
+            fail("CHANGELOG.md", f"released version '{version}' has no '## At a glance' line")
+
+
 SKILL_VALIDATOR_NAMES = ("skills-ref", "agentskills")
 
 
@@ -601,6 +623,7 @@ def main():
     check_skill_frontmatter(ROOT)
     check_no_planner_ids_in_code(ROOT)
     check_skills_changelog_structure(ROOT)
+    check_changelog_at_a_glance(ROOT)
     scan_workspace_docs()
     if PROBLEMS:
         print("\n".join(PROBLEMS))

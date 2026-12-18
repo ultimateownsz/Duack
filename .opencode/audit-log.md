@@ -62,6 +62,15 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #225 (README version history): good** - head
+  `3d7670c`, base `master`; no findings. One line per released preview (7/6/5/4,
+  accuracy verified against each section), release prep owns adding the line with
+  the [Unreleased] promotion, and plan_check fails a released preview without one
+  (probe rename failed red-first). The audit log's date-keying keeps its stated
+  reason: evidence journal, not a consumer diff surface. plan_check pass,
+  docs-only. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/225#issuecomment-7853723004
+
 - **qa verdict on PR #223 (changelog entries as headlines): good** - head
   `5192939`, base `master`; no findings. Unreleased slimmed 383 -> 60 lines
   (substance and issue references preserved; docs-only plan entries grouped to

@@ -49,7 +49,10 @@ and skips `internal` lines; the `changelog-auditor` then reads the
 ledger against the compiled section, read-only, findings only. An
 entry's issue number is copied from its ledger line, never
 reconstructed from memory: a duplicated or missing issue reference is
-a provenance failure. Plan and design docs never carry changelog
+a provenance failure. The audit log stays date-keyed on purpose: it is
+an evidence journal whose verdicts cite real dates and heads, not a
+consumer diff surface a package version could address.
+Plan and design docs never carry changelog
 sections (`tools/plan_check.py` fails one) — the ledger records
 outcomes, the changelog the compiled release view — and a one-off
 change outside the plan writes its entry directly, still before it
@@ -283,6 +286,11 @@ creation), not by documentation.
   publish otherwise. `release.ps1` detects an already-bumped version, skips the
   empty bump commit, and tags the current commit, so both paths still tag a commit
   whose packed version matches the tag.
+- Release prep also adds the new preview's one-liner to the changelog's `## At a glance`
+  index (headline voice, one line, newest first) when it promotes `## [Unreleased]` - the
+  same checklist step as the skills' `metadata.duack` stamp, and
+  `tools/plan_check.py` fails a released preview section without its index line. The
+  README stays the landing page: no version history there.
 - The skills' `metadata.duack` stamps name the package version they verify against
   and refresh in release prep, before the tag, to the version about to ship; the
   refresh covers every skill, the ones added since the previous release first.

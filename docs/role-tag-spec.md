@@ -54,7 +54,9 @@ is simply absent, never an error.
 
 ## Provenance
 
-When Duack scans, it records per cue *what resolved the role* - the tag
+When a Duack scanner runs - the `duackcli scan` command for content
+tooling and web-build manifests, or `AudioLibrary.ScanDirectory` called
+directly by a desktop game - it records per cue *what resolved the role* - the tag
 (`tag`), a playlist (`playlist`), or the directory (`directory`) - plus
 the file's physical path, in the audio manifest's `entries` map. The
 provenance exists so classification surprises are inspectable: it names

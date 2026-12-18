@@ -49,6 +49,11 @@ comments as evidence, never as status.
 
 - [ ] tag/untag commands, test-first, audio bytes preserved (#204)
 - [ ] convert treats a marked WAV as a song without a playlist entry (#205)
+- [ ] docs: wiring duackcli into a consumer project - a copyable MSBuild
+      pre-build target example that runs scan (and convert where wanted)
+      before the game build, plus the CI-pipeline variant that gates on the
+      scan report's strict-mode exit code, in the cli skill's established
+      example-first shape (#207)
 - [ ] Atl.NET round-trip spike: role value survives save/load un-normalized (#204)
 - [ ] convert writes the mark's Vorbis comment into OGG outputs (#205)
 

@@ -10,6 +10,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Initiative 08 names two documentation gaps as explicit boxes.** Who
+  notices: anyone picking up the plan's classification or authoring phases.
+  Phase 02 now requires the mark spec (#206) to state the precedence chain
+  up front - mark first, playlist next, directory the fallback - as its
+  first normative rule, so every consumer meets the tag-first contract
+  before any field detail. Phase 03 now requires consumer-project wiring
+  docs: a copyable MSBuild pre-build target that runs `duackcli scan`
+  before the game build, plus the CI variant gating on the scan report's
+  strict-mode exit code. What to do: nothing; no code or API changed -
+  the phases have not started. Ships with no test because it is a
+  plan-workspace docs-only change.
+
 - **Phase 02 of initiative 08 gains the reserved-value tolerance fixture.**
   Who notices: anyone picking up plan/08-embedded-track-marks'
   classification phase. The work list now names the on-disk test of the

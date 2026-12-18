@@ -47,7 +47,10 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] RIFF LIST/INFO tag reader, test-first with fixture WAVs (#203)
+- [ ] the spec (#206) states the precedence chain up front - mark first,
+      playlist next, directory the fallback - as its first normative rule,
+      so every consumer meets the tag-first/directory-fallback contract
+      before any field detail (#206)
 - [ ] ClassificationSource enum mapping, test-first: every value round-trips
       through the source-generated context's wire strings, unknown wire values
       are rejected (strict at the trust boundary), and `Spatial` is absent

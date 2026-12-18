@@ -65,6 +65,14 @@ comments as evidence, never as status.
       the desktop note that desktop scans live and ships no manifest; the
       manifest is the web head's stand-in for the directory walk, not the
       feature itself (#203)
+- [ ] MIGRATION.md entry for the manifest schema bump, in the file's
+      established shapes: a "New in <preview> (not a break)" section for the
+      role tag and classification surfaces (duackcli tag, scan entries), and
+      a "behavior/format changes" bullet stating that manifests gain per-cue
+      `entries` (role, classified_by, path), that version 1 manifests keep
+      loading unchanged, and that re-running `duackcli scan` picks up roles
+      while doing nothing stays valid - plus the intro line updated from
+      "the 0.1.0-preview.6 line" to the shipping preview (#203)
 - [ ] reserved-value tolerance fixture, test-first: a WAV carrying the
       reserved `DUACK=spatial` value scans without failing, classifies by
       directory exactly as an untagged file, and warns - the C7

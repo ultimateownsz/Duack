@@ -10,6 +10,18 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 02 of initiative 08 pins its MIGRATION.md entry as a box.** Who
+  notices: anyone picking up the plan's classification phase or reviewing
+  the release it ships in. The box names the entry's full content: a
+  "New in <preview> (not a break)" section for the role tag surfaces, a
+  "behavior/format changes" bullet for the manifest schema bump (version 1
+  manifests keep loading; re-scan picks up roles; doing nothing stays
+  valid), and the intro line's preview bump. The file itself is untouched
+  until the change is real: MIGRATION.md only ever documents shipped
+  upgrade paths, and schema version 2 exists in no package yet. What to
+  do: nothing; no code or API changed - the phase has not started. Ships
+  with no test because it is a plan-workspace docs-only change.
+
 - **Initiative 08's embedded declaration is renamed `tag` (the `DUACK`
   role tag), dropping `mark`.** Who notices: anyone reading the plan's
   overview and phase docs. The vocabulary-rule test settles it: tagging

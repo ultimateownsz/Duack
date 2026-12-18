@@ -40,21 +40,30 @@ the owned laws and where each lives, is `design/ux-law-mapping.md`.
 
 ## Changelog entries
 
-Every changelog entry answers three questions for a person upgrading,
-in this order:
+A changelog entry is the headline, not the article (#222, after the
+full three-question treatment bloated every entry past Keep a
+Changelog's "short" intent). One to three lines:
 
-- **What changed?** The user-visible difference, first sentence,
-  effect-first: "Pausing during a crossfade now pauses the transition
-  as well as the audio" - not "the sequencer kept running".
-- **Who notices?** Which head, platform, or setup sees it ("web head
-  only", "only configs with user buses"). Internal shorthand is
-  spelled out on first use: KNI is the web backend's engine, so a
-  reader meets "the web (browser) head" before the acronym.
-- **What do they need to do?** Nothing, re-listen, or migrate;
-  breaking and configuration changes link `duack-skills/MIGRATION.md`
-  instead of making the reader infer the old-to-new move.
+- **What changed?** First sentence, effect-first: "Pausing during a
+  crossfade now pauses the transition as well as the audio" - not
+  "the sequencer kept running".
+- A scope qualifier when the change is not for everyone ("web head
+  only", "only configs with user buses"), spelled out on first use:
+  KNI is the web backend's engine, so a reader meets "the web
+  (browser) head" before the acronym.
+- An action only when it is not "nothing": re-listen, or migrate -
+  breaking and configuration changes link
+  `duack-skills/MIGRATION.md` instead of making the reader infer
+  the old-to-new move.
 
-Rules that implement the three questions:
+The full who-notices and what-to-do prose is not lost - it lives in
+the phase doc's `## Shipped notes` ledger and the audit-log entry
+(the changelog's own header points there), and the `(#N)` reference
+lets release notes pull the detail when one is generated. The
+docs-writer still asks all three questions when writing an entry;
+only the printing of all three answers inline is gone.
+
+Rules that implement the entry shape:
 
 - User impact leads; implementation detail and the `(#N)` reference
   are secondary (the reference surfaces in the auto-generated release

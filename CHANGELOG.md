@@ -10,385 +10,62 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Added
 
-- **Scan findings are now data: the ScanReport, `scan --strict`, and `scan --report`.** Who
-  notices: CI pipelines that should fail on a misfiled track, and code-only consumers (build
-  scripts, game-side checks) that need findings without the CLI. `ScanReport.FromDirectory` lands
-  in the core - pure BCL, no CLI dependency - carrying each cue's resolved role, deciding source,
-  and path, classification warnings, long-SFX findings, and the ambiguity count (a cue resolving
-  to both roles); its `Library` property means one scan answers both the manifest and the report.
-  `duackcli scan --strict` exits non-zero when the report has an ambiguous cue or a long-SFX
-  finding (warnings alone still exit 0; reserved/unknown tag values warn but never fail); the
-  manifest still lands on a strict failure. `--report <file>` writes the snake_case JSON
-  (`ScanReportJson`) for CI annotation - the same wire format a code-only consumer serializes.
-  `AudioDuration` (the header-arithmetic duration reader and the 30 s threshold constant) moved
-  from the CLI into the core so the long-SFX finding is reachable without it - additive for core
-  consumers, no behavior change in the tool. The cli skill documents `--strict`, `--report`, and a
-  build-wiring section: a copyable MSBuild pre-build target, a strict CI step annotating from the
-  report, and the code-only call. What to do: nothing until you want the gate; add `--strict` to a
-  CI step to fail loudly on misfiled audio. duack-skills: the cli skill ships all of it. (#207)
-
-- **`duackcli convert` honors the DUCK role tag.** Who notices: anyone who tagged a track
-  sitting in `SFX/` (or anywhere outside the playlist's reach) and wants it encoded. A
-  track-tagged WAV is a song alongside the playlist source - it converts to OGG without a
-  playlist entry naming it; an sfx-tagged or untagged WAV keeps the existing behavior exactly
-  (`--all` semantics unchanged). The consistency rule lands with it (C6): a converted OGG
-  carries its source WAV's role tag in the Vorbis comment, loadable roles only, so the file -
-  not just the manifest - stays the classification truth after conversion; a comment-write
-  failure warns and never fails the conversion. The `ConversionPlanner`/`SongSet` policy stays
-  pure: the tag is read in the CLI and folded into the same `isSong` input the planner always
-  took. What to do: nothing - playlists keep working unchanged. duack-skills: the cli skill's
-  convert section documents the tag as a song-set source. (#205)
-
-- **`duackcli skill` prints the agent-facing skill text for the installed tool.** Who notices:
-  AI agents (and their operators) that find a `duackcli` binary without the repo, README, or
-  skills.sh. The cli skill text is embedded into the binary at build time and printed verbatim,
-  frontmatter and version stamp included; the printed `duack:` version is pinned to the running
-  assembly's version by a test, and the lockstep cli-v tags keep text and binary from the same
-  commit. What to do: point your agent at `duackcli skill` output. duack-skills: the cli skill
-  documents the command. (#204)
-
-- **`duackcli tag` and `duackcli untag` author the DUCK role tag from the command line.** Who
-  notices: anyone who wants a file classified by role without moving or renaming it - the gap the
-  tag exists for. `duackcli tag <file> <track|sfx>` writes the tag into the file's own metadata:
-  a hand-rolled RIFF `LIST/INFO` rewrite for WAV (audio `data` chunk preserved byte-for-byte,
-  written atomically) and Atl.NET's Vorbis comment writer for OGG (role survives save/load
-  un-normalized; the file stays playable). `untag` removes the field and succeeds as a no-op on
-  an untagged file; reserved (`spatial`) and unknown roles are rejected with exit 1 before
-  anything is written. The carrier is picked from the extension. What to do: run it on files
-  you want classified by tag - the very next `scan` honors it. duack-skills: the cli skill
-  documents the commands. (#204, #206)
-
-- **A scan now classifies by the DUCK role tag, and the manifest records why.** Who notices: anyone
-  whose audio file sits in the wrong convention directory, and anyone reading an
-  `audio-manifest.json`. `AudioLibrary.ScanDirectory` reads each file's DUCK role tag: a
-  track-tagged WAV in `SFX/` classifies as a track (and an sfx-tagged OGG in `Tracks/` as a sound
-  effect), wherever the file physically sits; untagged files keep the directory convention
-  unchanged. The manifest (schema version 2) gains per-cue `entries` - each cue's resolved
-  `role`, what decided it (`classified_by`: `tag` or `directory`), and the file's physical `path` -
-  and version 1 manifests keep loading unchanged, so re-running `duackcli scan` picks up roles
-  while doing nothing stays valid. The reserved `spatial` value and unknown values warn (never
-  fail) and classify by directory; a cue resolving to both roles warns and the first file wins.
-  The optional warnings collector (`ScanDirectory(root, warnings)`) is the surface the future scan
-  report builds on. What to do: nothing unless you read the manifest - the entries map is additive.
-  No duack-skills change: the skills pass lands later in this phase with the desktop note, per
-  the plan. (#203)
-- **The `DUACK` role tag's vocabulary is published in the core.** Who notices: anyone
-  preparing for the role tag before the scan honors it, and third-party tool authors
-  implementing the spec. `AudioRole` (Sfx, Track) and `ClassificationSource` (Tag,
-  Playlist, Directory) round-trip their snake_case wire strings through the
-  source-generated context, unknown values throw at the trust boundary, and a spatial
-  role is reserved outside the enum (`AudioRoleTag.SpatialValue`) until a user asks.
-  The spec constants ship as one definition - `AudioRoleTag.FieldName` (`DUCK`),
-  `ValueOf`/`Parse` - so code-only tag authors reference the library instead of
-  hand-typing magic strings. What to do: nothing yet - nothing classifies by tag until
-  the scan reads it later in this release. No duack-skills change: the vocabulary alone
-  changes no consumer workflow; the skills pass lands with the scan classification.
-  (#203, #206)
-
-- **`duackcli scan` now warns about minute-long audio sitting in `SFX/`.** Who notices: anyone
-  who drops a music file into the wrong directory - the misfiled song scanned, converted and
-  loaded as a sound effect with no signal anywhere. Scan reads each `SFX/` file's duration from
-  its own headers (WAV chunk sizes, OGG page granule positions for Vorbis and Opus - no decode)
-  and prints one warning line per file at or above 30 s (`AudioDuration.SfxDurationWarningThreshold`,
-  a named constant): `warning: SFX/battle.wav runs 3:41 - music usually lives in Tracks/`. What
-  to do: nothing - the warning only ever warns; a long ambience loop in `SFX/` is legitimate,
-  classification and the manifest are byte-identical with the warning code removed, and files
-  whose headers cannot be walked stay silent instead of failing. (#202)
+- `duackcli scan` now classifies by the DUCK role tag: a tagged file classifies as its role
+  wherever it sits. The manifest (schema 2) records each cue's resolved `role`,
+  `classified_by`, and `path`; version 1 manifests keep loading unchanged. Reserved and
+  unknown values warn and classify by directory. (#203)
+- The role tag's vocabulary ships in the core: `AudioRole`, `ClassificationSource`, and the
+  `AudioRoleTag` spec constants, so code-only tag authors reference one definition;
+  `spatial` stays reserved outside the enum. (#203, #206)
+- `duackcli tag <file> <track|sfx>` / `duackcli untag <file>` author the role tag in the
+  file's own metadata (WAV `LIST/INFO`, OGG Vorbis comment, picked from the extension),
+  audio bytes preserved; the next `scan` honors it. (#204, #206)
+- `duackcli skill` prints the agent-facing cli skill text embedded in the binary,
+  version-stamped for the running tool. (#204)
+- `duackcli convert` treats a track-tagged WAV as a song without a playlist entry and
+  carries the role tag into the OGG Vorbis comment; playlists and `--all` are unchanged. (#205)
+- `duackcli scan` warns about audio in `SFX/` running at least 30 s
+  (`AudioDuration.SfxDurationWarningThreshold`), read from headers without decoding; the
+  warning never reclassifies a cue or alters the manifest. (#202)
+- Scan findings are data: `ScanReport.FromDirectory` in the core (no CLI dependency; one
+  scan answers the manifest and the findings), `duackcli scan --strict` (exit 1 on an
+  ambiguous cue or a long-SFX finding; warnings alone stay 0), and `--report`
+  (machine-readable JSON). `AudioDuration` moved into the core with the 30 s constant -
+  additive; the tool's behavior is unchanged. (#207)
 
 ### Changed
 
-- **CA2014 (stackalloc inside a loop) is now a build error, not a warning.** Who notices:
-  contributors - the second potential stack overflow in one day (the duration readers, then the
-  LIST writer) showed a review-time warning is not catching the pattern. A new `.editorconfig`
-  raises CA2014 to `error` for all C# in the repo, so `dotnet build` (and CI) refuses a loop
-  that stackallocs its scratch buffer per iteration; the gate was verified by building a
-  deliberately violating file and seeing the error fire before the file was removed.
-  `AGENTS.md` states the rule: declare the buffer once beside the loop. What to do: nothing -
-  the codebase builds clean under the gate. No duack-skills change: nothing a consumer calls
-  changed. (no issue - repo hygiene)
+- Changelog entries are one-to-three-line headlines (#222): the full who-notices and
+  what-to-do treatment lives in the phase docs' shipped-notes ledger and the audit log,
+  which release notes can pull from the `(#N)` reference.
+- CA2014 (stackalloc inside a loop) is now a build error via `.editorconfig`, not a
+  warning.
+- The scan duration reader no longer stackallocs inside its loops; behavior unchanged.
 
 ### Internal
 
-- **The skills changelog is keyed by package preview, not by date.** Who notices: anyone holding a
-  copied skill folder and asking "what changed since my copy" - the folder knows the package version
-  it stamped, so the preview is the only address it can diff against, not the day something changed.
-  The dated sections in `duack-skills/CHANGELOG.md` are folded into `## 0.1.0-preview.7` and
-  `## 0.1.0-preview.6` (entries unchanged); new entries land under `## Unreleased`, which release
-  prep promotes into the new preview's section - the same promotion the main changelog gives
-  `## [Unreleased]`. `tools/plan_check.py` fails a date-keyed section, and the `changelog-auditor`'s
-  remit now includes the skills changelog lines and their preview grouping. What to do: nothing -
-  formatting only, the entries are the same. No duack-skills content change: the changelog's own
-  structure is the change. (no issue - repo hygiene)
-
-- **Plan-workspace IDs are gone from code comments, and a gate keeps them out.** Who notices:
-  contributors and AI agents reading the source without the planning workspace open - a `C7` or
-  `D40` in a comment means nothing there. Every plan ID (`C<n>`/`D<n>`) in a `.cs` comment across
-  src, tools, samples, and tests now states the rule itself or cites the issue number (issue
-  references stay allowed); `tools/plan_check.py` fails the build on a plan ID in a code comment
-  (verified red-first with a probe file, and code tokens like `Keys.D1` or a `:D2` format are
-  exempt), and `AGENTS.md` states the rule. What to do: nothing - comments only, no behavior
-  change. (no issue - repo hygiene)
-
-- **README's CLI section matches the shipped commands.** Who notices: anyone reading the repo
-  front page. The command table gains `tag`, `untag`, and `skill` alongside convert/scan/normalize,
-  and the "moments automation is faster than typing" bullets name classification-by-tag (the file,
-  not the filename) and the skill text that ships with the binary. What to do: nothing. Ships with
-  no test because it is a README-only change. (no issue - repo hygiene)
-
-- **CI's first-party GitHub Actions are pinned to their node24-based majors.** Who notices:
-  contributors watching the CI logs - the Node.js 20 deprecation warnings on
-  `actions/checkout@v4`, `actions/setup-dotnet@v4`, `actions/setup-python@v5`,
-  `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4` are gone. What to do:
-  nothing; the bump was verified against each action's migration notes (no workflow here
-  uses the triggers checkout v7 restricts, and the Pages site ships no hidden files), and
-  no workflow inputs changed. (#215)
-
-- **The scan duration reader no longer stackallocs inside its loops (CA2014).** Who notices:
-  no one - behavior is unchanged and the analyzer finding is invisible at runtime. The WAV
-  chunk walk and the OGG page walk now read into two loop-invariant scratch buffers
-  allocated once per call, instead of carving stack space per iteration that is only
-  reclaimed when the method returns; a scan of a hostile content tree (thousands of
-  chunks or pages) can no longer grow stack use with the file's structure. What to do:
-  nothing; no API or output changed. Pinned by the existing 54 tool tests, which are
-  unchanged by the fix.
-
-- **Experiment 11 opens: role-treatment composition.** Who notices: anyone
-  asking how a resolved role (track/sfx) interacts with the manager and
-  treatment layer (crossfade, buses, ducking) once initiative 08's CLI
-  features land. The doc asks the yes/no question - does a track-role cue
-  played through the SFX path (or an sfx-role cue through the music path)
-  either apply the correct per-role treatment or refuse loudly, rather
-  than silently misbehave - with measurable headless criteria (bus writes,
-  crossfade scope, duck scaling, loud refusal on wrong-manager plays) and
-  a one-afternoon, one-head time box on an exp/ branch. The gap is real
-  even after the CLI features land: role drives classification today, but
-  treatment is manager-driven, and nothing yet pins that the two compose.
-  What to do: nothing; no code or API changed. Ships with no test because
-  it is a plan-workspace docs-only change.
-
-- **Phase 03 of initiative 08 pins the `duackcli skill` box.** Who notices:
-  consumers' AI assistants that find an installed DuackCli binary without
-  knowing the repo. The command prints the agent-facing skill text for the
-  installed version, the runtime-discoverability bridge the duack-skills
-  catalog cannot provide (catalog, skills.sh publication, and version-stamp
-  discipline already exist); lockstep cli-v tags keep the printed skill from
-  describing any version other than the tool running it. What to do:
-  nothing; no code or API changed - the phase has not started. Ships with
-  no test because it is a plan-workspace docs-only change.
-
-- **Changelog entries are now compiled from a shipped-notes ledger in
-  the plan docs, with a read-only audit behind the compile.** Who
-  notices: anyone reading `AGENTS.md`, the plan templates, or the
-  subagent briefs. A plan doc now carries a `## Shipped notes`
-  section: one line per ticked checkbox, written in the same commit
-  as the tick, in changelog voice and citing the box's issue number,
-  or an `internal` marker when the user notices nothing. The
-  docs-writer compiles those lines into this changelog at QA, and a
-  new `changelog-auditor` subagent then reads the ledger against the
-  compiled section - every ticked box accounted for, every entry
-  traceable to a ledger line, no invented or duplicated issue
-  numbers. Plan and design docs no longer carry changelog sections;
-  `tools/plan_check.py` fails one, and fails a ticked box without
-  its issue number or its ledger line. What to do: nothing; no code or
-  API changed.
-  Ships with no test because it is a plan-workspace docs change -
-  the mechanical half of the gate rides `tools/plan_check.py`'s own
-  test suite.
-
-- **Phase 02 of initiative 08 pins the spec constants box.** Who notices:
-  code-only consumers authoring role tags from their own build scripts and
-  third-party tool implementers working against the published spec (#206).
-  The work list now names publishing the `DUACK` field name and the role
-  values as public consts in the core, so authors reference one
-  definition instead of hand-typing magic strings. Consumers of the
-  package itself need no new constants: `AudioRole`/`ClassificationSource`
-  ship in the core, and cue-name lookups stay the existing string +
-  userland-constant pattern playlists use. What to do: nothing; no code
-  or API changed - the phase has not started. Ships with no test because
-  it is a plan-workspace docs-only change.
-
-- **The tag command's authoring scope now covers both carriers.** Who
-  notices: anyone reading #204 or the plan's authoring phase. The issue
-  body pinned `duackcli tag` to `LIST/INFO` (WAV) while the read path and
-  convert's carry both handle OGG - leaving `duackcli tag some.ogg`
-  undefined. The box and issue now state both spec (#206) carriers:
-  `LIST/INFO` for WAV, Vorbis comment for OGG, picked from the file
-  extension, so authoring is symmetric with reading across codecs. What
-  to do: nothing; no code or API changed - the phase has not started.
-  Ships with no test because it is a plan-workspace docs-only change.
-
-- **Phase 02 of initiative 08 gains the Vorbis comment reader box.** Who
-  notices: anyone picking up the plan's classification phase. The work
-  list now names the OGG half of the read path: a pure-BCL OGG page walk
-  to the comment header (no decode) so a role-tagged OGG in `SFX/`
-  classifies by tag exactly like its WAV counterpart. Without the box,
-  the plan read tags from WAV only while both convention directories
-  accept `.ogg` - a silent, codec-dependent hole in the feature.
-  Deliberately still out: OGG duration for the #202 warning heuristic
-  (last-page granule read, warning-grade only; Atl.NET in the tools
-  covers it if ever needed, per C8) and Opus/FLAC readers (spec-reserved
-  carriers, per C7). What to do: nothing; no code or API changed - the
-  phase has not started. Ships with no test because it is a
-  plan-workspace docs-only change.
-
-- **Phase 02 of initiative 08 pins its MIGRATION.md entry as a box.** Who
-  notices: anyone picking up the plan's classification phase or reviewing
-  the release it ships in. The box names the entry's full content: a
-  "New in <preview> (not a break)" section for the role tag surfaces, a
-  "behavior/format changes" bullet for the manifest schema bump (version 1
-  manifests keep loading; re-scan picks up roles; doing nothing stays
-  valid), and the intro line's preview bump. The file itself is untouched
-  until the change is real: MIGRATION.md only ever documents shipped
-  upgrade paths, and schema version 2 exists in no package yet. What to
-  do: nothing; no code or API changed - the phase has not started. Ships
-  with no test because it is a plan-workspace docs-only change.
-
-- **Initiative 08's embedded declaration is renamed `tag` (the `DUACK`
-  role tag), dropping `mark`.** Who notices: anyone reading the plan's
-  overview and phase docs. The vocabulary-rule test settles it: tagging
-  is the audio vocabulary (ID3, Vorbis comments, tag editors), the CLI
-  verb is already `duackcli tag`, and two names for one concept is
-  cognitive load with no payoff; the two-word spec term "the `DUACK`
-  role tag" keeps the precision `mark` was chosen for. Caveat C10
-  records the decision, and the `classified_by` wire value becomes
-  `tag`. What to do: nothing; no code or API changed - the rename lands
-  before the spec (#206) publishes, so no migration is involved. Ships
-  with no test because it is a plan-workspace docs-only change.
-
-- **Phase 02 of initiative 08 gains its docs box, with the desktop note.**
-  Who notices: anyone picking up the plan's classification phase. The work
-  list now names the docs pass: role-based classification and its effect
-  on auto-playlists in the audio-library skill's example-first shape,
-  including the sentence that desktop scans live and ships no manifest -
-  the manifest is the web head's stand-in for the directory walk, not the
-  feature itself. What to do: nothing; no code or API changed - the phase
-  has not started. Ships with no test because it is a plan-workspace
-  docs-only change.
-
-- **Initiative 08 names two documentation gaps as explicit boxes.** Who
-  notices: anyone picking up the plan's classification or authoring phases.
-  Phase 02 now requires the mark spec (#206) to state the precedence chain
-  up front - mark first, playlist next, directory the fallback - as its
-  first normative rule, so every consumer meets the tag-first contract
-  before any field detail. Phase 03 now requires consumer-project wiring
-  docs: a copyable MSBuild pre-build target that runs `duackcli scan`
-  before the game build, plus the CI variant gating on the scan report's
-  strict-mode exit code. What to do: nothing; no code or API changed -
-  the phases have not started. Ships with no test because it is a
-  plan-workspace docs-only change.
-
-- **Phase 02 of initiative 08 gains the reserved-value tolerance fixture.**
-  Who notices: anyone picking up plan/08-embedded-track-marks'
-  classification phase. The work list now names the on-disk test of the
-  extension path: a WAV carrying the reserved `DUACK=spatial` value must
-  scan without failing, classify by directory exactly as an unmarked
-  file, and warn - proving caveat C7's unknown-value rule before the
-  spec (#206) promises it to future readers. Deliberately not an example
-  preset: preset generation stays in the deferred register's generic
-  property model. What to do: nothing; no code or API changed - the
-  phase has not started. Ships with no test because it is a
-  plan-workspace docs-only change.
-
-- **Phase 02 of initiative 08 gains an explicit first commit: the
-  `ClassificationSource` enum-mapping test.** Who notices: anyone picking up
-  plan/08-embedded-track-marks' classification phase. The work list now names
-  the test-first box: every enum value round-trips through the
-  source-generated context's wire strings, unknown wire values are rejected
-  (strict at the trust boundary, per Postel's law as qa owns it), and
-  `Spatial` stays absent from the enum until a user asks, so the
-  reserved-value rule is compiler-enforced. What to do: nothing; no code or
-  API changed - the phase has not started. Ships with no test because it is
-  a plan-workspace docs-only change.
-
-- **Initiative 08's provenance field is named `classified_by` (was
-  `decided_by`).** Who notices: anyone reading
-  `plan/08-embedded-track-marks/overview.md` or the scan manifest once
-  phase 02 lands. Caveat C10 now records the final name and the rejected
-  alternatives: `source` collides with OBS audio-input vocabulary,
-  `decided_by` points at the answer without naming the verb, and
-  sentence-shaped names like `source_is_classified_by` fail chunking and
-  reimport the colliding word. `classified_by` names what the scanner
-  performs and pairs with `role` as verb + result. What to do: nothing;
-  no code or API changed - the name is committed before the spec (#206)
-  publishes, so no migration is involved. Ships with no test because it
-  is a plan-workspace docs-only change.
-
-- **Initiative 08's provenance field is named `decided_by`, not `source`.**
-  Who notices: anyone reading `plan/08-embedded-track-marks/overview.md` or
-  the scan manifest once phase 02 lands. Caveat C10 now records why: OBS
-  vocabulary reserves `source` for audio inputs, and the field answers why
-  a cue classified as it did, not what feeds the signal chain; the
-  snake_case name matches the manifest's existing `schema_version` style.
-  What to do: nothing; no code or API changed - the name is committed
-  before the spec (#206) publishes, so no migration is involved. Ships
-  with no test because it is a plan-workspace docs-only change.
-
-- **Initiative 08's role-field naming is settled with its stated reason.**
-  Who notices: anyone reading `plan/08-embedded-track-marks/overview.md` or
-  proposing `type`/`category` for the embedded mark's field. Caveat C10 now
-  records why `role` stays: `type` collides with file type in the same
-  manifest and warnings that speak in extensions, `category` blurs with
-  bus/mix-state grouping, and `role` names authored intent - the exact
-  distinction the mark exists to make. A real consumer misreading it is the
-  incident that reopens the naming per the UX-law mapping's add-on trigger.
-  What to do: nothing; no code or API changed. Ships with no test because
-  it is a plan-workspace docs-only change.
-
-- **Initiative 08's mark is settled as a symmetric role field.** Who notices:
-  anyone reading `plan/08-embedded-track-marks/overview.md` or asking which way
-  the embedded tag classifies. The mark carries a role (`DUACK=track`,
-  `DUACK=sfx`, with `DUACK=spatial` reserved) instead of a track-only sentinel:
-  a marked track classifies as a track anywhere, a marked SFX may sit in
-  `Tracks/`, role resolution is a documented precedence chain with provenance
-  recorded in the manifest, and the mark becomes a published codec-independent
-  spec before the reader lands (#206). What to do: nothing; no code or API
-  changed. Ships with no test because it is a plan-workspace docs-only
-  change.
-
-- **The typed-audio-assets idea moves from the deferred register into plan
-  08-embedded-track-marks, with issues #202-#205.** Who notices: anyone
-  reading `plan/plan.md` or asking how to mark a WAV as a music track
-  without moving it into `Tracks/`. The initiative holds three phases:
-  duration-based scan warnings for minute-long audio sitting in `SFX/`
-  (warning only, never classification, #202), the embedded RIFF LIST/INFO
-  tag as the single authoritative track mark honored by the core scanner,
-  the manifest, and runtime probing (#203), and CLI authoring plus
-  convert honoring the mark (#204, #205). The broader generic property
-  model (extensible properties, presets, a .Duack container) stays in the
-  deferred register with its reopening condition. What to do: nothing;
-  no code or API changed. Ships with no test because it is a plan-workspace
-  docs-only change.
-
-- **Typed audio assets with authored metadata are registered in the deferred
-  register.** Who notices: anyone reading `design/deferred.md` or asking for
-  Stride-style asset properties (typed music/SFX/spatial source files,
-  filename conventions, embedded metadata, an extensible property surface,
-  a generated preset). The idea gets an entry with a concrete reopening
-  condition: a real user following the documented setup reporting a source
-  file that landed on the wrong surface with no signal, or a real consumer
-  asking to author asset properties the CLI or a config builder should
-  read. What to do: nothing; no code or API changed. Ships with no test
-  because it is a plan-workspace docs-only change.
-
-- **Two codec ideas are registered in the deferred register.** Who notices: anyone
-  reading `design/deferred.md`. Opus content for the web head (the extension is
-  already a `MediaPlayerMusicBackend` constructor parameter and browsers decode
-  Ogg-Opus, but Safari does not and the CLI has no Opus encoder) and a core-owned
-  codec-resolution contract for runtime consistency across adapters (blocked from
-  the core by the pure-BCL rule until a real cross-head divergence is reported)
-  each get an entry with a concrete reopening condition - a real web game with a
-  stated browser matrix, or a real game reporting a cue that plays on one head
-  but not the other. What to do: nothing; no code or API changed. Ships with no
-  test because it is a plan-workspace docs-only change.
-
-- **The README intro now names what Duack handles instead of gesturing at it.**
-  Who notices: anyone reading the README before the feature table. The intro
-  sentence "the audio work every game eventually needs" required context a
-  first-time reader does not have; it now reads "smooth music transitions and
-  volume control, plus the rest of the audio work you would otherwise
-  hand-roll," the same plain words the #libraries listing uses. What to do:
-  nothing; wording only, no API or behavior change. Ships with no test because
-  it is a docs-only change touching no code or wire format.
+- The skills changelog is keyed by package preview, not date; `plan_check` fails a
+  date-keyed section.
+- Plan-workspace IDs are swept out of code comments; `plan_check` fails one (issue
+  references stay).
+- The README's CLI section lists all six commands with a what-it-does column.
+- CI's first-party GitHub Actions are pinned to their node24-based majors. (#215)
+- Changelog entries compile from the phase docs' shipped-notes ledger, with a read-only
+  `changelog-auditor` behind the compile.
+- Experiment 11 opens: role-treatment composition.
+- Initiative 08 planning boxes (phases 02-03): the spec constants box, the Vorbis
+  comment reader box, the reserved-value tolerance fixture, the `ClassificationSource`
+  enum-mapping test, the docs box with the desktop note, the MIGRATION.md entry box, the
+  `duackcli skill` box, two documentation-gap boxes, and the tag command's both-carrier
+  scope. (#202, #204, #205, #206)
+- Initiative 08's naming is settled: the embedded declaration is `tag` (the `DUACK` role
+  tag), the role field is `role`, and the provenance field is `classified_by` (rejected:
+  `mark`, `type`, `category`, `source`, `decided_by`). (#206)
+- The typed-audio-assets idea moves from the deferred register into initiative 08;
+  typed audio assets with authored metadata and two codec ideas (Opus content for the
+  web head, a codec-resolution contract) stay in the deferred register with reopening
+  conditions.
+- The README intro names what Duack handles in plain words.
 
 ## [0.1.0-preview.7] - 2026-12-16
 

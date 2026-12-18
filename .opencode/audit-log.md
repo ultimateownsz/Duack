@@ -62,6 +62,15 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #223 (changelog entries as headlines): good** - head
+  `5192939`, base `master`; no findings. Unreleased slimmed 383 -> 60 lines
+  (substance and issue references preserved; docs-only plan entries grouped to
+  two one-liners; released previews untouched as history); the style guide and
+  AGENTS.md state the headline shape with the three questions kept for the
+  writers; the detail lives in the shipped-notes ledgers and this audit log.
+  plan_check pass, docs-only. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/223#issuecomment-7853493137
+
 - **qa verdict on PR #221 (skills changelog keyed by preview): good** - head
   `f677447`, base `master`; no findings. The dated sections fold into
   0.1.0-preview.7/preview.6 (entries verbatim, verified against the main changelog's

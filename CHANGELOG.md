@@ -10,6 +10,19 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Added
 
+- **The `DUACK` role tag's vocabulary is published in the core.** Who notices: anyone
+  preparing for the role tag before the scan honors it, and third-party tool authors
+  implementing the spec. `AudioRole` (Sfx, Track) and `ClassificationSource` (Tag,
+  Playlist, Directory) round-trip their snake_case wire strings through the
+  source-generated context, unknown values throw at the trust boundary, and a spatial
+  role is reserved outside the enum (`AudioRoleTag.SpatialValue`) until a user asks.
+  The spec constants ship as one definition - `AudioRoleTag.FieldName` (`DUACK`),
+  `ValueOf`/`Parse` - so code-only tag authors reference the library instead of
+  hand-typing magic strings. What to do: nothing yet - nothing classifies by tag until
+  the scan reads it later in this release. No duack-skills change: the vocabulary alone
+  changes no consumer workflow; the skills pass lands with the scan classification.
+  (#203, #206)
+
 - **`duackcli scan` now warns about minute-long audio sitting in `SFX/`.** Who notices: anyone
   who drops a music file into the wrong directory - the misfiled song scanned, converted and
   loaded as a sound effect with no signal anywhere. Scan reads each `SFX/` file's duration from

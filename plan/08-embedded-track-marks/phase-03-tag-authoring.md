@@ -56,7 +56,7 @@ comments as evidence, never as status.
       the binary gets matching docs without the repo, README, or skills.sh -
       the runtime-discoverability bridge the catalog cannot provide, made
       drift-proof by the lockstep cli-v tags (#204)
-- [ ] docs: wiring duackcli into a consumer project - a copyable MSBuild
+- [x] docs: wiring duackcli into a consumer project - a copyable MSBuild
       pre-build target example that runs scan (and convert where wanted)
       before the game build, plus the CI-pipeline variant that gates on the
       scan report's strict-mode exit code, in the cli skill's established
@@ -81,6 +81,10 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   not), and a converted OGG carries its source's role tag in the
   Vorbis comment, loadable roles only, write failure warns and never
   fails the conversion (#205).
+- The cli skill gains the build-wiring section in its example-first
+  shape: an MSBuild pre-build target that regenerates the manifest on
+  audio-tree change, a strict CI step that annotates from the report
+  JSON, and the code-only call the same report answers (#207).
 - The Atl.NET spike passed on OGG (role survives save/load un-normalized)
   and failed on WAV: the library drops INFO field ids it has no built-in
   mapping for, so `DUCK` vanished on save (#204).

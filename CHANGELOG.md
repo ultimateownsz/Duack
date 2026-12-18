@@ -10,6 +10,23 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Added
 
+- **Scan findings are now data: the ScanReport, `scan --strict`, and `scan --report`.** Who
+  notices: CI pipelines that should fail on a misfiled track, and code-only consumers (build
+  scripts, game-side checks) that need findings without the CLI. `ScanReport.FromDirectory` lands
+  in the core - pure BCL, no CLI dependency - carrying each cue's resolved role, deciding source,
+  and path, classification warnings, long-SFX findings, and the ambiguity count (a cue resolving
+  to both roles); its `Library` property means one scan answers both the manifest and the report.
+  `duackcli scan --strict` exits non-zero when the report has an ambiguous cue or a long-SFX
+  finding (warnings alone still exit 0; reserved/unknown tag values warn but never fail); the
+  manifest still lands on a strict failure. `--report <file>` writes the snake_case JSON
+  (`ScanReportJson`) for CI annotation - the same wire format a code-only consumer serializes.
+  `AudioDuration` (the header-arithmetic duration reader and the 30 s threshold constant) moved
+  from the CLI into the core so the long-SFX finding is reachable without it - additive for core
+  consumers, no behavior change in the tool. The cli skill documents `--strict`, `--report`, and a
+  build-wiring section: a copyable MSBuild pre-build target, a strict CI step annotating from the
+  report, and the code-only call. What to do: nothing until you want the gate; add `--strict` to a
+  CI step to fail loudly on misfiled audio. duack-skills: the cli skill ships all of it. (#207)
+
 - **`duackcli convert` honors the DUCK role tag.** Who notices: anyone who tagged a track
   sitting in `SFX/` (or anywhere outside the playlist's reach) and wants it encoded. A
   track-tagged WAV is a song alongside the playlist source - it converts to OGG without a

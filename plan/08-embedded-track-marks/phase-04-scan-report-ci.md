@@ -48,16 +48,27 @@ repro; this file holds the status. End every implementing commit with a
 document or revert. Review verdicts and listening results go in issue
 comments as evidence, never as status.
 
-- [ ] ScanReport component: resolved role, deciding source, warnings, ambiguity count (#207)
-- [ ] duackcli --strict exits non-zero on ambiguity; machine-readable report output (#207)
-- [ ] code-only consumer path test, no CLI dependency (#207)
+- [x] ScanReport component: resolved role, deciding source, warnings, ambiguity count (#207)
+- [x] duackcli --strict exits non-zero on ambiguity; machine-readable report output (#207)
+- [x] code-only consumer path test, no CLI dependency (#207)
 
 ## Shipped notes
 
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- `ScanReport.FromDirectory` lands in the core: per-cue resolved role,
+  deciding source, and path, classification warnings, long-SFX
+  findings, and the ambiguity count - one scan answers the manifest
+  (`Library`) and the findings (#207).
+- `scan --strict` exits 1 on an ambiguous cue or a long-SFX finding and
+  `--report` writes the snake_case JSON (`ScanReportJson`), the same
+  wire format a code-only consumer serializes (#207).
+- `ScanReportTests` in `tests/Duack.Tests` exercises the whole report
+  from fixture roots with no CLI reference (#207).
+- Pinned metric: the ambiguity count is 1 with the misfiled fixture
+  (the same cue in both directories) and 0 with it removed, and the
+  strict exit follows the count (#207).
 
 ## Decisions and gotchas
 
@@ -65,4 +76,16 @@ Stable IDs from the range reserved for this phase in ../overview.md,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- **D40** — the report lives in the core, and it carries the scanned
+  library: `ScanReport.FromDirectory` is pure BCL (C9's "no CLI
+  dependency" is the whole point), and its `Library` property means one
+  scan answers both the manifest and the findings - the CLI never scans
+  twice. The strict gate is `AmbiguityCount > 0 || LongSfxWarnings.Count > 0`;
+  reserved/unknown tag values warn but never fail (C7: they classify by
+  directory, so they are not findings) (#207).
+- **D41** — `AudioDuration` moved from `tools/DuackCli` to `src/Duack`
+  (still a pure-BCL header read, C3's "the core reads"): the long-SFX
+  finding is part of the report, so the duration reader must be
+  reachable without the CLI. The threshold constant moved with it; the
+  encoder half stays in the tool, and the real-encode end-to-end test
+  moved to the tool suite where the encoder lives (#207).

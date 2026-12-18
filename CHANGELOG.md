@@ -10,6 +10,16 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
+- **Phase 02 of initiative 08 gains its docs box, with the desktop note.**
+  Who notices: anyone picking up the plan's classification phase. The work
+  list now names the docs pass: role-based classification and its effect
+  on auto-playlists in the audio-library skill's example-first shape,
+  including the sentence that desktop scans live and ships no manifest -
+  the manifest is the web head's stand-in for the directory walk, not the
+  feature itself. What to do: nothing; no code or API changed - the phase
+  has not started. Ships with no test because it is a plan-workspace
+  docs-only change.
+
 - **Initiative 08 names two documentation gaps as explicit boxes.** Who
   notices: anyone picking up the plan's classification or authoring phases.
   Phase 02 now requires the mark spec (#206) to state the precedence chain

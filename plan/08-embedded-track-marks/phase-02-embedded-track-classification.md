@@ -60,6 +60,11 @@ comments as evidence, never as status.
       with old manifests still loadable (#203)
 - [ ] CandidatePaths probes the recorded physical path for marked cues (#203)
 - [ ] pinned-metric fixture test in tests/Duack.Tests (#203)
+- [ ] docs: role-based classification and its effect on auto-playlists in
+      the audio-library skill's established example-first shape - including
+      the desktop note that desktop scans live and ships no manifest; the
+      manifest is the web head's stand-in for the directory walk, not the
+      feature itself (#203)
 - [ ] reserved-value tolerance fixture, test-first: a WAV carrying the
       reserved `DUACK=spatial` value scans without failing, classifies by
       directory exactly as an unmarked file, and warns - the C7

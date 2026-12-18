@@ -8,6 +8,8 @@ your copy; check [`MIGRATION.md`](MIGRATION.md) for old to new pairs.
 
 ## Unreleased
 
+- cli - `scan` now also warns about audio in `SFX/` running at least 30 s (`AudioDuration.SfxDurationWarningThreshold`), read from WAV chunk sizes and OGG page granule positions without decoding; the scan section documents the warning and its never-reclassify guarantee (#202)
+
 ## 2026-12-16
 
 - crossfade, adapters - browser/WASM UI pitfalls so the next web head meets them without rediscovering them: the web head's game-clock race on slow hosts (variable timestep as the fix) and the Chromium-only interpreted runtime in Debug live in `adapters`, the per-frame UI pitfalls (render batches landing late, interacted inputs keeping their DOM value) in `crossfade`, with the crossfade sample as the working reference (#160, PR #179)

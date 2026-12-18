@@ -82,8 +82,5 @@ the question forever.
 
 | Gap | Reason |
 |---|---|
-| No SFX mark (a one-shot in `Tracks/` marked as SFX) | The reported gap runs one
-|  way: a misfiled track in `SFX/` plays wrong with no signal, while the reverse
-|  silently never joins the SFX set and has never been reported. A second sentinel
-|  value slots into the same reader later - extension, not redesign. |
+| (none yet) | |
 

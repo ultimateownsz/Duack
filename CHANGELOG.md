@@ -10,14 +10,15 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 ## [Unreleased]
 ### Internal
 
-- **Initiative 08's mark scope is settled as one-way for v1.** Who notices: anyone
-  reading `plan/08-embedded-track-marks/overview.md` or asking whether the
-  embedded tag can also mark a one-shot in `Tracks/` as an SFX. The gap table
-  now states the answer with its reason: the mark classifies tracks only,
-  because the reported gap (a misfiled track in `SFX/` playing wrong with no
-  signal) runs one way, and a symmetric `Duack:Sfx` sentinel later slots into
-  the same reader - extension, not redesign. What to do: nothing; no code or
-  API changed. Ships with no test because it is a plan-workspace docs-only
+- **Initiative 08's mark is settled as a symmetric role field.** Who notices:
+  anyone reading `plan/08-embedded-track-marks/overview.md` or asking which way
+  the embedded tag classifies. The mark carries a role (`DUACK=track`,
+  `DUACK=sfx`, with `DUACK=spatial` reserved) instead of a track-only sentinel:
+  a marked track classifies as a track anywhere, a marked SFX may sit in
+  `Tracks/`, role resolution is a documented precedence chain with provenance
+  recorded in the manifest, and the mark becomes a published codec-independent
+  spec before the reader lands (#206). What to do: nothing; no code or API
+  changed. Ships with no test because it is a plan-workspace docs-only
   change.
 
 - **The typed-audio-assets idea moves from the deferred register into plan

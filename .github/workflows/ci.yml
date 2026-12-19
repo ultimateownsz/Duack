@@ -48,6 +48,11 @@ jobs:
       - name: Test (core + adapters + tools + sample, headless)
         run: dotnet test Duack.slnx --no-build -c Release
 
+      - name: Build the web sample explicitly (the solution excludes it; #229)
+        run: |
+          dotnet workload install wasm-tools
+          dotnet build samples/Duack.Sample.Web/Duack.Sample.Web.csproj -c Release
+
       - name: Verify core is BCL-only (empty package cache)
         run: |
           export NUGET_PACKAGES="$TEMP/duack-empty-cache"

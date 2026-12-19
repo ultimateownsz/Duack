@@ -28,7 +28,10 @@ public static class Cli
             {
                 "convert" => RunConvert(args[1..], output, error),
                 "scan" => RunScan(args[1..], output, error),
+                "tag" => RunTag(args[1..], output, error),
+                "untag" => RunUntag(args[1..], output, error),
                 "normalize" or "loudness" or "analyze" or "analyse" or "measure" or "loudnorm" => RunNormalize(args[1..], output, error),
+                "skill" => RunSkill(output, error),
                 "-h" or "--help" or "help" => PrintUsage(output),
                 _ => Unknown(args[0], error),
             };
@@ -55,9 +58,38 @@ public static class Cli
         writer.WriteLine("           [--quality <0..1>] [--force] [--all]");
         writer.WriteLine("           (a playlist source is required; --all converts every WAV)");
         writer.WriteLine("  scan     <audioRoot> [--out <file>]");
-        writer.WriteLine("           (writes an audio-manifest.json of the SFX/ + Tracks/ cues)");
+        writer.WriteLine("           (writes an audio-manifest.json of the SFX/ + Tracks/ cues;");
+        writer.WriteLine("            warns about minute-long audio in SFX/ and unloadable files)");
+        writer.WriteLine("  tag      <file> <role>");
+        writer.WriteLine("           (writes the DUCK role tag into a .wav/.ogg; roles: track, sfx)");
+        writer.WriteLine("  untag    <file>");
+        writer.WriteLine("           (removes the DUCK role tag from a .wav/.ogg)");
         writer.WriteLine("  normalize <dir> [<outDir>] [--out <dir>]");
         writer.WriteLine("           (measures track loudness, finds the loudest, and writes gain-normalized WAVs)");
+        writer.WriteLine("  skill");
+        writer.WriteLine("           (prints the agent-facing skill text for this duackcli version)");
+        return 0;
+    }
+
+    // ---- skill ----
+
+    /// <summary>
+    /// Prints the embedded cli skill text (duack-skills/cli/SKILL.md): the agent-facing doc for
+    /// the installed tool, self-stamped with the Duack version its frontmatter carries. The
+    /// lockstep cli-v tags keep the embedded copy and the binary from the same commit.
+    /// </summary>
+    private static int RunSkill(TextWriter output, TextWriter error)
+    {
+        var assembly = typeof(Cli).Assembly;
+        using var stream = assembly.GetManifestResourceStream("duackcli.skill.md");
+        if (stream is null)
+        {
+            error.WriteLine("error: the skill text is missing from this build.");
+            return 1;
+        }
+
+        using var reader = new StreamReader(stream);
+        output.Write(reader.ReadToEnd());
         return 0;
     }
 
@@ -120,7 +152,11 @@ public static class Cli
             var name = Path.GetFileNameWithoutExtension(wavPath);
             var oggPath = Path.Combine(outDir, name + ".ogg");
 
-            var isSong = songs?.Contains(name) ?? true;
+            // The tag is one more song-set source alongside the playlist (#205): a track-tagged
+            // WAV converts even without a playlist entry naming it. The planner stays pure - the
+            // tag is read here (IO) and folded into the same isSong bool it always took.
+            var tagValue = AudioRoleTagReader.TryReadValue(wavPath);
+            var isSong = songs is null || songs.Contains(name) || IsTrackTag(tagValue);
             var oggExists = File.Exists(oggPath);
             var oggUpToDate = oggExists &&
                               File.GetLastWriteTimeUtc(oggPath) >= File.GetLastWriteTimeUtc(wavPath);
@@ -129,6 +165,7 @@ public static class Cli
             {
                 case ConversionAction.Convert:
                     WavToOggConverter.Encode(wavPath, oggPath, quality);
+                    CarryRoleTagIntoOgg(wavPath, tagValue, oggPath, error);
                     converted++;
                     break;
                 case ConversionAction.SkipUpToDate:
@@ -161,11 +198,31 @@ public static class Cli
         return 0;
     }
 
+    /// <summary>True when the raw tag value names the track role (the only tag that makes a song).</summary>
+    private static bool IsTrackTag(string? tagValue)
+        => AudioRoleTag.Parse(tagValue, out var role) && role == AudioRole.Track;
+
+    /// <summary>
+    /// The consistency rule: a converted OGG carries its source WAV's role tag in the Vorbis
+    /// comment, so the file stays the classification truth after conversion. Only loadable roles
+    /// are carried; a reserved or unknown value on the source is left behind (it never classifies
+    /// as anything). A comment-write failure warns but never fails the conversion.
+    /// </summary>
+    private static void CarryRoleTagIntoOgg(string wavPath, string? tagValue, string oggPath, TextWriter error)
+    {
+        if (tagValue is null || !AudioRoleTag.Parse(tagValue, out _))
+            return;
+
+        var failure = RoleTagWriter.TryTag(oggPath, tagValue);
+        if (failure is not null)
+            error.WriteLine($"[duackcli] warning: {Path.GetFileName(wavPath)} converted, but its role tag did not carry: {failure}");
+    }
+
     // ---- scan ----
 
     private static int RunScan(string[] args, TextWriter output, TextWriter error)
     {
-        if (!TryParseArgs(args, valueOptions: new[] { "--out" }, flags: Array.Empty<string>(), out var parsed, out var errorMessage))
+        if (!TryParseArgs(args, valueOptions: new[] { "--out", "--report" }, flags: new[] { "--strict" }, out var parsed, out var errorMessage))
             return Fail(error, errorMessage);
 
         if (parsed.Positional.Count != 1)
@@ -175,13 +232,32 @@ public static class Cli
         if (!Directory.Exists(audioRoot))
             return Fail(error, $"audio root not found: {audioRoot}");
 
-        var library = AudioLibrary.ScanDirectory(audioRoot);
+        // One scan answers both outputs (#207): the manifest the web head loads, and the
+        // ScanReport with the findings. Warnings still warn; --strict turns findings
+        // into a non-zero exit so a CI step fails loudly.
+        var report = ScanReport.FromDirectory(audioRoot);
+        var library = report.Library;
         WarnAboutUnloadableFiles(audioRoot, error);
+        foreach (var warning in report.Warnings)
+            error.WriteLine($"warning: {warning}");
+        foreach (var finding in report.LongSfxWarnings)
+            error.WriteLine($"warning: {finding}");
 
         var outPath = parsed.Value("--out") ?? Path.Combine(audioRoot, "audio-manifest.json");
         WriteAllText(outPath, AudioLibraryManifestJson.Serialize(library.ToManifest()));
 
+        if (parsed.Value("--report") is { } reportPath)
+            WriteAllText(reportPath, ScanReportJson.Serialize(report));
+
         output.WriteLine($"[duackcli] sfx={library.Sfx.Count} tracks={library.Tracks.Count} -> {outPath}");
+
+        if (parsed.Has("--strict") && report.StrictFailure)
+        {
+            error.WriteLine(
+                $"error: scan found {report.AmbiguityCount} ambiguous cue(s) and {report.LongSfxWarnings.Count} long-SFX finding(s); --strict fails the build.");
+            return 1;
+        }
+
         return 0;
     }
 
@@ -211,6 +287,53 @@ public static class Cli
                     $"(loadable: {string.Join(", ", supported)}); it was not listed in the manifest.");
             }
         }
+    }
+
+    // ---- tag / untag ----
+
+    private static int RunTag(string[] args, TextWriter output, TextWriter error)
+    {
+        if (args.Length != 2)
+            return Fail(error, "tag requires <file> and <role> (track or sfx).");
+
+        var file = args[0];
+        var role = args[1];
+        if (!File.Exists(file))
+            return Fail(error, $"file not found: {file}");
+        if (!IsSupported(file))
+            return Fail(error, $"unsupported file type '{Path.GetExtension(file)}' (loadable: .wav, .ogg).");
+
+        var failure = RoleTagWriter.TryTag(file, role);
+        if (failure is not null)
+            return Fail(error, failure);
+
+        output.WriteLine($"[duackcli] tagged {Path.GetFileName(file)}: {role}");
+        return 0;
+    }
+
+    private static int RunUntag(string[] args, TextWriter output, TextWriter error)
+    {
+        if (args.Length != 1)
+            return Fail(error, "untag requires <file>.");
+
+        var file = args[0];
+        if (!File.Exists(file))
+            return Fail(error, $"file not found: {file}");
+        if (!IsSupported(file))
+            return Fail(error, $"unsupported file type '{Path.GetExtension(file)}' (loadable: .wav, .ogg).");
+
+        var failure = RoleTagWriter.TryUntag(file);
+        if (failure is not null)
+            return Fail(error, failure);
+
+        output.WriteLine($"[duackcli] untagged {Path.GetFileName(file)}");
+        return 0;
+    }
+
+    private static bool IsSupported(string file)
+    {
+        var extension = Path.GetExtension(file);
+        return extension == ".wav" || extension == ".ogg";
     }
 
     // ---- normalize / loudness ----

@@ -31,6 +31,8 @@ public class Game1 : Game
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
     private Texture2D _pixel = null!;
+    private BmFont _hudFont = null!;
+    private Texture2D _hudFontAtlas = null!;
 
     private AudioLibrary _library = null!;
     private SoundEffectClipLibrary _clips = null!;
@@ -98,6 +100,13 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
+
+        // HUD text: the committed BMFont atlas (no content pipeline, no SpriteFont), the same
+        // Texture2D.FromStream path the sprite-loading recipe proved on the web head.
+        using (var reader = new StreamReader(TitleContainer.OpenStream("Content/Fonts/hud.fnt")))
+            _hudFont = BmFont.Parse(reader);
+        using (var stream = TitleContainer.OpenStream(Path.Combine("Content", "Fonts", _hudFont.PageFile)))
+            _hudFontAtlas = Texture2D.FromStream(GraphicsDevice, stream);
     }
 
     protected override void Update(GameTime gameTime)
@@ -194,6 +203,7 @@ public class Game1 : Game
         _spriteBatch!.Begin(samplerState: SamplerState.PointClamp);
 
         DrawDuckBar(viewport);
+        DrawCaption(viewport);
 
         switch (_story.Scene)
         {
@@ -325,8 +335,8 @@ public class Game1 : Game
     private void DrawDialog(Viewport viewport)
     {
         // A text box with one pip per dialog line; filled pips = lines already read.
-        // Dialog text is shown as a simple "LINE n" readout (no SpriteFont in the sample) plus a
-        // blinking caret so the box reads as live speech rather than a static panel.
+        // The line's text renders from the HUD font atlas; a blinking caret keeps the box
+        // reading as live speech rather than a static panel.
         var box = new Rectangle(40, viewport.Height - 110, viewport.Width - 80, 90);
         DrawRect(box, Color.Black * 0.8f);
         DrawRect(new Rectangle(box.X, box.Y, box.Width, 3), Color.White * 0.6f);
@@ -335,25 +345,15 @@ public class Game1 : Game
         DrawRect(new Rectangle(box.X + 12, box.Y + 12, 40, 40), Color.Gold);
         DrawRect(new Rectangle(box.X + 16, box.Y + 16, 32, 32), Color.DarkGoldenrod);
 
-        // "LINE n" as a big digit on the right of the portrait.
-        var digitX = box.X + 64;
-        var digitY = box.Y + 14;
-        DrawDigit(digitX, digitY, 36, _story.DialogLine, Color.White);
-
-        // Three text lines as varying-width bars (a "typing" placeholder) so the box reads as speech.
+        var line = SampleHud.DialogLines[Math.Min(_story.DialogLine, SampleHud.DialogLines.Length - 1)];
         var textX = box.X + 110;
         var textY = box.Y + 16;
-        var widths = new[] { (int)(box.Width * 0.55f), (int)(box.Width * 0.45f), (int)(box.Width * 0.35f) };
-        for (var i = 0; i < 3; i++)
-        {
-            var w = widths[i];
-            var alpha = (i == 0) ? 0.9f : (i == 1) ? 0.6f : 0.35f;
-            DrawRect(new Rectangle(textX, textY + i * 16, w, 6), Color.White * alpha);
-        }
+        var layout = BmFontText.Layout(_hudFont, line, box.Right - textX - 16);
+        DrawText(layout, new Vector2(textX, textY), Color.White);
 
-        // Blinking caret at the end of the first text line.
+        // Blinking caret at the end of the first laid-out line.
         if ((Environment.TickCount64 / 400) % 2 == 0)
-            DrawRect(new Rectangle(textX + widths[0] + 4, textY, 6, 6), Color.White);
+            DrawRect(new Rectangle(textX + layout.Width + 4, textY + 2, 6, 6), Color.White);
 
         // Pips: one per dialog line, filled = read.
         for (var i = 0; i < StoryController.DialogLineCount; i++)
@@ -363,39 +363,28 @@ public class Game1 : Game
         }
     }
 
-    /// <summary>Draws a single digit 0-9 as a 7-segment display made of rectangles.</summary>
-    private void DrawDigit(int x, int y, int size, int digit, Color color)
+    /// <summary>Names the scene top-right, so every screen shows real HUD text.</summary>
+    private void DrawCaption(Viewport viewport)
     {
-        var seg = size / 7;
-        // segments: 0=top,1=upper-left,2=upper-right,3=middle,4=lower-left,5=lower-right,6=bottom
-        var on = digit switch
+        var layout = BmFontText.Layout(_hudFont, SampleHud.Caption(_story.Scene));
+        var position = new Vector2(viewport.Width - layout.Width - 10, 10);
+        DrawText(layout, position, Color.White * 0.9f);
+    }
+
+    /// <summary>Draws laid-out HUD text as atlas quads; glyphs the font lacks were already skipped at layout time.</summary>
+    private void DrawText(BmFontTextLayout layout, Vector2 position, Color color)
+    {
+        foreach (var placement in layout.Glyphs)
         {
-            0 => new[] { true, true, true, false, true, true, true },
-            1 => new[] { false, false, true, false, false, true, false },
-            2 => new[] { true, false, true, true, true, false, true },
-            3 => new[] { true, false, true, true, false, true, true },
-            4 => new[] { false, true, true, true, false, true, false },
-            5 => new[] { true, true, false, true, false, true, true },
-            6 => new[] { true, true, false, true, true, true, true },
-            7 => new[] { true, false, true, false, false, true, false },
-            8 => new[] { true, true, true, true, true, true, true },
-            9 => new[] { true, true, true, true, false, true, true },
-            _ => new[] { false, false, false, false, false, false, false },
-        };
-        // top
-        if (on[0]) DrawRect(new Rectangle(x + seg, y, size - 2 * seg, seg), color);
-        // upper-left
-        if (on[1]) DrawRect(new Rectangle(x, y + seg, seg, (size / 2) - seg), color);
-        // upper-right
-        if (on[2]) DrawRect(new Rectangle(x + size - seg, y + seg, seg, (size / 2) - seg), color);
-        // middle
-        if (on[3]) DrawRect(new Rectangle(x + seg, y + size / 2, size - 2 * seg, seg), color);
-        // lower-left
-        if (on[4]) DrawRect(new Rectangle(x, y + size / 2 + seg, seg, (size / 2) - seg), color);
-        // lower-right
-        if (on[5]) DrawRect(new Rectangle(x + size - seg, y + size / 2 + seg, seg, (size / 2) - seg), color);
-        // bottom
-        if (on[6]) DrawRect(new Rectangle(x + seg, y + size - seg, size - 2 * seg, seg), color);
+            if (placement.Glyph.Width < 1 || placement.Glyph.Height < 1)
+                continue;
+            var destination = new Rectangle(
+                (int)position.X + placement.X, (int)position.Y + placement.Y,
+                placement.Glyph.Width, placement.Glyph.Height);
+            var source = new Rectangle(
+                placement.Glyph.X, placement.Glyph.Y, placement.Glyph.Width, placement.Glyph.Height);
+            _spriteBatch!.Draw(_hudFontAtlas, destination, source, color);
+        }
     }
 
     private void DrawBattle(Viewport viewport)

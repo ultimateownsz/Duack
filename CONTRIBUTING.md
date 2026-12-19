@@ -8,6 +8,28 @@ It is in preview. What it is today is what it is; what it will be is
 still being decided by what real games turn out to need. A real issue
 says more here than any roadmap.
 
+## Versioning
+
+Duack stays on 0.x while in preview: there is no planned 1.0.0 and no
+date for one. A 0.x number is the honest state of a library whose API
+is still being decided by what real games need. While in preview:
+
+- A release that only fixes or adds increments the preview suffix:
+  `0.1.0-preview.7`, `0.1.0-preview.8`, and so on.
+- A breaking API change bumps the minor: `0.2.0-preview.1`. Under 0.x,
+  a minor bump is the ecosystem's understood "this stream may break
+  you" signal, so the number itself carries what the changelog entry
+  already has to say.
+- `1.0.0` happens only when real usage exists, the API has held
+  unchanged across a couple of releases, and backward compatibility is
+  a commitment worth making. That decision is made then, not promised
+  here.
+
+The version lives in `Directory.Build.props` and must match the release
+tag; the release workflow enforces the match and promotes
+`## [Unreleased]` into the versioned section. CLI tags (`cli-v*`)
+release in lockstep with library previews.
+
 ## Three routes, pick one
 
 - A bug: open an issue with a minimal repro. For audio, the repro is

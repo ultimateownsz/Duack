@@ -31,4 +31,4 @@ own removable-code criterion - exactly the end state that criterion
 wanted, reached via the workaround rather than the upstream fix. The
 upstream KNI report (constructor enumeration loop + lazy subscribe,
 one-line fix plus timing change) is drafted from the #160 evidence and
-awaits filing by the maintainer.
+filed by the maintainer as kniEngine/kni#2787.

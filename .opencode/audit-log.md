@@ -43,9 +43,219 @@ content; the dates cross-check against git history.
   its reopening condition (`design/deferred.md`). #171/#173 stay blocked behind
   those remainders per the dependency rule. Ledger updated (`plan/issue-ledger.md`).
 
+- **qa verdict on PR #195 (release prep: version bump to 0.1.0-preview.7,
+  skills restamped, the owed #184 skills-changelog line): good** — head
+  `b0b1bd6`, base `master`; release meta only, no library code. All 15 skill
+  diffs verified stamp-only; `Directory.Build.props` matches the tag the
+  release will carry; `MIGRATION.md` correctly untouched (no breaking
+  changes since preview.6). Detail: PR #195 verdict comment.
+- **qa verdict on PR #197 (skills-prep gates: release stamp/MIGRATION gate,
+  plan_check skill-sync gate, stamp-only exemption): good** — head `5a142c6`,
+  base `master`; tooling/docs, no library code. One blocking finding (the
+  naming gate false-failed stamp-only restamps — proven against #195's real
+  15-file diff) fixed on the branch in `1ad6f04` with pinning tests; two low
+  (contradictory docstring, version literal in the workflow) fixed the same
+  pass. 121 tool tests OK, `plan_check` pass. Detail: PR #197 verdict
+  comment.
+
+## 2026-12-18
+
+### Internal
+
+- **qa verdict on PR #226 (initiative 08 close-out bookkeeping): good** - head
+  `220bf95`, base `master`; no findings. Plan index rows for phases 03/04 move to
+  Landed (all boxes ticked and merged via PRs #212/#217/#219) and the #205/#207
+  ledger rows record their closing PRs like #202-#204. plan_check pass; plan/docs
+  only; no branch history rewritten. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/226#issuecomment-7854895734
+
+- **qa verdict on PR #225 (README version history): good** - head
+  `3d7670c`, base `master`; no findings. One line per released preview (7/6/5/4,
+  accuracy verified against each section), release prep owns adding the line with
+  the [Unreleased] promotion, and plan_check fails a released preview without one
+  (probe rename failed red-first). The audit log's date-keying keeps its stated
+  reason: evidence journal, not a consumer diff surface. plan_check pass,
+  docs-only. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/225#issuecomment-7853723004
+
+- **qa verdict on PR #223 (changelog entries as headlines): good** - head
+  `5192939`, base `master`; no findings. Unreleased slimmed 383 -> 60 lines
+  (substance and issue references preserved; docs-only plan entries grouped to
+  two one-liners; released previews untouched as history); the style guide and
+  AGENTS.md state the headline shape with the three questions kept for the
+  writers; the detail lives in the shipped-notes ledgers and this audit log.
+  plan_check pass, docs-only. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/223#issuecomment-7853493137
+
+- **qa verdict on PR #221 (skills changelog keyed by preview): good** - head
+  `f677447`, base `master`; no findings. The dated sections fold into
+  0.1.0-preview.7/preview.6 (entries verbatim, verified against the main changelog's
+  release dates); plan_check gains check_skills_changelog_structure (probe date
+  heading failed red-first); the changelog-auditor gains the skills-changelog remit
+  and release bookkeeping states the Unreleased-to-preview promotion. plan_check
+  pass, tools/tests OK. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/221#issuecomment-7853073996
+
+- **qa verdict on PR #220 (plan-ID sweep out of code comments): good** - head
+  `d128fee`, base `master`; no findings. Comment-only sweep across 21 files (issue
+  references kept, rules stated in words), plus check_no_planner_ids_in_code in
+  plan_check verified red-first with a probe (Keys.D1/:D code tokens exempt) and the
+  AGENTS.md hard rule. All four suites green, plan_check pass, tools/tests OK. Verdict
+  detail: https://github.com/ultimateownsz/Duack/pull/220#issuecomment-7852980422
+
+- **qa verdict on PR #219 (ScanReport, strict gate, machine-readable report): good** - head
+  `9f4079e`, base `master`; no findings. ScanReport lands in the core (pure BCL, C9),
+  one scan answers manifest + findings via `Library` (D40); AudioDuration moved core-ward
+  so the long-SFX finding is CLI-free (D41); scan gains --strict (exit 1 on ambiguity or
+  long-SFX, warnings alone still 0, manifest still lands) and --report (ScanReportJson).
+  Red-first: 6 core tests red on the missing API, 5 of 6 CLI tests red before wiring;
+  all four suites green (537/71/73/41), plan_check pass, CA2014 gate clean. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/219#issuecomment-7852587071
+
+- **qa verdict on PR #218 (README CLI command table catch-up): good** - head
+  `0afe2d0`, base `master`; no findings. Docs-only: the command table gains
+  tag/untag/skill and the bullets name classification-by-tag and the skill text
+  that ships with the binary; every claim matches the shipped behavior from
+  PRs #211/#212/#217. plan_check pass. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/218#issuecomment-7852243896
+
+- **qa verdict on PR #217 (convert honors the DUCK role tag): good** - head
+  `649752e`, base `master`; no findings. The tag is one more song-set source
+  (a track-tagged WAV converts without a playlist entry; planner/SongSet stay
+  pure), and a converted OGG carries its source's role tag in the Vorbis
+  comment (C6, loadable roles only, warn-not-fail on write). Red-first: 3 of 6
+  new ConvertTagTests red before green; all four suites green (525/71/73/41),
+  plan_check pass. Also merges master's accidentally stacked [Unreleased]
+  changelog sections into one. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/217#issuecomment-7851912623
+- **qa verdict on PR #216 (node24 action bumps, #215): good** - head `4ba2ab5`, base
+  `master`; no blocking findings. Pin-only diff (12 `uses:` lines + one `### Internal`
+  changelog entry); migration notes verified per major against the actions' own repos
+  (checkout v5/v6/v7, setup-dotnet v6, setup-python v7, upload-pages-artifact v5,
+  deploy-pages v5); no workflow uses the triggers checkout v7 restricts and the Pages
+  site ships no hidden files; third-party actions excluded by #215. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/216#issuecomment-7851665083
+
+- **qa verdict on PR #214 (CA2014 raised to a build error): good** - head
+  `a59c9e1`, base `master`; no findings. New .editorconfig makes CA2014 an error
+  for all C#, verified red-first with a violating probe file before removal;
+  AGENTS.md hard-rules gains the no-stackalloc-in-a-loop rule; changelog `### Changed`
+  entry records the gate and its verification. All four suites green under the gate
+  (525/71/67/41), plan_check pass. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/214#issuecomment-7851532637
+
+- **qa verdict on PR #213 (RoleTagWriter CA2014 hoist): good** - head
+  `c190c61`, base `master`; no findings. One-line fix to the #212 code: the LIST
+  writer's 4-byte size stackalloc moves out of the field loop, one allocation per
+  call, no behavior change (67/67 tools tests, 0 build warnings); same precedent
+  as #210. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/213#issuecomment-7851428041
+
+- **qa verdict on PR #212 (tag/untag + skill commands, #204/#206): good** - head
+  `329d74c`, base `master`; no blocking findings. Atl.NET stays tools-only; the WAV half
+  of RoleTagWriter is a hand-rolled atomic RIFF LIST/INFO rewrite (Atl.NET 8.1.0 drops
+  unknown INFO field ids, D30) preserving the data chunk byte-for-byte; the OGG half rides
+  Atl.NET's Vorbis comment writer with the playable-duration proxy test. duackcli skill
+  prints the embedded cli SKILL.md, version-pinned to the running assembly by a test.
+  Final pre-merge pass at head `7fee4c3`: CI green (build-and-test, workspace-checks),
+  gates re-run, no new findings; merged on maintainer approval -
+  https://github.com/ultimateownsz/Duack/pull/212#issuecomment-7851335267
+  Test-first: 8 RoleTagCommandTests + 3 SkillCommandTests red before green; all four
+  suites green (525/71/67/41), plan_check pass. Verdict detail:
+  https://github.com/ultimateownsz/Duack/pull/212#issuecomment-7850800507
+
+- **PR #209 (the scan duration warning, #202) shipped; qa verdict: good** - head
+  `7ddb52c`, base `master`. Header-arithmetic duration reading (WAV chunk sizes, OGG
+  page-granule walk for Vorbis and Opus, no decode) behind the named 30 s constant
+  `AudioDuration.SfxDurationWarningThreshold`; warning only, never classification.
+  Test-first: 14 new tests (synthetic container fixtures, truncation edge caught red),
+  `Duack.Tools.Tests` 54/54 and `Duack.Tests` 477/477 green, `plan_check` pass. One low
+  finding, no action (a long upper-cased-extension file gets both warnings - both true).
+  Full record: PR #209 comment. Phase 01 of plan/08-embedded-track-marks landed; boxes
+  ticked with ledger lines, D10/G10/G11 recorded.
+- **PR #210 (CA2014 fix on the scan duration reader) shipped; qa verdict: good** - head
+  `2f21d68`, base `master`. The WAV chunk walk and OGG page walk in `AudioDuration` no
+  longer stackallocate per iteration (loop-invariant scratch buffers, allocated once per
+  call); behavior identical, build warning-free, the unchanged 54-test suite green, no
+  test needed for a no-behavior-change analyzer fix (reason stated in the changelog).
+  Full record: PR #210 comment.
+- **PR #211 (the embedded DUCK role tag, phases 02 of plan/08) shipped; qa verdict: good** -
+  head `b29724c`, base `master`. The role tag read end to end: RIFF LIST/INFO and
+  Vorbis/OpusTags readers (pure BCL, fail-closed), scan classification with the
+  precedence chain, manifest schema 2 (entries with role/classified_by/path; v1
+  keeps loading), physical-path probing for tagged cues, the published spec
+  (the skill's references/role-tag-spec.md, precedence rule first), the audio-library skill with
+  the desktop note, and the MIGRATION entry. 47 new red-first tests (525 core
+  green, 691 across all suites); the red runs caught the 5-byte DUCK id (D22,
+  RIFF INFO ids are 4CCs) and two doc findings fixed in-pass (CS0419 ambiguous
+  cref, CS1591 orphaned doc comment). All twelve boxes ticked with ledger
+  lines; D20-D23 and G20 recorded. Full record: PR #211 comment.
+- **qa verdict on PR #208 (the shipped-notes ledger): good** - head `e08d290`,
+  base `master`; the PR was rebased onto the brainstorm session's plan work
+  (both sides' changelog entries kept) before the review. No blocking findings;
+  one low, no action required (the ledger gate trusts the plan index's status
+  text; the existing index checks constrain that vocabulary). The two new
+  `plan_check` gates ship with 17 tests (138 pass), no `src/` change, and the
+  post-rebase plan tree - including the heavily edited initiative-08 phase
+  docs - passes the gates. Full record: PR #208 comment.
+
+## 2026-12-16
+
+### Internal
+- **qa verdict on PR #200 (docs(readme): name the handled audio work in plain
+  words in the intro): good** — head `e814dc5`, base `master`; docs-only (one
+  intro sentence + the changelog entry that re-opens Unreleased after preview.7).
+  No findings; the new wording matches the #199 listing candidate. Detail: PR
+  #200 verdict comment.
+
+- **qa verdict on PR #196 (changelog heading gate + style-guide move to
+  `.opencode/`): good** — head `869ff3d`, base `master`; tooling/docs, no
+  library code. One medium finding (the new `check_changelog_headings` gate
+  was fence-blind: a `### Fixed` line inside a quoted markdown fence would
+  false-fail the docs check - the heading-in-a-fence class
+  `tools/plan_split.py` fixed after #22) fixed on the branch in `869ff3d`
+  with a pinning unit test; one low (the qa brief's own stale "dated
+  subsection" coverage wording) fixed in the same commit. 101 tool tests OK,
+  `plan_check` pass. Detail: PR #196 verdict comment.
+
 ## 2026-12-15
 
 ### Internal
+- **qa verdict on PR #192 (docs(design): open experiment 10 - two-worlds
+  beatmatch puzzle sample): good** — head `110c787`, base `master`; docs-only
+  (experiment doc + changelog entry, issue #191 behind it). Two low findings:
+  "Crossfade lab" naming in the positioning section conflicts with the #189
+  decision to keep "lab" unclaimed, and the positioning section extends the
+  register's four-field template. Detail: PR #192 verdict comment.
+- **qa verdict on PR #190 (docs: feature-table rows for voice limiting,
+  spatial SFX, mix states, track duration, plus the 1022 px screenshot cap):
+  good** — head `1d25128`, base `master`; docs-only. Every API name in the new
+  rows verified against `src/` at the reviewed head; the width fix resolves
+  PR #189's medium finding. One low finding (double blank line after the
+  IMPORTANT callout, inherited from #189) recorded as out of scope. Detail: PR
+  #190 verdict comment.
+- **qa verdict on PR #189 (docs: describe the crossfade sample as one mix
+  across browser Chromium and Gecko (Firefox)): good** — head `de00b28`,
+  base `master`; docs-only (README samples table, changelog entry, committed
+  screenshot). Two non-blocking findings recorded in the verdict comment: the
+  screenshot `width="1420"` exceeds the PNG's native 1022 px (browser upscale
+  plus horizontal scrolling on narrow viewports), and a double blank line
+  after the IMPORTANT callout. Detail: PR #189 comment (`issuecomment-7752225597`).
+
+- **Upstream KNI gamepad report filed: kniEngine/kni#2787** (by the
+  maintainer, after the session's integration was refused createIssue on
+  that repo). The two Blazor registration gaps (constructor enumeration
+  loop, lazy connect-handler subscribe) are now upstream's; the deferred
+  register entry reopens only on that fix landing. Link cross-posted to
+  #160.
+
+- **qa verdict on PR #187 (docs: open experiment 09 - LDtk orthogonal maps
+  on both heads): good (merge-ready)** — head `cfe416d`, base `master`;
+  2 files, docs-only. Experiment 09 opened per the protocol (yes/no
+  question, measurable criteria, one-afternoon time box), the LDtk-over-
+  Tiled decision recorded with its orthogonal consumer list, isometric
+  parked in the deferred register with a reopening condition. plan_check
+  pass. Full record: the PR #187 verdict comment.
 
 - **#165 closed (superseded) + qa verdict on PR #186 (docs: record #165
   superseded by the #179 shim workaround): good (merge-ready)** — head
@@ -882,3 +1092,37 @@ ame, description) and focused instructions/examples. No production code
   one that arrives later than the window can still be misread as a natural end. Tracks are
   minutes long and the window is a few frames, so this is not reachable by ordinary
   playback; it has not been verified on a real browser from this environment.
+- **qa verdict on PR #198 (the codec deferred entries): good** — head `2100686`,
+  base `master`; no blocking findings. Docs-only diff (design/deferred.md + the
+  `[Unreleased]` `### Internal` changelog entry): no production code, so no
+  test required and the changelog states the docs-only reason. Both register
+  entries match the What / Why not built / Reopens when format with concrete
+  reopening conditions (a real web game with a stated browser matrix for Opus;
+  a real cross-head cue divergence for the codec-resolution contract).
+  `tools/plan_check.py` prints pass.
+- **qa verdict on PR #227 (release prep for 0.1.0-preview.8): good** — head
+  `d9c4335`, base `master`; no blocking findings. Release-prep-only diff
+  (version bump, the at-a-glance line, the skills-changelog fold with the
+  `PR pending` markers replaced by the merged PR numbers, 15 skill stamps):
+  no production code. `plan_check` pass, the stamp gate pass, 138 tool tests
+  OK; full build/test gates run in CI and in `release.yml` before publish.
+  Verdict comment: https://github.com/ultimateownsz/Duack/pull/227#issuecomment-7856256621
+- **qa verdict on PR #228 (HUD text from a committed BMFont atlas): good** — head
+  `96d6479` (+2 follow-ups), base `master`; no blocking findings. One info finding:
+  no CI surface compiles `Duack.Sample.Web` (solution excludes it; pages.yml is
+  crossfade-only) — mitigated by the desktop compile, the experiment-04-proven API
+  surface, and executing the modified csproj target directly; structural gap filed as
+  #229. TDD held (11 new tests, red first); 52+537 tests, tools suite, plan_check all
+  pass; CI green. Phase-01 box #161 stays unticked pending the maintainer's both-heads
+  run. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/228#issuecomment-7857317603
+- **qa verdict on PR #231 (CI builds the web sample): good** — head `55cc184`,
+  base `master`; no blocking findings. Two-step diff (wasm-tools install +
+  explicit web-sample Release build) verified by the PR's own CI run
+  (50422369946, first CI compile of the web head, 1m39s). Gap from #228's
+  review closed; issue #229 closes on merge. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/231#issuecomment-7858009392
+- **revert of PR #231 (CI builds the web sample) at the maintainer's decision** — the
+  merge was not part of what the maintainer approved; revert commit `271845b` on
+  `master` (merge-commit revert, no conflicts), issue #229 reopened with a comment.
+  The web head returns to never-compiled-by-CI until #229 is re-approved.

@@ -2,7 +2,7 @@
 name: audio-library
 description: Duack's two-directory audio convention — AudioLibrary classification/scan, CandidatePaths, ToPlaylist/BuildPlaylists, AudioLibraryManifest for web hosts, duackcli scan. Use when organizing audio files, scanning content, supporting web manifests, or wiring cue names without hand-registration.
 metadata:
-  duack: 0.1.0-preview.6
+  duack: 0.1.0-preview.8
   packages:
     - Duack
     - Duack.MonoGame
@@ -11,7 +11,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.6). If your installed package is newer,
+samples were verified against (0.1.0-preview.8). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Audio Library (Two-Directory Convention)
@@ -47,6 +47,37 @@ Extensions:
 Only direct children of convention dirs count; root files, unknown dirs, nested paths,
 unsupported types, dotfiles ignored. Cue name = filename without extension, sorted/deduped.
 
+### The DUCK role tag (tag first, directory fallback)
+
+A file can carry its role in its own metadata - the normative spec is the bundled
+[`references/role-tag-spec.md`](references/role-tag-spec.md) (load it only when you need the
+format detail):
+
+- WAV: a `LIST/INFO` sub-chunk `DUCK` with the value `track` or `sfx`.
+- OGG Vorbis/Opus: a Vorbis comment field `DUCK=track` / `DUCK=sfx`.
+
+Roles resolve in order - **first match wins**: the DUCK tag, then playlist
+membership (converter tooling), then the directory convention. A tagged track in
+`SFX/` classifies as a track wherever it sits; an untagged file keeps the
+directory convention, byte-identical to before. `DUCK=spatial` is reserved:
+recognized, honored by nothing, warned at scan. Use `AudioRoleTag` constants
+(`FieldName`, `Parse`) instead of typing the strings.
+
+```csharp
+var warnings = new List<string>();
+var library = AudioLibrary.ScanDirectory(root, warnings);  // optional warning collector
+foreach (var entry in library.Entries)                      // role + what decided it + physical path
+    Console.WriteLine($"{entry.Cue}: {entry.Role} via {entry.ClassifiedBy} at {entry.Path}");
+// a tag-classified cue probes its physical path first:
+// library.CandidatePaths("battle")[0] == "SFX/battle.wav" for a tagged track in SFX/
+```
+
+A tagged track joins `ToPlaylist`/`BuildPlaylists` exactly like a
+directory-discovered one - role decides set membership, playlists read sets.
+
+**Desktop scans live and ships no manifest** - the manifest is the web head's
+stand-in for the directory walk, not the feature itself.
+
 ## Querying
 
 ```csharp
@@ -79,7 +110,10 @@ AudioLibrary library = AudioLibrary.FromManifest(manifest);
 
 Manifest: snake_case (`schema_version`, `sfx`, `tracks`), source-generated (AOT-safe),
 missing stamp reads as current, future stamp preserved, unknown fields survive load→save,
-explicit null lists normalize to empty, malformed JSON throws `JsonException`.
+explicit null lists normalize to empty, malformed JSON throws `JsonException`. Schema 2 adds
+per-cue `entries` (`role`, `classified_by`, `path`); version 1 manifests load unchanged - the
+entries map is additive and a `FromManifest` library probes a tag-classified cue's physical
+path exactly like a live scan.
 
 ## Web host wiring
 

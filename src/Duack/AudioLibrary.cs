@@ -7,7 +7,7 @@ namespace Duack;
 /// <summary>
 /// The two-directory audio convention: an audio root holds one directory of small one-shot sounds
 /// (<c>SFX/</c>, wav preferred) and one of loops and music tracks (<c>Tracks/</c>, ogg preferred).
-/// <see cref="FromFiles"/> classifies relative paths into cue names and <see cref="ScanDirectory"/>
+/// <see cref="FromFiles"/> classifies relative paths into cue names and <see cref="ScanDirectory(string)"/>
 /// reads the layout straight off disk — nothing is registered by hand, dropping a file in is enough.
 /// The legacy flat layout (<c>{name}.ogg</c> directly in the audio root) stays supported as a final
 /// candidate fallback, so existing content keeps loading unchanged.
@@ -36,13 +36,19 @@ public sealed class AudioLibrary
 
     private readonly HashSet<string> _sfxSet;
     private readonly HashSet<string> _tracksSet;
+    private readonly Dictionary<string, AudioLibraryCueEntry> _entriesByCue;
 
-    private AudioLibrary(IReadOnlyList<string> sfx, IReadOnlyList<string> tracks)
+    private AudioLibrary(IReadOnlyList<string> sfx, IReadOnlyList<string> tracks, IReadOnlyList<AudioLibraryCueEntry> entries)
     {
         Sfx = sfx;
         Tracks = tracks;
+        Entries = entries;
         _sfxSet = new HashSet<string>(sfx, StringComparer.Ordinal);
         _tracksSet = new HashSet<string>(tracks, StringComparer.Ordinal);
+        _entriesByCue = new Dictionary<string, AudioLibraryCueEntry>(StringComparer.Ordinal);
+        foreach (var entry in entries)
+            if (!_entriesByCue.ContainsKey(entry.Cue))
+                _entriesByCue[entry.Cue] = entry;
     }
 
     /// <summary>Discovered one-shot cue names (sorted ordinal, deduped across extensions).</summary>
@@ -50,6 +56,13 @@ public sealed class AudioLibrary
 
     /// <summary>Discovered track cue names (sorted ordinal, deduped across extensions).</summary>
     public IReadOnlyList<string> Tracks { get; }
+
+    /// <summary>
+    /// Per-cue classification provenance when the scan resolved roles (empty for a purely
+    /// path-based <see cref="FromFiles"/> build): the resolved role, what decided it, and the
+    /// file's physical relative path.
+    /// </summary>
+    public IReadOnlyList<AudioLibraryCueEntry> Entries { get; }
 
     /// <summary>
     /// Classifies relative paths (<c>SFX/hit.wav</c>, <c>Tracks/overworld.ogg</c>, either separator)
@@ -83,14 +96,28 @@ public sealed class AudioLibrary
                 tracks.Add(cue);
         }
 
-        return new AudioLibrary(sfx.ToList(), tracks.ToList());
+        return new AudioLibrary(sfx.ToList(), tracks.ToList(), Array.Empty<AudioLibraryCueEntry>());
     }
 
     /// <summary>
     /// Scans <paramref name="audioRoot"/> for the convention directories and classifies every file
     /// in them. A missing subdirectory is an empty side; a missing root throws.
     /// </summary>
-    public static AudioLibrary ScanDirectory(string audioRoot)
+    public static AudioLibrary ScanDirectory(string audioRoot) => ScanDirectory(audioRoot, warnings: null, ambiguousCues: null);
+
+    /// <summary>Same scan with a warnings collector; no ambiguity collection.</summary>
+    public static AudioLibrary ScanDirectory(string audioRoot, ICollection<string>? warnings) => ScanDirectory(audioRoot, warnings, ambiguousCues: null);
+
+    /// <summary>
+    /// Scans and classifies by role resolution: the DUCK role tag a file carries decides its role
+    /// wherever the file sits; an untagged file keeps the directory convention. Every
+    /// cue's resolved role, deciding source, and physical path ride <see cref="Entries"/>. The
+    /// reserved value and unknown values warn (never fail) and classify by directory; a cue
+    /// resolving to both roles warns and the first file wins, and its cue name lands in
+    /// <paramref name="ambiguousCues"/> when given (#207: the report's ambiguity count reads it
+    /// instead of pattern-matching warning strings).
+    /// </summary>
+    public static AudioLibrary ScanDirectory(string audioRoot, ICollection<string>? warnings, ICollection<string>? ambiguousCues)
     {
         if (audioRoot is null) throw new ArgumentNullException(nameof(audioRoot));
         if (!Directory.Exists(audioRoot))
@@ -105,15 +132,74 @@ public sealed class AudioLibrary
             if (!onDisk.ContainsKey(name)) onDisk[name] = directory;
         }
 
-        var files = new List<string>();
-        foreach (var conventionDirectory in new[] { SfxDirectoryName, TracksDirectoryName })
+        var sfx = new SortedSet<string>(StringComparer.Ordinal);
+        var tracks = new SortedSet<string>(StringComparer.Ordinal);
+        var entries = new List<AudioLibraryCueEntry>();
+        var entriesByCue = new Dictionary<string, AudioLibraryCueEntry>(StringComparer.Ordinal);
+
+        foreach (var (conventionDirectory, directoryRole) in new[]
+                 {
+                     (SfxDirectoryName, AudioRole.Sfx),
+                     (TracksDirectoryName, AudioRole.Track),
+                 })
         {
             if (!onDisk.TryGetValue(conventionDirectory, out var full)) continue;
-            foreach (var file in Directory.EnumerateFiles(full))
-                files.Add(conventionDirectory + "/" + Path.GetFileName(file));
+            foreach (var file in Directory.EnumerateFiles(full).OrderBy(f => f, StringComparer.Ordinal))
+            {
+                var fileName = Path.GetFileName(file);
+                var extension = Path.GetExtension(fileName);
+                var loadable = directoryRole == AudioRole.Sfx
+                    ? Contains(SfxExtensions, extension)
+                    : Contains(TrackExtensions, extension);
+                if (!loadable) continue;
+
+                var cue = Path.GetFileNameWithoutExtension(fileName);
+                if (cue.Length == 0 || fileName[0] == '.') continue;
+
+                var role = directoryRole;
+                var classifiedBy = ClassificationSource.Directory;
+                var tag = AudioRoleTagReader.TryReadValue(file);
+                if (tag is not null)
+                {
+                    if (AudioRoleTag.Parse(tag, out var taggedRole))
+                    {
+                        role = taggedRole;
+                        classifiedBy = ClassificationSource.Tag;
+                    }
+                    else
+                    {
+                        warnings?.Add(
+                            $"cue '{cue}': reserved or unknown role value '{tag}' in {conventionDirectory}/{fileName}; classified by directory");
+                    }
+                }
+
+                (role == AudioRole.Sfx ? sfx : tracks).Add(cue);
+
+                if (entriesByCue.TryGetValue(cue, out var existing))
+                {
+                    if (existing.Role != role)
+                    {
+                        warnings?.Add(
+                            $"cue '{cue}' resolves to both roles ({AudioRoleTag.ValueOf(existing.Role)} via {existing.Path}, " +
+                            $"{AudioRoleTag.ValueOf(role)} via {conventionDirectory}/{fileName}); the first wins");
+                        ambiguousCues?.Add(cue);
+                    }
+                    continue;
+                }
+
+                var entry = new AudioLibraryCueEntry
+                {
+                    Cue = cue,
+                    Role = role,
+                    ClassifiedBy = classifiedBy,
+                    Path = conventionDirectory + "/" + fileName,
+                };
+                entriesByCue[cue] = entry;
+                entries.Add(entry);
+            }
         }
 
-        return FromFiles(files);
+        return new AudioLibrary(sfx.ToList(), tracks.ToList(), entries);
     }
 
     /// <summary>Whether <paramref name="cueName"/> was discovered in <see cref="SfxDirectoryName"/>.</summary>
@@ -134,6 +220,15 @@ public sealed class AudioLibrary
             throw new ArgumentException("Cue name must not be blank.", nameof(cueName));
 
         var results = new List<string>();
+        if (_entriesByCue.TryGetValue(cueName, out var entry) &&
+            entry.ClassifiedBy == ClassificationSource.Tag &&
+            !results.Contains(entry.Path))
+        {
+            // A tag-classified cue sits wherever its author put it: the physical path is probed
+            // first (the convention probes below stay as fallback, the flat layout last).
+            results.Add(entry.Path);
+        }
+
         if (_sfxSet.Contains(cueName))
         {
             AddProbes(results, SfxDirectoryName, cueName, SfxExtensions);
@@ -214,12 +309,25 @@ public sealed class AudioLibrary
         options.ContextForTrack?.Invoke(name) ?? string.Empty;
 
     /// <summary>Projects the discovered cues into a manifest (for <c>duackcli scan</c>-style output).</summary>
-    public AudioLibraryManifest ToManifest() => new()
+    public AudioLibraryManifest ToManifest()
     {
-        SchemaVersion = AudioLibraryManifest.CurrentSchemaVersion,
-        Sfx = new List<string>(Sfx),
-        Tracks = new List<string>(Tracks),
-    };
+        var entries = new Dictionary<string, AudioLibraryManifestEntry>(StringComparer.Ordinal);
+        foreach (var entry in Entries)
+            entries[entry.Cue] = new AudioLibraryManifestEntry
+            {
+                Role = entry.Role,
+                ClassifiedBy = entry.ClassifiedBy,
+                Path = entry.Path,
+            };
+
+        return new AudioLibraryManifest
+        {
+            SchemaVersion = AudioLibraryManifest.CurrentSchemaVersion,
+            Sfx = new List<string>(Sfx),
+            Tracks = new List<string>(Tracks),
+            Entries = entries,
+        };
+    }
 
     /// <summary>
     /// Rebuilds a library from a (possibly hand-edited) manifest: names are trimmed of blanks,
@@ -228,7 +336,27 @@ public sealed class AudioLibrary
     public static AudioLibrary FromManifest(AudioLibraryManifest manifest)
     {
         if (manifest is null) throw new System.ArgumentNullException(nameof(manifest));
-        return new AudioLibrary(Normalize(manifest.Sfx), Normalize(manifest.Tracks));
+
+        var sfx = Normalize(manifest.Sfx);
+        var tracks = Normalize(manifest.Tracks);
+        var cueEntries = new List<AudioLibraryCueEntry>();
+        if (manifest.Entries is not null)
+        {
+            foreach (var (cue, entry) in manifest.Entries)
+            {
+                if (entry is null || !(sfx.Contains(cue) || tracks.Contains(cue)))
+                    continue; // a hand-edited entry naming no discovered cue is dropped
+                cueEntries.Add(new AudioLibraryCueEntry
+                {
+                    Cue = cue,
+                    Role = entry.Role,
+                    ClassifiedBy = entry.ClassifiedBy,
+                    Path = entry.Path,
+                });
+            }
+        }
+
+        return new AudioLibrary(sfx, tracks, cueEntries);
     }
 
     private static IReadOnlyList<string> Normalize(List<string>? names)
@@ -262,7 +390,27 @@ public sealed class AudioLibrary
     }
 }
 
+/// <summary>
+/// One cue's classification as a scan resolved it: the role, what decided it, and the file's
+/// physical relative path. Empty for a purely path-based FromFiles build.
+/// </summary>
+public sealed class AudioLibraryCueEntry
+{
+    /// <summary>The cue name the entry classifies.</summary>
+    public string Cue { get; init; } = "";
+
+    /// <summary>The resolved role.</summary>
+    public AudioRole Role { get; init; }
+
+    /// <summary>What decided the role: the role tag, a playlist, or the directory convention.</summary>
+    public ClassificationSource ClassifiedBy { get; init; }
+
+    /// <summary>The file's physical relative path (SFX/battle.wav for a tagged track).</summary>
+    public string Path { get; init; } = "";
+}
+
 /// <summary>Knobs for <see cref="AudioLibrary.BuildPlaylists"/>.</summary>
+
 public sealed class AudioLibraryPlaylistOptions
 {
     /// <summary>

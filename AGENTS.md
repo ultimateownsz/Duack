@@ -10,19 +10,25 @@ Every code change is recorded in `CHANGELOG.md` under `## [Unreleased]`, in the 
 `### Known Limitations` category, before it lands. The format follows Keep a Changelog:
 categories sit directly under the version heading and the date lives only on that heading -
 the release workflow assigns it from the tag (`release.yml` promotes `## [Unreleased]` on
-publish); entries carry no date subheadings. Released sections written before this
+publish); entries carry no date subheadings. A category heading appears once per version
+section: append the entry to the existing `###` heading, never a second block
+(`tools/plan_check.py` fails the docs check on a duplicate in `[Unreleased]`). Released
+sections written before this
 convention keep their historical shape.
 
-Every entry answers three questions for a person upgrading, in this order: what changed,
-who notices, what they need to do. Lead with the user impact; keep implementation detail
-and the PR/issue reference (`(#123)`, which surfaces in the auto-generated release notes)
-secondary. Describe fixes by their effect, keep enough technical context to recognize the
+Every entry is the headline, not the article (#222): one to three lines, effect-first,
+with a scope qualifier when the change is not for everyone and an action only when it is
+not "nothing". The docs-writer still asks all three upgrade questions - what changed, who
+notices, what to do - but only the first prints inline by default; the full treatment
+lives in the phase doc's shipped-notes ledger and the audit log. Keep implementation
+detail and the PR/issue reference (`(#123)`, which surfaces in the auto-generated release
+notes) secondary. Describe fixes by their effect, keep enough technical context to recognize the
 fix, spell out internal shorthand on first use, and link `duack-skills/MIGRATION.md` from
 breaking or configuration changes. Contributor and process changes (CI, review tooling,
 plan-workspace work) go under `### Internal` so the user-facing categories stay clean. For
 fixes, still record the symptom plus enough reproduction detail to re-verify or revert. Do
 not edit code without reflecting it there. The entry contract's full form is
-`docs/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
+`.opencode/style-guide.md`'s "Changelog entries" section; the `docs-writer` brief reviews
 entries against it.
 
 Identify changes by PR/issue number only — never by plan-slice or
@@ -33,9 +39,32 @@ manual fix-up none of the tooling can keep consistent. Slice/phase tracking
 belongs where it is maintained automatically: the plan workspace
 (`plan/`).
 
+Plan-phase entries are compiled, not recalled. A phase doc's
+`## Shipped notes` section is the ledger: one line per ticked box,
+written in the same commit as the tick, in changelog voice and citing
+the box's issue number — or `internal (#N)` when the user notices
+nothing. At QA the `docs-writer` compiles the user-facing lines into
+`[Unreleased]` (the full entry contract is `.opencode/style-guide.md`)
+and skips `internal` lines; the `changelog-auditor` then reads the
+ledger against the compiled section, read-only, findings only. An
+entry's issue number is copied from its ledger line, never
+reconstructed from memory: a duplicated or missing issue reference is
+a provenance failure. The audit log stays date-keyed on purpose: it is
+an evidence journal whose verdicts cite real dates and heads, not a
+consumer diff surface a package version could address.
+Plan and design docs never carry changelog
+sections (`tools/plan_check.py` fails one) — the ledger records
+outcomes, the changelog the compiled release view — and a one-off
+change outside the plan writes its entry directly, still before it
+lands.
+
 Documentation itself (plain-English tone, minimal why-only comments, the
 XML doc contract for public API) is the `docs-writer` agent's brief; consult
 `.opencode/agents/docs-writer.md` before writing or reviewing prose docs.
+
+Version numbers follow CONTRIBUTING.md's "Versioning" section: 0.x while in
+preview, the preview suffix increments per release, and a breaking API change
+bumps the minor; 1.0.0 is a later decision, not a planned milestone.
 
 ## Test-Driven Development (non-negotiable)
 
@@ -67,6 +96,17 @@ A change that ships with no test needs a written reason in the changelog entry.
   preview: an unused surface is removed (a preview break with its own entry) or kept
   with a stated reason. A deprecation attribute is one more thing a consumer reads
   past on an API that is still moving.
+- **Code comments state rules, not plan-file shorthands.** A `C7` or `D40` means
+  nothing to a reader without the planning workspace open - plan IDs (`C<n>`, `D<n>`,
+  `G<n>`) live in the plan docs, which cite issues. Code comments state the rule itself
+  or cite the issue number (`#207`); `tools/plan_check.py` fails a plan ID in a `.cs`
+  comment. Consumer-facing prose (README, skills, changelog) is checked separately and
+  has its own jargon rule.
+- **No stackalloc inside a loop** (CA2014, a build error via `.editorconfig`, not a
+  review-time warning): a loop that stackallocs its scratch buffer every iteration
+  can overflow the stack on long inputs. Declare the buffer once beside the loop and
+  write into it each iteration. Found twice in one day (the duration readers, then
+  the LIST writer), so the build now refuses the pattern outright.
 - Playlists have their OWN source-generated context (`Duack.PlaylistJson`), so the AOT web
   head can read standalone playlist files at runtime; a game may author them in code with
   `PlaylistConfigBuilder`. The CLI's `PlaylistFile` delegates to `PlaylistJson`, so tool and
@@ -150,7 +190,9 @@ Rules of engagement:
 - Mark checkboxes and index statuses in the same commit as the work they
   describe. If a state changed but no file changed, it did not happen.
   Unplanned work becomes a new box or a new phase, never quiet widening
-  of the ones that exist. When a good qa verdict on the PR is the gate
+  of the ones that exist. Ticking a box also lands its `## Shipped
+  notes` line in the phase doc, in the same commit (see Changelog
+  discipline). When a good qa verdict on the PR is the gate
   that completes a checkbox, the review pass itself lands a small docs
   commit ticking the box and moving its plan index row, ending with the
   usual `Refs: #<issue>` footer. A checkbox whose acceptance items remain
@@ -244,16 +286,29 @@ creation), not by documentation.
   publish otherwise. `release.ps1` detects an already-bumped version, skips the
   empty bump commit, and tags the current commit, so both paths still tag a commit
   whose packed version matches the tag.
+- Release prep also adds the new preview's one-liner to the changelog's `## At a glance`
+  index (headline voice, one line, newest first) when it promotes `## [Unreleased]` - the
+  same checklist step as the skills' `metadata.duack` stamp, and
+  `tools/plan_check.py` fails a released preview section without its index line. The
+  README stays the landing page: no version history there.
 - The skills' `metadata.duack` stamps name the package version they verify against
   and refresh in release prep, before the tag, to the version about to ship; the
   refresh covers every skill, the ones added since the previous release first.
   `duack-skills/MIGRATION.md` counts breaking changes since the last shipped
   package; the skills changelog records every skill change, additions included,
-  naming the additive APIs they ride.
+  naming the additive APIs they ride. Both rules are gated, not trusted: the
+  release workflow fails when a stamp does not match the tag
+  (`tools/update_skill_versions.py --check`) or when the release carries a "What
+  breaks for consumers" entry without a matching MIGRATION section, and
+  `tools/plan_check.py` fails a diff that changes public API in `src/` without
+  touching `duack-skills/` - the escape is the rule above, stated in the
+  changelog entry (`no duack-skills change: <why>`) - or a changed skill with no
+  line in the skills changelog. Skills are the per-API documentation; API drift
+  without a skills diff is a finding, mechanically caught.
 
 ## OpenCode agent
 
-`.opencode/agents/` holds four subagents launched with the `subagent`
+`.opencode/agents/` holds five subagents launched with the `subagent`
 tool. They treat this file as their constraint source and never
 restate its rules. None of them keeps state in memory: verdicts and
 notes land in the PR review or the planning files, re-derivable by a
@@ -272,6 +327,17 @@ fresh session (the walk test applies to agents too).
 - `docs-writer` - maps landed changes to `CHANGELOG.md`,
   `duack-skills/`, `docs/` and `README.md` before the shipping PR
   opens.
+- `changelog-auditor` - read-only like `qa`, never edits. After the
+  `docs-writer` compiles a phase's `## Shipped notes` ledger into
+  `CHANGELOG.md`, it reads the ledger against the compiled
+  `[Unreleased]` section: every ticked box accounted for, every entry
+  traceable to a ledger line or a stated one-off, `internal` markers
+  plausible against the diff, no entry the same change written twice,
+  every issue number the ledger's. It also reads the
+  `duack-skills/CHANGELOG.md` lines against the skills changes they
+  summarize, and that every line sits under `## Unreleased` or a
+  package-preview section, never a dated one. It reports a pass or a list of
+  misses; the fixes are the `docs-writer`'s, never the auditor's.
 
 Use `/pr-review <number>` (`.opencode/commands/pr-review.md`) to run the full loop: `qa` on the
 PR diff, independent verification of blocking findings, and a dated verdict posted to the PR
@@ -291,7 +357,8 @@ Plan-phase PR gate: before its checkbox may tick, `qa` reviews the PR
 diff against the phase doc, which is the contract. The verdict is
 good only when the diff implements exactly the contract, adds no
 unplanned scope, carries green targeted tests and its changelog
-entry, and the checkbox and index status are ticked in the same
+entry compiled from its ledger lines, and the checkbox and index
+status are ticked in the same
 commit. Otherwise the verdict is blocked with the failing criterion
 and file and line proof, recorded as the PR review. A blocked PR
 never ticks its checkbox.

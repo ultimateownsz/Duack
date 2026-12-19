@@ -1,7 +1,7 @@
 # UX-law mapping (backlog)
 
 The full lawsofux.com catalog mapped to Duack use cases. This is a
-backlog note, not a guide: an entry joins `docs/style-guide.md` only
+backlog note, not a guide: an entry joins `.opencode/style-guide.md` only
 per the guide's add-on trigger — a real incident that maps to the
 law, recorded as an ADR naming the incident. Seven starter laws are in
 the guide; the rest wait here so the mapping work is not redone.

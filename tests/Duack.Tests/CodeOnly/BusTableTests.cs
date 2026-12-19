@@ -13,7 +13,7 @@ namespace Duack.Tests.CodeOnly;
 /// hits (one truth: no volume is stored twice anywhere in the graph), the pre-registered
 /// entries use the lowercase Ordinal names, and <see cref="AudioConfigBuilder.Build"/> /
 /// <see cref="AudioConfig.Sanitize"/> clamp every table volume to [0, 1]. The table reaches
-/// the runtime through the existing <see cref="SfxConfig"/> transport (D7): both
+/// the runtime through the existing <see cref="SfxConfig"/> transport: both
 /// <see cref="SfxConfig"/> and <see cref="MusicConfig"/> expose the very same dictionary
 /// instance, never a copy.
 /// </summary>

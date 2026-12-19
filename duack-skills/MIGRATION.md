@@ -1,9 +1,26 @@
 # Migration notes
 
-Before/after examples for API changes in the 0.1.0-preview.6 line. Duack is a
-preview: when a design improves, the API changes. This file records the moved
+Before/after examples for API changes in the 0.1.0-preview.6 and later lines. Duack
+is a preview: when a design improves, the API changes. This file records the moved
 shapes so an existing consumer can update; it is not a compatibility promise.
 The full story lives in the main `CHANGELOG.md` under the referenced issue.
+
+## Unreleased
+
+### Behavior/format changes (no API-shape migration)
+
+- **`audio-manifest.json` gains per-cue `entries`; schema_version is 2.** (#203) Each cue's
+  resolved `role` (`sfx`/`track`), what decided it (`classified_by`: `tag`/`directory`), and the
+  file's physical `path` ride the entries map; a tag-classified cue is probed at its physical
+  path first. Version 1 manifests keep loading unchanged - re-run `duackcli scan` to pick up
+  role entries, or do nothing at all: both stay valid.
+
+### New (not a break)
+
+- **The DUCK role tag** (#203, #206): a file can declare its role in its own metadata
+  (WAV `LIST/INFO` `DUCK`, OGG Vorbis comment `DUCK`), classified tag-first with the directory
+  convention as fallback. The spec is the audio-library skill's `references/role-tag-spec.md`; the constants ship as
+  `Duack.AudioRoleTag` so no consumer types the strings.
 
 ## 0.1.0-preview.6
 

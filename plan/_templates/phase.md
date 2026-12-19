@@ -42,6 +42,22 @@ comments as evidence, never as status.
 - [ ] <step> (#N)
 - [ ] <step> (#N)
 
+## Shipped notes
+
+One line per ticked box, written in the same commit as the tick. The
+line is changelog voice - what a person upgrading reads, user impact
+first: `Added fade-out curve options to crossfades (#123)` - or the
+marker `internal (#124)` when the user notices nothing. The issue
+number is copied from the box, never recalled from memory. This is not
+a changelog: no version headings, no dates, no release grouping, no
+prose beyond the one line. The docs-writer compiles the user-facing
+lines into `CHANGELOG.md` at QA and skips `internal` lines;
+`tools/plan_check.py` fails a ticked box without its line here, and a
+changelog section inside a plan or design doc is a finding, not a
+feature.
+
+- (none yet)
+
 ## Decisions and gotchas
 
 Stable IDs from the range reserved for this phase in ../overview.md,

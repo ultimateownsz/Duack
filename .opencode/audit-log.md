@@ -1107,3 +1107,12 @@ ame, description) and focused instructions/examples. No production code
   no production code. `plan_check` pass, the stamp gate pass, 138 tool tests
   OK; full build/test gates run in CI and in `release.yml` before publish.
   Verdict comment: https://github.com/ultimateownsz/Duack/pull/227#issuecomment-7856256621
+- **qa verdict on PR #228 (HUD text from a committed BMFont atlas): good** — head
+  `96d6479` (+2 follow-ups), base `master`; no blocking findings. One info finding:
+  no CI surface compiles `Duack.Sample.Web` (solution excludes it; pages.yml is
+  crossfade-only) — mitigated by the desktop compile, the experiment-04-proven API
+  surface, and executing the modified csproj target directly; structural gap filed as
+  #229. TDD held (11 new tests, red first); 52+537 tests, tools suite, plan_check all
+  pass; CI green. Phase-01 box #161 stays unticked pending the maintainer's both-heads
+  run. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/228#issuecomment-7857317603

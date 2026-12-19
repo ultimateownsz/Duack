@@ -1122,3 +1122,7 @@ ame, description) and focused instructions/examples. No production code
   (50422369946, first CI compile of the web head, 1m39s). Gap from #228's
   review closed; issue #229 closes on merge. Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/231#issuecomment-7858009392
+- **revert of PR #231 (CI builds the web sample) at the maintainer's decision** — the
+  merge was not part of what the maintainer approved; revert commit `271845b` on
+  `master` (merge-commit revert, no conflicts), issue #229 reopened with a comment.
+  The web head returns to never-compiled-by-CI until #229 is re-approved.

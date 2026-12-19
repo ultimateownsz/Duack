@@ -89,3 +89,10 @@ files in the same commit as the work the decision describes.
   mix-state initiative cites its feasibility experiment - so a future
   fix or feature that reopens the same question starts from evidence,
   not from a fresh proposal.
+- D12: HUD text is a committed BMFont text `.fnt` plus a PNG atlas, read
+  by an engine-free parser and layout in `Duack.Sample.Core` and drawn
+  per head as atlas quads - no content pipeline, no runtime font
+  dependency, AOT-safe. The samples' user-facing strings live in the
+  core (`SampleHud`) so the test suite pins the atlas against every
+  character they use; the shipping atlas is KernSmith-generated, with
+  `tools/GenerateSampleFont.py`'s output standing in until then (#161).

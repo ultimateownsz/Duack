@@ -83,13 +83,15 @@ If the live-pitch check fails and the authored variant carries the riddle,
 the positioning line stays the same; only the in-game interaction changes
 (choose-then-crossfade instead of nudge-and-hold).
 
-Result: Adopted before the spike (maintainer decision, 2026-12-18, relayed by
-the orchestration run): the two-worlds puzzle ships as the portfolio's second
-marketing beat - "play the knobs" next to the Crossfade demo's "hear the
-knobs" - and the plan initiative spawned from this doc carries that
-positioning verbatim. The experiment itself still runs: the prototype
-measures live-vs-authored pitch and per-head solidity exactly as the
-criteria above state; adoption settled the positioning, not the physics.
+Result: Approved (maintainer decision, 2026-12-18, relayed by the
+orchestration run): the two-worlds beatmatch puzzle is approved as the
+portfolio's second marketing beat - "play the knobs" next to the
+Crossfade demo's "hear the knobs" - and building it starts now. The
+two-room prototype IS the experiment's run: its criteria above are the
+acceptance measurement taken during and after the build (per-criterion
+pass/fail lines on #156's evidence), not a gate that must pass before
+work starts. Live-vs-authored pitch settles inside the build, with the
+authored variant counting as the pass so no new API is the point.
 
 Positioning amendments decided with the adoption (all decided regardless of
 the spike's outcome):

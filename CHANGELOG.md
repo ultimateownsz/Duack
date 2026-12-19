@@ -52,6 +52,11 @@ One line per released preview; the detail follows below.
   ambiguous cue or a long-SFX finding; warnings alone stay 0), and `--report`
   (machine-readable JSON). `AudioDuration` moved into the core with the 30 s constant -
   additive; the tool's behavior is unchanged. (#207)
+- The samples render real HUD text without a content pipeline: a committed BMFont atlas read by
+  an engine-free parser and drawn per head as quads - dialogue lines and a per-scene caption on
+  both heads; the interim atlas is `tools/GenerateSampleFont.py`'s until the KernSmith set
+  lands (#161). The per-head draw loop ships untested (no headless graphics surface); the
+  both-heads run on #161 is its check.
 
 ### Changed
 

@@ -82,3 +82,29 @@ verbatim:
 If the live-pitch check fails and the authored variant carries the riddle,
 the positioning line stays the same; only the in-game interaction changes
 (choose-then-crossfade instead of nudge-and-hold).
+
+Result: Adopted before the spike (maintainer decision, 2026-12-18, relayed by
+the orchestration run): the two-worlds puzzle ships as the portfolio's second
+marketing beat - "play the knobs" next to the Crossfade demo's "hear the
+knobs" - and the plan initiative spawned from this doc carries that
+positioning verbatim. The experiment itself still runs: the prototype
+measures live-vs-authored pitch and per-head solidity exactly as the
+criteria above state; adoption settled the positioning, not the physics.
+
+Positioning amendments decided with the adoption (all decided regardless of
+the spike's outcome):
+
+- The shipped Crossfade demo is not refactored. When the puzzle sample lands,
+  the crossfade demo retires from the showcase: its GitHub Pages deployment
+  is disabled and the README's live-demo link moves to the game samples -
+  the README showcases actual game samples using Duack's API from then on.
+  The demo stays in the samples directory, runnable locally, with both its
+  lives (overworld/battle), the HTML overlay (playlist, crossfade, master
+  bus volume, the A/B enable box), and its gamepad support intact.
+- The crossfade sample is the basis for the newer game samples: its HTML
+  overlay pattern and gamepad wiring are what the game samples build on.
+- A content pipeline for the samples is the next build target: agnostic,
+  samples-directory-only (no new project, no engine change) - the same
+  shape the audio work took - so the samples can showcase more of Duack.
+  The samples it serves replace `Duack.Sample.Desktop`,
+  `Duack.Sample.Web`, and `Duack.Sample.Concurrency`.

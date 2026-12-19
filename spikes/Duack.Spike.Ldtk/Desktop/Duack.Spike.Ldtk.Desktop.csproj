@@ -22,8 +22,13 @@
   <ItemGroup>
     <!-- The maintainer authors this in the LDtk editor (see README); it is
          committed alongside its external level/tileset files and the
-         tileset PNG, never built through the content pipeline. -->
-    <None Include="Content\maps\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+         tileset PNG, never built through the content pipeline. The raw
+         content lives once in Common/Content (the FRB2 shape: the shared
+         holder owns runtime-loaded assets, each head links them into its
+         own output) and is linked in here for the file-system resolver. -->
+    <None Include="..\Common\Content\maps\**\*.*"
+          Link="Content\maps\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

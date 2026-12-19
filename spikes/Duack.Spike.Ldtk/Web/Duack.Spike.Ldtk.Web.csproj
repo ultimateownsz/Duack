@@ -30,7 +30,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="wwwroot\Content\maps\**\*.*" />
+    <!-- The same raw content as the desktop head links, one copy in
+         Common/Content (the FRB2 shape), linked into wwwroot for the
+         TitleContainer-backed resolver. -->
+    <Content Include="..\Common\Content\maps\**\*.*"
+             Link="wwwroot\Content\maps\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -24,9 +24,12 @@ This branch is the evidence. It is never merged as-is.
 Create the level in the LDtk editor (https://ldtk.io), not by hand-writing
 JSON, and commit the outputs:
 
-- Desktop: `Desktop/Content/maps/dungeon.ldtk` (plus its external level
-  files and the tileset PNG, same folder).
-- Web: `Web/wwwroot/Content/maps/dungeon.ldtk` (same files, same layout).
+- `Common/Content/maps/dungeon.ldtk` (plus its external level files and
+  the tileset PNG, same folder) - one copy, the FRB2 shape: the shared
+  holder owns the runtime-loaded raw content and each head links it into
+  its own output (the desktop head's file-system resolver reads it as
+  `Content/maps/...`, the web head's `TitleContainer` resolver as
+  `wwwroot/Content/maps/...`).
 
 Tileset art is already committed (Debts in the Depths, CC0 — see the
 credit below): four grid-clean sheets at **20×20 px per tile** in both

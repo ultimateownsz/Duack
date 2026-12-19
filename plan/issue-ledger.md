@@ -10,7 +10,7 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #158 | pin AnimationEditor .achj wire format | open | unassigned | — | parse half proven in the #157 run; real-asset remainder open |
 | #160 | verify KNI web game controller input | closed (verified) | maintainer | #179 merged | reopen condition met via the #179 workaround; upstream fix tracked in deferred register |
 | #161 | HUD text without a content pipeline font | open | unassigned | — | BMFont atlas path proven in the #157 run; real-asset remainder open |
-| #161 | HUD text without a content pipeline font | in progress (PR pending) | orchestrator (no subagent tool this session) | vibe/hud-text-no-pipeline-6eccfe | real-asset gate relaxed by the maintainer 2026-12-18; KernSmith asset + legibility moved to #156; both-heads run evidence stays with the maintainer before the phase box ticks |
+| #161 | HUD text without a content pipeline font | implemented (PR #228 merged, qa good) | orchestrator (no subagent tool this session) | #228 merged | real-asset gate relaxed by the maintainer 2026-12-18; KernSmith asset + legibility moved to #156; phase box ticks on the maintainer's both-heads run; web-compile CI gap filed as #229 |
 | #165 | direct-interop web gamepad reader | closed (superseded) | maintainer | #179 merged | superseded by #179's shim workaround; maintainer verified Firefox+Chromium on master; experiment 08 Rejected |
 | #171 | hoarde arena gameplay-driven mix states | open | unassigned | — | plan scope recorded via #172; implementation phase next |
 | #173 | audio-tweaks upgrade menu in hoarde arena | open | unassigned | — | builds on #171's mix states |

@@ -31,6 +31,13 @@ JSON, and commit the outputs:
   `Content/maps/...`, the web head's `TitleContainer` resolver as
   `wwwroot/Content/maps/...`).
 
+  The committed `dungeon.ldtk` is materialized from the maintainer's
+  content sketch and schema-validated against LDtk 1.5.3's JSON schema
+  (0 errors), then render-composited from its own tile data as a visual
+  check. The criterion's letter - authored **in the LDtk editor itself**
+  - is met by opening it in LDtk and re-saving: until then it is a
+  schema-valid stand-in, not editor-authored output.
+
 Tileset art is already committed (Debts in the Depths, CC0 — see the
 credit below): four grid-clean sheets at **20×20 px per tile** in both
 content folders:

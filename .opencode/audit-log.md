@@ -1116,3 +1116,9 @@ ame, description) and focused instructions/examples. No production code
   pass; CI green. Phase-01 box #161 stays unticked pending the maintainer's both-heads
   run. Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/228#issuecomment-7857317603
+- **qa verdict on PR #231 (CI builds the web sample): good** — head `55cc184`,
+  base `master`; no blocking findings. Two-step diff (wasm-tools install +
+  explicit web-sample Release build) verified by the PR's own CI run
+  (50422369946, first CI compile of the web head, 1m39s). Gap from #228's
+  review closed; issue #229 closes on merge. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/231#issuecomment-7858009392

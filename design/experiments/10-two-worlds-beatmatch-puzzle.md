@@ -83,8 +83,8 @@ If the live-pitch check fails and the authored variant carries the riddle,
 the positioning line stays the same; only the in-game interaction changes
 (choose-then-crossfade instead of nudge-and-hold).
 
-Result: Approved (maintainer decision, 2026-12-18, relayed by the
-orchestration run): the two-worlds beatmatch puzzle is approved as the
+Result: Adopted (maintainer decision, 2026-12-18, relayed by the
+orchestration run): the two-worlds beatmatch puzzle ships as the
 portfolio's second marketing beat - "play the knobs" next to the
 Crossfade demo's "hear the knobs" - and building it starts now. The
 two-room prototype IS the experiment's run: its criteria above are the

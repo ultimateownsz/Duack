@@ -28,18 +28,33 @@ JSON, and commit the outputs:
   files and the tileset PNG, same folder).
 - Web: `Web/wwwroot/Content/maps/dungeon.ldtk` (same files, same layout).
 
-Level contents the spike expects (small dungeon):
+Tileset art is already committed (Debts in the Depths, CC0 — see the
+credit below): four grid-clean sheets at **20×20 px per tile** in both
+content folders:
 
-Tileset art: **Debts in the Depths** by Reaktori
-(https://reaktori.itch.io/debts-in-the-depths-asset-pack, CC0, Comfy52
-palette) — the pack the portfolio overview's C2 already names for
-committed art. Use its wall tiles (stone/brick/brimstone, 3 variants
-each) for the map; the animated water/lava tiles are a good fit for a
-later dungeon sample phase, not this spike. Credit the pack per C2 (CC0
-does not require it, the project does) wherever the level's art lands:
+| File | Source | Grid |
+|---|---|---|
+| `dungeon_rock.png` | `sprRock.png` | 3 variants, 60×20 |
+| `dungeon_brick.png` | `sprBrick.png` | 3 variants, 60×20 |
+| `dungeon_brimstone.png` | `sprBrimstone.png` | 3 variants, 60×20 |
+| `dungeon_water.png` | `sprWater.png` | 4 animation frames, 80×20 |
+
+Use `dungeon_rock.png` as the primary tileset (project grid size
+**20**) and `dungeon_brimstone.png` as a second tileset for the
+`Doors` layer, so doors read visually at a glance. `dungeon_water.png`
+is animation frames — LDtk tile layers are static, so if you place
+water it renders as frame 1; skip it for this spike. The pack's stairs
+sheet (`sprStairs.png`, 320×38) is not a 20×20 grid and is excluded;
+if a sample wants stairs later, re-export it as a clean grid from the
+`.aseprite` source first.
+
+Credit per C2 (CC0 does not require it, the project does) — keep this
+line wherever the level's art lands:
 
     Tileset: "Debts in the Depths" by Reaktori — CC0
     (https://reaktori.itch.io/debts-in-the-depths-asset-pack)
+
+Level contents the spike expects (small dungeon):
 
 1. A tile layer or two of rooms/walls/floor built from the pack's wall
    tiles (the PNG spritesheet exported from the pack is the LDtk

@@ -75,6 +75,16 @@ content; the dates cross-check against git history.
   ticked - the PR opens the initiative, it completes none. Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/236#issuecomment-7889502150
 
+- **qa verdict on PR #242 (normalize carries the DUCK role tag): good** - head
+  `e4d9afd` (rebased onto the #236 merge after a CHANGELOG conflict, both
+  sections kept), base `master`; no blocking findings. Fix re-stamps every
+  normalized output from its input's role (reference track included), a
+  reserved/unknown value stays untagged, a re-stamp failure throws. Two
+  regression tests land with it; CI build-and-test green on the rebased head
+  (the #241 red/green gate). Skills-sync clean (cli skill + skills changelog
+  line). Issue #241 closed by the merge. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/242#issuecomment-7889581032
+
 ## 2026-12-18
 
 ### Internal

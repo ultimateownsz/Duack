@@ -31,4 +31,4 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #238 | third-head adapter experiment | open (exp doc 13) | unassigned | — | runs against the #233 contract |
 | #239 | web async fetch experiment | open (exp doc 14) | unassigned | — | runs against the #233 contract |
 | #240 | per-sample layout experiment | open — runs first | unassigned | — | exp 15; gates phase 01 (#233-#235), spike needs the .NET SDK (CI or maintainer run) |
-| #241 | normalize drops the DUCK role tag | fix in PR #242 (draft) | orchestrator (no subagent tool this session) | vibe/normalize-retag-2bcce6 / PR #242 | re-stamp + regression tests; CI carries the red/green run |
+| #241 | normalize drops the DUCK role tag | done (merged via PR #242, qa good) | orchestrator (no subagent tool this session) | PR #242 merged | re-stamp + regression tests; CI green on rebased head e4d9afd; issue closed by the PR |

@@ -23,7 +23,11 @@
   non-MonoGame head adopt the contract as one adapter with zero
   core changes (`design/experiments/13-third-head-adapter.md`, #238);
   can the web head fetch raw assets without widening the contract's
-  sync shape (`design/experiments/14-web-async-fetch.md`, #239). A
+  sync shape (`design/experiments/14-web-async-fetch.md`, #239); and is
+  a directory-per-sample layout (each sample owning its own
+  engine-free core plus one project per platform head) the better
+  shape for future platforms (Android, Linux, iOS) and future engines
+  (`design/experiments/15-per-sample-layout.md`, #240). A
   settings phase is written only if #237 resolves yes.
 
 ## ID ranges

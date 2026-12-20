@@ -43,6 +43,11 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- The CI web-sample build the revert withdrew is parked in the deferred
+  register with its reopening condition — it re-lands only with the
+  per-sample layout refactor, against the crossfade sample's web head —
+  and the 09 initiative carries it as caveat C3 so no later run re-attempts
+  it against `Duack.Sample.Web` as it stands (#229).
 - The plan workspace opens `09-raw-asset-loading` (#232): one shared,
   engine-free raw-asset loading contract for the samples (candidate
   extension orders per asset kind, per-head adapters) so no sample

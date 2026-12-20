@@ -162,6 +162,19 @@ Format:
   authoritative track mark. The broader generic property model stays deferred
   below.
 
+### CI compile of the current web sample head
+- What: an explicit CI build step for `Duack.Sample.Web` (the current shared
+  web head), the change merged as PR #231 and reverted, briefly re-landed as
+  PR #243 and withdrawn the same hour.
+- Why not built: the maintainer's revert reason (on record 2026-12-20): the
+  shared web head is due the per-sample layout refactor (#240 / exp 15), and
+  the web page's showcase should be the crossfade sample only — compiling the
+  current head in CI would churn into the refactor that replaces it. Do not
+  re-attempt this against `Duack.Sample.Web` as it stands.
+- Reopens when: the per-sample layout refactor lands — then the explicit CI
+  build step re-lands with it, targeting the web head the refactor produces
+  (the crossfade sample's), tracked by #229.
+
 ### Load-time gain from manifest measurements (normalize stops rewriting WAVs)
 - What: `duackcli normalize` measures and writes per-track gain into
   `audio-manifest.json` instead of rewriting WAVs; the library applies the

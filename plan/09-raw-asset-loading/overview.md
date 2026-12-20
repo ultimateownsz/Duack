@@ -57,6 +57,12 @@ drift-apart copies.
   the deferred register's "Runtime codec consistency across adapters"
   is the library-side cousin of this and is not reopened by anything
   here.
+- C3: no CI build step compiles the current `Duack.Sample.Web` — the
+  maintainer reverted PR #231 and withdrew its re-landing PR #243 because
+  the shared web head is due this initiative's layout refactor and the web
+  page should showcase the crossfade sample only (register entry in
+  `design/deferred.md`; tracked by #229). The explicit CI build re-lands
+  with the layout phase, against the web head it produces — never before.
 
 ## Gaps (filled when the initiative lands)
 

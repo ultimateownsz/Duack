@@ -99,8 +99,8 @@ public class Game1 : Game
 
         GumUI.UseKeyboardDefaults();
         GumUI.UseGamepadDefaults();
-        GraphicalUiElement.CanvasWidth = CanvasW;
-        GraphicalUiElement.CanvasHeight = CanvasH;
+        Gum.Wireframe.GraphicalUiElement.CanvasWidth = CanvasW;
+        Gum.Wireframe.GraphicalUiElement.CanvasHeight = CanvasH;
         GumUI.EnableZoomToWindow();
 
         // Restyle before any control is constructed: the active style is read at

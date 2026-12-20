@@ -22,7 +22,7 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #205 | convert marked WAVs | done (merged via PR #217, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03 landed; issue closed by the PR |
 | #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | skill references/role-tag-spec.md landed |
 | #207 | scan report and CI contract | done (merged via PR #219, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03 docs box + phase 04 landed; issue closed by the PR |
-| #229 | CI builds the web sample explicitly | open — needs maintainer re-approval | orchestrator (no subagent tool this session) | PR #231 merged then reverted | #231 was reverted at the maintainer's decision (audit log 2026-12-18); do not re-dispatch without re-approval |
+| #229 | CI builds the web sample explicitly | blocked on the per-sample layout refactor | orchestrator (no subagent tool this session) | PR #231 reverted; PR #243 withdrawn | revert reason on record: Duack.Sample.Web is due the #240 refactor and the web page should showcase the crossfade sample only; the CI build re-lands with that refactor against the per-sample web head |
 | #232 | raw asset loading without a content pipeline | open — umbrella | unassigned | — | plan opened by PR #236; closes when the initiative's phases land, like #156 |
 | #233 | engine-free raw-asset loading contract | open — phase 01 box | unassigned | — | blocked on exp 15 (#240) verdict per the overview's run order |
 | #234 | route head asset loading through adapters | open — phase 01 box | unassigned | — | blocked on #233 |

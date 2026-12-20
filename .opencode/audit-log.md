@@ -85,6 +85,16 @@ content; the dates cross-check against git history.
   line). Issue #241 closed by the merge. Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/242#issuecomment-7889581032
 
+- **PR #243 (re-land the CI web-sample build) withdrawn within the hour** -
+  the maintainer's revert reason surfaced as the re-landing was in flight:
+  `Duack.Sample.Web` is due the per-sample layout refactor (#240 / exp 15)
+  and the web page's showcase should be the crossfade sample only, so
+  compiling the current web head in CI would churn into the refactor that
+  replaces it. The change re-lands with that refactor, against the per-sample
+  web head it produces; #229 is blocked on #240's verdict, its reason recorded
+  on the issue. Closing comment:
+  https://github.com/ultimateownsz/Duack/pull/243#issuecomment-7889711233
+
 ## 2026-12-18
 
 ### Internal

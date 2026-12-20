@@ -2,7 +2,7 @@
 name: playlists
 description: Playlists in Duack — PlaylistConfig, PlaylistDefinition, PlaylistTrack, Repeat/Shuffle modes, MusicPlaylistController sequencing, bag-style shuffle via MarbleBag, auto-build from AudioLibrary, and crossfade integration. Use when authoring multi-track sequences, shuffle, loop behavior, or playlist-driven music.
 metadata:
-  duack: 0.1.0-preview.8
+  duack: 0.1.0-preview.9
   packages:
     - Duack
     - Duack.MonoGame
@@ -11,7 +11,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.8). If your installed package is newer,
+samples were verified against (0.1.0-preview.9). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Playlists

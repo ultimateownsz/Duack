@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Duack;
 using Duack.MonoGame;
+using Duack.Sample.Core;
 using Gum;
 using Gum.Forms.Controls;
 using Gum.GueDeriving;
@@ -44,6 +45,7 @@ public class Game1 : Game
     private static readonly Color White = new(255, 255, 255);
     private static readonly Color MeterTrack = new(226, 232, 240);
     private static readonly Color CardBg = new(232, 234, 237);
+    private static readonly Color PadFocus = new(144, 202, 249);
 
     private static GumService GumUI => GumService.Default;
 
@@ -63,6 +65,15 @@ public class Game1 : Game
     private TextRuntime _meterLeftText = null!;
     private TextRuntime _meterRightText = null!;
     private Button _howButton = null!;
+    private Button _previousButton = null!;
+    private Button _stopButton = null!;
+    private Button _nextButton = null!;
+    private GamePadState _previousPad;
+    private float _previousStickY;
+    private float _previousStickX;
+    private float _stickAdjustDeadzone = 0.35f;
+    private float _stickMoveDeadzone = 0.5f;
+    private float _stickAdjustRate = 0.75f;
     private readonly List<(Gum.GueDeriving.ContainerRuntime Container, Gum.Managers.ChildrenLayout Layout)> _stackedContainers = new();
     private readonly List<(Gum.GueDeriving.ContainerRuntime Card, Gum.GueDeriving.RectangleRuntime Background)> _cardBackgrounds = new();
     private TextRuntime _howText = null!;
@@ -103,8 +114,10 @@ public class Game1 : Game
             new KernSmith.Gum.KernSmithFontCreator(GraphicsDevice);
         RenderingLibrary.Graphics.Fonts.BmfcSave.AddCharacters("—");
 
-        GumUI.UseKeyboardDefaults();
-        GumUI.UseGamepadDefaults();
+        // Unlike a stock Gum app, input is NOT registered with Gum's Forms layer
+        // (UseKeyboardDefaults/UseGamepadDefaults): this head drives the sample's own
+        // engine-free focus model - the same one the web head drives - so pad and
+        // keyboard actions fire once, and the pad highlight below is the sample's.
         Gum.Wireframe.GraphicalUiElement.CanvasWidth = CanvasW;
         Gum.Wireframe.GraphicalUiElement.CanvasHeight = CanvasH;
         GumUI.EnableZoomToWindow();
@@ -119,7 +132,8 @@ public class Game1 : Game
         colors.TextMuted = Muted;
 
         BuildUi();
-        _sample.SelectTrack(0);
+        // Like the web head: nothing plays at startup. Track 0 stays highlighted as
+        // the current track; the first Play click starts it.
     }
 
     /// <summary>Builds the web page's layout as a container tree: the header, the two
@@ -180,18 +194,18 @@ public class Game1 : Game
         var transportRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
         _stackedContainers.Add((transportRow, Gum.Managers.ChildrenLayout.LeftToRightStack));
         col2.Children.Add(transportRow);
-        var previous = new Button { Text = "|< Previous", Width = 104 };
-        previous.Click += (_, _) => _sample.PreviousTrack();
-        transportRow.Children.Add(previous.Visual);
+        _previousButton = new Button { Text = "|< Previous", Width = 104 };
+        _previousButton.Click += (_, _) => _sample.PreviousTrack();
+        transportRow.Children.Add(_previousButton.Visual);
         _playPauseButton = new Button { Text = "Play", Width = 92 };
         _playPauseButton.Click += (_, _) => _sample.TogglePlayPause();
         transportRow.Children.Add(_playPauseButton.Visual);
-        var stop = new Button { Text = "Stop", Width = 70 };
-        stop.Click += (_, _) => _sample.StopPlayback();
-        transportRow.Children.Add(stop.Visual);
-        var next = new Button { Text = "Next >|", Width = 88 };
-        next.Click += (_, _) => _sample.NextTrack();
-        transportRow.Children.Add(next.Visual);
+        _stopButton = new Button { Text = "Stop", Width = 70 };
+        _stopButton.Click += (_, _) => _sample.StopPlayback();
+        transportRow.Children.Add(_stopButton.Visual);
+        _nextButton = new Button { Text = "Next >|", Width = 88 };
+        _nextButton.Click += (_, _) => _sample.NextTrack();
+        transportRow.Children.Add(_nextButton.Visual);
 
         // Crossfade toggle with the vertical volume slider next to it.
         var crossfadeRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 20 };
@@ -388,6 +402,29 @@ public class Game1 : Game
         return card;
     }
 
+    /// <summary>Tints the button the pad highlight sits on, like the page's
+    /// pad-focus ring; every other button returns to its normal background.</summary>
+    private void UpdatePadFocusHighlight()
+    {
+        var selected = _sample.SelectedControl;
+        for (int i = 0; i < _trackButtons.Count; i++)
+            SetFocusTint(_trackButtons[i], selected == ControlFocus.Track0 + i);
+        SetFocusTint(_previousButton, selected == ControlFocus.Previous);
+        SetFocusTint(_playPauseButton, selected == ControlFocus.PlayPause);
+        SetFocusTint(_stopButton, selected == ControlFocus.Stop);
+        SetFocusTint(_nextButton, selected == ControlFocus.Next);
+        for (int i = 0; i < _presetButtons.Count; i++)
+            SetFocusTint(_presetButtons[i], selected == ControlFocus.FirstPreset + i);
+    }
+
+    private static void SetFocusTint(Button button, bool focused)
+    {
+        // SyncUi re-tints every button each frame, so only the focused one is
+        // overridden here; moving the highlight restores the base tint by itself.
+        if (focused && button.Visual is Gum.Forms.DefaultVisuals.V3.ButtonVisual visual)
+            visual.BackgroundColor = PadFocus;
+    }
+
     private static void AddSquareTo(ContainerRuntime container, Color color)
     {
         container.Children.Add(new RectangleRuntime
@@ -406,6 +443,55 @@ public class Game1 : Game
         // Gum's mouse/keyboard/gamepad defaults.
         var keyboard = Keyboard.GetState();
         if (keyboard.IsKeyDown(Keys.Escape)) Exit();
+
+        // Gamepad, identical to the web head: a visible focus the stick/D-Pad moves and
+        // A activates, plus the direct shortcuts (B stop, X crossfade, Y play/pause,
+        // LB/RB shorter/longer duration, LT/RT previous/next track). On the volume
+        // slider the stick adjusts the volume instead of moving the focus.
+        var pad = GamePad.GetState(PlayerIndex.One);
+        if (pad.IsConnected)
+        {
+            var stickY = pad.ThumbSticks.Left.Y;
+            var stickX = pad.ThumbSticks.Left.X;
+            if (_sample.SelectedControl == ControlFocus.Volume)
+            {
+                if (Math.Abs(stickY) > _stickAdjustDeadzone)
+                    _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
+            }
+            else if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
+            {
+                _sample.MoveFocus(stickY > 0 ? -1 : 1);
+            }
+            else if (StickCrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
+            {
+                _sample.MoveFocus(stickX > 0 ? 1 : -1);
+            }
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadLeft))
+                _sample.MoveFocus(-1);
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadRight))
+                _sample.MoveFocus(1);
+            if (WasButtonPressed(pad, _previousPad, Buttons.A))
+                _sample.RunFocusAction();
+            if (WasButtonPressed(pad, _previousPad, Buttons.B))
+                _sample.StopPlayback();
+            if (WasButtonPressed(pad, _previousPad, Buttons.X))
+                _sample.ToggleCrossfade();
+            if (WasButtonPressed(pad, _previousPad, Buttons.Y))
+                _sample.TogglePlayPause();
+            if (WasButtonPressed(pad, _previousPad, Buttons.LeftShoulder))
+                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, -1));
+            if (WasButtonPressed(pad, _previousPad, Buttons.RightShoulder))
+                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, 1));
+            if (pad.Triggers.Left > 0.5f && _previousPad.Triggers.Left <= 0.5f)
+                _sample.PreviousTrack();
+            if (pad.Triggers.Right > 0.5f && _previousPad.Triggers.Right <= 0.5f)
+                _sample.NextTrack();
+            _previousStickY = stickY;
+            _previousStickX = stickX;
+        }
+        _previousPad = pad;
         var tracks = _sample.Tracks;
         for (int i = 0; i < tracks.Count && i < 9; i++)
         {
@@ -482,7 +568,17 @@ public class Game1 : Game
             _meterLeftText.Text = _sample.HasActiveTrack ? _sample.CurrentTrackName : "stopped";
             _meterRightText.Text = "steady";
         }
+
+        UpdatePadFocusHighlight();
     }
+
+    /// <summary>True on the frame the stick pushes past deadzone - one move per push,
+    /// not one per frame while held.</summary>
+    private static bool StickCrossedDeadzone(float current, float previous, float deadzone) =>
+        Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
+
+    private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
+        cur.IsButtonDown(button) && !prev.IsButtonDown(button);
 
     protected override void Draw(GameTime gameTime)
     {

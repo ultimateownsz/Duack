@@ -1,12 +1,11 @@
 using System;
 using System.IO;
-using System.Linq;
 using Duack;
 using Duack.MonoGame;
-using Duack.Sample.Core;
+using Gum;
+using Gum.Forms.Controls;
+using Gum.GueDeriving;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 
 namespace Duack.Sample.Crossfade.Desktop;
 
@@ -16,35 +15,35 @@ public static class Program
 }
 
 /// <summary>
-/// The desktop head of the crossfade sample: MonoGame DesktopGL wiring only — the audio
-/// adapters, the manifest, and the input translation. Every piece of behavior (tracks,
-/// presets, transport, focus actions, badge) lives in the engine-free
-/// <see cref="CrossfadeSample"/> core the web head shares (#250). The controls mirror
-/// the web page exactly: keys 1/2/3 select tracks, Space next, X crossfade toggle,
-/// P play/pause, S stop, Esc quits; the pad moves the same focus (A activates, B stop,
-/// X crossfade, Y play/pause, LB/RB duration presets, LT/RT previous/next track, the
-/// stick adjusts the volume while the volume row is highlighted).
+/// The desktop head of the crossfade sample: the shared engine-free
+/// <see cref="CrossfadeSample"/> core over MonoGame DesktopGL adapters, with a
+/// [Gum](https://github.com/vchelaru/Gum) Forms UI mirroring the web page — track buttons,
+/// transport buttons, a crossfade toggle, a volume slider, and duration presets, all
+/// clickable, with Gum's own keyboard and gamepad defaults driving them (#250). Gum is a
+/// sample-only dependency: the library stays code-only (the README's no-UI-tooling rule),
+/// and the skill's stance is unchanged. The keyboard shortcuts stay for parity with the
+/// web head: 1/2/3 tracks, Space next, X crossfade toggle, P play/pause, S stop, Esc quits.
 /// </summary>
-public class Game1 : Game
+public class Game1 : Microsoft.Xna.Framework.Game
 {
-    // The shared content tree copied by the csproj (single audio source of truth, the
-    // same tree the web head publishes from; the HUD atlas is the committed BMFont pair).
+    // The shared audio tree copied by the csproj (single source of truth with the web head).
     private static readonly string AudioRoot = Path.Combine(AppContext.BaseDirectory, "Content", "Audio");
 
-    private readonly GraphicsDeviceManager _graphics;
-    private SpriteBatch? _spriteBatch;
-    private Texture2D _pixel = null!;
-    private BmFont _hudFont = null!;
-    private Texture2D _hudFontAtlas = null!;
+    private static GumService GumUI => GumService.Default;
 
+    private readonly GraphicsDeviceManager _graphics;
     private CrossfadeSample _sample = null!;
-    private KeyboardState _previousKeyboard;
-    private GamePadState _previousPad;
-    private float _previousStickY;
-    private float _previousStickX;
-    private float _stickAdjustDeadzone = 0.35f;
-    private float _stickMoveDeadzone = 0.5f;
-    private float _stickAdjustRate = 0.75f;
+    private Microsoft.Xna.Framework.Input.KeyboardState _previousKeyboard;
+
+    private readonly System.Collections.Generic.List<Button> _trackButtons = new();
+    private Button _playPauseButton = null!;
+    private Button _crossfadeButton = null!;
+    private readonly System.Collections.Generic.List<Button> _presetButtons = new();
+    private Slider _volumeSlider = null!;
+    private TextRuntime _statusText = null!;
+    private RectangleRuntime _meterTrack = null!;
+    private RectangleRuntime _meterFill = null!;
+    private const float MeterWidth = 420f;
 
     public Game1()
     {
@@ -57,180 +56,165 @@ public class Game1 : Game
     {
         base.Initialize();
 
-        // Desktop scans the directory tree live (only the browser needs the checked-in
-        // manifest); the core takes the manifest shape so both heads construct it alike.
         var library = AudioLibrary.ScanDirectory(AudioRoot);
         Console.WriteLine($"[Sample] discovered sfx: [{string.Join(", ", library.Sfx)}]");
         Console.WriteLine($"[Sample] discovered tracks: [{string.Join(", ", library.Tracks)}]");
 
         var clips = new SoundEffectClipLibrary(library);
         _sample = new CrossfadeSample(library.ToManifest(), new SoundEffectMusicBackend(clips));
+
+        GumUI.Initialize(this, Gum.Forms.DefaultVisualsVersion.Newest);
+        GumUI.UseKeyboardDefaults();
+        GumUI.UseGamepadDefaults();
+        GumUI.EnableZoomToWindow();
+        BuildUi();
+
+        _sample.SelectTrack(0);
     }
 
-    protected override void LoadContent()
+    /// <summary>Builds the page-mirroring UI: track column left, transport and presets
+    /// right, status and transition meter across the bottom.</summary>
+    private void BuildUi()
     {
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
-        _pixel = new Texture2D(GraphicsDevice, 1, 1);
-        _pixel.SetData(new[] { Color.White });
+        // Left column: one button per track, the same 1/2/3 addressing the web page has.
+        var trackPanel = new StackPanel { X = 24, Y = 24, Spacing = 6 };
+        trackPanel.AddToRoot();
+        for (int i = 0; i < _sample.Tracks.Count && i < 9; i++)
+        {
+            var index = i;
+            var button = new Button { Text = $"{i + 1}. {_sample.Tracks[i]}", Width = 170 };
+            button.Click += (_, _) => _sample.SelectTrack(index);
+            trackPanel.AddChild(button);
+            _trackButtons.Add(button);
+        }
 
-        // The committed BMFont atlas — no content pipeline, no SpriteFont (#161's recipe).
-        using (var reader = new StreamReader(TitleContainer.OpenStream("Content/Fonts/hud.fnt")))
-            _hudFont = BmFont.Parse(reader);
-        using (var stream = TitleContainer.OpenStream(Path.Combine("Content", "Fonts", _hudFont.PageFile)))
-            _hudFontAtlas = Texture2D.FromStream(GraphicsDevice, stream);
+        // Right column: transport, crossfade toggle, volume, duration presets.
+        var controlPanel = new StackPanel { X = 230, Y = 24, Spacing = 6 };
+        controlPanel.AddToRoot();
+
+        var transportRow = new StackPanel { Spacing = 6 };
+        controlPanel.AddChild(transportRow);
+        var previous = new Button { Text = "|< Prev", Width = 80 };
+        previous.Click += (_, _) => _sample.PreviousTrack();
+        transportRow.AddChild(previous);
+        _playPauseButton = new Button { Text = "Play", Width = 90 };
+        _playPauseButton.Click += (_, _) => _sample.TogglePlayPause();
+        transportRow.AddChild(_playPauseButton);
+        var stop = new Button { Text = "Stop", Width = 70 };
+        stop.Click += (_, _) => _sample.StopPlayback();
+        transportRow.AddChild(stop);
+        var next = new Button { Text = "Next >|", Width = 80 };
+        next.Click += (_, _) => _sample.NextTrack();
+        transportRow.AddChild(next);
+
+        _crossfadeButton = new Button { Text = "Crossfade: ON", Width = 170 };
+        _crossfadeButton.Click += (_, _) => _sample.ToggleCrossfade();
+        controlPanel.AddChild(_crossfadeButton);
+
+        var volumeRow = new StackPanel { Spacing = 6 };
+        controlPanel.AddChild(volumeRow);
+        volumeRow.AddChild(new TextRuntime { Text = "Master volume", FontSize = 16 });
+        _volumeSlider = new Slider { Minimum = 0, Maximum = 100, Value = 100, Width = 170 };
+        _volumeSlider.ValueChanged += (_, _) => _sample.SetMasterVolume((float)(_volumeSlider.Value / 100.0));
+        volumeRow.AddChild(_volumeSlider);
+
+        var presetRow = new StackPanel { Spacing = 6 };
+        controlPanel.AddChild(presetRow);
+        for (int i = 0; i < _sample.CrossfadePresets.Count; i++)
+        {
+            var index = i;
+            var button = new Button { Text = $"{_sample.CrossfadePresets[i]:0}s", Width = 50 };
+            button.Click += (_, _) => _sample.SelectCrossfadePreset(index);
+            presetRow.AddChild(button);
+            _presetButtons.Add(button);
+        }
+
+        // Bottom: the status line and the transition meter (elapsed vs duration, the
+        // from -> to readback, the loop badge) — the same readbacks the web meter uses.
+        _statusText = new TextRuntime { X = 24, Y = 320, FontSize = 18 };
+        _statusText.AddToRoot();
+        _meterTrack = new RectangleRuntime
+        {
+            X = 24, Y = 350, Width = MeterWidth, Height = 10,
+            IsFilled = true, FillColor = new Microsoft.Xna.Framework.Color(45, 50, 60),
+            StrokeWidth = 0, IsAntialiased = false,
+        };
+        _meterTrack.AddToRoot();
+        _meterFill = new RectangleRuntime
+        {
+            X = 24, Y = 350, Width = 0, Height = 10,
+            IsFilled = true, FillColor = new Microsoft.Xna.Framework.Color(130, 190, 255),
+            StrokeWidth = 0, IsAntialiased = false,
+        };
+        _meterFill.AddToRoot();
     }
 
-    protected override void Update(GameTime gameTime)
+    protected override void Update(Microsoft.Xna.Framework.GameTime gameTime)
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-        if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
+        GumUI.Update(gameTime);
         _sample.Update(dt);
 
-        var keyboard = Keyboard.GetState();
+        // Keyboard shortcuts for parity with the web head; the UI itself is driven by
+        // Gum's mouse/keyboard/gamepad defaults.
+        var keyboard = Microsoft.Xna.Framework.Input.Keyboard.GetState();
+        if (keyboard.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Escape)) Exit();
         var tracks = _sample.Tracks;
         for (int i = 0; i < tracks.Count && i < 9; i++)
         {
-            if (WasKeyPressed(keyboard, _previousKeyboard, Keys.D1 + i))
+            if (WasKeyPressed(keyboard, _previousKeyboard, Microsoft.Xna.Framework.Input.Keys.D1 + i))
                 _sample.SelectTrack(i);
         }
-        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.Space) && tracks.Count > 0)
+        if (WasKeyPressed(keyboard, _previousKeyboard, Microsoft.Xna.Framework.Input.Keys.Space) && tracks.Count > 0)
             _sample.NextTrack();
-        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.X))
+        if (WasKeyPressed(keyboard, _previousKeyboard, Microsoft.Xna.Framework.Input.Keys.X))
             _sample.ToggleCrossfade();
-        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.P))
+        if (WasKeyPressed(keyboard, _previousKeyboard, Microsoft.Xna.Framework.Input.Keys.P))
             _sample.TogglePlayPause();
-        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
+        if (WasKeyPressed(keyboard, _previousKeyboard, Microsoft.Xna.Framework.Input.Keys.S))
             _sample.StopPlayback();
-
-        var pad = GamePad.GetState(PlayerIndex.One);
-        if (pad.IsConnected)
-        {
-            var stickY = pad.ThumbSticks.Left.Y;
-            var stickX = pad.ThumbSticks.Left.X;
-            if (_sample.SelectedControl == ControlFocus.Volume)
-            {
-                if (Math.Abs(stickY) > _stickAdjustDeadzone)
-                    _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
-            }
-            else if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
-            {
-                _sample.MoveFocus(stickY > 0 ? -1 : 1);
-            }
-            else if (StickCrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
-            {
-                _sample.MoveFocus(stickX > 0 ? 1 : -1);
-            }
-            if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp) ||
-                WasButtonPressed(pad, _previousPad, Buttons.DPadLeft))
-                _sample.MoveFocus(-1);
-            if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown) ||
-                WasButtonPressed(pad, _previousPad, Buttons.DPadRight))
-                _sample.MoveFocus(1);
-            if (WasButtonPressed(pad, _previousPad, Buttons.A))
-                _sample.RunFocusAction();
-            if (WasButtonPressed(pad, _previousPad, Buttons.B))
-                _sample.StopPlayback();
-            if (WasButtonPressed(pad, _previousPad, Buttons.X))
-                _sample.ToggleCrossfade();
-            if (WasButtonPressed(pad, _previousPad, Buttons.Y))
-                _sample.TogglePlayPause();
-            if (WasButtonPressed(pad, _previousPad, Buttons.LeftShoulder))
-                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, -1));
-            if (WasButtonPressed(pad, _previousPad, Buttons.RightShoulder))
-                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, 1));
-            if (pad.Triggers.Left > 0.5f && _previousPad.Triggers.Left <= 0.5f)
-                _sample.PreviousTrack();
-            if (pad.Triggers.Right > 0.5f && _previousPad.Triggers.Right <= 0.5f)
-                _sample.NextTrack();
-            _previousStickY = stickY;
-            _previousStickX = stickX;
-        }
-
         _previousKeyboard = keyboard;
-        _previousPad = pad;
+
+        SyncUi();
         base.Update(gameTime);
     }
 
-    protected override void Draw(GameTime gameTime)
+    /// <summary>Reflects the core's readbacks into the controls each frame: the play/pause
+    /// label, the crossfade toggle, the current-track and preset highlights, the status
+    /// line, and the meter fill.</summary>
+    private void SyncUi()
     {
-        GraphicsDevice.Clear(new Color(15, 17, 21));
-        base.Draw(gameTime);
-
-        _spriteBatch!.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied);
-        var left = 24;
-        var y = 20;
-        DrawText("CROSSFADE - DESKTOP HEAD", left, y, new Color(130, 190, 255));
-        y += 36;
-
-        // Track rows (controls 0..2 in the focus model's visual order)
-        for (int i = 0; i < _sample.Tracks.Count && i < 3; i++)
+        for (int i = 0; i < _trackButtons.Count; i++)
         {
-            var marker = _sample.SelectedControl == i ? "> " : (_sample.CurrentTrackIndex == i && _sample.HasActiveTrack ? "* " : "  ");
-            var color = _sample.CurrentTrackIndex == i && _sample.HasActiveTrack ? new Color(255, 214, 90) : Color.White;
-            DrawText($"{marker}{i + 1}. {_sample.Tracks[i]}", left, y, color);
-            y += 26;
+            var isCurrent = _sample.CurrentTrackIndex == i && _sample.HasActiveTrack;
+            var text = $"{i + 1}. {_sample.Tracks[i]}";
+            _trackButtons[i].Text = isCurrent ? "> " + text : text;
         }
-        y += 10;
 
-        // Transport rows (previous 3, play/pause 4, stop 5, next 6, crossfade 7, volume 8)
-        DrawRow(ControlFocus.Previous, "Previous track", y); y += 26;
-        DrawRow(ControlFocus.PlayPause, _sample.IsPaused ? "Resume" : _sample.IsPlaying ? "Pause" : "Play", y); y += 26;
-        DrawRow(ControlFocus.Stop, "Stop", y); y += 26;
-        DrawRow(ControlFocus.Next, "Next track", y); y += 26;
-        DrawRow(ControlFocus.Crossfade, _sample.CrossfadeEnabled ? "Crossfade: ON" : "Crossfade: OFF (hard cut)", y); y += 26;
-        DrawRow(ControlFocus.Volume, $"Volume: {_sample.MasterVolume * 100f:0}%", y); y += 36;
+        _playPauseButton.Text = _sample.IsPaused ? "Resume" : _sample.IsPlaying ? "Pause" : "Play";
+        _crossfadeButton.Text = _sample.CrossfadeEnabled ? "Crossfade: ON" : "Crossfade: OFF";
+        for (int i = 0; i < _presetButtons.Count; i++)
+            _presetButtons[i].Text = i == _sample.CrossfadePresetIndex
+                ? $"[{_sample.CrossfadePresets[i]:0}s]"
+                : $"{_sample.CrossfadePresets[i]:0}s";
 
-        // Duration presets (9..12)
-        var presets = string.Join("  ", _sample.CrossfadePresets.Select((p, i) =>
-            i == _sample.CrossfadePresetIndex ? $"[{p:0}s]" : $"{p:0}s"));
-        DrawText((_sample.SelectedControl >= ControlFocus.FirstPreset ? "> " : "  ") + presets, left, y, Color.White);
-        y += 36;
-
-        // The transition meter: elapsed vs duration, the from -> to readback, the loop badge
         var status = _sample.IsTransitioning
             ? $"Fading in: {_sample.TransitionToTrack} (from {_sample.TransitionFromTrack ?? "-"}, {_sample.TransitionElapsedSeconds:0.0}s / {_sample.TransitionDurationSeconds:0.0}s)"
             : _sample.HasActiveTrack ? $"Playing: {_sample.CurrentTrackName}  pos {_sample.Position:mm\\:ss} / {_sample.Duration:mm\\:ss}" : "Stopped";
         if (_sample.ShowRepeatedBadge)
             status += "  [looped]";
-        DrawText(status, left, y, new Color(130, 190, 255));
-        y += 26;
+        _statusText.Text = status;
 
-        // Meter bar
-        const int meterWidth = 420;
-        _spriteBatch.Draw(_pixel, new Rectangle(left, y, meterWidth, 10), new Color(45, 50, 60));
-        _spriteBatch.Draw(_pixel, new Rectangle(left, y, (int)(meterWidth * _sample.TransitionProgress), 10), new Color(130, 190, 255));
-        y += 34;
-
-        DrawText("Keys: 1-3 track, Space next, X crossfade, P play/pause, S stop, Esc quit. Pad: stick/D-Pad focus, A activate, B stop, X crossfade, Y play/pause, LB/RB duration, LT/RT track.",
-            left, y, new Color(150, 155, 165));
-        _spriteBatch.End();
+        _meterFill.Width = MeterWidth * _sample.TransitionProgress;
     }
 
-    /// <summary>One focusable row with the pad's highlight marker.</summary>
-    private void DrawRow(int control, string text, int y) =>
-        DrawText((_sample.SelectedControl == control ? "> " : "  ") + text, 24, y, Color.White);
-
-    /// <summary>BMFont text: layout from the shared core, glyph quads drawn per head.</summary>
-    private void DrawText(string text, int x, int y, Color color)
+    protected override void Draw(Microsoft.Xna.Framework.GameTime gameTime)
     {
-        var layout = BmFontText.Layout(_hudFont, text);
-        foreach (var placement in layout.Glyphs)
-        {
-            if (placement.Glyph.Width < 1 || placement.Glyph.Height < 1)
-                continue;
-            var destination = new Rectangle(x + placement.X, y + placement.Y, placement.Glyph.Width, placement.Glyph.Height);
-            var source = new Rectangle(placement.Glyph.X, placement.Glyph.Y, placement.Glyph.Width, placement.Glyph.Height);
-            _spriteBatch!.Draw(_hudFontAtlas, destination, source, color);
-        }
+        GraphicsDevice.Clear(new Microsoft.Xna.Framework.Color(15, 17, 21));
+        GumUI.Draw();
+        base.Draw(gameTime);
     }
 
-    /// <summary>True on the frame the stick pushes past deadzone - one move per push.</summary>
-    private static bool StickCrossedDeadzone(float current, float previous, float deadzone) =>
-        Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
-
-    private static bool WasKeyPressed(KeyboardState cur, KeyboardState prev, Keys key) =>
+    private static bool WasKeyPressed(Microsoft.Xna.Framework.Input.KeyboardState cur, Microsoft.Xna.Framework.Input.KeyboardState prev, Microsoft.Xna.Framework.Input.Keys key) =>
         cur.IsKeyDown(key) && !prev.IsKeyDown(key);
-
-    private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
-        cur.IsButtonDown(button) && !prev.IsButtonDown(button);
 }

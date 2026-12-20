@@ -15,10 +15,13 @@
   contract, headlessly pinned: 0 of 3 before (texture, font, animation
   each load through per-head ad-hoc code), 3 of 3 after; enforced by the
   `Duack.Sample.Tests` pins the CI build runs.
-- Scope note: three open questions ride ahead of or beside the phases,
+- Scope note: four open questions ride ahead of or beside the phases,
   each as an experiment doc per `design/experiments/README.md`, each
-  with prior proof the shape works: can the core player-settings store
-  carry non-audio values, small and non-breaking
+  with prior proof the shape works. **Run order: #240 first** - its
+  verdict decides where the phase-01 contract lives (each sample's own
+  core versus the shared one), so the rest of the plan inherits the
+  layout instead of reworking it. Then: can the core player-settings
+  store carry non-audio values, small and non-breaking
   (`design/experiments/12-settings-non-audio-values.md`, #237); can a
   non-MonoGame head adopt the contract as one adapter with zero
   core changes (`design/experiments/13-third-head-adapter.md`, #238);

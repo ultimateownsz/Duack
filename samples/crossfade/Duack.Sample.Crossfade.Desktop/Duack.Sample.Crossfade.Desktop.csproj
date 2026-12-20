@@ -21,6 +21,9 @@
     <!-- Sample-only UI dependency (#250): the library stays code-only (README's
          no-UI-tooling rule); Gum Forms provides the clickable desktop UI. -->
     <PackageReference Include="Gum.MonoGame" Version="2026.12.2.1" />
+    <!-- KernSmith rasterizes Gum's in-memory fonts (no FontCache on disk); it
+         self-registers through its buildTransitive targets. -->
+    <PackageReference Include="KernSmith.MonoGameGum" Version="2026.12.2.1" />
   </ItemGroup>
 
   <!-- Shared audio and font content from the desktop story sample — the same source of

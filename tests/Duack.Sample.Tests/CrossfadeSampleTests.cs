@@ -153,5 +153,11 @@ public class CrossfadeSampleTests
         public void Resume() => IsPaused = false;
         public void Seek(TimeSpan position) { }
         public void Update(float deltaSeconds) { }
+
+        public void RaiseTrackEnded()
+        {
+            IsTrackPlaying = false;
+            TrackEnded?.Invoke(this, EventArgs.Empty);
+        }
     }
 }

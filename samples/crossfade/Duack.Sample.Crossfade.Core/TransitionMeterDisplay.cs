@@ -1,4 +1,6 @@
-namespace Duack.Sample.Core;
+using System;
+
+namespace Duack.Sample.Crossfade;
 
 /// <summary>
 /// The transition meter's bar widths, engine-free so the headless sample tests

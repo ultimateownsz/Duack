@@ -49,7 +49,7 @@
                             <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
                                    value="@_syncedVolume" @oninput="OnVolumeInput" aria-label="Master volume" />
                             <span class="volume-value">@($"{game.MasterVolume:0%}")</span>
-                            <span class="control-note">stick adjusts while highlighted</span>
+                            <span class="control-note">right stick adjusts volume</span>
                         </div>
                         <div class="duration-controls">
                             <span class="duration-label">Transition duration:</span>
@@ -86,6 +86,7 @@
                         <tr><th>Gamepad</th><td><span class="control-note">any button starts</span></td><td></td></tr>
                         <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
                         <tr><th><kbd class="pad-btn wide">L-Stick</kbd></th><td>move the highlight</td></tr>
+                        <tr><th><kbd class="pad-btn wide">R-Stick</kbd></th><td>adjust master volume</td></tr>
                         <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
                         <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
                         <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>

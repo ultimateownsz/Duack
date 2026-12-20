@@ -59,4 +59,5 @@ public static class CrossfadeMath
             Math.Clamp(MathF.Sin(angle), 0f, 1f),
             Math.Clamp(MathF.Cos(angle), 0f, 1f));
     }
+
 }

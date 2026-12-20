@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Duack;
 using Duack.KNI;
-using Duack.Sample.Core;
+using Duack.Sample.Crossfade.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -153,19 +153,14 @@ public class Game1 : Game, IDisposable
         // like a console UI (keyboard-or-gamepad playability; any pad button starts
         // the boot screen, see frb-host.js). Shortcuts work without moving the focus: B
         // stop, X crossfade, Y play/pause, LB/RB previous/next crossfade duration, LT/RT
-        // previous/next track. On the volume slider the stick adjusts the volume instead
-        // of moving the focus (the D-Pad still moves, so the slider is never a trap).
+        // previous/next track. The RIGHT stick owns the master volume from anywhere, so
+        // the left stick is free to move the focus and the volume is never a trap.
         var pad = GamePad.GetState(PlayerIndex.One);
         if (pad.IsConnected)
         {
             var stickY = pad.ThumbSticks.Left.Y;
             var stickX = pad.ThumbSticks.Left.X;
-            if (_sample.SelectedControl == ControlFocus.Volume)
-            {
-                if (Math.Abs(stickY) > _stickAdjustDeadzone)
-                    _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
-            }
-            else if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
+            if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
             {
                 _sample.MoveFocus(stickY > 0 ? -1 : 1);
             }
@@ -197,6 +192,12 @@ public class Game1 : Game, IDisposable
                 _sample.NextTrack();
             _previousStickY = stickY;
             _previousStickX = stickX;
+
+            // The right stick owns the volume from anywhere, so the left stick
+            // is free to move the focus and the volume is never a trap.
+            var rightStickY = pad.ThumbSticks.Right.Y;
+            if (Math.Abs(rightStickY) > _stickAdjustDeadzone)
+                _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(rightStickY) * _stickAdjustRate * dt);
         }
 
         _previousKeyboard = keyboard;

@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Duack;
-using Duack.Sample.Core;
 
-namespace Duack.Sample.Crossfade;
+namespace Duack.Sample.Crossfade.Core;
 
 /// <summary>
 /// The crossfade sample's engine-free behavior: track addressing, the crossfade presets,
@@ -17,6 +15,7 @@ public sealed class CrossfadeSample
 {
     private readonly MusicPlaylistController _controller;
     private readonly MusicManager _manager;
+    private readonly PlaylistConfig _playlists;
     private readonly AudioConfig _config;
     private float _originalCrossfade;
     private bool _crossfadeEnabled = true;
@@ -27,7 +26,7 @@ public sealed class CrossfadeSample
     private int _current;
     private float _repeatedBadgeSeconds;
 
-    // The gamepad focus model (engine-free, in the shared Duack.Sample.Core); this class
+    // The gamepad focus model (engine-free, in this sample's own core); this class
     // owns it so every head — and a mock head — drives the identical focus behavior.
     private readonly ControlFocus _focus = new();
 
@@ -57,7 +56,9 @@ public sealed class CrossfadeSample
         _originalCrossfade = _crossfadePresets[_crossfadePresetIndex];
         _config.Music.CrossfadeSeconds = _originalCrossfade;
 
+        _playlists = playlists;
         _controller = new MusicPlaylistController(playlists);
+        ApplyAuthoredFadeOut(_originalCrossfade);
         _manager = new MusicManager(backend, _controller, _config.Music, masterVolume: _config.Buses[BusNames.Master].Volume);
 
         // Every playlist here is single-track Repeat=Track, so any completion that still has a
@@ -166,12 +167,17 @@ public sealed class CrossfadeSample
     }
 
     /// <summary>Ends the current track: full teardown (clears all transition state).</summary>
-    public void StopPlayback() => _manager.Stop();
+    /// <summary>Ends the current track: full teardown. The fade-out is passed explicitly
+    /// (0 = immediate) because the sample authors long outgoing fades on its tracks, and
+    /// Stop's no-argument form would pick those up - the button then faded out over the
+    /// whole preset window instead of stopping like the web head does.</summary>
+    public void StopPlayback() => _manager.Stop(fadeOutSeconds: 0f);
 
     public void ToggleCrossfade()
     {
         _crossfadeEnabled = !_crossfadeEnabled;
         _config.Music.CrossfadeSeconds = _crossfadeEnabled ? _originalCrossfade : 0f;
+        ApplyAuthoredFadeOut(_crossfadeEnabled ? _originalCrossfade : 0f);
     }
 
     public void SelectCrossfadePreset(int index)
@@ -183,6 +189,26 @@ public sealed class CrossfadeSample
         _originalCrossfade = _crossfadePresets[index];
         if (_crossfadeEnabled)
             _config.Music.CrossfadeSeconds = _originalCrossfade;
+        ApplyAuthoredFadeOut(_crossfadeEnabled ? _originalCrossfade : 0f);
+    }
+
+    /// <summary>
+    /// Authors every track's outgoing fade at the full crossfade window, per the skill's
+    /// documented overlap behavior: both volumes follow the equal-power curve for the
+    /// whole CrossfadeSeconds, and the outgoing track is stopped when it completes. The
+    /// authoring is required because the overlap path defaults an un-authored outgoing
+    /// fade to the manager's 0.2s fast fade - the library default a dogfood fix
+    /// introduced, which is heard as a cut, not a crossfade. The web head is unaffected:
+    /// its sequenced transition derives both phases from CrossfadeSeconds. Zero keeps the
+    /// hard cut when the toggle is off.
+    /// </summary>
+    private void ApplyAuthoredFadeOut(float crossfadeSeconds)
+    {
+        foreach (var playlist in _playlists.Playlists.Values)
+        {
+            foreach (var track in playlist.Tracks)
+                track.FadeOutSeconds = crossfadeSeconds;
+        }
     }
 
     /// <summary>Runs the action the focus model returns for the highlighted control.</summary>

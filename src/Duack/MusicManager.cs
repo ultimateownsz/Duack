@@ -513,6 +513,10 @@ public class MusicManager
         _crossfadeElapsed += deltaSeconds;
         var inProgress = _transitionDuration <= 0f ? 1f : Math.Clamp(_crossfadeElapsed / _transitionDuration, 0f, 1f);
         var outProgress = (_transitionDuration <= 0f || _fadeOutDuration <= 0f) ? 1f : Math.Clamp(_crossfadeElapsed / _fadeOutDuration, 0f, 1f);
+        // The skill's documented overlap contract: both volumes follow the equal-power
+        // curve (In² + Out² == 1), so the transition keeps constant acoustic power across
+        // the whole fade — the QA review restored this after the playtest loop; see
+        // CrossfadeMath.EqualPower.
         var (fadeIn, _) = CrossfadeMath.EqualPower(inProgress);
         var (_, fadeOut) = CrossfadeMath.EqualPower(outProgress);
         ApplyVolumes(fadeIn, fadeOut);

@@ -337,6 +337,42 @@ public class MusicManagerFadeTests
     }
 
     [Fact]
+    public void Overlap_switch_crossfades_equal_power_at_the_midpoint()
+    {
+        // The skill's documented overlap contract: both volumes follow the equal-power
+        // curve, so at half progress both gains sit at 1/sqrt(2) (~0.707) and the total
+        // acoustic power stays constant. Authored fades like the crossfade sample applies
+        // them: the outgoing fade spans the transition instead of the 0.2s fast-fade
+        // default (see the sample tests).
+        var config = new PlaylistConfig
+        {
+            Playlists =
+            {
+                ["main"] = new PlaylistDefinition
+                {
+                    Tracks =
+                    {
+                        new PlaylistTrack { Name = "a", Context = "Overworld", FadeOutSeconds = 4f },
+                        new PlaylistTrack { Name = "b", Context = "Overworld", FadeOutSeconds = 4f },
+                    },
+                },
+            },
+        };
+        var backend = new FakeMusicBackend(supportsOverlap: true);
+        var manager = new MusicManager(backend, new MusicPlaylistController(config), new MusicConfig { CrossfadeSeconds = 4f });
+
+        manager.Play("main");
+        manager.Update(4.5f);            // the first fade-in settles
+
+        manager.Next();                  // overlap switch mid-playlist
+        manager.Update(2.0f);           // exactly half of the 4s crossfade
+
+        Assert.True(manager.IsTransitioning);
+        Assert.Equal(0.7071f, backend.ActiveVolumes[^1], 3);
+        Assert.Equal(0.7071f, backend.OutgoingVolumes[^1], 3);
+    }
+
+    [Fact]
     public void Overlap_playlist_switch_fades_the_outgoing_track_instead_of_cutting_it()
     {
         // Dogfooded in monsterprojectweb (hospital -> overworld, heard as an abrupt stop): the

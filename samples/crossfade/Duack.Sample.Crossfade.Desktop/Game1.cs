@@ -276,13 +276,13 @@ public class Game1 : Game
         var legendColumns = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 28 };
         _stackedContainers.Add((legendColumns, Gum.Managers.ChildrenLayout.LeftToRightStack));
         root.Children.Add(legendColumns);
-        var keyboardLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        var keyboardLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 6 };
         _stackedContainers.Add((keyboardLegend, Gum.Managers.ChildrenLayout.TopToBottomStack));
         legendColumns.Children.Add(keyboardLegend);
         AddTextTo(keyboardLegend, "Keyboard", 0, 0, 13, Ink);
         AddTextTo(keyboardLegend, "1/2/3  track        Space  next track", 0, 0, 12, Muted);
         AddTextTo(keyboardLegend, "X  crossfade on/off   P  play / pause   S  stop", 0, 0, 12, Muted);
-        var padLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        var padLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 6 };
         _stackedContainers.Add((padLegend, Gum.Managers.ChildrenLayout.TopToBottomStack));
         legendColumns.Children.Add(padLegend);
         AddTextTo(padLegend, "Gamepad (any button starts)", 0, 0, 13, Ink);
@@ -310,9 +310,21 @@ public class Game1 : Game
         // container was still empty, so the packages' stack pass can consider the tree
         // clean and leave every child at 0,0. Re-assigning the mode on the fully
         // populated containers and forcing a layout pass makes the stacking run.
+        // Every stacked container (the root excepted) also sizes itself to its children
+        // instead of the 150x150 container default: with the fixed default the parent
+        // stack places the next section over this one's tail (the meter over the
+        // duration row), and a LeftToRightStack starts the second column 150px in,
+        // inside the first column's 260px-wide buttons.
         foreach (var (container, layout) in _stackedContainers)
         {
             container.ChildrenLayout = layout;
+            if (container != root)
+            {
+                container.WidthUnits = Gum.DataTypes.DimensionUnitType.RelativeToChildren;
+                container.Width = 0;
+                container.HeightUnits = Gum.DataTypes.DimensionUnitType.RelativeToChildren;
+                container.Height = 0;
+            }
             container.UpdateLayout();
         }
     }

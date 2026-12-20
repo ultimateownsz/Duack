@@ -159,7 +159,7 @@ public class Game1 : Game
             var index = i;
             var button = new Button { Text = $"{_sample.Tracks[i]}    {i + 1}", Width = 260 };
             button.Click += (_, _) => _sample.SelectTrack(index);
-            col1.Children.Add(button);
+            col1.Children.Add(button.Visual);
             _trackButtons.Add(button);
         }
 
@@ -172,16 +172,16 @@ public class Game1 : Game
         col2.Children.Add(transportRow);
         var previous = new Button { Text = "|< Previous", Width = 104 };
         previous.Click += (_, _) => _sample.PreviousTrack();
-        transportRow.Children.Add(previous);
+        transportRow.Children.Add(previous.Visual);
         _playPauseButton = new Button { Text = "Play", Width = 92 };
         _playPauseButton.Click += (_, _) => _sample.TogglePlayPause();
-        transportRow.Children.Add(_playPauseButton);
+        transportRow.Children.Add(_playPauseButton.Visual);
         var stop = new Button { Text = "Stop", Width = 70 };
         stop.Click += (_, _) => _sample.StopPlayback();
-        transportRow.Children.Add(stop);
+        transportRow.Children.Add(stop.Visual);
         var next = new Button { Text = "Next >|", Width = 88 };
         next.Click += (_, _) => _sample.NextTrack();
-        transportRow.Children.Add(next);
+        transportRow.Children.Add(next.Visual);
 
         // Crossfade toggle with the vertical volume slider next to it.
         var crossfadeRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 20 };
@@ -189,7 +189,7 @@ public class Game1 : Game
         _crossfadeCheckBox = new CheckBox { Text = "Crossfade enabled" };
         _crossfadeCheckBox.IsChecked = true;
         _crossfadeCheckBox.Click += (_, _) => _sample.ToggleCrossfade();
-        crossfadeRow.Children.Add(_crossfadeCheckBox);
+        crossfadeRow.Children.Add(_crossfadeCheckBox.Visual);
 
         var volumeColumn = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 4 };
         crossfadeRow.Children.Add(volumeColumn);
@@ -208,7 +208,7 @@ public class Game1 : Game
             Height = 130,
         };
         _volumeBar.ValueChanged += (_, _) => _sample.SetMasterVolume((float)((100.0 - _volumeBar.Value) / 100.0));
-        volumeColumn.Children.Add(_volumeBar);
+        volumeColumn.Children.Add(_volumeBar.Visual);
         _volumeValueText = AddTextTo(volumeColumn, "100%", 0, 0, 12, Muted);
 
         // Transition duration, horizontally under the crossfade row.
@@ -220,7 +220,7 @@ public class Game1 : Game
             var index = i;
             var button = new Button { Text = $"{_sample.CrossfadePresets[i]:0}s", Width = 56 };
             button.Click += (_, _) => _sample.SelectCrossfadePreset(index);
-            presetRow.Children.Add(button);
+            presetRow.Children.Add(button.Visual);
             _presetButtons.Add(button);
         }
 
@@ -276,7 +276,7 @@ public class Game1 : Game
         // ---- The expandable "how it works" section, like the page's <details> ----
         _howButton = new Button { Text = "How the crossfade works", Width = 240 };
         _howButton.Click += (_, _) => _howText.Visible = !_howText.Visible;
-        root.Children.Add(_howButton);
+        root.Children.Add(_howButton.Visual);
         _howText = new TextRuntime
         {
             Text = "The selected duration is applied by Duack's MusicManager. Desktop can overlap tracks for an equal-power crossfade;\n"

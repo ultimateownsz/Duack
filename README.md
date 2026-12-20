@@ -42,7 +42,7 @@ Each sample is a complete runnable demo built on the library — open the source
 
 |                                                                                | Sample | Play |
 |--------------------------------------------------------------------------------|--------|------|
-| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade](samples/Duack.Sample.Crossfade)**<br>An interactive front-end for the crossfade API — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
+| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade](samples/crossfade/Duack.Sample.Crossfade.Web)**<br>An interactive front-end for the crossfade API — watch playlists sequence live, A/B crossfade durations (4s/8s/12s/16s), toggle crossfade on/off to hear hard cut vs equal-power ramp, and drag a master volume slider against a live meter. Full keyboard, mouse and gamepad control, with an on-screen control legend. Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need one gesture before sound plays — browsers suspend audio until a

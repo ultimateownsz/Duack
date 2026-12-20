@@ -38,6 +38,12 @@ One line per released preview; the detail follows below.
   later PR's docs check. The live heading is retitled to `## 0.1.0-preview.9`,
   `promote_changelog.py --skills` now requires `--version`, and `release.yml` passes it.
 
+### Changed
+
+- The crossfade sample moved to the per-sample layout (#240's adopted experiment): it now
+  lives at `samples/crossfade/` with its own engine-free `Duack.Sample.Crossfade.Core` and
+  the KNI web head beside it - behavior, controls, and the published demo are unchanged.
+
 ## [0.1.0-preview.9] - 2026-12-20
 
 ### Fixed

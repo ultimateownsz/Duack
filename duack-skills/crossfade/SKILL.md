@@ -43,7 +43,7 @@ longer fades for deliberate mood shifts.
 
 ### Runnable reference: the crossfade sample
 
-`samples/Duack.Sample.Crossfade` is a complete KNI / Blazor WASM project that wires
+`samples/crossfade/Duack.Sample.Crossfade.Web` is a complete KNI / Blazor WASM project that wires
 crossfades, playlists, and the transition telemetry end to end: track selection,
 4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and a
 transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
@@ -336,7 +336,7 @@ The game-clock race and the debug-runtime split are adapter wiring, not
 crossfade logic - see the `adapters` skill's web-specific concerns. What remains
 here is transition UI: a meter, progress bar or volume thumb the game drives
 per frame. Three things break such UI in a Blazor/KNI web head that desktop
-never sees - the crossfade sample (`samples/Duack.Sample.Crossfade`) carries
+never sees - the crossfade sample (`samples/crossfade/Duack.Sample.Crossfade.Web`) carries
 the working code for all three.
 
 **The game clock races the wall clock when the host delivers ticks slowly.** KNI's

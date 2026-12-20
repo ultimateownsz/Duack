@@ -35,8 +35,8 @@ from whatever is currently playing to the new track.
 
 
 - Judge a transition by how it felt at its worst moment and its final moment, not by the average.
-- A hard cut between tracks creates a jarring peak (silence gap) that players remember; a
-crossfade smooths the peak so the transition reads as seamless. The ear notices a
+- A hard cut between tracks creates a jarring peak (silence gap) that players remember; an
+equal-power crossfade smooths the peak so the transition reads as seamless. The ear notices a
 gap instantly. The 3.5 s default makes the out-of-the-box blend hearable as an actual
 crossfade; author a shorter fade (1-1.5 s) explicitly for a snappier scene switch, and reserve
 longer fades for deliberate mood shifts.
@@ -111,14 +111,8 @@ manager.Play("overworld");   // crossfade hospital → overworld (1.5s)
 Two tracks overlap during the crossfade:
 1. Current track demoted to "outgoing" (fading out)
 2. New track starts at volume 0 (fading in)
-3. Both volumes follow a LINEAR hand-off (`CrossfadeMath.Linear`): `In + Out == 1` at every
-   moment, so one track's volume transfers to the next — a maintainer playtest ruled the
-   former equal-power curve (both tracks near 70% through the middle) sounds like two
-   tracks overlapping rather than a crossfade
+3. Both volumes follow the equal-power curve (`CrossfadeMath.EqualPower`)
 4. After `CrossfadeSeconds`, outgoing is stopped and disposed
-
-`CrossfadeMath.EqualPower` remains in the library for the web sequenced fade phases and
-stop-with-fade ramps.
 
 If a new `Play()` arrives mid-crossfade, the old outgoing is stopped and the current active
 becomes the new outgoing. The new track starts at volume 0 and crossfades in.
@@ -126,11 +120,10 @@ becomes the new outgoing. The new track starts at volume 0 and crossfades in.
 The outgoing track's fade-out defaults to a FAST 0.2 s ease (not `CrossfadeSeconds`) —
 `MusicManager`'s precedence is: the `Play` call's transition override > the outgoing
 track's authored `FadeOutSeconds` > the fast-fade default. An un-authored fade-out is
-heard as a hard cut, not a crossfade ("no crossfade at all") — but an outgoing fade
-spanning the whole window keeps both tracks audible for its entire length, which the
-playtests ruled too noisy. Author `FadeOutSeconds` on the playlist tracks to bound the
-cross region: the crossfade sample authors it to a QUARTER of the selected window
-(1s at the 4s preset, 4s at 16s — and 0 for the toggle-off hard cut). The incoming fade is unaffected: it
+heard as a hard cut, not a crossfade ("no crossfade at all"), so the documented
+both-volumes-over-`CrossfadeSeconds` overlap requires authoring `FadeOutSeconds` on the
+playlist tracks: the crossfade sample authors it at the full selected window (and 0 for
+the toggle-off hard cut). The incoming fade is unaffected: it
 follows `CrossfadeSeconds` (or the track's authored `FadeInSeconds` / the call's
 `fadeInSeconds`) as usual.
 
@@ -404,7 +397,7 @@ interop.
 
 ## Studio & DAW concepts
 
-- **Crossfade / Ramp**: In DAWs and mixing consoles, transitions between signals and automation ramps are drawn as fades/crossfades. Duack's overlap crossfade is a linear fader hand-off (constant summed amplitude); its equal-power curve remains available for sequenced fades.
+- **Crossfade / Ramp**: In DAWs and mixing consoles, transitions between signals and automation ramps are drawn as fades/crossfades. Duack's equal-power crossfade curve preserves acoustic power across track transitions.
 - **Fade up / Fade down**: Studio/broadcast verbs corresponding to track fade-in and fade-out automation.
 
 ## 9b. Minimal configuration-driven example (code-authored; copy-paste starting point)

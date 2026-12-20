@@ -48,13 +48,13 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
-- The desktop overlap crossfade is a linear hand-off: the incoming track's gain rises as the
-  outgoing track's gain falls (In + Out == 1 at every moment, `CrossfadeMath.Linear`), so a
-  track switch sounds like one track's volume transferring to the next. A maintainer playtest
-  ruled the equal-power curve - both tracks near 70% through the middle - sounds like two
-  tracks overlapping instead of a crossfade. The web head's sequenced fade phases and the
-  stop-with-fade ramps keep the equal-power curve; new tests pin the hand-off at the curve
-  and through the manager.
+- The desktop overlap crossfade follows its documented behavior end to end: both volumes
+  ride the equal-power curve for the whole CrossfadeSeconds. A QA review found the playtest
+  loop's root cause - the library defaults an un-authored outgoing fade to a 0.2s fast ease
+  (a dogfood default that contradicted the skill's documented overlap), so what shipped was
+  never the documented sound. The crossfade sample now authors the outgoing fade on its
+  playlist tracks at the full selected window, restoring the documented equal-power overlap
+  on desktop; the library's curve and the manager's midpoint are pinned by tests.
 
 - The crossfade sample's own engine-free pieces moved into its per-sample core: the
   gamepad focus model and the transition meter math left the shared Duack.Sample.Core
@@ -76,15 +76,14 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
-- The desktop crossfade head's overlap is shaped to the playtests: the sample authors the
-  outgoing fade on its playlist tracks to a QUARTER of the selected window, so the old
-  track clears through a clear cross region (1s at the 4s preset, 4s at 16s) while the
-  new one fades in over the full window - neither the manager's 0.2s fast-fade default
-  (heard as "no crossfade at all") nor a full-window fade (heard as two tracks overlapping,
-  too noisy). Stop is the full teardown again: it passes an explicit zero fade-out so the
-  authored fades cannot turn the Stop button into a slow fade. The web head is unchanged
-  (its sequenced transition derives both phases from CrossfadeSeconds); the toggle-off hard
-  cut is preserved, pinned by new sample tests.
+- The desktop crossfade head performs the documented equal-power overlap: the sample
+  authors the outgoing fade on its playlist tracks to the full selected window, so the
+  outgoing track follows the same ramp as the incoming one instead of dropping to
+  silence over the manager's 0.2s fast-fade default - heard on desktop as "no crossfade
+  at all". Stop is the full teardown: it passes an explicit zero fade-out so the authored
+  fades cannot turn the Stop button into a slow fade. The web head is unchanged (its
+  sequenced transition derives both phases from CrossfadeSeconds); the toggle-off hard cut
+  is preserved, pinned by new sample tests.
 
 - **`duackcli normalize` no longer drops the DUCK role tag from output WAVs.**
   Symptom: `tag` → `normalize` silently stripped the role tag from every

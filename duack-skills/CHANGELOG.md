@@ -15,9 +15,8 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
-- crossfade - the desktop overlap is a linear hand-off (In + Out == 1, `CrossfadeMath.Linear`): a maintainer playtest ruled the equal-power midpoint (both tracks near 70%) sounds like two tracks overlapping rather than a crossfade; EqualPower stays for the web sequenced phases and stop fades
 
-- crossfade - the desktop overlap's outgoing fade: an un-authored fade-out is a 0.2 s fast ease (heard as a hard cut) and a full-window fade is too noisy, so the doc states the precedence chain and the shape the sample landed on — an authored `FadeOutSeconds` of a quarter of the window; the desktop-head paragraph also matches reality again (the sample's own focus model drives input, not Gum's Forms registration, and the pad focus draws as a ring; the sample's volume rides the RIGHT stick)
+- crossfade - the desktop overlap's outgoing fade: an un-authored fade-out is a 0.2 s fast ease (a dogfood default that contradicted the documented equal-power overlap), so the doc now states the precedence chain and the requirement — author `FadeOutSeconds` on the playlist tracks at the full window to get the documented behavior; the desktop-head paragraph also matches reality (the sample's own focus model drives input, not Gum's Forms registration, and the pad focus draws as a ring; the sample's volume rides the RIGHT stick)
 - crossfade - the desktop head beside the web head (`Duack.Sample.Crossfade.Desktop`, the same core over DesktopGL adapters with a Gum Forms UI mirroring the web card; Gum/KernSmith are sample-only, #250), and the stale claim that the sample sits outside `Duack.slnx` corrected with the move
 - crossfade - the sample's path after the per-sample layout move: `samples/crossfade/Duack.Sample.Crossfade.Web`, with the engine-free `Duack.Sample.Crossfade.Core` beside it (#248)
 - cli, audio-library - the schema 1 -> 2 manifest upgrade guide: re-running `scan` is the whole upgrade (stamps `schema_version: 2`, writes the per-cue `entries` map); v1 keeps loading, so nothing is forced - regenerate when tags enter the authoring flow (#247)

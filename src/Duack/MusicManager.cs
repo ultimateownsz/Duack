@@ -513,12 +513,12 @@ public class MusicManager
         _crossfadeElapsed += deltaSeconds;
         var inProgress = _transitionDuration <= 0f ? 1f : Math.Clamp(_crossfadeElapsed / _transitionDuration, 0f, 1f);
         var outProgress = (_transitionDuration <= 0f || _fadeOutDuration <= 0f) ? 1f : Math.Clamp(_crossfadeElapsed / _fadeOutDuration, 0f, 1f);
-        // The overlap path hands off linearly — one track's volume transfers to the next
-        // (In + Out == 1) — because the equal-power curve keeps both tracks near 70% through
-        // the middle, which is heard as two tracks overlapping rather than a crossfade
-        // (maintainer playtest, crossfade sample). The web sequenced path keeps EqualPower.
-        var (fadeIn, _) = CrossfadeMath.Linear(inProgress);
-        var (_, fadeOut) = CrossfadeMath.Linear(outProgress);
+        // The skill's documented overlap contract: both volumes follow the equal-power
+        // curve (In² + Out² == 1), so the transition keeps constant acoustic power across
+        // the whole fade — the QA review restored this after the playtest loop; see
+        // CrossfadeMath.EqualPower.
+        var (fadeIn, _) = CrossfadeMath.EqualPower(inProgress);
+        var (_, fadeOut) = CrossfadeMath.EqualPower(outProgress);
         ApplyVolumes(fadeIn, fadeOut);
 
         if (inProgress >= 1f && outProgress >= 1f)

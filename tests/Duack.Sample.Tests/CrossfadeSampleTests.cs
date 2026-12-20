@@ -25,11 +25,12 @@ public class CrossfadeSampleTests
     }
 
     [Fact]
-    public void Overlap_switch_clears_the_outgoing_track_over_a_quarter_of_the_window()
+    public void Overlap_switch_fades_the_outgoing_track_over_the_whole_window()
     {
-        // The authored fade-out is a QUARTER of the preset: a clear cross region (the
-        // 0.2s library default reads as a cut; a full-window fade keeps both tracks
-        // audible the whole time - too noisy), scaling with the selected preset.
+        // The skill's documented overlap behavior: both volumes follow the equal-power
+        // curve for the whole CrossfadeSeconds. A quarter of the way into the 4s fade the
+        // outgoing gain is still near full - the 0.2s library default would already be
+        // silent, which reads as a cut.
         var backend = new FakeOverlapBackend();
         var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
 
@@ -37,12 +38,12 @@ public class CrossfadeSampleTests
         Advance(sample, backend, 4.5f);   // let the first fade-in settle
 
         sample.SelectTrack(1);             // overlap switch at the 4s preset
-        Advance(sample, backend, 0.5f);   // half of the 1s outgoing fade
+        Advance(sample, backend, 1.0f);   // a quarter into the window
 
         Assert.True(sample.IsTransitioning);
         Assert.True(
-            backend.OutgoingVolumes.Count > 0 && Math.Abs(backend.OutgoingVolumes[^1] - 0.5f) < 0.1f,
-            $"the outgoing track must be halfway down its 1s fade, " +
+            backend.OutgoingVolumes.Count > 0 && backend.OutgoingVolumes[^1] > 0.9f,
+            $"the outgoing track must still be near full volume a quarter into the fade, " +
             $"was {backend.OutgoingVolumes[^1]}");
     }
 
@@ -88,17 +89,17 @@ public class CrossfadeSampleTests
         var backend = new FakeOverlapBackend();
         var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
 
-        sample.SelectCrossfadePreset(3);  // 16s window -> 4s outgoing fade
+        sample.SelectCrossfadePreset(3);  // 16s window
         sample.SelectTrack(0);
         Advance(sample, backend, 16.5f);
 
         sample.SelectTrack(1);
-        Advance(sample, backend, 2.0f);   // half of the 4s outgoing fade
+        Advance(sample, backend, 4.0f);   // a quarter into the 16s window
 
         Assert.True(sample.IsTransitioning);
         Assert.True(
-            backend.OutgoingVolumes.Count > 0 && Math.Abs(backend.OutgoingVolumes[^1] - 0.5f) < 0.1f,
-            $"the outgoing fade must scale with the preset (halfway down a 4s fade at 16s), " +
+            backend.OutgoingVolumes.Count > 0 && backend.OutgoingVolumes[^1] > 0.9f,
+            $"the outgoing fade must span the whole preset (near full a quarter in at 16s), " +
             $"was {backend.OutgoingVolumes[^1]}");
     }
 

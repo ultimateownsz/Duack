@@ -193,23 +193,21 @@ public sealed class CrossfadeSample
     }
 
     /// <summary>
-    /// Authors every track's outgoing fade as a QUARTER of the crossfade window. The
-    /// overlap (desktop) backend defaults an un-authored outgoing fade to the manager's
-    /// 0.2s fast fade - heard as a cut, not a crossfade - while an outgoing fade spanning
-    /// the whole window leaves both tracks audible for its entire length, which the
-    /// maintainer's playtest ruled too noisy. A quarter keeps a clear cross region (1s at
-    /// the 4s preset, 4s at 16s) that scales with the preset while the incoming track
-    /// fades in over the full window. The web head is unaffected: its sequenced transition
-    /// derives both phases from CrossfadeSeconds. Zero keeps the hard cut when the toggle
-    /// is off.
+    /// Authors every track's outgoing fade at the full crossfade window, per the skill's
+    /// documented overlap behavior: both volumes follow the equal-power curve for the
+    /// whole CrossfadeSeconds, and the outgoing track is stopped when it completes. The
+    /// authoring is required because the overlap path defaults an un-authored outgoing
+    /// fade to the manager's 0.2s fast fade - the library default a dogfood fix
+    /// introduced, which is heard as a cut, not a crossfade. The web head is unaffected:
+    /// its sequenced transition derives both phases from CrossfadeSeconds. Zero keeps the
+    /// hard cut when the toggle is off.
     /// </summary>
     private void ApplyAuthoredFadeOut(float crossfadeSeconds)
     {
-        var fadeOutSeconds = crossfadeSeconds > 0f ? crossfadeSeconds / 4f : 0f;
         foreach (var playlist in _playlists.Playlists.Values)
         {
             foreach (var track in playlist.Tracks)
-                track.FadeOutSeconds = fadeOutSeconds;
+                track.FadeOutSeconds = crossfadeSeconds;
         }
     }
 

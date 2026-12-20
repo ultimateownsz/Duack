@@ -56,8 +56,10 @@ shared `Duack.Sample.Core`, not the heads.
 
 A desktop head ships beside it — `samples/crossfade/Duack.Sample.Crossfade.Desktop` —
 the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +
-`SoundEffectMusicBackend`), identical keyboard and gamepad controls, the shared audio
-tree, and the BMFont HUD (#250): the reference for wiring the core on a desktop engine.
+`SoundEffectMusicBackend`) with a Gum Forms UI mirroring the web page's card, Gum's
+keyboard/gamepad defaults driving the controls, and the keyboard shortcuts kept for
+parity (#250). Gum and KernSmith are sample-only dependencies - the library stays
+code-only: the reference for wiring the core on a desktop engine with a real UI.
 
 The same demo runs in the browser (GitHub Pages): the crossfade demo listed in the README's samples table. Browsers suspend audio until a user gesture, so the demo starts on a click.
 

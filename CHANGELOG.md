@@ -48,6 +48,12 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The master volume moved to the gamepad's RIGHT stick on both crossfade heads: the
+  left stick now only moves the focus highlight, the right stick adjusts the volume
+  from anywhere, and both heads' control legends say so. The desktop head also shows
+  the pad highlight as a ring drawn around the focused control (the tinted-button
+  approach was near-invisible on the page's button colors).
+
 - The crossfade sample moved to the per-sample layout (#240's adopted experiment): it now
   lives at `samples/crossfade/` with its own engine-free `Duack.Sample.Crossfade.Core` and
   the KNI web head beside it - behavior, controls, and the published demo are unchanged.

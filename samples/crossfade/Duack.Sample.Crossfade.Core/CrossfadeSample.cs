@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Duack;
 
-namespace Duack.Sample.Crossfade;
+namespace Duack.Sample.Crossfade.Core;
 
 /// <summary>
 /// The crossfade sample's engine-free behavior: track addressing, the crossfade presets,

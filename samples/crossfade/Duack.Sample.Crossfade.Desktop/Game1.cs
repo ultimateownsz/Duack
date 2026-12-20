@@ -60,9 +60,11 @@ public class Game1 : Game
     private RectangleRuntime _meterIn = null!;
     private TextRuntime _meterLeftText = null!;
     private TextRuntime _meterRightText = null!;
+    private Button _howButton = null!;
+    private TextRuntime _howText = null!;
 
-    private const float LeftX = 48, RightX = 380, VolumeX = 640, MeterW = 420, MeterH = 20;
-    private const float CanvasW = 760, CanvasH = 620;
+    private const float MeterW = 744, MeterH = 20;
+    private const float CanvasW = 840, CanvasH = 720;
 
     public Game1()
     {
@@ -70,8 +72,8 @@ public class Game1 : Game
         {
             // The design canvas is 760x620; EnableZoomToWindow scales it to whatever
             // window the player has, so bigger screens show the same layout, bigger.
-            PreferredBackBufferWidth = 1140,
-            PreferredBackBufferHeight = 930,
+            PreferredBackBufferWidth = 1260,
+            PreferredBackBufferHeight = 1080,
         };
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
@@ -116,58 +118,85 @@ public class Game1 : Game
         _sample.SelectTrack(0);
     }
 
-    /// <summary>Builds the web page's layout: header, the two section columns, the
-    /// status line with its legend dots, the meter, and the controls legend.</summary>
+    /// <summary>Builds the web page's layout as a container tree: the header, the two
+    /// section columns side by side, the status line with its legend dots, the
+    /// full-width two-segment meter, the controls legend in the same two columns,
+    /// and the expandable "how it works" section. Gum's stack layout owns the
+    /// spacing, so no two elements can overlap.</summary>
     private void BuildUi()
     {
-        AddText("Duack — Crossfade Demo", LeftX, 24, 24, Ink);
-        AddText("Choose a track, then hear Duack blend from the current track into the next one.", LeftX, 56, 13, Muted);
-        AddText("A focused demonstration of playlist control and configurable music transitions for game developers.", LeftX, 76, 11, Muted);
+        // Root: one invisible stacked container holding every section.
+        var root = new ContainerRuntime
+        {
+            WidthUnits = Gum.DataTypes.DimensionUnitType.RelativeToParent,
+            HeightUnits = Gum.DataTypes.DimensionUnitType.RelativeToParent,
+            ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack,
+            StackSpacing = 10,
+        };
+        root.AddToRoot();
 
-        // Left column: "1. Choose a track" — one button per track, the active one tinted.
-        AddText("1. Choose a track", LeftX, 112, 14, Ink);
-        var trackPanel = new StackPanel { X = LeftX, Y = 140, Spacing = 8 };
-        trackPanel.AddToRoot();
-        for (int i = 0; i < _sample.Tracks.Count && i < 9; i++)
+        // ---- Header ----
+        var header = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        root.Children.Add(header);
+        AddTextTo(header, "Duack — Crossfade Demo", 0, 0, 22, Ink);
+        AddTextTo(header, "Choose a track, then hear Duack blend from the current track into the next one.", 0, 0, 13, Muted);
+        AddTextTo(header, "A focused demonstration of playlist control and configurable music transitions for game developers.", 0, 0, 11, Muted);
+
+        // ---- The two section columns, side by side ----
+        var columns = new ContainerRuntime
+        {
+            ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack,
+            StackSpacing = 28,
+        };
+        root.Children.Add(columns);
+
+        // Column 1: "1. Choose a track" - the track list stacks vertically, like the page.
+        var col1 = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
+        columns.Children.Add(col1);
+        AddTextTo(col1, "1. Choose a track", 0, 0, 14, Ink);
+        foreach (int i in System.Linq.Enumerable.Range(0, Math.Min(_sample.Tracks.Count, 9)))
         {
             var index = i;
             var button = new Button { Text = $"{_sample.Tracks[i]}    {i + 1}", Width = 260 };
             button.Click += (_, _) => _sample.SelectTrack(index);
-            trackPanel.AddChild(button);
+            col1.Children.Add(button);
             _trackButtons.Add(button);
         }
 
-        // Right column: "2. Play the transition"
-        AddText("2. Play the transition", RightX, 112, 14, Ink);
-        var transportRow = new StackPanel { X = RightX, Y = 140, Spacing = 6 };
-        transportRow.AddToRoot();
-        var previous = new Button { Text = "|< Previous", Width = 96 };
+        // Column 2: "2. Play the transition" - every button row loads horizontally.
+        var col2 = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
+        columns.Children.Add(col2);
+        AddTextTo(col2, "2. Play the transition", 0, 0, 14, Ink);
+
+        var transportRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
+        col2.Children.Add(transportRow);
+        var previous = new Button { Text = "|< Previous", Width = 104 };
         previous.Click += (_, _) => _sample.PreviousTrack();
-        transportRow.AddChild(previous);
+        transportRow.Children.Add(previous);
         _playPauseButton = new Button { Text = "Play", Width = 92 };
         _playPauseButton.Click += (_, _) => _sample.TogglePlayPause();
-        transportRow.AddChild(_playPauseButton);
+        transportRow.Children.Add(_playPauseButton);
         var stop = new Button { Text = "Stop", Width = 70 };
         stop.Click += (_, _) => _sample.StopPlayback();
-        transportRow.AddChild(stop);
+        transportRow.Children.Add(stop);
         var next = new Button { Text = "Next >|", Width = 88 };
         next.Click += (_, _) => _sample.NextTrack();
-        transportRow.AddChild(next);
+        transportRow.Children.Add(next);
 
-        // Crossfade checkbox, like the page's toggle chip.
+        // Crossfade toggle with the vertical volume slider next to it.
+        var crossfadeRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 20 };
+        col2.Children.Add(crossfadeRow);
         _crossfadeCheckBox = new CheckBox { Text = "Crossfade enabled" };
-        _crossfadeCheckBox.XUnits = Gum.Converters.GeneralUnitType.PixelsFromSmall;
-        _crossfadeCheckBox.X = RightX;
-        _crossfadeCheckBox.Y = 200;
         _crossfadeCheckBox.IsChecked = true;
         _crossfadeCheckBox.Click += (_, _) => _sample.ToggleCrossfade();
-        _crossfadeCheckBox.AddToRoot();
+        crossfadeRow.Children.Add(_crossfadeCheckBox);
 
-        // Volume: vertical like the page's card. The Forms Slider is horizontal-only
-        // (it never overrides Orientation), so this is a vertical ScrollBar - a
-        // ThumbRangeBase with drag semantics - with the value inverted so the thumb
-        // near the TOP is loud, matching the web slider's direction.
-        AddText("Master volume", VolumeX, 112, 12, Muted);
+        var volumeColumn = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 4 };
+        crossfadeRow.Children.Add(volumeColumn);
+        AddTextTo(volumeColumn, "Master volume", 0, 0, 12, Muted);
+        // The Forms Slider is horizontal-only (it never overrides Orientation), so the
+        // vertical volume control is a ScrollBar - a ThumbRangeBase with drag semantics -
+        // inverted so the thumb near the TOP is loud, like the web slider.
         _volumeBar = new ScrollBar
         {
             Orientation = Orientation.Vertical,
@@ -176,75 +205,106 @@ public class Game1 : Game
             ViewportSize = 18,
             Value = 0,
             Width = 26,
-            Height = 150,
+            Height = 130,
         };
-        _volumeBar.XUnits = Gum.Converters.GeneralUnitType.PixelsFromSmall;
-        _volumeBar.X = VolumeX;
-        _volumeBar.Y = 134;
         _volumeBar.ValueChanged += (_, _) => _sample.SetMasterVolume((float)((100.0 - _volumeBar.Value) / 100.0));
-        _volumeBar.AddToRoot();
-        _volumeValueText = AddText("100%", VolumeX - 4, 296, 12, Muted);
+        volumeColumn.Children.Add(_volumeBar);
+        _volumeValueText = AddTextTo(volumeColumn, "100%", 0, 0, 12, Muted);
 
-        // Duration presets, the selected one green.
-        AddText("Transition duration:", RightX, 300, 12, Muted);
-        var presetRow = new StackPanel { X = RightX, Y = 322, Spacing = 6 };
-        presetRow.AddToRoot();
-        for (int i = 0; i < _sample.CrossfadePresets.Count; i++)
+        // Transition duration, horizontally under the crossfade row.
+        AddTextTo(col2, "Transition duration:", 0, 0, 12, Muted);
+        var presetRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
+        col2.Children.Add(presetRow);
+        foreach (int i in System.Linq.Enumerable.Range(0, _sample.CrossfadePresets.Count))
         {
             var index = i;
             var button = new Button { Text = $"{_sample.CrossfadePresets[i]:0}s", Width = 56 };
             button.Click += (_, _) => _sample.SelectCrossfadePreset(index);
-            presetRow.AddChild(button);
+            presetRow.Children.Add(button);
             _presetButtons.Add(button);
         }
 
-        // Status line with the page's legend dots: green "active", orange "Duack transition".
-        _statusText = AddText("Stopped", LeftX, 380, 13, Muted);
-        new RectangleRuntime { X = LeftX, Y = 404, Width = 10, Height = 10, IsFilled = true, FillColor = Green, StrokeWidth = 0, IsAntialiased = false }.AddToRoot();
-        AddText("active", LeftX + 16, 402, 12, Muted);
-        new RectangleRuntime { X = LeftX + 70, Y = 404, Width = 10, Height = 10, IsFilled = true, FillColor = Orange, StrokeWidth = 0, IsAntialiased = false }.AddToRoot();
-        AddText("Duack transition", LeftX + 86, 402, 12, Muted);
+        // ---- Status and legend dots, then the meter across BOTH columns ----
+        _statusText = AddTextTo(root, "Stopped", 0, 0, 13, Muted);
+        var legendRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
+        root.Children.Add(legendRow);
+        AddSquareTo(legendRow, Green);
+        AddTextTo(legendRow, "active", 0, 0, 12, Muted);
+        AddSquareTo(legendRow, Orange);
+        AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
 
-        // The meter: gray track, green fill (steady) or orange outgoing yielding to
-        // green incoming mid-transition, with the page's end labels.
-        new RectangleRuntime
+        var meterContainer = new ContainerRuntime { Width = MeterW, Height = MeterH };
+        root.Children.Add(meterContainer);
+        var meterTrack = new RectangleRuntime
         {
-            X = LeftX, Y = 430, Width = MeterW, Height = MeterH,
+            X = 0, Y = 0, Width = MeterW, Height = MeterH,
             IsFilled = true, FillColor = MeterTrack, StrokeWidth = 0, IsAntialiased = false,
-        }.AddToRoot();
+        };
+        meterContainer.Children.Add(meterTrack);
         _meterOut = new RectangleRuntime
         {
-            X = LeftX, Y = 430, Width = 0, Height = MeterH,
+            X = 0, Y = 0, Width = 0, Height = MeterH,
             IsFilled = true, FillColor = Orange, StrokeWidth = 0, IsAntialiased = false,
         };
-        _meterOut.AddToRoot();
+        meterContainer.Children.Add(_meterOut);
         _meterIn = new RectangleRuntime
         {
-            X = LeftX, Y = 430, Width = MeterW, Height = MeterH,
+            X = 0, Y = 0, Width = MeterW, Height = MeterH,
             IsFilled = true, FillColor = Green, StrokeWidth = 0, IsAntialiased = false,
         };
-        _meterIn.AddToRoot();
-        _meterLeftText = AddText("", LeftX, 456, 12, Ink);
-        _meterRightText = AddText("steady", LeftX + MeterW - 100, 456, 12, Muted);
+        meterContainer.Children.Add(_meterIn);
 
-        // The controls legend, the page's two columns of key → action rows.
-        AddText("Click a track to switch through Duack's C# crossfade.", LeftX, 490, 12, Ink);
-        AddText("Keyboard", LeftX, 512, 13, Ink);
-        AddText("1/2/3  track        Space  next track", LeftX, 532, 12, Muted);
-        AddText("X  crossfade on/off P  play / pause   S  stop", LeftX, 550, 12, Muted);
-        AddText("Gamepad (any button starts)", LeftX + 260, 512, 13, Ink);
-        AddText("A  activate     B  stop     X  crossfade     Y  play/pause", LeftX + 260, 532, 12, Muted);
-        AddText("LB/RB  duration     LT/RT  previous/next track", LeftX + 260, 550, 12, Muted);
+        var meterLabels = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 24 };
+        root.Children.Add(meterLabels);
+        _meterLeftText = AddTextTo(meterLabels, "", 0, 0, 12, Ink);
+        _meterRightText = AddTextTo(meterLabels, "steady", 0, 0, 12, Muted);
 
-        AddText("> How Duack handles this transition", LeftX, 578, 12, Green);
+        // ---- The controls legend, in the same two columns as the sections ----
+        var legendColumns = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 28 };
+        root.Children.Add(legendColumns);
+        var keyboardLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        legendColumns.Children.Add(keyboardLegend);
+        AddTextTo(keyboardLegend, "Keyboard", 0, 0, 13, Ink);
+        AddTextTo(keyboardLegend, "1/2/3  track        Space  next track", 0, 0, 12, Muted);
+        AddTextTo(keyboardLegend, "X  crossfade on/off   P  play / pause   S  stop", 0, 0, 12, Muted);
+        var padLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        legendColumns.Children.Add(padLegend);
+        AddTextTo(padLegend, "Gamepad (any button starts)", 0, 0, 13, Ink);
+        AddTextTo(padLegend, "A  activate     B  stop     X  crossfade     Y  play/pause", 0, 0, 12, Muted);
+        AddTextTo(padLegend, "LB/RB  duration     LT/RT  previous/next track", 0, 0, 12, Muted);
+
+        // ---- The expandable "how it works" section, like the page's <details> ----
+        _howButton = new Button { Text = "How the crossfade works", Width = 240 };
+        _howButton.Click += (_, _) => _howText.Visible = !_howText.Visible;
+        root.Children.Add(_howButton);
+        _howText = new TextRuntime
+        {
+            Text = "The selected duration is applied by Duack's MusicManager. Desktop can overlap tracks for an equal-power crossfade;\n"
+                + "each track is wrapped in its own single-track playlist with Repeat = Track, so the current track keeps looping.\n"
+                + "Each restart shows a brief [looped] badge on the meter. Tracks only advance when you pick one.\n"
+                + "The sample UI only displays state and sends commands to C# - it does not implement fade timing itself.\n"
+                + "Further reading: duack-skills/crossfade and duack-skills/playlists document the full API and sequencing modes.",
+            FontSize = 12,
+            Visible = false,
+        };
+        _howText.Color = Muted;
+        root.Children.Add(_howText);
     }
 
-    private static TextRuntime AddText(string text, float x, float y, int fontSize, Color color)
+    private static TextRuntime AddTextTo(ContainerRuntime container, string text, float x, float y, int fontSize, Color color)
     {
         var runtime = new TextRuntime { Text = text, X = x, Y = y, FontSize = fontSize };
         runtime.Color = color;
-        runtime.AddToRoot();
+        container.Children.Add(runtime);
         return runtime;
+    }
+
+    private static void AddSquareTo(ContainerRuntime container, Color color)
+    {
+        container.Children.Add(new RectangleRuntime
+        {
+            Width = 10, Height = 10, IsFilled = true, FillColor = color, StrokeWidth = 0, IsAntialiased = false,
+        });
     }
 
     protected override void Update(GameTime gameTime)
@@ -319,9 +379,9 @@ public class Game1 : Game
         if (_sample.IsTransitioning && p < 1f)
         {
             _meterOut.Width = MeterW * (1f - p);
-            _meterOut.X = LeftX;
+            _meterOut.X = 0;
             _meterIn.Width = MeterW * p;
-            _meterIn.X = LeftX + MeterW * (1f - p);
+            _meterIn.X = MeterW * (1f - p);
             _meterLeftText.Text = $"{_sample.TransitionFromTrack} -> {_sample.TransitionToTrack}";
             _meterRightText.Text = "Duack transition";
         }
@@ -329,7 +389,7 @@ public class Game1 : Game
         {
             _meterOut.Width = 0;
             _meterIn.Width = MeterW;
-            _meterIn.X = LeftX;
+            _meterIn.X = 0;
             _meterLeftText.Text = _sample.HasActiveTrack ? _sample.CurrentTrackName : "stopped";
             _meterRightText.Text = "steady";
         }

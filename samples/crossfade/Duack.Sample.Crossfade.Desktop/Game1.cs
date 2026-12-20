@@ -66,6 +66,7 @@ public class Game1 : Game
     private TextRuntime _meterRightText = null!;
     private Button _howButton = null!;
     private Button _previousButton = null!;
+    private Gum.GueDeriving.RectangleRuntime _focusRing = null!;
     private Button _stopButton = null!;
     private Button _nextButton = null!;
     private GamePadState _previousPad;
@@ -237,7 +238,7 @@ public class Game1 : Game
         _volumeBar.ValueChanged += (_, _) => _sample.SetMasterVolume((float)((100.0 - _volumeBar.Value) / 100.0));
         volumeColumn.Children.Add(_volumeBar.Visual);
         _volumeValueText = AddTextTo(volumeColumn, "100%", 0, 0, 12, Muted);
-        AddTextTo(volumeColumn, "stick adjusts while highlighted", 0, 0, 10, Muted);
+        AddTextTo(volumeColumn, "right stick adjusts volume", 0, 0, 10, Muted);
 
         // Transition duration, horizontally under the crossfade row.
         AddTextTo(col2, "Transition duration:", 0, 0, 12, Muted);
@@ -309,6 +310,7 @@ public class Game1 : Game
         AddTextTo(padLegend, "Gamepad (any button starts)", 0, 0, 13, Ink);
         AddTextTo(padLegend, "A  activate     B  stop     X  crossfade     Y  play/pause", 0, 0, 12, Muted);
         AddTextTo(padLegend, "LB/RB  duration     LT/RT  previous/next track", 0, 0, 12, Muted);
+        AddTextTo(padLegend, "R-Stick  master volume     L-Stick  move the highlight", 0, 0, 12, Muted);
 
         // ---- The expandable "how it works" section, like the page's <details> ----
         _howButton = new Button { Text = "How the crossfade works", Width = 240 };
@@ -364,6 +366,17 @@ public class Game1 : Game
             child.X = 0;
         }
         root.UpdateLayout();
+
+        // The pad's focus ring: drawn last so it sits on top of every section, and
+        // positioned in canvas coordinates around whichever control has the focus.
+        _focusRing = new RectangleRuntime
+        {
+            IsFilled = false,
+            StrokeColor = PadFocus,
+            StrokeWidth = 4,
+            IsAntialiased = true,
+        };
+        _focusRing.AddToRoot();
     }
 
     private static TextRuntime AddTextTo(ContainerRuntime container, string text, float x, float y, int fontSize, Color color)
@@ -402,27 +415,25 @@ public class Game1 : Game
         return card;
     }
 
-    /// <summary>Tints the button the pad highlight sits on, like the page's
-    /// pad-focus ring; every other button returns to its normal background.</summary>
-    private void UpdatePadFocusHighlight()
+    /// <summary>The visual the pad's focus ring surrounds, following the focus
+    /// model's indices: the track rows, the transport buttons, the crossfade
+    /// toggle, the volume bar, and the duration presets.</summary>
+    private Gum.Wireframe.GraphicalUiElement? FocusedVisual()
     {
         var selected = _sample.SelectedControl;
-        for (int i = 0; i < _trackButtons.Count; i++)
-            SetFocusTint(_trackButtons[i], selected == ControlFocus.Track0 + i);
-        SetFocusTint(_previousButton, selected == ControlFocus.Previous);
-        SetFocusTint(_playPauseButton, selected == ControlFocus.PlayPause);
-        SetFocusTint(_stopButton, selected == ControlFocus.Stop);
-        SetFocusTint(_nextButton, selected == ControlFocus.Next);
-        for (int i = 0; i < _presetButtons.Count; i++)
-            SetFocusTint(_presetButtons[i], selected == ControlFocus.FirstPreset + i);
-    }
-
-    private static void SetFocusTint(Button button, bool focused)
-    {
-        // SyncUi re-tints every button each frame, so only the focused one is
-        // overridden here; moving the highlight restores the base tint by itself.
-        if (focused && button.Visual is Gum.Forms.DefaultVisuals.V3.ButtonVisual visual)
-            visual.BackgroundColor = PadFocus;
+        if (selected < ControlFocus.Previous)
+            return selected < _trackButtons.Count ? _trackButtons[selected].Visual : null;
+        var preset = selected - ControlFocus.FirstPreset;
+        return selected switch
+        {
+            ControlFocus.Previous => _previousButton.Visual,
+            ControlFocus.PlayPause => _playPauseButton.Visual,
+            ControlFocus.Stop => _stopButton.Visual,
+            ControlFocus.Next => _nextButton.Visual,
+            ControlFocus.Crossfade => _crossfadeCheckBox.Visual,
+            ControlFocus.Volume => _volumeBar.Visual,
+            _ => preset >= 0 && preset < _presetButtons.Count ? _presetButtons[preset].Visual : null,
+        };
     }
 
     private static void AddSquareTo(ContainerRuntime container, Color color)
@@ -453,12 +464,7 @@ public class Game1 : Game
         {
             var stickY = pad.ThumbSticks.Left.Y;
             var stickX = pad.ThumbSticks.Left.X;
-            if (_sample.SelectedControl == ControlFocus.Volume)
-            {
-                if (Math.Abs(stickY) > _stickAdjustDeadzone)
-                    _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
-            }
-            else if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
+            if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
             {
                 _sample.MoveFocus(stickY > 0 ? -1 : 1);
             }
@@ -490,6 +496,12 @@ public class Game1 : Game
                 _sample.NextTrack();
             _previousStickY = stickY;
             _previousStickX = stickX;
+
+            // The right stick owns the volume from anywhere, so the left stick
+            // is free to move the focus and the volume is never a trap.
+            var rightStickY = pad.ThumbSticks.Right.Y;
+            if (Math.Abs(rightStickY) > _stickAdjustDeadzone)
+                _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(rightStickY) * _stickAdjustRate * dt);
         }
         _previousPad = pad;
         var tracks = _sample.Tracks;
@@ -569,7 +581,19 @@ public class Game1 : Game
             _meterRightText.Text = "steady";
         }
 
-        UpdatePadFocusHighlight();
+        var focused = FocusedVisual();
+        if (focused != null)
+        {
+            _focusRing.Visible = true;
+            _focusRing.X = focused.GetAbsoluteLeft() - 4;
+            _focusRing.Y = focused.GetAbsoluteTop() - 4;
+            _focusRing.Width = focused.AbsoluteWidth + 8;
+            _focusRing.Height = focused.AbsoluteHeight + 8;
+        }
+        else
+        {
+            _focusRing.Visible = false;
+        }
     }
 
     /// <summary>True on the frame the stick pushes past deadzone - one move per push,

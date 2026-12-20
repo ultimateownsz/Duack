@@ -9,7 +9,6 @@ using Gum.Forms.Controls;
 using Gum.GueDeriving;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
-using RenderingLibrary.Graphics;
 
 namespace Duack.Sample.Crossfade.Desktop;
 
@@ -583,11 +582,11 @@ public class Game1 : Game
         }
 
         var focused = FocusedVisual();
-        if (focused is { RenderableComponent: IRenderableIpso ipso })
+        if (focused != null)
         {
             _focusRing.Visible = true;
-            _focusRing.X = ipso.GetAbsoluteX() - 4;
-            _focusRing.Y = ipso.GetAbsoluteY() - 4;
+            _focusRing.X = focused.AbsoluteLeft - 4;
+            _focusRing.Y = focused.AbsoluteTop - 4;
             _focusRing.Width = focused.AbsoluteWidth + 8;
             _focusRing.Height = focused.AbsoluteHeight + 8;
         }

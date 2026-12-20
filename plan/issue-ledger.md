@@ -30,5 +30,5 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #237 | settings non-audio values experiment | open (exp doc 12) | unassigned | — | spike on exp/settings-non-audio-values; settings phase written only on a yes |
 | #238 | third-head adapter experiment | open (exp doc 13) | unassigned | — | runs against the #233 contract |
 | #239 | web async fetch experiment | open (exp doc 14) | unassigned | — | runs against the #233 contract |
-| #240 | per-sample layout experiment | open — runs first | unassigned | — | exp 15; gates phase 01 (#233-#235), spike needs the .NET SDK (CI or maintainer run) |
+| #240 | per-sample layout experiment | spike run green, verdict pending maintainer | orchestrator (no subagent tool this session) | exp/per-sample-layout / PR #246 (never merge) | CI green on 334ffd3: core+mock heads+moved web head build, pins green after one path-named pin followed the move; evidence + proposed Adopted on the issue |
 | #241 | normalize drops the DUCK role tag | done (merged via PR #242, qa good) | orchestrator (no subagent tool this session) | PR #242 merged | re-stamp + regression tests; CI green on rebased head e4d9afd; issue closed by the PR |

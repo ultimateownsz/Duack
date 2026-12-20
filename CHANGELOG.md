@@ -26,6 +26,18 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Internal
+
+- The plan workspace opens `09-raw-asset-loading` (#232): one shared,
+  engine-free raw-asset loading contract for the samples (candidate
+  extension orders per asset kind, per-head adapters) so no sample
+  carries an `.mgcb`, with a possible later settings-store
+  generalization gated on an experiment doc first.
+- The structural alternative to the normalize tag-stripping fix (#241)
+  — per-track gain in the manifest applied at load time — is parked in
+  the deferred register with its reopening condition; the real fix is
+  the in-place data-chunk rewrite.
+
 ## [0.1.0-preview.8] - 2026-12-18
 
 ### Added

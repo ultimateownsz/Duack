@@ -162,6 +162,21 @@ Format:
   authoritative track mark. The broader generic property model stays deferred
   below.
 
+### Load-time gain from manifest measurements (normalize stops rewriting WAVs)
+- What: `duackcli normalize` measures and writes per-track gain into
+  `audio-manifest.json` instead of rewriting WAVs; the library applies the
+  gain at load time in both heads. Masters stay pristine, normalize becomes
+  idempotent, and the loudness numbers live in a checked-in diffable file.
+- Why not built: a feature decision with runtime surface - it needs a manifest
+  schema bump plus load-time gain in both the desktop and KNI web heads, and
+  the tag-stripping bug (#241) has a real fix without new API: the in-place
+  data-chunk rewrite reusing the `RoleTagWriter` chunk walk. The structural
+  alternative earns its place through the plan, not on the back of a bug fix
+  (analysis on #241).
+- Reopens when: a real game or the samples pipeline reports wanting pristine
+  masters or idempotent normalize (measured gains in the manifest), or when
+  the #241 rewriter lands and a consumer asks for the end state.
+
 ### Generic audio-asset property model (extensible <T> properties, presets, .Duack container)
 - What: an extensible per-asset property surface beyond the single track mark,
   preset generation, and a future .Duack container holding the same data.

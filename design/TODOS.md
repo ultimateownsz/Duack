@@ -6,6 +6,23 @@ are deleted, not ticked: this is not a plan lane, and there is no state
 to keep. If an item grows, it leaves this file for plan/ (it needs
 phases) or design/deferred.md (it is a parked feature idea).
 
+- Validate the samples' checked-in audio manifests in CI: regenerate with
+  `duackcli scan` and fail on diff (or run `duackcli scan --strict`) against
+  `samples/**/wwwroot/Content/Audio/audio-manifest.json`, so the committed
+  audio files and the manifests the web heads load cannot drift apart (the
+  CLI's preview.8 upgrade — role-tag classification, strict scan, scan-as-data —
+  is otherwise only used at authoring time; #232's raw-asset initiative covers
+  loading, not this gate). File the issue when picking it up.
+- Both checked-in sample manifests (`samples/Duack.Sample.Web` and
+  `samples/Duack.Sample.Crossfade` wwwroot `audio-manifest.json`) are still
+  schema_version 1: the duack-skills copies are current (all stamped
+  preview.8; audio-library/cli/MIGRATION document schema 2), but a v1 manifest
+  carries no per-cue entries, so a tag-classified cue would be probed at its
+  role-conventional path and 404 on the web head (#203's additive entries
+  exist precisely to fix that). Re-run `duackcli scan` on both audio roots to
+  upgrade them to schema 2 - needs the .NET SDK, so it is a maintainer or CI
+  step, not a sandbox one (09's caveat C1). File the issue when picking it up.
+
 - Fix the hard-rule text in `AGENTS.md` that names the source-generated settings context:
   it lists `PlayerSettingsJson`, which does not exist - the actual context is the internal
   `PlayerAudioSettingsJsonContext` (`src/Duack/PlayerAudioSettings.cs:73`). One-line docs

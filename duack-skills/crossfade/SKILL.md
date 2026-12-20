@@ -50,9 +50,14 @@ transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
 `TransitionDurationSeconds`. Read its source before hand-authoring web wiring —
 the backend construction (`MediaPlayerMusicBackend(new KniMediaPlayerHost(),
 contentRoot: "Content/Audio/Tracks", extension: ".ogg")`), the manifest-based
-library, and the manifest → playlist flow are all in that sample. The sample is not part of
-`Duack.slnx` (build it explicitly); `tests/Duack.Sample.Tests` pins the shared
-`Duack.Sample.Core`, not this web head.
+library, and the manifest → playlist flow are all in that sample. Both heads and the
+sample's engine-free core sit in `Duack.slnx`; `tests/Duack.Sample.Tests` pins the
+shared `Duack.Sample.Core`, not the heads.
+
+A desktop head ships beside it — `samples/crossfade/Duack.Sample.Crossfade.Desktop` —
+the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +
+`SoundEffectMusicBackend`), identical keyboard and gamepad controls, the shared audio
+tree, and the BMFont HUD (#250): the reference for wiring the core on a desktop engine.
 
 The same demo runs in the browser (GitHub Pages): the crossfade demo listed in the README's samples table. Browsers suspend audio until a user gesture, so the demo starts on a click.
 

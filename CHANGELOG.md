@@ -38,6 +38,12 @@ One line per released preview; the detail follows below.
   later PR's docs check. The live heading is retitled to `## 0.1.0-preview.9`,
   `promote_changelog.py --skills` now requires `--version`, and `release.yml` passes it.
 
+### Added
+
+- A desktop head for the crossfade sample: the same engine-free core and the same keyboard
+  and gamepad controls as the web page, running on MonoGame DesktopGL with the shared audio
+  tree and the BMFont HUD - no content pipeline (#250).
+
 ### Changed
 
 - The crossfade sample moved to the per-sample layout (#240's adopted experiment): it now

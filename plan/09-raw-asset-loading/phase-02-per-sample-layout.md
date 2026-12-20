@@ -64,7 +64,7 @@ go in issue comments as evidence, never as status.
 - [ ] restructure the story demos and the concurrency sample into
   per-sample directories with their own engine-free cores, shared
   plumbing referenced, not copied (#249)
-- [ ] add the desktop crossfade head — one project inside
+- [x] add the desktop crossfade head — one project inside
   `samples/crossfade/`, no core changes, keyboard + gamepad (#250)
 - [ ] re-land the explicit CI web build against the per-sample web
   heads and regenerate every checked-in manifest to schema 2 (#229,
@@ -76,6 +76,7 @@ One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
 - The crossfade sample moved to `samples/crossfade/` with its own engine-free core beside the KNI web head - behavior and the published demo unchanged (#248)
+- The desktop crossfade head landed: one project inside `samples/crossfade/` over DesktopGL adapters with a Gum Forms card mirroring the web page, the sample's own engine-free focus model driving keyboard + gamepad (ring highlight, A activates, right stick = volume), and the documented equal-power overlap restored by authoring the outgoing fade at the full window - the crossfade-specific pieces (focus model, meter math) moved from the shared core into the sample's own core, and Stop is an explicit-zero teardown because the authored fades otherwise turn Stop into a slow fade (#250)
 
 ## Decisions and gotchas
 

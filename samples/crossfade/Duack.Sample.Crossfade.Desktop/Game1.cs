@@ -585,8 +585,8 @@ public class Game1 : Game
         if (focused != null)
         {
             _focusRing.Visible = true;
-            _focusRing.X = focused.GetAbsoluteLeft() - 4;
-            _focusRing.Y = focused.GetAbsoluteTop() - 4;
+            _focusRing.X = focused.GetAbsoluteX() - 4;
+            _focusRing.Y = focused.GetAbsoluteY() - 4;
             _focusRing.Width = focused.AbsoluteWidth + 8;
             _focusRing.Height = focused.AbsoluteHeight + 8;
         }

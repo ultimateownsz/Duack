@@ -40,9 +40,11 @@ One line per released preview; the detail follows below.
 
 ### Added
 
-- A desktop head for the crossfade sample: the same engine-free core and the same keyboard
-  and gamepad controls as the web page, running on MonoGame DesktopGL with the shared audio
-  tree and the BMFont HUD - no content pipeline (#250).
+- A desktop head for the crossfade sample: the same engine-free core and the same controls
+  as the web page, running on MonoGame DesktopGL with a Gum Forms UI that mirrors the web
+  page's card (track buttons, transport, crossfade toggle, volume slider, duration presets,
+  the two-segment transition meter). Gum and KernSmith are sample-only dependencies - the
+  library stays code-only (#250).
 
 ### Changed
 

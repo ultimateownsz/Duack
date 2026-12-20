@@ -2,7 +2,7 @@
 name: audio-library
 description: Duack's two-directory audio convention — AudioLibrary classification/scan, CandidatePaths, ToPlaylist/BuildPlaylists, AudioLibraryManifest for web hosts, duackcli scan. Use when organizing audio files, scanning content, supporting web manifests, or wiring cue names without hand-registration.
 metadata:
-  duack: 0.1.0-preview.8
+  duack: 0.1.0-preview.9
   packages:
     - Duack
     - Duack.MonoGame
@@ -11,7 +11,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.8). If your installed package is newer,
+samples were verified against (0.1.0-preview.9). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Audio Library (Two-Directory Convention)

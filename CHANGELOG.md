@@ -11,6 +11,9 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 One line per released preview; the detail follows below.
 
+- **0.1.0-preview.9** - `duackcli normalize` keeps the DUCK role tag: gain-normalized WAVs
+  carry their authored `track`/`sfx` classification, so tag -> normalize -> convert still
+  makes the OGG a song (the tag was silently stripped before).
 - **0.1.0-preview.8** - audio files declare themselves music or SFX via the embedded DUCK
   role tag (`duackcli tag`/`untag`); the schema-2 manifest records each cue's resolved role
   and provenance; `ScanReport.FromDirectory` with `scan --strict` and `--report` for CI.

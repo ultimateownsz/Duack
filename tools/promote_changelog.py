@@ -4,7 +4,7 @@
 Run from the repository root by the release workflow:
 
     python tools/promote_changelog.py CHANGELOG.md --version 0.1.0-preview.6 --date 2026-12-03
-    python tools/promote_changelog.py duack-skills/CHANGELOG.md --date 2026-12-03 --skills
+    python tools/promote_changelog.py duack-skills/CHANGELOG.md --version 0.1.0-preview.6 --date 2026-12-03 --skills
 
 The main changelog gets a new `## [<version>] - <date>` section; the skills
 changelog keeps its per-change dates and gets only a `## <date>` heading. A
@@ -66,13 +66,15 @@ def promote_main(text, version, date):
     )
 
 
-def promote_skills(text, date):
-    """Date the skills changelog's Unreleased section (no version heading)."""
-    marker = _date_heading_marker(date)
+def promote_skills(text, version):
+    """Fold the skills changelog's Unreleased section under the package-preview
+    version heading the file's contract and plan_check demand — never a date,
+    which plan_check rejects as a section key."""
+    marker = rf"^## {re.escape(version)}[ \t]*\r?$"
     return _promote(
         text,
         SKILLS_SECTION,
-        ["## Unreleased", "", f"## {date}"],
+        ["## Unreleased", "", f"## {version}"],
         marker,
         skip_empty=True,
     )
@@ -98,14 +100,12 @@ def main(argv=None):
     parser.add_argument(
         "--skills",
         action="store_true",
-        help="date the skills changelog's Unreleased section instead",
+        help="fold the skills changelog's Unreleased section under the version heading instead",
     )
     args = parser.parse_args(argv)
 
-    if not args.skills and not args.version:
-        parser.error("--version is required unless --skills is given")
-    if args.skills and args.version:
-        parser.error("--version is not valid with --skills")
+    if not args.version:
+        parser.error("--version is required")
 
     path = Path(args.path)
     if args.skills and not path.exists():
@@ -116,12 +116,12 @@ def main(argv=None):
     with path.open(encoding="utf-8", newline="") as handle:
         text = handle.read()
     if args.skills:
-        if re.search(_date_heading_marker(args.date), text, re.M):
-            print(f"## {args.date} already present; leaving the skills changelog untouched.")
+        if re.search(rf"^## {re.escape(args.version)}[ \t]*\r?$", text, re.M):
+            print(f"## {args.version} already present; leaving the skills changelog untouched.")
             return 0
-        promoted_text, promoted = promote_skills(text, args.date)
-        missing = "No Unreleased entries to date in the skills changelog; leaving it untouched."
-        done = f"Dated skills changelog Unreleased -> {args.date}"
+        promoted_text, promoted = promote_skills(text, args.version)
+        missing = "No Unreleased entries to fold in the skills changelog; leaving it untouched."
+        done = f"Folded skills changelog Unreleased -> {args.version}"
     else:
         if re.search(rf"^## \[{re.escape(args.version)}\]", text, re.M):
             print(f"## [{args.version}] already present; leaving the changelog untouched.")

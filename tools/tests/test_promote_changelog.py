@@ -1,6 +1,6 @@
 """Behavior tests for tools/promote_changelog.py (stdlib only): the main
 changelog's Unreleased section becomes a dated version section, the skills
-changelog's Unreleased section gets the release date, and a missing section
+changelog's Unreleased section folds under the version heading, and a missing section
 leaves the file untouched so the two promotions stay independent."""
 
 import io
@@ -103,12 +103,12 @@ class MainChangelogTests(unittest.TestCase):
 
 
 class SkillsChangelogTests(unittest.TestCase):
-    def test_dates_unreleased_body_without_a_version_heading(self):
-        text, promoted = pc.promote_skills(SKILLS, DATE)
+    def test_folds_unreleased_body_under_the_version_heading(self):
+        text, promoted = pc.promote_skills(SKILLS, VERSION)
 
         self.assertTrue(promoted)
         self.assertIn(
-            f"## Unreleased\n\n## {DATE}\n\n- crossfade - a new skill note (#144)\n\n"
+            f"## Unreleased\n\n## {VERSION}\n\n- crossfade - a new skill note (#144)\n\n"
             "## 2026-11-30",
             text,
         )
@@ -116,62 +116,62 @@ class SkillsChangelogTests(unittest.TestCase):
 
     def test_leaves_file_untouched_when_unreleased_is_absent(self):
         text = "# Skills changelog\n\n## 2026-11-30\n\n- audio-core - note\n"
-        promoted_text, promoted = pc.promote_skills(text, DATE)
+        promoted_text, promoted = pc.promote_skills(text, VERSION)
 
         self.assertFalse(promoted)
         self.assertEqual(promoted_text, text)
 
-    def test_dating_twice_does_not_add_a_second_date_section(self):
-        once, promoted = pc.promote_skills(SKILLS, DATE)
+    def test_folding_twice_does_not_add_a_second_version_section(self):
+        once, promoted = pc.promote_skills(SKILLS, VERSION)
         self.assertTrue(promoted)
 
         twice, promoted_again = pc.promote_skills(once, DATE)
 
         self.assertFalse(promoted_again)
         self.assertEqual(twice, once)
-        self.assertEqual(twice.count(f"## {DATE}"), 1)
+        self.assertEqual(twice.count(f"## {VERSION}"), 1)
 
     def test_an_empty_unreleased_section_is_left_alone(self):
         text = "# Skills changelog\n\n## Unreleased\n\n## 2026-11-30\n\n- audio-core - note\n"
 
-        promoted_text, promoted = pc.promote_skills(text, DATE)
+        promoted_text, promoted = pc.promote_skills(text, VERSION)
 
         self.assertFalse(promoted)
         self.assertEqual(promoted_text, text)
 
-    def test_dating_again_with_a_new_date_does_not_add_an_empty_section(self):
-        once, promoted = pc.promote_skills(SKILLS, DATE)
+    def test_folding_again_with_a_new_version_does_not_add_an_empty_section(self):
+        once, promoted = pc.promote_skills(SKILLS, VERSION)
         self.assertTrue(promoted)
 
-        twice, promoted_again = pc.promote_skills(once, "2026-12-04")
+        twice, promoted_again = pc.promote_skills(once, "0.1.0-preview.7")
 
         self.assertFalse(promoted_again)
         self.assertEqual(twice, once)
 
-    def test_crlf_skills_changelog_dates_without_mixed_line_endings(self):
-        text, promoted = pc.promote_skills(CRLF_SKILLS, DATE)
+    def test_crlf_skills_changelog_folds_without_mixed_line_endings(self):
+        text, promoted = pc.promote_skills(CRLF_SKILLS, VERSION)
 
         self.assertTrue(promoted)
         self.assertNotIn("\r\n\n", text)
         self.assertEqual(text.count("\n"), text.count("\r\n"))
-        self.assertIn(f"## Unreleased\r\n\r\n## {DATE}\r\n", text)
+        self.assertIn(f"## Unreleased\r\n\r\n## {VERSION}\r\n", text)
 
-    def test_crlf_skills_changelog_with_content_and_an_existing_date_is_untouched(self):
+    def test_crlf_skills_changelog_with_content_and_an_existing_version_is_untouched(self):
         text = (
             "# Skills changelog\r\n\r\n"
             "## Unreleased\r\n\r\n"
             "- a new note (#146)\r\n\r\n"
-            f"## {DATE}\r\n\r\n"
+            f"## {VERSION}\r\n\r\n"
             "- an older note (#119)\r\n"
         )
 
-        promoted_text, promoted = pc.promote_skills(text, DATE)
+        promoted_text, promoted = pc.promote_skills(text, VERSION)
 
         self.assertFalse(promoted)
         self.assertEqual(promoted_text, text)
 
-    def test_crlf_skills_changelog_dating_twice_is_a_no_op(self):
-        once, promoted = pc.promote_skills(CRLF_SKILLS, DATE)
+    def test_crlf_skills_changelog_folding_twice_is_a_no_op(self):
+        once, promoted = pc.promote_skills(CRLF_SKILLS, VERSION)
         self.assertTrue(promoted)
 
         twice, promoted_again = pc.promote_skills(once, DATE)
@@ -202,15 +202,15 @@ class FilePromotionTests(unittest.TestCase):
         self.assertIn(f"Promoted Unreleased -> {VERSION}", output)
         self.assertIn(f"## [{VERSION}] - {DATE}", path.read_text(encoding="utf-8"))
 
-    def test_cli_writes_the_dated_skills_changelog(self):
+    def test_cli_folds_the_skills_changelog_under_the_version(self):
         path = self.root / "CHANGELOG.md"
         path.write_text(SKILLS, encoding="utf-8")
 
-        code, output = self.run_cli(str(path), "--date", DATE, "--skills")
+        code, output = self.run_cli(str(path), "--version", VERSION, "--date", DATE, "--skills")
 
         self.assertEqual(code, 0)
-        self.assertIn(f"Dated skills changelog Unreleased -> {DATE}", output)
-        self.assertIn(f"## {DATE}", path.read_text(encoding="utf-8"))
+        self.assertIn(f"Folded skills changelog Unreleased -> {VERSION}", output)
+        self.assertIn(f"## {VERSION}", path.read_text(encoding="utf-8"))
 
     def test_cli_exits_zero_and_does_not_write_when_section_is_absent(self):
         path = self.root / "CHANGELOG.md"
@@ -235,20 +235,20 @@ class FilePromotionTests(unittest.TestCase):
         self.assertIn(f"## [{VERSION}] already present", output)
         self.assertEqual(path.read_text(encoding="utf-8"), promoted)
 
-    def test_cli_reports_an_existing_skills_date_without_writing(self):
+    def test_cli_reports_an_existing_skills_version_without_writing(self):
         path = self.root / "CHANGELOG.md"
         original = (
             "# Skills changelog\n\n"
             "## Unreleased\n\n"
-            f"## {DATE}\n\n"
+            f"## {VERSION}\n\n"
             "- an older note (#119)\n"
         )
         path.write_text(original, encoding="utf-8")
 
-        code, output = self.run_cli(str(path), "--date", DATE, "--skills")
+        code, output = self.run_cli(str(path), "--version", VERSION, "--date", DATE, "--skills")
 
         self.assertEqual(code, 0)
-        self.assertIn(f"## {DATE} already present", output)
+        self.assertIn(f"## {VERSION} already present", output)
         self.assertEqual(path.read_text(encoding="utf-8"), original)
 
     def test_cli_reports_an_empty_skills_unreleased_without_writing(self):
@@ -256,7 +256,7 @@ class FilePromotionTests(unittest.TestCase):
         original = "# Skills changelog\n\n## Unreleased\n\n## 2026-11-30\n\n- audio-core - note\n"
         path.write_text(original, encoding="utf-8")
 
-        code, output = self.run_cli(str(path), "--date", DATE, "--skills")
+        code, output = self.run_cli(str(path), "--version", VERSION, "--date", DATE, "--skills")
 
         self.assertEqual(code, 0)
         self.assertIn("No Unreleased entries", output)
@@ -265,22 +265,22 @@ class FilePromotionTests(unittest.TestCase):
     def test_cli_skills_promotion_tolerates_a_missing_file(self):
         path = self.root / "missing-skills-changelog.md"
 
-        code, output = self.run_cli(str(path), "--date", DATE, "--skills")
+        code, output = self.run_cli(str(path), "--version", VERSION, "--date", DATE, "--skills")
 
         self.assertEqual(code, 0)
         self.assertIn("not found", output)
         self.assertFalse(path.exists())
 
-    def test_cli_rejects_a_version_argument_for_the_skills_changelog(self):
+    def test_cli_rejects_skills_mode_without_a_version_argument(self):
         path = self.root / "CHANGELOG.md"
         path.write_text(SKILLS, encoding="utf-8")
 
         stderr = io.StringIO()
         with redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
-            pc.main([str(path), "--date", DATE, "--skills", "--version", VERSION])
+            pc.main([str(path), "--date", DATE, "--skills"])
 
         self.assertEqual(raised.exception.code, 2)
-        self.assertIn("--version is not valid with --skills", stderr.getvalue())
+        self.assertIn("--version is required", stderr.getvalue())
 
     def test_cli_preserves_a_crlf_changelog(self):
         path = self.root / "CHANGELOG.md"

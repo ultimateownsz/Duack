@@ -49,10 +49,12 @@ Stated once here, numbered C1, C2, and so on, and cited by every phase
 they affect. Three phase docs restating the same caveat guarantee three
 drift-apart copies.
 
-- C1: the sandbox has no .NET SDK, so build/test/red-green evidence
-  comes from CI; the web heads build explicitly where the solution
-  build cannot carry them (07's C1, restated because the same sandbox
-  builds this initiative's work).
+- C1: the sandbox can install the .NET SDK but its network proxy blocks
+  the NuGet feed, so package-dependent builds (the CLI's NAudio, xUnit,
+  the KNI heads) verify in CI only; the pure-BCL slice (the core, the
+  sample cores, the mock heads) builds and runs locally, and CI remains
+  the full red/green evidence (updated 2026-12-20; 07's C1 stated no SDK
+  at all).
 - C2: the contract stays sample-layer. `src/Duack` remains audio-only;
   the deferred register's "Runtime codec consistency across adapters"
   is the library-side cousin of this and is not reopened by anything

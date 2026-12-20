@@ -58,7 +58,7 @@ with a `Refs: #N` footer so `git log --grep '#N'` gives the exact set
 to review, document or revert. Review verdicts and listening results
 go in issue comments as evidence, never as status.
 
-- [ ] ship the crossfade restructure as a landing change from the
+- [x] ship the crossfade restructure as a landing change from the
   evidence branch — the sample core, the web head, the schema-2
   manifest, mock heads excluded (#248)
 - [ ] restructure the story demos and the concurrency sample into
@@ -75,7 +75,7 @@ go in issue comments as evidence, never as status.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- The crossfade sample moved to `samples/crossfade/` with its own engine-free core beside the KNI web head - behavior and the published demo unchanged (#248)
 
 ## Decisions and gotchas
 

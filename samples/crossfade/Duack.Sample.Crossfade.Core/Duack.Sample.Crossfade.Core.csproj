@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Crossfade.Core</RootNamespace>
+    <AssemblyName>Duack.Sample.Crossfade.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <!-- ControlFocus (the engine-free gamepad focus model) is genuinely shared
+         plumbing across the samples; the per-sample core references it rather
+         than copying it (exp 15, #240). -->
+    <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+  </ItemGroup>
+
+</Project>

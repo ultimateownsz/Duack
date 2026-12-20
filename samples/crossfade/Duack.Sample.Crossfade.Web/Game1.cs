@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Duack;
+using Duack.KNI;
+using Duack.Sample.Core;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Platform.Input;
+
+namespace Duack.Sample.Crossfade;
+
+/// <summary>
+/// The web head of the crossfade sample: KNI wiring only — input translation, the
+/// manifest load, the platform backend, and the draw clear. Every piece of behavior
+/// (tracks, presets, transport, focus actions, badge) lives in the engine-free
+/// <see cref="CrossfadeSample"/> core the heads share (exp 15, #240).
+/// Keys 1/2/3 switch tracks (crossfading), X toggles crossfade on/off, Space plays
+/// the next track. A gamepad drives a visible focus: the left stick or D-Pad moves
+/// the highlight and A activates (on the volume slider the stick adjusts instead),
+/// with shortcuts that work without moving it: B stop, X crossfade, Y play/pause,
+/// LB/RB crossfade duration, LT/RT previous/next track. Any pad button starts the
+/// boot screen - KNI's web pad registration needs the workaround documented in
+/// index.html (#160 evidence).
+/// </summary>
+public class Game1 : Game, IDisposable
+{
+    static Game1()
+    {
+        // The Blazor head's reflection-based factory discovery logs "InputFactory not found"
+        // and leaves gamepad (and keyboard) unrouted; register the platform factory explicitly
+        // so GamePad.GetState and Keyboard.GetState reach the browser (#160 evidence).
+        InputFactory.RegisterInputFactory(new ConcreteInputFactory());
+    }
+
+    private readonly GraphicsDeviceManager _graphics;
+
+    private CrossfadeSample _sample = null!;
+    private KeyboardState _previousKeyboard;
+    private GamePadState _previousPad;
+    private float _previousStickY;
+    private float _previousStickX;
+    private float _stickAdjustDeadzone = 0.35f;
+    private float _stickMoveDeadzone = 0.5f;
+    private float _stickAdjustRate = 0.75f;
+
+    public CrossfadeSample Sample => _sample;
+
+    public IReadOnlyList<string> Tracks => _sample.Tracks;
+    public int CurrentTrackIndex => _sample.CurrentTrackIndex;
+    public bool CrossfadeEnabled => _sample.CrossfadeEnabled;
+    public int CrossfadePresetIndex => _sample.CrossfadePresetIndex;
+    public IReadOnlyList<float> CrossfadePresets => _sample.CrossfadePresets;
+    public bool IsPlaying => _sample.IsPlaying;
+    public bool IsPaused => _sample.IsPaused;
+    public TimeSpan Position => _sample.Position;
+    public TimeSpan Duration => _sample.Duration;
+    public int SelectedControl => _sample.SelectedControl;
+    public float MasterVolume => _sample.MasterVolume;
+    public bool ShowRepeatedBadge => _sample.ShowRepeatedBadge;
+    public bool HasActiveTrack => _sample.HasActiveTrack;
+    public string CurrentTrackName => _sample.CurrentTrackName;
+    public bool IsTransitioning => _sample.IsTransitioning;
+    public float TransitionProgress => _sample.TransitionProgress;
+    public float TransitionElapsedSeconds => _sample.TransitionElapsedSeconds;
+    public float TransitionDurationSeconds => _sample.TransitionDurationSeconds;
+    public string? TransitionFromTrack => _sample.TransitionFromTrack;
+    public string? TransitionToTrack => _sample.TransitionToTrack;
+
+    // The page's buttons land on the same command surface the input translation uses.
+    public void SelectTrack(int index) => _sample.SelectTrack(index);
+    public void NextTrack() => _sample.NextTrack();
+    public void PreviousTrack() => _sample.PreviousTrack();
+    public void TogglePlayPause() => _sample.TogglePlayPause();
+    public void StopPlayback() => _sample.StopPlayback();
+    public void ToggleCrossfade() => _sample.ToggleCrossfade();
+    public void SelectCrossfadePreset(int index) => _sample.SelectCrossfadePreset(index);
+    public void SetMasterVolume(float volume) => _sample.SetMasterVolume(volume);
+
+    public Game1()
+    {
+        _graphics = new GraphicsDeviceManager(this);
+        Content.RootDirectory = "Content";
+        IsMouseVisible = true;
+
+        // The Blazor host ticks Game.Tick() from requestAnimationFrame. KNI's
+        // fixed step drains a slow tick into up to 29 catch-up updates of
+        // TargetElapsedTime each (GameStrategy.Tick), so a browser that
+        // delivers rAF at ~5fps (Edge under WASM interpretation) runs the sim
+        // 8-16x faster than wall-clock and the 4s crossfade compresses to ~1s
+        // of erratic bursts - the meter's flicker. Variable step makes exactly
+        // one update per tick with the real elapsed time (capped by
+        // MaxElapsedTime), so sim time always equals real time and the fade
+        // durations stay wall-clock accurate on every browser (#160/#179).
+        IsFixedTimeStep = false;
+    }
+
+    protected override void Initialize()
+    {
+        base.Initialize();
+
+        AudioLibraryManifest manifest;
+        try
+        {
+            Stream? stream = null;
+            foreach (var p in new[] { "Audio/audio-manifest.json", "Content/Audio/audio-manifest.json" })
+            {
+                try { stream = TitleContainer.OpenStream(p); break; } catch { }
+            }
+            if (stream == null) throw new FileNotFoundException("audio-manifest.json not found");
+            using (stream)
+            using (var reader = new StreamReader(stream))
+                manifest = AudioLibraryManifestJson.Deserialize(reader.ReadToEnd());
+        }
+        catch
+        {
+            manifest = new AudioLibraryManifest { Sfx = new System.Collections.Generic.List<string>(), Tracks = new System.Collections.Generic.List<string>() };
+        }
+
+        var backend = new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
+        _sample = new CrossfadeSample(manifest, backend);
+    }
+
+    protected override void LoadContent()
+    {
+    }
+
+    protected override void Update(GameTime gameTime)
+    {
+        var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
+        _sample.Update(dt);
+
+        var keyboard = Keyboard.GetState();
+        var tracks = _sample.Tracks;
+        for (int i = 0; i < tracks.Count && i < 9; i++)
+        {
+            var key = Keys.D1 + i;
+            if (WasKeyPressed(keyboard, _previousKeyboard, key))
+                _sample.SelectTrack(i);
+        }
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.Space) && tracks.Count > 0)
+            _sample.NextTrack();
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.X))
+            _sample.ToggleCrossfade();
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.P))
+            _sample.TogglePlayPause();
+        if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
+            _sample.StopPlayback();
+
+        // Gamepad: a visible focus the stick/D-Pad moves in either axis and A activates,
+        // like a console UI (keyboard-or-gamepad playability; any pad button starts
+        // the boot screen, see frb-host.js). Shortcuts work without moving the focus: B
+        // stop, X crossfade, Y play/pause, LB/RB previous/next crossfade duration, LT/RT
+        // previous/next track. On the volume slider the stick adjusts the volume instead
+        // of moving the focus (the D-Pad still moves, so the slider is never a trap).
+        var pad = GamePad.GetState(PlayerIndex.One);
+        if (pad.IsConnected)
+        {
+            var stickY = pad.ThumbSticks.Left.Y;
+            var stickX = pad.ThumbSticks.Left.X;
+            if (_sample.SelectedControl == ControlFocus.Volume)
+            {
+                if (Math.Abs(stickY) > _stickAdjustDeadzone)
+                    _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(stickY) * _stickAdjustRate * dt);
+            }
+            else if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
+            {
+                _sample.MoveFocus(stickY > 0 ? -1 : 1);
+            }
+            else if (StickCrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
+            {
+                _sample.MoveFocus(stickX > 0 ? 1 : -1);
+            }
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadLeft))
+                _sample.MoveFocus(-1);
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadRight))
+                _sample.MoveFocus(1);
+            if (WasButtonPressed(pad, _previousPad, Buttons.A))
+                _sample.RunFocusAction();
+            if (WasButtonPressed(pad, _previousPad, Buttons.B))
+                _sample.StopPlayback();
+            if (WasButtonPressed(pad, _previousPad, Buttons.X))
+                _sample.ToggleCrossfade();
+            if (WasButtonPressed(pad, _previousPad, Buttons.Y))
+                _sample.TogglePlayPause();
+            if (WasButtonPressed(pad, _previousPad, Buttons.LeftShoulder))
+                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, -1));
+            if (WasButtonPressed(pad, _previousPad, Buttons.RightShoulder))
+                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, 1));
+            if (pad.Triggers.Left > 0.5f && _previousPad.Triggers.Left <= 0.5f)
+                _sample.PreviousTrack();
+            if (pad.Triggers.Right > 0.5f && _previousPad.Triggers.Right <= 0.5f)
+                _sample.NextTrack();
+            _previousStickY = stickY;
+            _previousStickX = stickX;
+        }
+
+        _previousKeyboard = keyboard;
+        _previousPad = pad;
+        base.Update(gameTime);
+    }
+
+    /// <summary>True on the frame the stick pushes past deadzone - one move per push,
+    /// not one per frame while held.</summary>
+    private static bool StickCrossedDeadzone(float current, float previous, float deadzone) =>
+        Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
+
+    protected override void Draw(GameTime gameTime)
+    {
+        GraphicsDevice.Clear(new Color(15, 17, 21));
+        base.Draw(gameTime);
+    }
+
+    private static bool WasKeyPressed(KeyboardState cur, KeyboardState prev, Keys key) =>
+        cur.IsKeyDown(key) && !prev.IsKeyDown(key);
+
+    private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
+        cur.IsButtonDown(button) && !prev.IsButtonDown(button);
+}

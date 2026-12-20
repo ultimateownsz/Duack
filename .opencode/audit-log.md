@@ -58,6 +58,23 @@ content; the dates cross-check against git history.
   pass. 121 tool tests OK, `plan_check` pass. Detail: PR #197 verdict
   comment.
 
+## 2026-12-20
+
+### Internal
+
+- **qa verdict on PR #236 (initiative 09 plan workspace): good** - head
+  `35cab26`, base `master`; one finding, in the PR body not the diff:
+  `Closes #232` would have auto-closed the initiative's umbrella tracking
+  issue on merge (the plan workspace had only been opened; #232 stays open
+  like #156), fixed by editing the body to `Refs` in the same pass. Checked
+  and clear: single `### Internal` heading under `[Unreleased]` (no duplicate
+  category), no changelog section inside any plan/design doc, all experiment
+  docs carry question/criteria/time box with placeholder results, index row
+  points at the phase doc with plan vocabulary (`Blocked` naming #240),
+  `tools/plan_check.py` pass, `workspace-checks` CI green. No checkboxes
+  ticked - the PR opens the initiative, it completes none. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/236#issuecomment-7889502150
+
 ## 2026-12-18
 
 ### Internal

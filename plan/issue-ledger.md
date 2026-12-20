@@ -22,3 +22,13 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #205 | convert marked WAVs | done (merged via PR #217, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03 landed; issue closed by the PR |
 | #206 | publish the embedded mark spec | done (merged via PR #211, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | skill references/role-tag-spec.md landed |
 | #207 | scan report and CI contract | done (merged via PR #219, qa good) | orchestrator (no subagent tool this session) | branch left per tooling | phase 03 docs box + phase 04 landed; issue closed by the PR |
+| #229 | CI builds the web sample explicitly | open — needs maintainer re-approval | orchestrator (no subagent tool this session) | PR #231 merged then reverted | #231 was reverted at the maintainer's decision (audit log 2026-12-18); do not re-dispatch without re-approval |
+| #232 | raw asset loading without a content pipeline | open — umbrella | unassigned | — | plan opened by PR #236; closes when the initiative's phases land, like #156 |
+| #233 | engine-free raw-asset loading contract | open — phase 01 box | unassigned | — | blocked on exp 15 (#240) verdict per the overview's run order |
+| #234 | route head asset loading through adapters | open — phase 01 box | unassigned | — | blocked on #233 |
+| #235 | headless pins for the raw-asset contract | open — phase 01 box | unassigned | — | blocked on #233/#234 |
+| #237 | settings non-audio values experiment | open (exp doc 12) | unassigned | — | spike on exp/settings-non-audio-values; settings phase written only on a yes |
+| #238 | third-head adapter experiment | open (exp doc 13) | unassigned | — | runs against the #233 contract |
+| #239 | web async fetch experiment | open (exp doc 14) | unassigned | — | runs against the #233 contract |
+| #240 | per-sample layout experiment | open — runs first | unassigned | — | exp 15; gates phase 01 (#233-#235), spike needs the .NET SDK (CI or maintainer run) |
+| #241 | normalize drops the DUCK role tag | fix in PR #242 (draft) | orchestrator (no subagent tool this session) | vibe/normalize-retag-2bcce6 / PR #242 | re-stamp + regression tests; CI carries the red/green run |

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Concurrency.MockHead</RootNamespace>
+    <AssemblyName>Duack.Sample.Concurrency.MockHead</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The CONTROL of exp 15 (#240): the same mock third head, but against the flat
+         layout. The concurrency sample has no core of its own - its game state lives in
+         the head's Game1 - so a new platform head reaches into the SHARED
+         Duack.Sample.Core (and, for anything sample-specific, into the head project
+         every other platform builds against). Compare the diff reach with
+         samples/crossfade/Duack.Sample.Crossfade.MockHead. -->
+    <ProjectReference Include="..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+  </ItemGroup>
+
+</Project>

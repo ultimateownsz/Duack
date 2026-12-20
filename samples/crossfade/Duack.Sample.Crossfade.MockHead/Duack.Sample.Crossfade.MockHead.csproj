@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Crossfade.MockHead</RootNamespace>
+    <AssemblyName>Duack.Sample.Crossfade.MockHead</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The mock third head (exp 15, #240): a plain console project standing in for
+         Android/iOS. It references ONLY the sample's own core - no engine package - so
+         adding a platform head to the per-sample layout touches nothing outside
+         samples/crossfade/. -->
+    <ProjectReference Include="..\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
+  </ItemGroup>
+
+</Project>

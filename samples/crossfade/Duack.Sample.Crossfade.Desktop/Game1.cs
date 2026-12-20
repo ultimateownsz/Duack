@@ -554,9 +554,30 @@ public class Game1 : Game
             _volumeBar.Value = barValue;
         _volumeValueText.Text = $"{_sample.MasterVolume * 100f:0}%";
 
-        var status = _sample.IsTransitioning
-            ? $"Fading in: {_sample.TransitionToTrack} (from {_sample.TransitionFromTrack ?? "-"}, {_sample.TransitionElapsedSeconds:0.0}s / {_sample.TransitionDurationSeconds:0.0}s)"
-            : _sample.HasActiveTrack ? $"Paused: {_sample.CurrentTrackName} (pos {_sample.Position:mm\\:ss} / {_sample.Duration:mm\\:ss})" : "Stopped";
+        // The status line mirrors the page's TransitionStatus: what the last transport
+        // action left the mix in (playing / paused / ready), with the transition text
+        // while a crossfade runs.
+        string status;
+        if (_sample.IsTransitioning)
+        {
+            status = _sample.TransitionFromTrack is { } from
+                ? from == _sample.TransitionToTrack
+                    ? $"Restarting: {from} ({_sample.TransitionElapsedSeconds:0.0}s / {_sample.TransitionDurationSeconds:0.0}s)"
+                    : $"Transitioning: {from} -> {_sample.TransitionToTrack} ({_sample.TransitionElapsedSeconds:0.0}s / {_sample.TransitionDurationSeconds:0.0}s)"
+                : $"Fading in: {_sample.TransitionToTrack} ({_sample.TransitionElapsedSeconds:0.0}s / {_sample.TransitionDurationSeconds:0.0}s)";
+        }
+        else if (_sample.IsPaused)
+        {
+            status = $"Paused: {_sample.CurrentTrackName} (pos {_sample.Position:mm\\:ss} / {_sample.Duration:mm\\:ss})";
+        }
+        else if (_sample.IsPlaying)
+        {
+            status = $"Now playing: {_sample.CurrentTrackName} (pos {_sample.Position:mm\\:ss} / {_sample.Duration:mm\\:ss})";
+        }
+        else
+        {
+            status = $"Ready to play: {_sample.CurrentTrackName}";
+        }
         if (_sample.ShowRepeatedBadge)
             status += "  [looped]";
         _statusText.Text = status;

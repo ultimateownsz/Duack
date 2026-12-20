@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Duack;
 using Duack.MonoGame;
@@ -61,6 +62,7 @@ public class Game1 : Game
     private TextRuntime _meterLeftText = null!;
     private TextRuntime _meterRightText = null!;
     private Button _howButton = null!;
+    private readonly List<(Gum.GueDeriving.ContainerRuntime Container, Gum.Managers.ChildrenLayout Layout)> _stackedContainers = new();
     private TextRuntime _howText = null!;
 
     private const float MeterW = 744, MeterH = 20;
@@ -134,9 +136,11 @@ public class Game1 : Game
             StackSpacing = 10,
         };
         root.AddToRoot();
+        _stackedContainers.Add((root, Gum.Managers.ChildrenLayout.TopToBottomStack));
 
         // ---- Header ----
         var header = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        _stackedContainers.Add((header, Gum.Managers.ChildrenLayout.TopToBottomStack));
         root.Children.Add(header);
         AddTextTo(header, "Duack — Crossfade Demo", 0, 0, 22, Ink);
         AddTextTo(header, "Choose a track, then hear Duack blend from the current track into the next one.", 0, 0, 13, Muted);
@@ -148,10 +152,12 @@ public class Game1 : Game
             ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack,
             StackSpacing = 28,
         };
+        _stackedContainers.Add((columns, Gum.Managers.ChildrenLayout.LeftToRightStack));
         root.Children.Add(columns);
 
         // Column 1: "1. Choose a track" - the track list stacks vertically, like the page.
         var col1 = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
+        _stackedContainers.Add((col1, Gum.Managers.ChildrenLayout.TopToBottomStack));
         columns.Children.Add(col1);
         AddTextTo(col1, "1. Choose a track", 0, 0, 14, Ink);
         foreach (int i in System.Linq.Enumerable.Range(0, Math.Min(_sample.Tracks.Count, 9)))
@@ -165,10 +171,12 @@ public class Game1 : Game
 
         // Column 2: "2. Play the transition" - every button row loads horizontally.
         var col2 = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
+        _stackedContainers.Add((col2, Gum.Managers.ChildrenLayout.TopToBottomStack));
         columns.Children.Add(col2);
         AddTextTo(col2, "2. Play the transition", 0, 0, 14, Ink);
 
         var transportRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
+        _stackedContainers.Add((transportRow, Gum.Managers.ChildrenLayout.LeftToRightStack));
         col2.Children.Add(transportRow);
         var previous = new Button { Text = "|< Previous", Width = 104 };
         previous.Click += (_, _) => _sample.PreviousTrack();
@@ -185,6 +193,7 @@ public class Game1 : Game
 
         // Crossfade toggle with the vertical volume slider next to it.
         var crossfadeRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 20 };
+        _stackedContainers.Add((crossfadeRow, Gum.Managers.ChildrenLayout.LeftToRightStack));
         col2.Children.Add(crossfadeRow);
         _crossfadeCheckBox = new CheckBox { Text = "Crossfade enabled" };
         _crossfadeCheckBox.IsChecked = true;
@@ -192,6 +201,7 @@ public class Game1 : Game
         crossfadeRow.Children.Add(_crossfadeCheckBox.Visual);
 
         var volumeColumn = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 4 };
+        _stackedContainers.Add((volumeColumn, Gum.Managers.ChildrenLayout.TopToBottomStack));
         crossfadeRow.Children.Add(volumeColumn);
         AddTextTo(volumeColumn, "Master volume", 0, 0, 12, Muted);
         // The Forms Slider is horizontal-only (it never overrides Orientation), so the
@@ -214,6 +224,7 @@ public class Game1 : Game
         // Transition duration, horizontally under the crossfade row.
         AddTextTo(col2, "Transition duration:", 0, 0, 12, Muted);
         var presetRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
+        _stackedContainers.Add((presetRow, Gum.Managers.ChildrenLayout.LeftToRightStack));
         col2.Children.Add(presetRow);
         foreach (int i in System.Linq.Enumerable.Range(0, _sample.CrossfadePresets.Count))
         {
@@ -227,6 +238,7 @@ public class Game1 : Game
         // ---- Status and legend dots, then the meter across BOTH columns ----
         _statusText = AddTextTo(root, "Stopped", 0, 0, 13, Muted);
         var legendRow = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 6 };
+        _stackedContainers.Add((legendRow, Gum.Managers.ChildrenLayout.LeftToRightStack));
         root.Children.Add(legendRow);
         AddSquareTo(legendRow, Green);
         AddTextTo(legendRow, "active", 0, 0, 12, Muted);
@@ -255,19 +267,23 @@ public class Game1 : Game
         meterContainer.Children.Add(_meterIn);
 
         var meterLabels = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 24 };
+        _stackedContainers.Add((meterLabels, Gum.Managers.ChildrenLayout.LeftToRightStack));
         root.Children.Add(meterLabels);
         _meterLeftText = AddTextTo(meterLabels, "", 0, 0, 12, Ink);
         _meterRightText = AddTextTo(meterLabels, "steady", 0, 0, 12, Muted);
 
         // ---- The controls legend, in the same two columns as the sections ----
         var legendColumns = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 28 };
+        _stackedContainers.Add((legendColumns, Gum.Managers.ChildrenLayout.LeftToRightStack));
         root.Children.Add(legendColumns);
         var keyboardLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        _stackedContainers.Add((keyboardLegend, Gum.Managers.ChildrenLayout.TopToBottomStack));
         legendColumns.Children.Add(keyboardLegend);
         AddTextTo(keyboardLegend, "Keyboard", 0, 0, 13, Ink);
         AddTextTo(keyboardLegend, "1/2/3  track        Space  next track", 0, 0, 12, Muted);
         AddTextTo(keyboardLegend, "X  crossfade on/off   P  play / pause   S  stop", 0, 0, 12, Muted);
         var padLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
+        _stackedContainers.Add((padLegend, Gum.Managers.ChildrenLayout.TopToBottomStack));
         legendColumns.Children.Add(padLegend);
         AddTextTo(padLegend, "Gamepad (any button starts)", 0, 0, 13, Ink);
         AddTextTo(padLegend, "A  activate     B  stop     X  crossfade     Y  play/pause", 0, 0, 12, Muted);
@@ -289,6 +305,16 @@ public class Game1 : Game
         };
         _howText.Color = Muted;
         root.Children.Add(_howText);
+
+        // Layout in Gum is dirty-tracking driven. ChildrenLayout was assigned while each
+        // container was still empty, so the packages' stack pass can consider the tree
+        // clean and leave every child at 0,0. Re-assigning the mode on the fully
+        // populated containers and forcing a layout pass makes the stacking run.
+        foreach (var (container, layout) in _stackedContainers)
+        {
+            container.ChildrenLayout = layout;
+            container.UpdateLayout();
+        }
     }
 
     private static TextRuntime AddTextTo(ContainerRuntime container, string text, float x, float y, int fontSize, Color color)

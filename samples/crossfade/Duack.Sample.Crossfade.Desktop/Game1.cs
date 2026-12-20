@@ -82,6 +82,14 @@ public class Game1 : Game
         _sample = new CrossfadeSample(library.ToManifest(), new SoundEffectMusicBackend(clips));
 
         GumUI.Initialize(this, Gum.Forms.DefaultVisualsVersion.Newest);
+
+        // Wire KernSmith explicitly and register the em dash (U+2014) the title uses,
+        // before any control bakes its atlas (Gum's font-strategies ordering: the creator
+        // first, AddCharacters before the first text render).
+        Gum.Wireframe.CustomSetPropertyOnRenderable.InMemoryFontCreator =
+            new KernSmith.Gum.KernSmithFontCreator(GraphicsDevice);
+        RenderingLibrary.Graphics.Fonts.BmfcSave.AddCharacters("—");
+
         GumUI.UseKeyboardDefaults();
         GumUI.UseGamepadDefaults();
         GumUI.EnableZoomToWindow();

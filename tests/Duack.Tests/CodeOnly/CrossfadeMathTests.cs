@@ -64,6 +64,41 @@ public class CrossfadeMathTests
     }
 
     [Fact]
+    public void Linear_hits_the_endpoints_and_the_midpoint()
+    {
+        var start = CrossfadeMath.Linear(0f);
+        Assert.Equal(0f, start.In, 4);
+        Assert.Equal(1f, start.Out, 4);
+
+        var end = CrossfadeMath.Linear(1f);
+        Assert.Equal(1f, end.In, 4);
+        Assert.Equal(0f, end.Out, 4);
+
+        var mid = CrossfadeMath.Linear(0.5f);
+        Assert.Equal(0.5f, mid.In, 4);
+        Assert.Equal(0.5f, mid.Out, 4);
+    }
+
+    [Fact]
+    public void Linear_hands_off_volume_in_plus_out_is_one_everywhere()
+    {
+        for (var i = 0; i <= 100; i++)
+        {
+            var p = i / 100f;
+            var (inGain, outGain) = CrossfadeMath.Linear(p);
+            Assert.Equal(1f, inGain + outGain, 4);
+        }
+    }
+
+    [Fact]
+    public void Linear_treats_non_finite_progress_as_complete()
+    {
+        var (inGain, outGain) = CrossfadeMath.Linear(float.PositiveInfinity);
+        Assert.Equal(1f, inGain, 4);
+        Assert.Equal(0f, outGain, 4);
+    }
+
+    [Fact]
     public void EqualPower_keeps_constant_power_across_the_whole_fade()
     {
         for (var i = 0; i <= 100; i++)

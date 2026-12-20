@@ -15,6 +15,8 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
+- crossfade - the desktop overlap is a linear hand-off (In + Out == 1, `CrossfadeMath.Linear`): a maintainer playtest ruled the equal-power midpoint (both tracks near 70%) sounds like two tracks overlapping rather than a crossfade; EqualPower stays for the web sequenced phases and stop fades
+
 - crossfade - the desktop overlap's outgoing fade: an un-authored fade-out is a 0.2 s fast ease (heard as a hard cut), so the doc now states the precedence chain and the fix — author `FadeOutSeconds` on the playlist tracks, exactly what the sample does per preset; the desktop-head paragraph also matches reality again (the sample's own focus model drives input, not Gum's Forms registration, and the pad focus draws as a ring; the sample's volume rides the RIGHT stick)
 - crossfade - the desktop head beside the web head (`Duack.Sample.Crossfade.Desktop`, the same core over DesktopGL adapters with a Gum Forms UI mirroring the web card; Gum/KernSmith are sample-only, #250), and the stale claim that the sample sits outside `Duack.slnx` corrected with the move
 - crossfade - the sample's path after the per-sample layout move: `samples/crossfade/Duack.Sample.Crossfade.Web`, with the engine-free `Duack.Sample.Crossfade.Core` beside it (#248)

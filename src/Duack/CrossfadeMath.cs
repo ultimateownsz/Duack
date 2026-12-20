@@ -59,4 +59,19 @@ public static class CrossfadeMath
             Math.Clamp(MathF.Sin(angle), 0f, 1f),
             Math.Clamp(MathF.Cos(angle), 0f, 1f));
     }
+
+    /// <summary>
+    /// Linear hand-off crossfade gains for <paramref name="progress"/>: <c>In</c> rises 0 -> 1
+    /// and <c>Out</c> falls 1 -> 0 in a straight line, so <c>In + Out == 1</c> at every moment —
+    /// the classic fader hand-off, heard as one track's volume transferring to the next
+    /// instead of two tracks sitting audibly on top of each other (equal-power keeps both
+    /// near 70% through the middle). The trade is a slight loudness dip at the midpoint,
+    /// which the ear reads as a hand-off rather than a bump. Used by the overlap (desktop)
+    /// crossfade path; gains are clamped to [0, 1] like <see cref="EqualPower"/>.
+    /// </summary>
+    public static (float In, float Out) Linear(float progress)
+    {
+        var p = Math.Clamp(float.IsFinite(progress) ? progress : 1f, 0f, 1f);
+        return (p, 1f - p);
+    }
 }

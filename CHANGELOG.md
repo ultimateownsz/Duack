@@ -48,6 +48,14 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The desktop overlap crossfade is a linear hand-off: the incoming track's gain rises as the
+  outgoing track's gain falls (In + Out == 1 at every moment, `CrossfadeMath.Linear`), so a
+  track switch sounds like one track's volume transferring to the next. A maintainer playtest
+  ruled the equal-power curve - both tracks near 70% through the middle - sounds like two
+  tracks overlapping instead of a crossfade. The web head's sequenced fade phases and the
+  stop-with-fade ramps keep the equal-power curve; new tests pin the hand-off at the curve
+  and through the manager.
+
 - The crossfade sample's own engine-free pieces moved into its per-sample core: the
   gamepad focus model and the transition meter math left the shared Duack.Sample.Core
   and now live in Duack.Sample.Crossfade.Core, which both heads and the sample tests

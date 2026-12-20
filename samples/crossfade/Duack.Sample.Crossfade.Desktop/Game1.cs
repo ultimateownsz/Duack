@@ -53,7 +53,7 @@ public class Game1 : Game
     private Button _playPauseButton = null!;
     private CheckBox _crossfadeCheckBox = null!;
     private readonly System.Collections.Generic.List<Button> _presetButtons = new();
-    private Slider _volumeSlider = null!;
+    private ScrollBar _volumeBar = null!;
     private TextRuntime _volumeValueText = null!;
     private TextRuntime _statusText = null!;
     private RectangleRuntime _meterOut = null!;
@@ -61,11 +61,18 @@ public class Game1 : Game
     private TextRuntime _meterLeftText = null!;
     private TextRuntime _meterRightText = null!;
 
-    private const float LeftX = 48, RightX = 380, MeterW = 420, MeterH = 20;
+    private const float LeftX = 48, RightX = 380, VolumeX = 640, MeterW = 420, MeterH = 20;
+    private const float CanvasW = 760, CanvasH = 620;
 
     public Game1()
     {
-        _graphics = new GraphicsDeviceManager(this);
+        _graphics = new GraphicsDeviceManager(this)
+        {
+            // The design canvas is 760x620; EnableZoomToWindow scales it to whatever
+            // window the player has, so bigger screens show the same layout, bigger.
+            PreferredBackBufferWidth = 1140,
+            PreferredBackBufferHeight = 930,
+        };
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
@@ -92,6 +99,8 @@ public class Game1 : Game
 
         GumUI.UseKeyboardDefaults();
         GumUI.UseGamepadDefaults();
+        GraphicalUiElement.CanvasWidth = CanvasW;
+        GraphicalUiElement.CanvasHeight = CanvasH;
         GumUI.EnableZoomToWindow();
 
         // Restyle before any control is constructed: the active style is read at
@@ -154,15 +163,27 @@ public class Game1 : Game
         _crossfadeCheckBox.Click += (_, _) => _sample.ToggleCrossfade();
         _crossfadeCheckBox.AddToRoot();
 
-        // Volume: label, slider, percentage readout.
-        AddText("Master volume", RightX, 240, 12, Muted);
-        _volumeSlider = new Slider { Minimum = 0, Maximum = 100, Value = 100, Width = 200 };
-        _volumeSlider.XUnits = Gum.Converters.GeneralUnitType.PixelsFromSmall;
-        _volumeSlider.X = RightX;
-        _volumeSlider.Y = 262;
-        _volumeSlider.ValueChanged += (_, _) => _sample.SetMasterVolume((float)(_volumeSlider.Value / 100.0));
-        _volumeSlider.AddToRoot();
-        _volumeValueText = AddText("100%", RightX + 210, 262, 12, Muted);
+        // Volume: vertical like the page's card. The Forms Slider is horizontal-only
+        // (it never overrides Orientation), so this is a vertical ScrollBar - a
+        // ThumbRangeBase with drag semantics - with the value inverted so the thumb
+        // near the TOP is loud, matching the web slider's direction.
+        AddText("Master volume", VolumeX, 112, 12, Muted);
+        _volumeBar = new ScrollBar
+        {
+            Orientation = Orientation.Vertical,
+            Minimum = 0,
+            Maximum = 100,
+            ViewportSize = 18,
+            Value = 0,
+            Width = 26,
+            Height = 150,
+        };
+        _volumeBar.XUnits = Gum.Converters.GeneralUnitType.PixelsFromSmall;
+        _volumeBar.X = VolumeX;
+        _volumeBar.Y = 134;
+        _volumeBar.ValueChanged += (_, _) => _sample.SetMasterVolume((float)((100.0 - _volumeBar.Value) / 100.0));
+        _volumeBar.AddToRoot();
+        _volumeValueText = AddText("100%", VolumeX - 4, 296, 12, Muted);
 
         // Duration presets, the selected one green.
         AddText("Transition duration:", RightX, 300, 12, Muted);
@@ -280,8 +301,9 @@ public class Game1 : Game
             Tint(_presetButtons[i], isSelected ? Green : RowBg, isSelected ? White : Ink);
             _presetButtons[i].Text = $"{_sample.CrossfadePresets[i]:0}s";
         }
-        if (Math.Abs((float)(_volumeSlider.Value / 100.0) - _sample.MasterVolume) > 0.005)
-            _volumeSlider.Value = _sample.MasterVolume * 100.0;
+        var barValue = 100.0 - _sample.MasterVolume * 100.0;
+        if (Math.Abs(_volumeBar.Value - barValue) > 0.005)
+            _volumeBar.Value = barValue;
         _volumeValueText.Text = $"{_sample.MasterVolume * 100f:0}%";
 
         var status = _sample.IsTransitioning

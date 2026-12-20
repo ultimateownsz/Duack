@@ -118,4 +118,35 @@ public class LoudnessAnalyzerTests : IDisposable
         Assert.InRange(rmsValues.Max() - rmsValues.Min(), 0, 0.05);
     }
 
+    [Fact]
+    public void NormalizeDirectory_carries_the_role_tag_to_the_output()
+    {
+        var tagged = WriteSine("tagged.wav", 0.2f);
+        var loud = WriteSine("loud.wav", 0.8f);
+        Assert.Null(RoleTagWriter.TryTag(tagged, "track"));
+
+        var outDir = Path.Combine(_dir, "out-tagged");
+        LoudnessAnalyzer.NormalizeDirectory(_dir, outDir);
+
+        var outPath = Path.Combine(outDir, "tagged.wav");
+        Assert.Equal("track", AudioRoleTagReader.TryReadValue(outPath));
+        // the gain was actually applied: the quiet track matches the loud reference's RMS
+        var reference = LoudnessAnalyzer.Measure(loud);
+        var normalized = LoudnessAnalyzer.Measure(outPath);
+        Assert.InRange(normalized.Rms, reference.Rms * 0.95, reference.Rms * 1.05);
+    }
+
+    [Fact]
+    public void NormalizeDirectory_leaves_untagged_outputs_untagged()
+    {
+        WriteSine("a.wav", 0.2f);
+        WriteSine("b.wav", 0.8f);
+
+        var outDir = Path.Combine(_dir, "out-untagged");
+        LoudnessAnalyzer.NormalizeDirectory(_dir, outDir);
+
+        foreach (var wav in Directory.GetFiles(outDir, "*.wav"))
+            Assert.Null(AudioRoleTagReader.TryReadValue(wav));
+    }
+
 }

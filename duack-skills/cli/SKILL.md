@@ -69,7 +69,9 @@ code-only consumers call `ScanReport.FromDirectory(root)` (it also carries the s
 ### `duackcli normalize <dir> [<outDir>]`
 Measures each WAV track's RMS/peak loudness, reports the loudest track, and (when an output
 directory is given) writes gain-normalized WAV copies so every track matches the loudest
-track's RMS level. Aliases: `loudness`, `analyze`, `analyse`, `measure`, `loudnorm`.
+track's RMS level. The output carries the input's DUCK role tag (#241); other WAV metadata
+(`LIST/INFO` fields beyond the tag, `smpl`/`cue` loop points) is not preserved by the NAudio
+rewrite. Aliases: `loudness`, `analyze`, `analyse`, `measure`, `loudnorm`.
 
 ### `duackcli tag <file> <track|sfx>` / `duackcli untag <file>`
 Writes or removes the DUCK role tag (`AudioRoleTag.FieldName`) in the file's own metadata —

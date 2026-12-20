@@ -13,6 +13,10 @@ entries land under `## Unreleased`, which release prep folds into the
 new preview's section - the same promotion the main `CHANGELOG.md`
 does for `## [Unreleased]`.
 
+## Unreleased
+
+- cli - `normalize` output WAVs carry the input's DUCK role tag; other WAV metadata (non-tag `LIST/INFO` fields, `smpl`/`cue` loop points) is still not preserved by the rewrite (#241)
+
 ## 0.1.0-preview.8
 
 - cli - `scan --strict` (non-zero exit on an ambiguous cue or a long-SFX finding) and `--report` (snake_case ScanReport JSON for CI annotation), plus the build-wiring section: MSBuild pre-build target, strict CI step, and the code-only `ScanReport.FromDirectory` call (#207, PR #219)

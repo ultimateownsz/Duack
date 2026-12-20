@@ -256,16 +256,12 @@ public class Game1 : Game
         for (int i = 0; i < _trackButtons.Count; i++)
         {
             var isCurrent = _sample.CurrentTrackIndex == i && _sample.HasActiveTrack;
-            // BackgroundColor/ForegroundColor are the sanctioned per-control restyle: they
-            // route through UpdateState, so hover/push states stay derived, not painted.
-            _trackButtons[i].BackgroundColor = isCurrent ? GreenTint : RowBg;
-            _trackButtons[i].ForegroundColor = Ink;
+            Tint(_trackButtons[i], isCurrent ? GreenTint : RowBg, Ink);
             _trackButtons[i].Text = $"{_sample.Tracks[i]}    {i + 1}";
         }
 
         _playPauseButton.Text = _sample.IsPaused ? "Resume" : _sample.IsPlaying ? "Pause" : "Play";
-        _playPauseButton.BackgroundColor = Green;
-        _playPauseButton.ForegroundColor = White;
+        Tint(_playPauseButton, Green, White);
 
         if (_crossfadeCheckBox.IsChecked != _sample.CrossfadeEnabled)
             _crossfadeCheckBox.IsChecked = _sample.CrossfadeEnabled;
@@ -273,8 +269,7 @@ public class Game1 : Game
         for (int i = 0; i < _presetButtons.Count; i++)
         {
             var isSelected = i == _sample.CrossfadePresetIndex;
-            _presetButtons[i].BackgroundColor = isSelected ? Green : RowBg;
-            _presetButtons[i].ForegroundColor = isSelected ? White : Ink;
+            Tint(_presetButtons[i], isSelected ? Green : RowBg, isSelected ? White : Ink);
             _presetButtons[i].Text = $"{_sample.CrossfadePresets[i]:0}s";
         }
         if (Math.Abs((float)(_volumeSlider.Value / 100.0) - _sample.MasterVolume) > 0.005)
@@ -315,6 +310,16 @@ public class Game1 : Game
         GraphicsDevice.Clear(PageBg);
         GumUI.Draw();
         base.Draw(gameTime);
+    }
+
+    /// <summary>The sanctioned per-control restyle: BackgroundColor/ForegroundColor
+    /// live on the visual (not the Forms control) and route through UpdateState, so
+    /// hover/push states stay derived, not painted (Gum's forms-controls skill).</summary>
+    private static void Tint(Button button, Color background, Color foreground)
+    {
+        var visual = (Gum.Forms.DefaultVisuals.V3.ButtonVisual)button.Visual;
+        visual.BackgroundColor = background;
+        visual.ForegroundColor = foreground;
     }
 
     private static bool WasKeyPressed(KeyboardState cur, KeyboardState prev, Keys key) =>

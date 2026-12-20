@@ -43,6 +43,7 @@ public class Game1 : Game
     private static readonly Color RowBg = new(241, 245, 249);
     private static readonly Color White = new(255, 255, 255);
     private static readonly Color MeterTrack = new(226, 232, 240);
+    private static readonly Color CardBg = new(232, 234, 237);
 
     private static GumService GumUI => GumService.Default;
 
@@ -63,6 +64,7 @@ public class Game1 : Game
     private TextRuntime _meterRightText = null!;
     private Button _howButton = null!;
     private readonly List<(Gum.GueDeriving.ContainerRuntime Container, Gum.Managers.ChildrenLayout Layout)> _stackedContainers = new();
+    private readonly List<(Gum.GueDeriving.ContainerRuntime Card, Gum.GueDeriving.RectangleRuntime Background)> _cardBackgrounds = new();
     private TextRuntime _howText = null!;
 
     private const float MeterW = 744, MeterH = 20;
@@ -153,7 +155,7 @@ public class Game1 : Game
             StackSpacing = 28,
         };
         _stackedContainers.Add((columns, Gum.Managers.ChildrenLayout.LeftToRightStack));
-        root.Children.Add(columns);
+        root.Children.Add(WrapCard(columns, CardBg));
 
         // Column 1: "1. Choose a track" - the track list stacks vertically, like the page.
         var col1 = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
@@ -198,6 +200,7 @@ public class Game1 : Game
         _crossfadeCheckBox = new CheckBox { Text = "Crossfade enabled" };
         _crossfadeCheckBox.IsChecked = true;
         _crossfadeCheckBox.Click += (_, _) => _sample.ToggleCrossfade();
+        _crossfadeCheckBox.Y = 56;
         crossfadeRow.Children.Add(_crossfadeCheckBox.Visual);
 
         var volumeColumn = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 4 };
@@ -220,6 +223,7 @@ public class Game1 : Game
         _volumeBar.ValueChanged += (_, _) => _sample.SetMasterVolume((float)((100.0 - _volumeBar.Value) / 100.0));
         volumeColumn.Children.Add(_volumeBar.Visual);
         _volumeValueText = AddTextTo(volumeColumn, "100%", 0, 0, 12, Muted);
+        AddTextTo(volumeColumn, "stick adjusts while highlighted", 0, 0, 10, Muted);
 
         // Transition duration, horizontally under the crossfade row.
         AddTextTo(col2, "Transition duration:", 0, 0, 12, Muted);
@@ -245,8 +249,11 @@ public class Game1 : Game
         AddSquareTo(legendRow, Orange);
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
 
+        var meterStack = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
+        _stackedContainers.Add((meterStack, Gum.Managers.ChildrenLayout.TopToBottomStack));
+        root.Children.Add(WrapCard(meterStack, CardBg));
         var meterContainer = new ContainerRuntime { Width = MeterW, Height = MeterH };
-        root.Children.Add(meterContainer);
+        meterStack.Children.Add(meterContainer);
         var meterTrack = new RectangleRuntime
         {
             X = 0, Y = 0, Width = MeterW, Height = MeterH,
@@ -268,7 +275,7 @@ public class Game1 : Game
 
         var meterLabels = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.LeftToRightStack, StackSpacing = 24 };
         _stackedContainers.Add((meterLabels, Gum.Managers.ChildrenLayout.LeftToRightStack));
-        root.Children.Add(meterLabels);
+        meterStack.Children.Add(meterLabels);
         _meterLeftText = AddTextTo(meterLabels, "", 0, 0, 12, Ink);
         _meterRightText = AddTextTo(meterLabels, "steady", 0, 0, 12, Muted);
 
@@ -328,6 +335,12 @@ public class Game1 : Game
             container.UpdateLayout();
         }
 
+        foreach (var (card, background) in _cardBackgrounds)
+        {
+            background.Width = card.GetAbsoluteWidth();
+            background.Height = card.GetAbsoluteHeight();
+        }
+
         // Like the web page's centered card: every top-level section centers
         // horizontally in the window instead of hugging the left edge.
         foreach (var child in root.Children)
@@ -345,6 +358,34 @@ public class Game1 : Game
         runtime.Color = color;
         container.Children.Add(runtime);
         return runtime;
+    }
+
+    /// <summary>Wraps a section in a padded card with a filled background, like the web
+    /// page's meter box: the grey rectangle is ignored by layout and size so it never
+    /// feeds back into the card's size-to-children, and it is synced to the card's
+    /// final size after the layout pass.</summary>
+    private ContainerRuntime WrapCard(ContainerRuntime content, Color fill)
+    {
+        var card = new ContainerRuntime
+        {
+            WidthUnits = Gum.DataTypes.DimensionUnitType.RelativeToChildren,
+            Width = 12,
+            HeightUnits = Gum.DataTypes.DimensionUnitType.RelativeToChildren,
+            Height = 12,
+        };
+        var background = new RectangleRuntime
+        {
+            X = 0, Y = 0, Width = 0, Height = 0,
+            IsFilled = true, FillColor = fill, StrokeWidth = 0, IsAntialiased = false,
+        };
+        background.IgnoredByParentLayout = true;
+        background.IgnoredByParentSize = true;
+        card.Children.Add(background);
+        content.X = 12;
+        content.Y = 12;
+        card.Children.Add(content);
+        _cardBackgrounds.Add((card, background));
+        return card;
     }
 
     private static void AddSquareTo(ContainerRuntime container, Color color)

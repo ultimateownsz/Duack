@@ -1,4 +1,4 @@
-using Duack.Sample.Core;
+using Duack.Sample.Crossfade;
 using Xunit;
 
 namespace Duack.Sample.Tests;

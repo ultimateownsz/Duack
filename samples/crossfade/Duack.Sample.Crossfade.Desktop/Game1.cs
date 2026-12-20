@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Duack;
 using Duack.MonoGame;
-using Duack.Sample.Core;
+using Duack.Sample.Crossfade;
 using Gum;
 using Gum.Forms.Controls;
 using Gum.GueDeriving;

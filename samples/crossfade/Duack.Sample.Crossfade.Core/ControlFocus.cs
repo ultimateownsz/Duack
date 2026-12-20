@@ -1,4 +1,4 @@
-namespace Duack.Sample.Core;
+namespace Duack.Sample.Crossfade;
 
 /// <summary>
 /// The crossfade sample's gamepad focus model, engine-free so the headless sample

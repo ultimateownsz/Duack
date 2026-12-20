@@ -12,11 +12,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
     <ProjectReference Include="..\..\..\src\Duack.MonoGame\Duack.MonoGame.csproj" />
-    <!-- The sample's behavior (tracks, presets, transport, focus actions) lives in the
-         engine-free core the web head shares; the genuinely common plumbing (ControlFocus,
-         BmFont) stays in the shared Duack.Sample.Core, referenced — not copied. -->
+    <!-- The sample's behavior (tracks, presets, transport, focus actions, the gamepad
+         focus model) lives in the engine-free core the web head shares. -->
     <ProjectReference Include="..\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
-    <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
     <!-- Sample-only UI dependency (#250): the library stays code-only (README's
          no-UI-tooling rule); Gum Forms provides the clickable desktop UI. -->

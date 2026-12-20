@@ -48,6 +48,12 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The crossfade sample's own engine-free pieces moved into its per-sample core: the
+  gamepad focus model and the transition meter math left the shared Duack.Sample.Core
+  and now live in Duack.Sample.Crossfade.Core, which both heads and the sample tests
+  reference - crossfade changes land in one place, and the shared core keeps only the
+  genuinely common plumbing.
+
 - The master volume moved to the gamepad's RIGHT stick on both crossfade heads: the
   left stick now only moves the focus highlight, the right stick adjusts the volume
   from anywhere, and both heads' control legends say so. The desktop head also shows

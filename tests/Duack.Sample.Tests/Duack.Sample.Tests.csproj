@@ -21,6 +21,7 @@
          The sample embeds playlists for the CLI bridge through the core JSON layer, and the
          tests assert the embedding round-trips. -->
     <ProjectReference Include="..\..\samples\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+    <ProjectReference Include="..\..\samples\crossfade\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
   </ItemGroup>
 
 </Project>

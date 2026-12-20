@@ -48,6 +48,33 @@ jobs:
       - name: Test (core + adapters + tools + sample, headless)
         run: dotnet test Duack.slnx --no-build -c Release
 
+      # Experiment-only (exp 15, #240): end-to-end duackcli smoke over the moved
+      # sample's real audio - the unit tests pin each command; this run exercises the
+      # whole preview.9 chain on real files: scan (schema 2 on the real tree), then
+      # tag -> normalize -> scan on a copy (the #241 fix end to end, out-of-place tag
+      # included). Never merges: the branch is evidence, not the shipping change.
+      - name: duackcli end-to-end smoke on the moved sample audio (exp 15, #240)
+        run: |
+          CLI="dotnet run --project tools/DuackCli --no-build -c Release --"
+          AUDIO=samples/crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio
+          SMOKE=$(mktemp -d)
+          $CLI scan "$AUDIO" --out "$SMOKE/scan-manifest.json"
+          grep -q '"schema_version": 2' "$SMOKE/scan-manifest.json"
+          mkdir -p "$SMOKE/in/SFX"
+          cp "$AUDIO/SFX/"*.wav "$SMOKE/in/SFX/"
+          $CLI tag "$SMOKE/in/SFX/battle-start.wav" track
+          $CLI normalize "$SMOKE/in/SFX" "$SMOKE/norm/SFX"
+          $CLI scan "$SMOKE/norm" --out "$SMOKE/norm-manifest.json"
+          python3 - "$SMOKE/norm-manifest.json" <<'PY'
+          import json, sys
+          manifest = json.load(open(sys.argv[1]))
+          entry = manifest["entries"]["battle-start"]
+          assert entry["role"] == "track", entry
+          assert entry["classified_by"] == "tag", entry
+          assert entry["path"].endswith("battle-start.wav"), entry
+          print("smoke: the tag survived normalize and classifies out-of-place (schema 2)")
+          PY
+
       - name: Verify core is BCL-only (empty package cache)
         run: |
           export NUGET_PACKAGES="$TEMP/duack-empty-cache"

@@ -583,10 +583,9 @@ public class Game1 : Game
         }
 
         var focused = FocusedVisual();
-        if (focused != null)
+        if (focused is { RenderableComponent: IRenderableIpso ipso })
         {
             _focusRing.Visible = true;
-            var ipso = focused.RenderableComponent;
             _focusRing.X = ipso.GetAbsoluteX() - 4;
             _focusRing.Y = ipso.GetAbsoluteY() - 4;
             _focusRing.Width = focused.AbsoluteWidth + 8;

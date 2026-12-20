@@ -15,6 +15,7 @@ public sealed class CrossfadeSample
 {
     private readonly MusicPlaylistController _controller;
     private readonly MusicManager _manager;
+    private readonly PlaylistConfig _playlists;
     private readonly AudioConfig _config;
     private float _originalCrossfade;
     private bool _crossfadeEnabled = true;
@@ -55,7 +56,9 @@ public sealed class CrossfadeSample
         _originalCrossfade = _crossfadePresets[_crossfadePresetIndex];
         _config.Music.CrossfadeSeconds = _originalCrossfade;
 
+        _playlists = playlists;
         _controller = new MusicPlaylistController(playlists);
+        ApplyAuthoredFadeOut(_originalCrossfade);
         _manager = new MusicManager(backend, _controller, _config.Music, masterVolume: _config.Buses[BusNames.Master].Volume);
 
         // Every playlist here is single-track Repeat=Track, so any completion that still has a
@@ -170,6 +173,7 @@ public sealed class CrossfadeSample
     {
         _crossfadeEnabled = !_crossfadeEnabled;
         _config.Music.CrossfadeSeconds = _crossfadeEnabled ? _originalCrossfade : 0f;
+        ApplyAuthoredFadeOut(_crossfadeEnabled ? _originalCrossfade : 0f);
     }
 
     public void SelectCrossfadePreset(int index)
@@ -181,6 +185,25 @@ public sealed class CrossfadeSample
         _originalCrossfade = _crossfadePresets[index];
         if (_crossfadeEnabled)
             _config.Music.CrossfadeSeconds = _originalCrossfade;
+        ApplyAuthoredFadeOut(_crossfadeEnabled ? _originalCrossfade : 0f);
+    }
+
+    /// <summary>
+    /// Authors every track's outgoing fade. The overlap (desktop) backend defaults an
+    /// un-authored outgoing fade to the manager's 0.2s fast fade - heard as a cut, not a
+    /// crossfade. Authoring the fade on the playlist tracks (which outranks that default)
+    /// makes the outgoing track follow the same equal-power ramp as the incoming one, per
+    /// the crossfade skill's desktop behavior. The web head is unaffected: its sequenced
+    /// transition derives both phases from CrossfadeSeconds. Zero keeps the hard cut when
+    /// the toggle is off.
+    /// </summary>
+    private void ApplyAuthoredFadeOut(float seconds)
+    {
+        foreach (var playlist in _playlists.Playlists.Values)
+        {
+            foreach (var track in playlist.Tracks)
+                track.FadeOutSeconds = seconds;
+        }
     }
 
     /// <summary>Runs the action the focus model returns for the highlighted control.</summary>

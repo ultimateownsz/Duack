@@ -68,6 +68,13 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- The desktop crossfade head now performs the skill's equal-power overlap: the sample
+  authors the outgoing fade on its playlist tracks to the selected duration, so the
+  outgoing track follows the same ramp as the incoming one instead of dropping to
+  silence over the manager's 0.2s fast-fade default - heard on desktop as "no crossfade
+  at all". The web head is unchanged (its sequenced transition derives both phases from
+  CrossfadeSeconds); the toggle-off hard cut is preserved, pinned by new sample tests.
+
 - **`duackcli normalize` no longer drops the DUCK role tag from output WAVs.**
   Symptom: `tag` → `normalize` silently stripped the role tag from every
   output file (the NAudio rewrite carries only format and sample data), so a

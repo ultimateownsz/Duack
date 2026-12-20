@@ -15,6 +15,8 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
+## 2026-12-20
+
 - cli - `normalize` output WAVs carry the input's DUCK role tag; other WAV metadata (non-tag `LIST/INFO` fields, `smpl`/`cue` loop points) is still not preserved by the rewrite (#241)
 
 ## 0.1.0-preview.8

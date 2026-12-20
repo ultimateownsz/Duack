@@ -26,6 +26,21 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`duackcli normalize` no longer drops the DUCK role tag from output WAVs.**
+  Symptom: `tag` → `normalize` silently stripped the role tag from every
+  output file (the NAudio rewrite carries only format and sample data), so a
+  track-tagged WAV that `convert` turned into OGG before a normalize run was
+  skipped after it — no error, warning, or exit-code change anywhere. Fix:
+  `NormalizeDirectory` reads each input's role and re-stamps the output, every
+  file including the loudest at gain 1.0; untagged inputs are untouched. Pinned
+  by `NormalizeDirectory_carries_the_role_tag_to_the_output` and
+  `NormalizeDirectory_leaves_untagged_outputs_untagged`. Known limitation: only
+  the DUCK field is carried — other `LIST/INFO` fields and `smpl`/`cue` loop
+  points are still lost to the rewrite until the in-place data-chunk rewriter
+  lands (analysis on #241). (#241)
+
 ### Internal
 
 - The plan workspace opens `09-raw-asset-loading` (#232): one shared,

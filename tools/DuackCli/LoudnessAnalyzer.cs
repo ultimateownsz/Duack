@@ -133,6 +133,18 @@ public static class LoudnessAnalyzer
             var gain = reference is null ? 1.0 : GainToMatch(m, reference);
             var outPath = Path.Combine(outputDir, Path.GetFileName(m.Path));
             NormalizeFile(m.Path, outPath, gain);
+
+            // The WaveFileWriter rewrite carries only fmt/data, so the DUCK role tag
+            // (#241) is re-stamped from the input; only a loadable role is carried —
+            // a reserved or unknown value stays untagged rather than failing the run.
+            var tag = AudioRoleTagReader.TryReadValue(m.Path);
+            if (tag is not null && AudioRoleTag.Parse(tag, out _))
+            {
+                var error = RoleTagWriter.TryTag(outPath, tag);
+                if (error is not null)
+                    throw new InvalidOperationException($"normalized output could not carry the role tag: {error}");
+            }
+
             results.Add((m, gain));
         }
 

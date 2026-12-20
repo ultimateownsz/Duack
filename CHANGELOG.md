@@ -29,6 +29,15 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Internal
+
+- The release workflow's skills-changelog promotion folds `## Unreleased` under a
+  `## <version>` package-preview heading instead of dating it — the dated heading it
+  wrote at the preview.9 tag failed `plan_check`'s section-key rule (the skills
+  changelog is keyed by package preview, never a date), which would have failed every
+  later PR's docs check. The live heading is retitled to `## 0.1.0-preview.9`,
+  `promote_changelog.py --skills` now requires `--version`, and `release.yml` passes it.
+
 ## [0.1.0-preview.9] - 2026-12-20
 
 ### Fixed

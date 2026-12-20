@@ -23,6 +23,12 @@ phases) or design/deferred.md (it is a parked feature idea).
   upgrade them to schema 2 - needs the .NET SDK, so it is a maintainer or CI
   step, not a sandbox one (09's caveat C1). File the issue when picking it up.
 
+- Fix the CS8602/CS8604 nullable warnings in
+  `tests/Duack.Tests/CodeOnly/AudioLibraryScanClassificationTests.cs` (lines 88, 103,
+  119, 182, 204 — seen in the maintainer's preview.9 release run; pre-existing, test-only,
+  non-fatal). Sweep them on master when the next preview lands, with the usual changelog
+  line. File the issue when picking it up.
+
 - Fix the hard-rule text in `AGENTS.md` that names the source-generated settings context:
   it lists `PlayerSettingsJson`, which does not exist - the actual context is the internal
   `PlayerAudioSettingsJsonContext` (`src/Duack/PlayerAudioSettings.cs:73`). One-line docs

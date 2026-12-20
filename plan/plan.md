@@ -84,7 +84,8 @@ How it is worked:
 | 08-embedded-track-marks | 02 | plan/08-embedded-track-marks/phase-02-embedded-track-classification.md | Landed |
 | 08-embedded-track-marks | 03 | plan/08-embedded-track-marks/phase-03-tag-authoring.md | Landed |
 | 08-embedded-track-marks | 04 | plan/08-embedded-track-marks/phase-04-scan-report-ci.md | Landed |
-| 09-raw-asset-loading | 01 | plan/09-raw-asset-loading/phase-01-shared-contract.md | Blocked (exp 15 #240 runs first — its verdict decides the contract's home: per-sample cores or the shared one) |
+| 09-raw-asset-loading | 01 | plan/09-raw-asset-loading/phase-01-shared-contract.md | Blocked (waits on phase 02 — the contract lands in the per-sample cores the layout produces) |
+| 09-raw-asset-loading | 02 | plan/09-raw-asset-loading/phase-02-per-sample-layout.md | Not started |
 
 02-working-contract, epilogue: a consumer or contributor pointing an
 AI assistant at Duack now hands it one working contract - `AGENTS.md`

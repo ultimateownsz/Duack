@@ -171,9 +171,11 @@ Format:
   the web page's showcase should be the crossfade sample only — compiling the
   current head in CI would churn into the refactor that replaces it. Do not
   re-attempt this against `Duack.Sample.Web` as it stands.
-- Reopens when: the per-sample layout refactor lands — then the explicit CI
-  build step re-lands with it, targeting the web head the refactor produces
-  (the crossfade sample's), tracked by #229.
+- Moved: the reopening condition is being met — the per-sample layout ships
+  as phase 02 of `plan/09-raw-asset-loading` (exp 15 Adopted, #240), and the
+  explicit CI web build re-lands with it, targeting the per-sample web heads
+  (#229, #247). The entry stays as the history of the revert and its reason;
+  the work lives in the phase.
 
 ### Load-time gain from manifest measurements (normalize stops rewriting WAVs)
 - What: `duackcli normalize` measures and writes per-track gain into

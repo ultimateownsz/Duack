@@ -15,6 +15,8 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
+- cli, audio-library - the schema 1 -> 2 manifest upgrade guide: re-running `scan` is the whole upgrade (stamps `schema_version: 2`, writes the per-cue `entries` map); v1 keeps loading, so nothing is forced - regenerate when tags enter the authoring flow (#247)
+
 ## 0.1.0-preview.9
 
 - cli - `normalize` output WAVs carry the input's DUCK role tag; other WAV metadata (non-tag `LIST/INFO` fields, `smpl`/`cue` loop points) is still not preserved by the rewrite (#241)

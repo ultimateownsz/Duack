@@ -115,6 +115,12 @@ per-cue `entries` (`role`, `classified_by`, `path`); version 1 manifests load un
 entries map is additive and a `FromManifest` library probes a tag-classified cue's physical
 path exactly like a live scan.
 
+Upgrading a version 1 manifest: re-run `duackcli scan <audioRoot>` with the preview.8+ tool -
+it stamps `schema_version: 2` and writes the per-cue `entries` map in place (`--out` for a
+copy). Nothing else changes; nothing is forced - v1 keeps loading, but a tag-classified cue
+needs the entries map to be probed at its physical path instead of 404ing on a web host, so
+regenerate once per tree when tags enter your authoring flow (#247).
+
 ## Web host wiring
 
 ```csharp

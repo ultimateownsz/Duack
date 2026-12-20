@@ -62,6 +62,15 @@ One line per released preview; the detail follows below.
   per-sample layout refactor, against the crossfade sample's web head —
   and the 09 initiative carries it as caveat C3 so no later run re-attempts
   it against `Duack.Sample.Web` as it stands (#229).
+- Both checked-in sample audio manifests are schema 2 (#247): regenerated with
+  `duackcli scan` from preview.9, so every cue carries its `role`/`classified_by`/`path`
+  entries - a tag-classified cue no longer risks a web-head 404 (#203's additive entries).
+- The schema 1 -> 2 manifest upgrade guide ships in the cli and audio-library skills: the
+  upgrade is re-running `scan`, nothing forced (#247).
+- The samples move to a directory-per-sample layout (#240's experiment resolved in its
+  favor): each sample owns its engine-free core plus one project per platform head
+  (#248-#250), and the shared raw-asset loading contract (#233-#235) lands in the
+  per-sample cores that layout produces.
 - The plan workspace opens `09-raw-asset-loading` (#232): one shared,
   engine-free raw-asset loading contract for the samples (candidate
   extension orders per asset kind, per-head adapters) so no sample

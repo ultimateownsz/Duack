@@ -33,4 +33,15 @@ the behavior rather than rewriting it. Evidence lands as comments on
 Time box: one afternoon - one sample restructured, one mock head added,
 one build run per real head.
 
-Result: (open - the verdict lands with the spike's evidence on #240)
+Result: **Adopted**. The spike's CI run (branch `exp/per-sample-layout`,
+evidence on #240 incl. the preview.9 duackcli smoke over the sample's real
+audio, and the maintainer's local verification with the released tool)
+compiled the new engine-free core, both mock heads, and the moved web head
+with every pin green, and the diff-reach criterion resolved decisively for
+the per-sample layout: the mock third head on the restructured sample
+touched nothing outside `samples/crossfade/`, while the identical control
+on the flat concurrency sample could only reach the shared core - a new
+platform there edits projects every other sample builds against. The
+maintainer confirmed the verdict 2026-12-20; the layout ships as phase 02
+of `plan/09-raw-asset-loading` (#248-#250), never as a merge of the
+evidence branch.

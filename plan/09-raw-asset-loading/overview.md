@@ -15,22 +15,17 @@
   contract, headlessly pinned: 0 of 3 before (texture, font, animation
   each load through per-head ad-hoc code), 3 of 3 after; enforced by the
   `Duack.Sample.Tests` pins the CI build runs.
-- Scope note: four open questions ride ahead of or beside the phases,
-  each as an experiment doc per `design/experiments/README.md`, each
-  with prior proof the shape works. **Run order: #240 first** - its
-  verdict decides where the phase-01 contract lives (each sample's own
-  core versus the shared one), so the rest of the plan inherits the
-  layout instead of reworking it. Then: can the core player-settings
-  store carry non-audio values, small and non-breaking
+- Scope note: exp 15 resolved **Adopted** (#240, verdict in
+  `design/experiments/15-per-sample-layout.md`) - the samples move to a
+  directory-per-sample layout in phase 02, and the phase-01 contract
+  lands in the per-sample cores that phase produces. Three questions
+  remain open as experiment docs: can the core player-settings store
+  carry non-audio values, small and non-breaking
   (`design/experiments/12-settings-non-audio-values.md`, #237); can a
   non-MonoGame head adopt the contract as one adapter with zero
   core changes (`design/experiments/13-third-head-adapter.md`, #238);
   can the web head fetch raw assets without widening the contract's
-  sync shape (`design/experiments/14-web-async-fetch.md`, #239); and is
-  a directory-per-sample layout (each sample owning its own
-  engine-free core plus one project per platform head) the better
-  shape for future platforms (Android, Linux, iOS) and future engines
-  (`design/experiments/15-per-sample-layout.md`, #240). A
+  sync shape (`design/experiments/14-web-async-fetch.md`, #239). A
   settings phase is written only if #237 resolves yes.
 
 ## ID ranges
@@ -41,7 +36,7 @@ the block. Phases cite other phases' IDs; nothing is renumbered or
 reused.
 
 - phase-01: D10 to D19, G10 to G19
-- (one line per phase, added when the phase doc is written)
+- phase-02: D20 to D29, G20 to G29
 
 ## Cross-cutting caveats
 

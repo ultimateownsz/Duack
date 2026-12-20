@@ -55,7 +55,9 @@ on missing root. Warns (without failing) about files the loader can never open (
 or upper-cased extension), and about audio in `SFX/` running at least 30 s
 (`AudioDuration.SfxDurationWarningThreshold`) - almost always a misfiled music track. The
 warning reads WAV chunk sizes and OGG page granule positions (Vorbis and Opus, header
-arithmetic, no decode); it never reclassifies a cue or alters the manifest.
+arithmetic, no decode); it never reclassifies a cue or alters the manifest. A version 1
+manifest upgrades by re-running scan - that one command stamps schema 2 and writes the
+per-cue `entries` map; nothing else is required (#247).
 
 `--strict` turns findings into a non-zero exit (an ambiguous cue - the same name resolving
 to both roles - or a long-SFX finding), so a CI step fails loudly instead of scrolling a

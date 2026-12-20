@@ -56,10 +56,15 @@ shared `Duack.Sample.Core`, not the heads.
 
 A desktop head ships beside it — `samples/crossfade/Duack.Sample.Crossfade.Desktop` —
 the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +
-`SoundEffectMusicBackend`) with a Gum Forms UI mirroring the web page's card, Gum's
-keyboard/gamepad defaults driving the controls, and the keyboard shortcuts kept for
-parity (#250). Gum and KernSmith are sample-only dependencies - the library stays
-code-only: the reference for wiring the core on a desktop engine with a real UI.
+`SoundEffectMusicBackend`) with a Gum Forms UI mirroring the web page's card. Input
+does NOT go through Gum's Forms keyboard/gamepad registration: the heads drive the
+sample's own engine-free focus model (a highlight the stick/D-Pad moves and A
+activates, drawn as a ring around the focused control on desktop), with the master
+volume on the RIGHT stick and the keyboard shortcuts kept for parity (#250). Gum and
+KernSmith are sample-only dependencies - the library stays code-only: the reference
+for wiring the core on a desktop engine with a real UI. `tests/Duack.Sample.Tests`
+pins both the shared `Duack.Sample.Core` and the crossfade sample's own core, not
+the heads.
 
 The same demo runs in the browser (GitHub Pages): the crossfade demo listed in the README's samples table. Browsers suspend audio until a user gesture, so the demo starts on a click.
 
@@ -111,6 +116,16 @@ Two tracks overlap during the crossfade:
 
 If a new `Play()` arrives mid-crossfade, the old outgoing is stopped and the current active
 becomes the new outgoing. The new track starts at volume 0 and crossfades in.
+
+The outgoing track's fade-out defaults to a FAST 0.2 s ease (not `CrossfadeSeconds`) —
+`MusicManager`'s precedence is: the `Play` call's transition override > the outgoing
+track's authored `FadeOutSeconds` > the fast-fade default. An un-authored fade-out is
+heard as a hard cut, not a crossfade ("no crossfade at all"). To hear the full
+equal-power overlap, author `FadeOutSeconds` on the playlist tracks — the crossfade
+sample does exactly that, re-authoring every track's fade-out to the selected preset
+(4/8/12/16 s, and 0 for the toggle-off hard cut). The incoming fade is unaffected: it
+follows `CrossfadeSeconds` (or the track's authored `FadeInSeconds` / the call's
+`fadeInSeconds`) as usual.
 
 ### Web (KNI) — `SupportsOverlap = false`
 

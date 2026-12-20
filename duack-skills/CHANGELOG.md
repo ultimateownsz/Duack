@@ -15,6 +15,7 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
+- crossfade - the desktop overlap's outgoing fade: an un-authored fade-out is a 0.2 s fast ease (heard as a hard cut), so the doc now states the precedence chain and the fix — author `FadeOutSeconds` on the playlist tracks, exactly what the sample does per preset; the desktop-head paragraph also matches reality again (the sample's own focus model drives input, not Gum's Forms registration, and the pad focus draws as a ring; the sample's volume rides the RIGHT stick)
 - crossfade - the desktop head beside the web head (`Duack.Sample.Crossfade.Desktop`, the same core over DesktopGL adapters with a Gum Forms UI mirroring the web card; Gum/KernSmith are sample-only, #250), and the stale claim that the sample sits outside `Duack.slnx` corrected with the move
 - crossfade - the sample's path after the per-sample layout move: `samples/crossfade/Duack.Sample.Crossfade.Web`, with the engine-free `Duack.Sample.Crossfade.Core` beside it (#248)
 - cli, audio-library - the schema 1 -> 2 manifest upgrade guide: re-running `scan` is the whole upgrade (stamps `schema_version: 2`, writes the per-cue `entries` map); v1 keeps loading, so nothing is forced - regenerate when tags enter the authoring flow (#247)

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "sfx": [
     "battle-start",
     "hit",
@@ -12,5 +12,52 @@
     "battle",
     "hospital",
     "overworld"
-  ]
+  ],
+  "entries": {
+    "battle-start": {
+      "role": "sfx",
+      "classified_by": "directory",
+      "path": "SFX/battle-start.wav"
+    },
+    "hit-1": {
+      "role": "sfx",
+      "classified_by": "directory",
+      "path": "SFX/hit-1.wav"
+    },
+    "hit-2": {
+      "role": "sfx",
+      "classified_by": "directory",
+      "path": "SFX/hit-2.wav"
+    },
+    "hit-3": {
+      "role": "sfx",
+      "classified_by": "directory",
+      "path": "SFX/hit-3.wav"
+    },
+    "hit": {
+      "role": "sfx",
+      "classified_by": "directory",
+      "path": "SFX/hit.wav"
+    },
+    "notice-video-game-sfx": {
+      "role": "sfx",
+      "classified_by": "directory",
+      "path": "SFX/notice-video-game-sfx.wav"
+    },
+    "battle": {
+      "role": "track",
+      "classified_by": "directory",
+      "path": "Tracks/battle.ogg"
+    },
+    "hospital": {
+      "role": "track",
+      "classified_by": "directory",
+      "path": "Tracks/hospital.ogg"
+    },
+    "overworld": {
+      "role": "track",
+      "classified_by": "directory",
+      "path": "Tracks/overworld.ogg"
+    }
+  }
 }

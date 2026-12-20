@@ -15,11 +15,16 @@
   contract, headlessly pinned: 0 of 3 before (texture, font, animation
   each load through per-head ad-hoc code), 3 of 3 after; enforced by the
   `Duack.Sample.Tests` pins the CI build runs.
-- Scope note: a later phase may generalize the core player-settings store
-  to carry values beyond the audio pair (desktop file, web localStorage)
-  - small, non-breaking, optional and documented. That phase starts from
-  an experiment doc per `design/experiments/README.md` (yes/no question,
-  measurable criteria, effort time box), never from a proposal alone.
+- Scope note: three open questions ride ahead of or beside the phases,
+  each as an experiment doc per `design/experiments/README.md`, each
+  with prior proof the shape works: can the core player-settings store
+  carry non-audio values, small and non-breaking
+  (`design/experiments/12-settings-non-audio-values.md`, #237); can a
+  non-MonoGame head adopt the contract as one adapter with zero
+  core changes (`design/experiments/13-third-head-adapter.md`, #238);
+  can the web head fetch raw assets without widening the contract's
+  sync shape (`design/experiments/14-web-async-fetch.md`, #239). A
+  settings phase is written only if #237 resolves yes.
 
 ## ID ranges
 

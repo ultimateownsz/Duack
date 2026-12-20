@@ -1,0 +1,30 @@
+# exp: 13-third-head-adapter
+
+Question: can a non-MonoGame head - FNA on desktop first, a FlatRedBall
+variant second - load the samples' raw assets through one new adapter
+with zero changes to `Duack.Sample.Core`'s raw-asset contract, proving
+the initiative's claim that a new head is an adapter, not a rework
+(#238)?
+
+Prior proof the shape works: the two existing heads already split
+exactly this way - #157 proved the KNI web head decodes sprite PNGs via
+`Texture2D.FromStream` over HTTP while the desktop head does the same
+from disk, and exp 09 proved a runtime LDtk parser plus
+`TitleContainer`-backed resolvers load the same committed files on
+both heads - so decode differing per head while resolution stays shared
+is demonstrated, not hoped for. The experiment asks whether that split
+survives a head outside the MonoGame family.
+
+Criteria: an `exp/third-head-adapter` spike adds one FNA desktop head to
+one existing sample; `git diff --stat` over the spike shows changes only
+in the new head's project and its adapter file - the sample core and
+both existing heads untouched; the sample loads and renders its sprite,
+font, and animation assets through the contract; and no sample code
+names an engine type outside an adapter. Measured: the diff touches
+exactly one adapter plus project files, and the sample runs with every
+asset loaded through the contract. Evidence lands as comments on #238.
+
+Time box: one afternoon per head - FNA first; the FlatRedBall variant
+only if FNA resolves yes.
+
+Result: (open - the verdict lands with the spike's evidence on #238)

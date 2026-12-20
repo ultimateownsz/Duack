@@ -327,6 +327,16 @@ public class Game1 : Game
             }
             container.UpdateLayout();
         }
+
+        // Like the web page's centered card: every top-level section centers
+        // horizontally in the window instead of hugging the left edge.
+        foreach (var child in root.Children)
+        {
+            child.XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle;
+            child.XOrigin = RenderingLibrary.Graphics.HorizontalAlignment.Center;
+            child.X = 0;
+        }
+        root.UpdateLayout();
     }
 
     private static TextRuntime AddTextTo(ContainerRuntime container, string text, float x, float y, int fontSize, Color color)

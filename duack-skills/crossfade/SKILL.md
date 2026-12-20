@@ -126,10 +126,11 @@ becomes the new outgoing. The new track starts at volume 0 and crossfades in.
 The outgoing track's fade-out defaults to a FAST 0.2 s ease (not `CrossfadeSeconds`) —
 `MusicManager`'s precedence is: the `Play` call's transition override > the outgoing
 track's authored `FadeOutSeconds` > the fast-fade default. An un-authored fade-out is
-heard as a hard cut, not a crossfade ("no crossfade at all"). To hear the full
-equal-power overlap, author `FadeOutSeconds` on the playlist tracks — the crossfade
-sample does exactly that, re-authoring every track's fade-out to the selected preset
-(4/8/12/16 s, and 0 for the toggle-off hard cut). The incoming fade is unaffected: it
+heard as a hard cut, not a crossfade ("no crossfade at all") — but an outgoing fade
+spanning the whole window keeps both tracks audible for its entire length, which the
+playtests ruled too noisy. Author `FadeOutSeconds` on the playlist tracks to bound the
+cross region: the crossfade sample authors it to a QUARTER of the selected window
+(1s at the 4s preset, 4s at 16s — and 0 for the toggle-off hard cut). The incoming fade is unaffected: it
 follows `CrossfadeSeconds` (or the track's authored `FadeInSeconds` / the call's
 `fadeInSeconds`) as usual.
 

@@ -1,3 +1,5 @@
+using System;
+
 namespace Duack.Sample.Crossfade;
 
 /// <summary>

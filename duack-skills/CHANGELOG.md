@@ -15,7 +15,7 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
-- crossfade - the desktop head beside the web head (`Duack.Sample.Crossfade.Desktop`, the same core over DesktopGL adapters, #250), and the stale claim that the sample sits outside `Duack.slnx` corrected with the move
+- crossfade - the desktop head beside the web head (`Duack.Sample.Crossfade.Desktop`, the same core over DesktopGL adapters with a Gum Forms UI mirroring the web card; Gum/KernSmith are sample-only, #250), and the stale claim that the sample sits outside `Duack.slnx` corrected with the move
 - crossfade - the sample's path after the per-sample layout move: `samples/crossfade/Duack.Sample.Crossfade.Web`, with the engine-free `Duack.Sample.Crossfade.Core` beside it (#248)
 - cli, audio-library - the schema 1 -> 2 manifest upgrade guide: re-running `scan` is the whole upgrade (stamps `schema_version: 2`, writes the per-cue `entries` map); v1 keeps loading, so nothing is forced - regenerate when tags enter the authoring flow (#247)
 

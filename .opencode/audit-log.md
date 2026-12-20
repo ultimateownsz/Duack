@@ -95,6 +95,17 @@ content; the dates cross-check against git history.
   on the issue. Closing comment:
   https://github.com/ultimateownsz/Duack/pull/243#issuecomment-7889711233
 
+- **qa verdict on PR #244 (preview.9 release prep): good** - head
+  `ea4bdb4`, base `master`; no blocking findings. Version bump
+  `0.1.0-preview.9` on master ahead of the tag (release.ps1 skips its own
+  bump), 15 of 15 skill stamps restamped via the tool that owns them, the
+  at-a-glance line added so plan_check's released-version check holds after
+  promotion, no MIGRATION section (nothing breaks; the gate demands one only
+  for "What breaks for consumers" entries). Local gates: plan_check pass,
+  update_skill_versions --check pass; CI green. Next: the maintainer's
+  `release.ps1 -Version 0.1.0-preview.9` ritual. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/244#issuecomment-7889873195
+
 ## 2026-12-18
 
 ### Internal

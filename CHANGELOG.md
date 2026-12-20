@@ -43,6 +43,11 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- CI compiles the web sample again: `build-and-test` reinstalls the wasm
+  workload and builds `Duack.Sample.Web` explicitly after the test step (the
+  solution build never carries the web head). Landed as PR #231, reverted at
+  the maintainer's decision, re-approved and re-landed — the changelog entry
+  the first landing omitted. (#229)
 - The plan workspace opens `09-raw-asset-loading` (#232): one shared,
   engine-free raw-asset loading contract for the samples (candidate
   extension orders per asset kind, per-head adapters) so no sample

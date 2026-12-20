@@ -29,6 +29,8 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+## [0.1.0-preview.9] - 2026-12-20
+
 ### Fixed
 
 - **`duackcli normalize` no longer drops the DUCK role tag from output WAVs.**

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Crossfade.Desktop</RootNamespace>
+    <AssemblyName>Duack.Sample.Crossfade.Desktop</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.MonoGame\Duack.MonoGame.csproj" />
+    <!-- The sample's behavior (tracks, presets, transport, focus actions) lives in the
+         engine-free core the web head shares; the genuinely common plumbing (ControlFocus,
+         BmFont) stays in the shared Duack.Sample.Core, referenced — not copied. -->
+    <ProjectReference Include="..\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
+    <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+  </ItemGroup>
+
+  <!-- Shared audio and font content from the desktop story sample — the same source of
+       truth the web head copies from (single audio tree, single committed atlas). -->
+  <ItemGroup>
+    <Content Include="..\..\Duack.Sample.Desktop\Content\**\*.*"
+             Exclude="..\..\Duack.Sample.Desktop\Content\Audio\**\audio-manifest.json">
+      <Link>Content\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

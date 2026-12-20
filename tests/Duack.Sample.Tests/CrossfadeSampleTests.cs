@@ -99,12 +99,33 @@ public class CrossfadeSampleTests
             $"was {backend.OutgoingVolumes[^1]}");
     }
 
+    [Fact]
+    public void Stop_tears_down_immediately_despite_the_authored_fades()
+    {
+        // Stop's no-argument form picks up the active track's authored fade-out, and this
+        // sample authors long ones - the button would then fade out over the whole preset
+        // window instead of stopping like the web head. StopPlayback passes an explicit
+        // zero so the backend is torn down on the same frame.
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.SelectTrack(0);
+        Advance(sample, backend, 4.5f);
+
+        sample.StopPlayback();
+        sample.Update(0.016f);
+
+        Assert.False(sample.IsPlaying);
+        Assert.True(backend.StopCalls >= 1, "Stop must tear the backend down immediately, not fade");
+    }
+
     /// <summary>An overlap backend that records the volume stream the manager commands.</summary>
     private sealed class FakeOverlapBackend : IMusicBackend
     {
         public List<float> ActiveVolumes { get; } = new();
         public List<float> OutgoingVolumes { get; } = new();
         public int OutgoingStops { get; private set; }
+        public int StopCalls { get; private set; }
 
         public bool SupportsOverlap => true;
         public bool IsTrackPlaying { get; private set; }
@@ -123,7 +144,7 @@ public class CrossfadeSampleTests
         public void SetActiveVolume(float volume) => ActiveVolumes.Add(volume);
         public void SetOutgoingVolume(float volume) => OutgoingVolumes.Add(volume);
         public void StopOutgoing() => OutgoingStops++;
-        public void Stop() => IsTrackPlaying = false;
+        public void Stop() { StopCalls++; IsTrackPlaying = false; }
         public void Pause() => IsPaused = true;
         public void Resume() => IsPaused = false;
         public void Seek(TimeSpan position) { }

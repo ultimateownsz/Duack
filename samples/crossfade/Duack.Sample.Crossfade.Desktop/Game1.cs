@@ -160,7 +160,7 @@ public class Game1 : Game
         var header = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 2 };
         _stackedContainers.Add((header, Gum.Managers.ChildrenLayout.TopToBottomStack));
         root.Children.Add(header);
-        AddTextTo(header, "Duack — Crossfade Demo", 0, 0, 22, Ink);
+        AddTextTo(header, "Duack - Crossfade Demo", 0, 0, 22, Ink);
         AddTextTo(header, "Choose a track, then hear Duack blend from the current track into the next one.", 0, 0, 13, Muted);
         AddTextTo(header, "A focused demonstration of playlist control and configurable music transitions for game developers.", 0, 0, 11, Muted);
 
@@ -354,8 +354,8 @@ public class Game1 : Game
 
         foreach (var (card, background) in _cardBackgrounds)
         {
-            background.Width = card.GetAbsoluteWidth();
-            background.Height = card.GetAbsoluteHeight();
+            background.Width = card.AbsoluteWidth;
+            background.Height = card.AbsoluteHeight;
         }
 
         // Like the web page's centered card: every top-level section centers

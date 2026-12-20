@@ -167,7 +167,11 @@ public sealed class CrossfadeSample
     }
 
     /// <summary>Ends the current track: full teardown (clears all transition state).</summary>
-    public void StopPlayback() => _manager.Stop();
+    /// <summary>Ends the current track: full teardown. The fade-out is passed explicitly
+    /// (0 = immediate) because the sample authors long outgoing fades on its tracks, and
+    /// Stop's no-argument form would pick those up - the button then faded out over the
+    /// whole preset window instead of stopping like the web head does.</summary>
+    public void StopPlayback() => _manager.Stop(fadeOutSeconds: 0f);
 
     public void ToggleCrossfade()
     {

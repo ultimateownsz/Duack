@@ -106,6 +106,19 @@ content; the dates cross-check against git history.
   `release.ps1 -Version 0.1.0-preview.9` ritual. Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/244#issuecomment-7889873195
 
+- **qa verdict on PR #245 (skills changelog promotion keyed on the version):
+  good** - head `ff8f3d0`, base `master`; no blocking findings. The
+  preview.9 tag's `--skills` promotion wrote a date heading that
+  plan_check rejects as a section key, leaving master failing its own
+  docs gate; the fix makes promote_skills fold under `## <version>`
+  (version-keyed idempotency, --version required, release.yml passes
+  it, 24 tool tests green), retitles the live heading to
+  `## 0.1.0-preview.9`, and registers the maintainer's release-run
+  nullable warnings in design/TODOS.md. Release v0.1.0-preview.9
+  itself shipped clean (tag `f9ad072`, workflow success, GitHub
+  release Latest). Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/245#issuecomment-7889988529
+
 ## 2026-12-18
 
 ### Internal

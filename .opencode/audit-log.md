@@ -62,6 +62,25 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #254 (desktop crossfade head, #250): good** - head
+  `09e18fa`, base `master`; squash-merged after the maintainer's playable
+  pass. The PR's centerpiece finding: the crossfade skill always documented
+  the desktop overlap as both volumes riding the equal-power curve for the
+  whole `CrossfadeSeconds`, but the library defaults an un-authored outgoing
+  fade to the 0.2s fast ease (a monsterprojectweb dogfood default), so the
+  sample never shipped the documented sound - the root cause of four
+  playtest rounds (cut, overlap, linear, quarter-window). Resolved by
+  restoring the contract: the sample authors `FadeOutSeconds` at the full
+  window, the manager midpoint is pinned at 1/sqrt(2), and the skill records
+  the precedence chain so the authored fade is known to be required. Stop
+  needed an explicit zero fade-out for the same reason (the no-argument
+  form inherits the authored fade and turned Stop into a slow fade).
+  Checked and clear: phase-02 #250 box ticked with its shipped note in the
+  same PR, both changelogs carry the entries, the crossfade core owns its
+  focus model and meter math with the shared core keeping the common
+  plumbing, and the fake backend's interface-required event raises via a
+  `RaiseTrackEnded` helper.
+
 - **qa verdict on PR #236 (initiative 09 plan workspace): good** - head
   `35cab26`, base `master`; one finding, in the PR body not the diff:
   `Closes #232` would have auto-closed the initiative's umbrella tracking

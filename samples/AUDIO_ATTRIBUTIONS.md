@@ -7,18 +7,25 @@ per-file source table (original download names, artists, licenses) lives in the 
 project's `Common/Content/Audio/ATTRIBUTIONS.md`; check it before redistributing the samples
 beyond itch/GitHub. `dialog.wav` and `hit.wav` are authored specifically for
 the sample; the sample's `hospital.wav` is a shortened edit of the game's master. The
-files exist so `Duack.Sample.Desktop` and `Duack.Sample.Web` build and run on first try
-with no external downloads.
+files exist so the story heads (`samples/story/Duack.Sample.Story.Desktop` and
+`...Story.Web`) build and run on first try with no external downloads.
 
 If you swap in your own music and SFX, drop them into the two-directory convention and
-regenerate:
+run the authoring pipeline in this order — each step feeds the next:
 
 ```
-duackcli scan <audioRoot>            # writes <audioRoot>/audio-manifest.json (web hosts read this)
+duackcli tag <file.wav> track|sfx    # author a cue's role into the WAV (LIST/INFO DUCK tag);
+                                      # out-of-place files then classify correctly
+duackcli normalize <tracksDir>       # loudness-match the tracks; the role tag survives the rewrite
+duackcli scan <audioRoot>            # writes <audioRoot>/audio-manifest.json, schema 2 (web hosts read this)
 duackcli convert <mastersDir> <tracksDir> --all   # encode Tracks songs to OGG for the web build
 ```
 
-See `tools/DuackCli/README.md` for the full CLI.
+- `tag` before `scan`: the manifest's per-cue `entries` record `classified_by: tag` for
+  cues the directory layout alone would misclassify.
+- `normalize` before `convert`: the gain lands in the WAV masters, and the OGGs encode
+  from the normalized result — the DUCK tag rides through both rewrites.
+- See `tools/DuackCli/README.md` for the full CLI.
 
 ## Your own audio: licensing checklist
 
@@ -48,7 +55,11 @@ Content/Audio/
 - `AudioLibrary.ScanDirectory` (desktop) classifies both directories into cue names —
   nothing is registered by hand, dropping a file in is enough.
 - Web hosts cannot enumerate directories, so `duackcli scan` writes the checked-in
-  `audio-manifest.json` and the page rebuilds the same library from it.
+  `audio-manifest.json` (schema 2: the cue lists plus a per-cue `entries` map with
+  `role`, `classified_by`, and `path`) and the page rebuilds the same library from it.
+- Desktop heads never read the manifest: they run the same classification live at
+  startup, so the manifest is the serialization of the desktop scan, not a second
+  source of truth — regenerate it whenever the tree changes.
 - Directory names and extensions are matched **case-sensitively** (`SFX`, `Tracks`,
   lowercase `.wav`/`.ogg`): case-sensitive web hosts 404 on any mismatch, and `duackcli scan`
   warns about files it therefore cannot load.

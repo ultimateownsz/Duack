@@ -119,6 +119,16 @@ content; the dates cross-check against git history.
   release Latest). Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/245#issuecomment-7889988529
 
+- **qa verdict on PR #251 (crossfade per-sample layout landing): good** -
+  head `189dee5` (docs tick `720e6b0`), base `master`; no blocking
+  findings. The exp 15 evidence restructured into a landing change with
+  the mock heads, control, and CI smoke excluded; the sample core
+  builds clean locally and CI compiles the moved web head with every
+  pin green first run. The phase-02 box ticked in the same pass
+  (metric: 1 of 3 samples in the per-sample layout). Issue #248 closed
+  by the merge. Verdict comment:
+  https://github.com/ultimateownsz/Duack/pull/251#issuecomment-7891672946
+
 ## 2026-12-18
 
 ### Internal

@@ -129,6 +129,18 @@ content; the dates cross-check against git history.
   by the merge. Verdict comment:
   https://github.com/ultimateownsz/Duack/pull/251#issuecomment-7891672946
 
+- **qa verdict on PR #252 (desktop crossfade head): good** - head
+  `3f8ccb1`, base `master`; no blocking findings. One project inside
+  samples/crossfade/, zero core changes - exp 15's claim proven on a
+  real engine; CI compiled the new head green and every pin passed. The
+  PR also lands the crossfade web sample's schema-2 manifest that the
+  #248 landing missed on a stale local evidence ref (the maintainer
+  caught it; now byte-identical to the evidence branch tip). No box
+  tick, no auto-close: #250's acceptance includes the maintainer's
+  playable run; the box and the issue close on that evidence. Verdict
+  comment:
+  https://github.com/ultimateownsz/Duack/pull/252#issuecomment-7891915838
+
 ## 2026-12-18
 
 ### Internal

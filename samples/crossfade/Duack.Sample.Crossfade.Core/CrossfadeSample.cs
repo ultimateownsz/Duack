@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Duack;
-using Duack.Sample.Core;
 
 namespace Duack.Sample.Crossfade;
 
@@ -27,7 +26,7 @@ public sealed class CrossfadeSample
     private int _current;
     private float _repeatedBadgeSeconds;
 
-    // The gamepad focus model (engine-free, in the shared Duack.Sample.Core); this class
+    // The gamepad focus model (engine-free, in this sample's own core); this class
     // owns it so every head — and a mock head — drives the identical focus behavior.
     private readonly ControlFocus _focus = new();
 

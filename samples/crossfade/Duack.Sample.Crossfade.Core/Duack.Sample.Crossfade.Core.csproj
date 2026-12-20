@@ -10,10 +10,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
-    <!-- ControlFocus (the engine-free gamepad focus model) is genuinely shared
-         plumbing across the samples; the per-sample core references it rather
-         than copying it (exp 15, #240). -->
-    <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+    <!-- The crossfade sample's own engine-free pieces (the gamepad focus model,
+         the transition meter math) live here; both heads and the sample tests
+         reference this core, so crossfade changes land in one place. -->
   </ItemGroup>
 
 </Project>

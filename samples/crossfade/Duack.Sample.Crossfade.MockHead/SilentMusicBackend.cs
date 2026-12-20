@@ -17,7 +17,7 @@ public sealed class SilentMusicBackend : IMusicBackend
     public bool IsTrackPlaying => false;
     public TimeSpan Position => TimeSpan.Zero;
     public TimeSpan Duration => TimeSpan.Zero;
-    public event EventHandler? TrackEnded;
+    public event EventHandler? TrackEnded { add { } remove { } }
     public void PlayTrack(string trackName, float initialVolume, float pitch) { }
     public void SetActiveVolume(float volume) { }
     public void SetOutgoingVolume(float volume) { }

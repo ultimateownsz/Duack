@@ -1,20 +1,20 @@
-# Duack.Sample.Web — Game Demo
+# Duack.Sample.Story.Web — Game Demo
 
 Self-contained Blazor WebAssembly **Game demo** for Duack's KNI (web) adapter. No additional engine
 dependency — it drives `Duack.KNI.MediaPlayerMusicBackend` (platform `MediaPlayer`, an HTML
 `<audio>` element on BlazorGL) directly with a render-loop timer. The storyline itself is the
-shared, engine-free `samples/Duack.Sample.Core` (the same `StoryController` the desktop sample
+sample's own engine-free `samples/story/Duack.Sample.Story.Core` (the same `StoryController` the desktop head
 uses); story cues now play through `WebAudioSfxBackend`, so one-shots overlap the music track
 while `DuckMixer` dips the music volume.
 
-For an isolated look at crossfading behavior, see [Duack.Sample.Crossfade](../Duack.Sample.Crossfade) (**Crossfade demo**).
+For an isolated look at crossfading behavior, see [the crossfade sample](../../crossfade/Duack.Sample.Crossfade.Web) (**Crossfade demo**).
 
 ## Run
 
 Requires the .NET 10 SDK with the WASM build tools:
 
 ```
-dotnet run --project samples/Duack.Sample.Web -c Release
+dotnet run --project samples/story/Duack.Sample.Story.Web -c Release
 ```
 
 Then open the launched URL (e.g. https://localhost:5000) and click a button.

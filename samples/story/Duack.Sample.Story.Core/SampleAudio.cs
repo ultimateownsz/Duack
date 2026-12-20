@@ -1,6 +1,6 @@
 using System.Linq;
 
-namespace Duack.Sample.Core;
+namespace Duack.Sample.Story.Core;
 
 /// <summary>
 /// The demo configuration both samples share — this wiring used to be copy-pasted into the

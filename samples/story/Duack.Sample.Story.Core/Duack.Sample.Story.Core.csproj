@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Story.Core</RootNamespace>
+    <AssemblyName>Duack.Sample.Story.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <!-- The story demo's engine-free behavior (story frames, demo mix, mix-state
+         controller, HUD text) lives here. The BmFont HUD stack is genuinely shared
+         plumbing and stays in the shared Duack.Sample.Core, referenced - not copied. -->
+    <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+  </ItemGroup>
+
+</Project>

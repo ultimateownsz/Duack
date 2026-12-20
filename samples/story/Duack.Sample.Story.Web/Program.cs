@@ -2,7 +2,7 @@ using System;
 using System.Net.Http;
 using Duack;
 using Duack.KNI;
-using Duack.Sample.Web;
+using Duack.Sample.Story.Web;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -11,7 +11,7 @@ using Microsoft.JSInterop;
 using Microsoft.Xna.Framework;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.RootComponents.Add<global::Duack.Sample.Web.Pages.Index>("#app");
+builder.RootComponents.Add<global::Duack.Sample.Story.Web.Pages.Index>("#app");
 
 // KNI platform services
 builder.Services.AddScoped(sp => new HttpClient

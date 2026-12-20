@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Microsoft.Xna.Framework;
 
-namespace Duack.Sample.Web.Pages;
+namespace Duack.Sample.Story.Web.Pages;
 
 public partial class Index
 {

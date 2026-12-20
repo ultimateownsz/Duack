@@ -1,10 +1,11 @@
 ﻿using Duack;
 using Duack.MonoGame;
 using Duack.Sample.Core;
+using Duack.Sample.Story.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Duack.Sample.Desktop;
+namespace Duack.Sample.Story.Desktop;
 
 public static class Program
 {

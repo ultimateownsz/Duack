@@ -61,7 +61,7 @@ go in issue comments as evidence, never as status.
 - [x] ship the crossfade restructure as a landing change from the
   evidence branch — the sample core, the web head, the schema-2
   manifest, mock heads excluded (#248)
-- [ ] restructure the story demos and the concurrency sample into
+- [x] restructure the story demos and the concurrency sample into
   per-sample directories with their own engine-free cores, shared
   plumbing referenced, not copied (#249)
 - [x] add the desktop crossfade head — one project inside
@@ -76,6 +76,7 @@ One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
 - The crossfade sample moved to `samples/crossfade/` with its own engine-free core beside the KNI web head - behavior and the published demo unchanged (#248)
+- The story demos and the concurrency sample moved into their per-sample directories - `samples/story/` (the engine-free `Duack.Sample.Story.Core` with the story frames, demo mix, mix-state controller, and HUD text, beside the desktop and web heads) and `samples/concurrency/` - with the shared core keeping the BmFont stack, referenced not copied, and behavior unchanged (#249)
 - The desktop crossfade head landed: one project inside `samples/crossfade/` over DesktopGL adapters with a Gum Forms card mirroring the web page, the sample's own engine-free focus model driving keyboard + gamepad (ring highlight, A activates, right stick = volume), and the documented equal-power overlap restored by authoring the outgoing fade at the full window - the crossfade-specific pieces (focus model, meter math) moved from the shared core into the sample's own core, and Stop is an explicit-zero teardown because the authored fades otherwise turn Stop into a slow fade (#250)
 
 ## Decisions and gotchas
@@ -84,4 +85,15 @@ Stable IDs from the range reserved for this phase in `../overview.md`,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- **D20** - The story core owns the mix-state controller, the HUD text, and the demo
+  mix, not just the story frames: the mix-state controller calls `SampleAudio`'s bus
+  readback and the HUD captions a `StoryScene`, so they cannot stay in the shared core
+  without the shared core reaching into one sample's types. The phase's shape line named
+  them shared plumbing before the dependency was measured; the shared `Duack.Sample.Core`
+  keeps the genuinely shared BmFont stack. Same direction as the crossfade core taking
+  its focus model and meter math (#250).
+- **D21** - Restructure first, redesign later: the per-sample move lands before any
+  sample-quality work. The move is the cheap, CI-verified part (exp 15's measurement),
+  and the directory is what makes the later redesign land as small per-sample iterations
+  - the crossfade rounds proved it - instead of one big restructure-plus-redesign
+  changeset. The maintainer chose this over waiting.

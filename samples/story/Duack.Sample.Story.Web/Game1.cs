@@ -5,10 +5,11 @@ using System.Linq;
 using Duack;
 using Duack.KNI;
 using Duack.Sample.Core;
+using Duack.Sample.Story.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Duack.Sample.Web;
+namespace Duack.Sample.Story.Web;
 
 /// <summary>
 /// KNI/BlazorGL web counterpart of the desktop sample: same scripted storyline, same rendering,

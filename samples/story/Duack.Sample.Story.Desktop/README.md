@@ -1,7 +1,7 @@
-# Duack.Sample.Desktop
+# Duack.Sample.Story.Desktop
 
 MonoGame DesktopGL sample for Duack as a scripted Pokémon-style storyline (the same
-`StoryController` from `samples/Duack.Sample.Core` that the web sample runs): a rectangle
+`StoryController` from the sample's own `samples/story/Duack.Sample.Story.Core` that the web head runs): a rectangle
 walks the overworld (overworld track), gets noticed by an NPC (notice sfx), chats (dialog
 sfx per line), then battles (battle-start sting, battle track) trading pitched hit cues
 until one monster faints and the whole story loops back to the walk.
@@ -9,7 +9,7 @@ until one monster faints and the whole story loops back to the walk.
 ## Run
 
 ```
-dotnet run --project samples/Duack.Sample.Desktop -c Release
+dotnet run --project samples/story/Duack.Sample.Story.Desktop -c Release
 ```
 
 ## The loop (no controls)
@@ -38,7 +38,7 @@ Each scene switch also prints one bus readback line to the console (`master`, `m
   (it did not read well); hits now play at natural pitch. The `MarbleBag<T>` utility itself
   remains a core feature (see `MarbleBagTests`) and is still used by the bag-shuffled `music`
   playlist. The hit cadence, HP bars, and story beats are the pure, headless-pinned
-  `StoryController` in the shared `samples/Duack.Sample.Core` (pinned by
+  `StoryController` in the sample's own `samples/story/Duack.Sample.Story.Core` (pinned by
   `tests/Duack.Sample.Tests`) — the web sample runs the exact same storyline from that core.
 - The top strip visualizes `MusicManager.DuckRatio` — ducking you can see.
 - `MusicPlaylistController` + `MusicManager` crossfade scene switches over the
@@ -58,20 +58,20 @@ Content/Audio/_masters/   (gitignored) WAV masters for the Tracks songs
 The shipped OGGs are regenerated from the gitignored masters with:
 
 ```
-dotnet run --project tools/DuackCli -- convert samples/Duack.Sample.Desktop/Content/Audio/_masters samples/Duack.Sample.Desktop/Content/Audio/Tracks --all
+dotnet run --project tools/DuackCli -- convert samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters samples/story/Duack.Sample.Story.Desktop/Content/Audio/Tracks --all
 ```
 
 To keep scene tracks at equal loudness (so crossfades don't jump in volume), normalize the
 masters first:
 
 ```
-dotnet run --project tools/DuackCli -- normalize samples/Duack.Sample.Desktop/Content/Audio/_masters samples/Duack.Sample.Desktop/Content/Audio/_masters_normalized
-dotnet run --project tools/DuackCli -- convert samples/Duack.Sample.Desktop/Content/Audio/_masters_normalized samples/Duack.Sample.Desktop/Content/Audio/Tracks --all
+dotnet run --project tools/DuackCli -- normalize samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters_normalized
+dotnet run --project tools/DuackCli -- convert samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters_normalized samples/story/Duack.Sample.Story.Desktop/Content/Audio/Tracks --all
 ```
 
 (or run `tools/NormalizeSampleAudio.ps1` to do both steps).
 
 To swap in real audio, drop your files into `SFX/` (small wav one-shots) and `Tracks/`
 (ogg loops) and see `samples/AUDIO_ATTRIBUTIONS.md`. The web counterpart is
-`samples/Duack.Sample.Web`.
+`samples/story/Duack.Sample.Story.Web`.
 

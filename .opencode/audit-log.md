@@ -69,6 +69,13 @@ content; the dates cross-check against git history.
   RawAssetsTests failures) independently verified and resolved in this
   commit's docs pass.
 
+- **PR #281 reviewed (qa good), merge approved** — the hoarde arena's voice
+  limits and cue variation, 07 phase-02 box 2 (#275): verdict at
+  https://github.com/ultimateownsz/Duack/pull/281#issuecomment-7927396509;
+  the C7 pixel-glyph salvage verified against the concurrency sample's
+  renderer; the changelog line-contract miss resolved in this commit's
+  docs pass.
+
 ## 2026-12-20
 
 ### Internal

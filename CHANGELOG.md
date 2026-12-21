@@ -96,9 +96,8 @@ One line per released preview; the detail follows below.
 ### Added
 
 - The hoarde arena sample proves voice limiting under real gameplay: an on-screen
-  active-voice counter with slot bars under a global cap of 8 (the no-asset pixel-glyph
-  HUD salvaged from the concurrency sample), and kill cues drawn from an authored marble
-  bag so consecutive kills never repeat (#275).
+  active-voice counter with slot bars under a global cap of 8, and kill cues drawn
+  from an authored marble bag so consecutive kills never repeat (#275).
 - The hoarde arena sample (`samples/HoardArena/`), the portfolio's first playable game:
   waves of enemies spawn, die under cooldown-gated shooting, and the last kill clears
   the wave — the next wave follows after an authored delay — on desktop and web heads from one engine-free core (#274).

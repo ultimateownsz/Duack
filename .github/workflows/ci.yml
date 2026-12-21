@@ -42,12 +42,8 @@ jobs:
       - name: Restore
         run: dotnet restore Duack.slnx
 
-      # The manifest-drift gate (#268 follow-up, the TODOS item): each sample's committed
-      # audio-manifest.json is regenerated in place by the same scan that authored it, so
-      # a manifest that drifted from its audio files fails the diff; --strict additionally
-      # fails on misfiled audio (a cue resolving to both roles, or music-length files in
-      # SFX/). The concurrency sample ships no manifest (its wavs are linked directly),
-      # so its scan writes to artifacts/ - the strict findings still gate.
+      # The concurrency sample ships no committed manifest (its wavs are linked
+      # directly), so only its scan output is diverted to artifacts/.
       - name: Audio scan gate (strict + manifest drift, per sample)
         run: |
           mkdir -p artifacts

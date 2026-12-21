@@ -4,6 +4,7 @@ using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Sample.Dungeon.Web;
 
@@ -19,9 +20,10 @@ public static class Program
 /// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
 /// The game runs silent by design: the audio layer is a later phase.
 ///
-/// <para>Keyboard: WASD or arrows move, Space/J/LeftShift dashes, 1/2/3 pick upgrades,
-/// Enter/Space starts the next run, Esc quits. Gamepad: left stick or D-pad moves,
-/// A/B/right-trigger dash, A/B/X pick upgrades, Start starts the next run.</para>
+/// <para>Keyboard: WASD or arrows move, the mouse aims the gun, left-click/Space/J fires,
+/// LeftShift/K dashes, 1/2/3 pick upgrades, Enter starts the next run, Esc quits. Gamepad:
+/// left stick or D-pad moves, right stick aims, A/right-trigger fires, B/left-trigger
+/// dashes, A/B/X pick upgrades, Start starts the next run.</para>
 /// </summary>
 public class Game1 : Game
 {
@@ -71,7 +73,7 @@ public class Game1 : Game
                     _dungeon.StartRun();
                 break;
             default:
-                _dungeon.Update(dt, ReadInput(keyboard, pad));
+                _dungeon.Update(dt, ReadInput(keyboard, pad, Mouse.GetState()));
                 break;
         }
 
@@ -103,11 +105,12 @@ public class Game1 : Game
         pad.IsButtonDown(button) && !_previousPad.IsButtonDown(button);
 
     /// <summary>
-    /// Keyboard and gamepad land on the same <see cref="DungeonInput"/>: WASD/arrows or
-    /// left-stick/D-pad move; the dash fires on the press, not the hold (the core's
-    /// cooldown would otherwise re-fire on every held frame).
+    /// Keyboard, mouse, and gamepad land on the same <see cref="DungeonInput"/>: WASD/arrows
+    /// or left-stick/D-pad move; the mouse cursor (world space, via the last Draw pass's
+    /// transform) or the right stick aims the gun; fire is a hold, the dash fires on the
+    /// press, not the hold (the core's cooldown would otherwise re-fire on every held frame).
     /// </summary>
-    private DungeonInput ReadInput(KeyboardState keyboard, GamePadState pad)
+    private DungeonInput ReadInput(KeyboardState keyboard, GamePadState pad, MouseState mouse)
     {
         var moveX = 0f;
         var moveY = 0f;
@@ -131,18 +134,42 @@ public class Game1 : Game
             if (pad.DPad.Down == ButtonState.Pressed) moveY += 1f;
         }
 
-        var dashHeld = keyboard.IsKeyDown(Keys.Space) || keyboard.IsKeyDown(Keys.J) ||
-                       keyboard.IsKeyDown(Keys.LeftShift) ||
-                       (pad.IsConnected && (pad.Buttons.A == ButtonState.Pressed ||
-                                            pad.Buttons.B == ButtonState.Pressed ||
-                                            pad.Triggers.Right > 0.5f));
-        var dashHeldBefore = _previousKeyboard.IsKeyDown(Keys.Space) || _previousKeyboard.IsKeyDown(Keys.J) ||
-                             _previousKeyboard.IsKeyDown(Keys.LeftShift) ||
-                             (_previousPad.IsConnected && (_previousPad.Buttons.A == ButtonState.Pressed ||
-                                                           _previousPad.Buttons.B == ButtonState.Pressed ||
-                                                           _previousPad.Triggers.Right > 0.5f));
+        // The gun aims where the cursor points, in world space: one frame stale (the
+        // transform comes from the last Draw), which no player can feel.
+        var aimX = 0f;
+        var aimY = 0f;
+        var cursorX = _viewLeftX + (mouse.X - _originX) / _viewScale;
+        var cursorY = _viewTopY + (mouse.Y - _originY) / _viewScale;
+        var aimDx = cursorX - _dungeon.PlayerX;
+        var aimDy = cursorY - _dungeon.PlayerY;
+        var aimLength = MathF.Sqrt(aimDx * aimDx + aimDy * aimDy);
+        if (aimLength > 2f)
+        {
+            aimX = aimDx / aimLength;
+            aimY = aimDy / aimLength;
+        }
 
-        return new DungeonInput(Math.Clamp(moveX, -1f, 1f), Math.Clamp(moveY, -1f, 1f), dashHeld && !dashHeldBefore);
+        if (pad.IsConnected)
+        {
+            var stickX = pad.ThumbSticks.Right.X;
+            var stickY = pad.ThumbSticks.Right.Y;
+            if (MathF.Abs(stickX) > 0.3f || MathF.Abs(stickY) > 0.3f)
+            {
+                aimX = stickX;
+                aimY = -stickY;
+            }
+        }
+
+        var shoot = mouse.LeftButton == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Space) ||
+                    keyboard.IsKeyDown(Keys.J) ||
+                    (pad.IsConnected && (pad.Buttons.A == ButtonState.Pressed || pad.Triggers.Right > 0.5f));
+        var dashHeld = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.K) ||
+                       (pad.IsConnected && (pad.Buttons.B == ButtonState.Pressed || pad.Triggers.Left > 0.5f));
+        var dashHeldBefore = _previousKeyboard.IsKeyDown(Keys.LeftShift) || _previousKeyboard.IsKeyDown(Keys.K) ||
+                             (_previousPad.IsConnected && (_previousPad.Buttons.B == ButtonState.Pressed ||
+                                                           _previousPad.Triggers.Left > 0.5f));
+
+        return new DungeonInput(Math.Clamp(moveX, -1f, 1f), Math.Clamp(moveY, -1f, 1f), aimX, aimY, shoot, dashHeld && !dashHeldBefore);
     }
 
     protected override void Draw(GameTime gameTime)
@@ -157,8 +184,11 @@ public class Game1 : Game
         var scale = MathF.Min(viewport.Width / DungeonTuning.CameraViewWidth, viewport.Height / DungeonTuning.CameraViewHeight);
         _viewLeftX = _dungeon.CameraX - DungeonTuning.CameraViewWidth / 2f + _dungeon.ShakeX;
         _viewTopY = _dungeon.CameraY - DungeonTuning.CameraViewHeight / 2f + _dungeon.ShakeY;
-        var originX = (int)((viewport.Width - DungeonTuning.CameraViewWidth * scale) / 2);
-        var originY = (int)((viewport.Height - DungeonTuning.CameraViewHeight * scale) / 2);
+        _viewScale = scale;
+        _originX = (viewport.Width - DungeonTuning.CameraViewWidth * scale) / 2f;
+        _originY = (viewport.Height - DungeonTuning.CameraViewHeight * scale) / 2f;
+        var originX = (int)_originX;
+        var originY = (int)_originY;
 
         // The world floor, so the camera travel and shake are visible against the bounds.
         DrawWorldRect(originX, originY, scale, DungeonTuning.WorldWidth / 2f, DungeonTuning.WorldHeight / 2f,
@@ -168,8 +198,16 @@ public class Game1 : Game
             DrawWorldRect(originX, originY, scale, particle.X, particle.Y, particle.Size, particle.Size,
                 Color.Gold * particle.Life01);
 
+        foreach (var bullet in _dungeon.Bullets)
+            DrawWorldRect(originX, originY, scale, bullet.X, bullet.Y, 8f, 8f, Color.Yellow);
+
         foreach (var enemy in _dungeon.Enemies)
             DrawWorldRect(originX, originY, scale, enemy.X, enemy.Y, DungeonTuning.EnemyRadius * 2f, DungeonTuning.EnemyRadius * 2f, Color.OrangeRed);
+
+        // The gun: a short barrel pointing where the core's aim points.
+        var gunX = _dungeon.PlayerX + _dungeon.AimX * (DungeonTuning.PlayerHalf + 6f);
+        var gunY = _dungeon.PlayerY + _dungeon.AimY * (DungeonTuning.PlayerHalf + 6f);
+        DrawWorldRect(originX, originY, scale, gunX, gunY, 14f, 5f, Color.LightSteelBlue);
 
         // The player, squashed and stretched by the core's pose; it flickers while
         // invulnerable so the i-frame window reads on screen.
@@ -204,9 +242,12 @@ public class Game1 : Game
         DrawRect(new Rectangle((int)left, (int)top, Math.Max(1, (int)(w * scale * scaleX)), Math.Max(1, (int)(h * scale * scaleY))), color);
     }
 
-    // The view origin of the current Draw pass; set once before the bodies draw.
+    // The view transform of the current Draw pass; the aim path reads it one frame stale.
     private float _viewLeftX;
     private float _viewTopY;
+    private float _viewScale = 1f;
+    private float _originX;
+    private float _originY;
 
     /// <summary>Health pips, the dash-ready pip, and the score/kill/time readouts as HUD rectangles.</summary>
     private void DrawHud(int originX, int originY, float scale)

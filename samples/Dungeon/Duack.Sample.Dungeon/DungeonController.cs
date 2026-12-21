@@ -132,6 +132,10 @@ public sealed class DungeonController
     /// <summary>The camera's remaining shake magnitude (the shots' and kills' kick).</summary>
     public float ShakeMagnitude => _camera.ShakeMagnitude;
 
+    /// <summary>The current aim direction (unit vector) — the gun points here (#296).</summary>
+    public float AimX => _aimX;
+    public float AimY => _aimY;
+
     public DungeonFrame Update(float deltaSeconds, in DungeonInput input)
     {
         var frame = new DungeonFrame();

@@ -9,7 +9,7 @@
     <ProjectReference Include="..\..\..\src\Duack.MonoGame\Duack.MonoGame.csproj" />
     <!-- The desktop head prints the playlists it built as JSON so the shape the tooling reads is
          visible in the console. The JSON layer is part of the core. -->
-    <ProjectReference Include="..\Duack.Sample.Story.Core\Duack.Sample.Story.Core.csproj" />
+    <ProjectReference Include="..\Duack.Sample.Story\Duack.Sample.Story.csproj" />
     <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
   </ItemGroup>
@@ -17,10 +17,10 @@
     <Content Include="Content\**\*.*" CopyToOutputDirectory="PreserveNewest" />
     <!-- The sample's audio, owned per sample (exp 16, #268): each sample has its own Content
          tree under the shared core's Content, so no sample borrows another's audio. This
-         sample's audio lives at samples/Duack.Sample.Core/Content/story/Audio. Your own
+         sample's audio lives at samples/story/Duack.Sample.Story/Content/Audio. Your own
          audio: drop files into its SFX/ or Tracks/, tag with `duackcli tag`, then regenerate
-         the manifest with `dotnet run -project tools/DuackCli scan samples/Duack.Sample.Core/Content/story/Audio`. -->
-    <Content Include="..\..\Duack.Sample.Core\Content\story\Audio\**\*.*"
+         the manifest with `dotnet run -project tools/DuackCli scan samples/story/Duack.Sample.Story/Content/Audio`. -->
+    <Content Include="..\Duack.Sample.Story\Content\Audio\**\*.*"
              Link="Content\Audio\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

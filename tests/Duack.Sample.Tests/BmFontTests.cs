@@ -1,6 +1,6 @@
 using System.Globalization;
 using Duack.Sample.Core;
-using Duack.Sample.Story.Core;
+using Duack.Sample.Story;
 
 namespace Duack.Sample.Tests;
 

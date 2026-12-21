@@ -1,4 +1,4 @@
-namespace Duack.Sample.Story.Core;
+namespace Duack.Sample.Story;
 
 /// <summary>
 /// The sample's user-facing strings, kept next to the engine-free core so the committed HUD

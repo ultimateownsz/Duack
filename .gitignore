@@ -21,7 +21,7 @@ coverage*.xml
 publish/
 
 ## Sample audio masters (regenerate the shipped OGGs with
-## `dotnet run --project tools/DuackCli -- convert samples/Duack.Sample.Core/Content/story/Audio/_masters samples/Duack.Sample.Core/Content/story/Audio/Tracks --all`)
+## `dotnet run --project tools/DuackCli -- convert samples/story/Duack.Sample.Story/Content/Audio/_masters samples/story/Duack.Sample.Story/Content/Audio/Tracks --all`)
 _masters/
 
 ## OS

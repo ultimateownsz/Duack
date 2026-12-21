@@ -4,8 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <RootNamespace>Duack.Sample.Crossfade.Core</RootNamespace>
-    <AssemblyName>Duack.Sample.Crossfade.Core</AssemblyName>
+    <RootNamespace>Duack.Sample.Crossfade</RootNamespace>
+    <AssemblyName>Duack.Sample.Crossfade</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

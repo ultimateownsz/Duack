@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Duack;
 
-namespace Duack.Sample.Story.Core;
+namespace Duack.Sample.Story;
 
 /// <summary>Scenes of the scripted showcase storyline (one full loop of the demo).</summary>
 public enum StoryScene

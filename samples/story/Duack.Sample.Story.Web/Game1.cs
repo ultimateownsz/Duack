@@ -5,7 +5,7 @@ using System.Linq;
 using Duack;
 using Duack.KNI;
 using Duack.Sample.Core;
-using Duack.Sample.Story.Core;
+using Duack.Sample.Story;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 

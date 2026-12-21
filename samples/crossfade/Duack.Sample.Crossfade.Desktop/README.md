@@ -37,9 +37,9 @@ the card, matching the web page.
 ## Where the audio lives
 
 The tracks come from this sample's own Content tree (exp 16 #268): every sample owns its
-audio under the shared core — `samples/Duack.Sample.Core/Content/crossfade/Audio/` — so no
+audio inside its core project — `samples/crossfade/Duack.Sample.Crossfade/Content/Audio/` — so no
 sample borrows another's files. The build copies it into this executable's `Content/Audio/`.
 To try the sample with your own audio, drop files into that tree (`Tracks/` for ogg loops),
 regenerate its manifest with
-`dotnet run --project tools/DuackCli -- scan samples/Duack.Sample.Core/Content/crossfade/Audio`,
+`dotnet run --project tools/DuackCli -- scan samples/crossfade/Duack.Sample.Crossfade/Content/Audio`,
 and rebuild.

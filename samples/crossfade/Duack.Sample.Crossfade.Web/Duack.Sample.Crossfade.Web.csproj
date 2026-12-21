@@ -28,17 +28,17 @@
     <!-- The web head reads the checked-in audio-manifest.json through the core JSON layer
          (AudioLibraryManifestJson) and installs the music backend that plays through the browser. -->
     <ProjectReference Include="..\..\..\src\Duack.KNI\Duack.KNI.csproj" />
-    <ProjectReference Include="..\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
+    <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
   </ItemGroup>
 
   <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268): the sample's own
-       audio-manifest.json (duackcli scan samples/Duack.Sample.Core/Content/crossfade/Audio)
+       audio-manifest.json (duackcli scan samples/crossfade/Duack.Sample.Crossfade/Content/Audio)
        names exactly the files a head serves, so the build copies those entries - no glob, no
        orphans. The copy is the serving mechanism (Blazor serves static files only from
        wwwroot); this head authors no audio. After adding files, regenerate the manifest with
        the scan command above. -->
   <PropertyGroup>
-    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\..\Duack.Sample.Core\Content\crossfade\Audio</AudioPoolRoot>
+    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\Duack.Sample.Crossfade\Content\Audio</AudioPoolRoot>
     <AudioPoolManifest>$(AudioPoolRoot)\audio-manifest.json</AudioPoolManifest>
     <WebAudioRoot>$(MSBuildProjectDirectory)\wwwroot\Content\Audio</WebAudioRoot>
   </PropertyGroup>

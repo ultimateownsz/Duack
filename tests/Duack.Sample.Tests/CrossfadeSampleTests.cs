@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Duack;
-using Duack.Sample.Crossfade.Core;
+using Duack.Sample.Crossfade;
 
 namespace Duack.Sample.Tests;
 

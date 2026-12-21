@@ -78,15 +78,25 @@ to regenerate the manifest), and the crossfade desktop README keeps
 its "Where the audio lives" section. The story desktop csproj
 carries the same line as a build comment.
 
-Open findings for the sample-quality redesign (not decided here):
-- Naming: the shared `Duack.Sample.Core` (which holds BmFont, the
-  raw-asset contract, and now every sample's Content) vs the
-  per-sample `Duack.Sample.<name>.Core` projects is two meanings of
-  "Core" in one tree. A newcomer-friendly rename or clearer naming
-  convention is a redesign question, not an experiment fix.
+Settled layout (second reshape, following the `Duack` core +
+`Duack.MonoGame`/`Duack.KNI` adapter naming): each sample's
+engine-free project drops the `.Core` suffix and owns its Content
+directly - `samples/story/Duack.Sample.Story/` (code +
+Content/Audio), `samples/crossfade/Duack.Sample.Crossfade/`,
+`samples/concurrency/Duack.Sample.Concurrency/` - with the heads as
+siblings (`Duack.Sample.<Sample>.Desktop/.Web`). The shared
+`Duack.Sample.Core` keeps only genuinely shared plumbing (BmFont,
+the raw-asset contract) and holds no Content at all, so "Core" has
+one meaning again: per-sample it names the sample's engine-free
+project; shared it names the cross-sample plumbing, mirroring how
+`Duack` names the library core and `Duack.MonoGame`/`.KNI` name the
+adapters. Namespaces follow (`Duack.Sample.Story`,
+`Duack.Sample.Crossfade`).
+
+Open finding:
 - The crossfade tracks-only manifest was hand-derived from the
   story manifest (schema 2, empty sfx). Regenerate it with
-  `duackcli scan samples/Duack.Sample.Core/Content/crossfade/Audio`
+  `duackcli scan samples/crossfade/Duack.Sample.Crossfade/Content/Audio`
   to confirm the CLI reproduces it byte-for-byte when convenient.
 
 Pending: CI (the inline task compiles in the named web-head step)

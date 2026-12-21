@@ -37,7 +37,9 @@ One line per released preview; the detail follows below.
   from its audio files, and the scan reports upload as CI artifacts on failure. The
   desktop heads gain the code-only twin: at startup they read `ScanReport.FromDirectory`
   over their own `Content/Audio` and log the same findings, so a local run explains
-  misfiled audio without the CLI.
+  misfiled audio without the CLI. The skills' sample paths follow the per-sample
+  ownership move (#268): crossfade, mix-states, concurrency, and audio-library now
+  name `samples/Story|Crossfade|Concurrency` and the samples' own cores.
 
 - Per-sample content ownership, the experiment-16 layout: each sample owns its audio,
   its plumbing, and its code under `samples/<Sample>/Duack.Sample.<Sample>/`

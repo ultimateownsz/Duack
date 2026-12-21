@@ -119,6 +119,9 @@ One line per released preview; the detail follows below.
 - Samples: the dungeon sample's game-feel core — top-down walk + dash with i-frames,
   camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder
   rectangles, playable on both heads (#286).
+- Samples: the dungeon game's survivors loop — kills award points, an authored threshold
+  pauses the run to choose one of three simple upgrades, going down ends the run, and
+  the next run keeps the chosen upgrades (#293).
 
 ### Changed
 

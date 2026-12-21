@@ -1,32 +1,30 @@
 using System;
+using System.Collections.Generic;
 using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Sample.Dungeon.Web;
 
+public static class Program
+{
+    public static void Main() => new Game1().Run();
+}
+
 /// <summary>
 /// KNI/BlazorGL web counterpart of the dungeon head: the same engine-free
-/// <see cref="DungeonController"/>, the same placeholder-rectangle rendering of the camera
-/// rig, hit-stop, squash &amp; stretch, and particles (#286). The game runs silent by design;
-/// the boot screen's press-anywhere start is the browser's audio unlock the later audio
-/// layer starts audible behind (#175, #177).
+/// <see cref="DungeonController"/> — walk + dash over chasers, with the camera rig
+/// (lookahead, lerp, shake), hit-stop, squash &amp; stretch, and particles doing the
+/// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
+/// The game runs silent by design: the audio layer is a later phase.
 ///
-/// <para>Keyboard: WASD or arrows move, Space/J/LeftShift dashes. Gamepad: left stick or
-/// D-pad moves, A/B/right-trigger dashes.</para>
+/// <para>Keyboard: WASD or arrows move, Space/J/LeftShift dashes, 1/2/3 pick upgrades,
+/// Enter/Space starts the next run, Esc quits. Gamepad: left stick or D-pad moves,
+/// A/B/right-trigger dash, A/B/X pick upgrades, Start starts the next run.</para>
 /// </summary>
-public class Game1 : Game, IDisposable
+public class Game1 : Game
 {
-    static Game1()
-    {
-        // The Blazor head's reflection-based factory discovery logs "InputFactory not found"
-        // and leaves gamepad (and keyboard) unrouted; register the platform factory explicitly
-        // so GamePad.GetState and Keyboard.GetState reach the browser (#160 evidence).
-        InputFactory.RegisterInputFactory(new ConcreteInputFactory());
-    }
-
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
     private Texture2D _pixel = null!;
@@ -41,13 +39,6 @@ public class Game1 : Game, IDisposable
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-
-        // The Blazor host ticks Game.Tick() from requestAnimationFrame. KNI's fixed step
-        // drains a slow tick into up to 29 catch-up updates of TargetElapsedTime each, so a
-        // browser delivering rAF at a few fps runs the simulation many times faster than
-        // wall-clock. Variable step makes exactly one update per tick with the real elapsed
-        // time, so the dash cooldown and every authored duration stay wall-clock accurate.
-        IsFixedTimeStep = false;
     }
 
     protected override void LoadContent()
@@ -63,18 +54,58 @@ public class Game1 : Game, IDisposable
         _clock += dt;
 
         var keyboard = Keyboard.GetState();
+        if (keyboard.IsKeyDown(Keys.Escape))
+            Exit();
         var pad = GamePad.GetState(PlayerIndex.One);
-        _dungeon.Update(dt, ReadInput(keyboard, pad));
+
+        switch (_dungeon.Phase)
+        {
+            case DungeonPhase.UpgradeChoice:
+                // The menu holds the world; the choice keys are explicit presses (#293).
+                _dungeon.Update(dt, default);
+                TryChooseUpgrade(keyboard, pad);
+                break;
+            case DungeonPhase.RunOver:
+                _dungeon.Update(dt, default);
+                if (KeyPressed(keyboard, Keys.Enter, Keys.Space) || PadPressed(pad, Buttons.Start))
+                    _dungeon.StartRun();
+                break;
+            default:
+                _dungeon.Update(dt, ReadInput(keyboard, pad));
+                break;
+        }
+
         _previousKeyboard = keyboard;
         _previousPad = pad;
-
         base.Update(gameTime);
     }
 
+    private void TryChooseUpgrade(KeyboardState keyboard, GamePadState pad)
+    {
+        if (KeyPressed(keyboard, Keys.D1, Keys.NumPad1) || PadPressed(pad, Buttons.A))
+            _dungeon.ChooseUpgrade(0);
+        else if (KeyPressed(keyboard, Keys.D2, Keys.NumPad2) || PadPressed(pad, Buttons.B))
+            _dungeon.ChooseUpgrade(1);
+        else if (KeyPressed(keyboard, Keys.D3, Keys.NumPad3) || PadPressed(pad, Buttons.X))
+            _dungeon.ChooseUpgrade(2);
+    }
+
+    private bool KeyPressed(KeyboardState keyboard, params Keys[] keys)
+    {
+        foreach (var key in keys)
+            if (keyboard.IsKeyDown(key) && !_previousKeyboard.IsKeyDown(key))
+                return true;
+        return false;
+    }
+
+    private bool PadPressed(GamePadState pad, Buttons button) =>
+        pad.IsConnected && _previousPad.IsConnected &&
+        pad.IsButtonDown(button) && !_previousPad.IsButtonDown(button);
+
     /// <summary>
-    /// Keyboard and gamepad land on the same <see cref="DungeonInput"/>; the dash fires on
-    /// the press, not the hold (the core's cooldown would otherwise re-fire on every held
-    /// frame).
+    /// Keyboard and gamepad land on the same <see cref="DungeonInput"/>: WASD/arrows or
+    /// left-stick/D-pad move; the dash fires on the press, not the hold (the core's
+    /// cooldown would otherwise re-fire on every held frame).
     /// </summary>
     private DungeonInput ReadInput(KeyboardState keyboard, GamePadState pad)
     {
@@ -148,6 +179,10 @@ public class Game1 : Game, IDisposable
                 _dungeon.PlayerScaleX, _dungeon.PlayerScaleY, Color.CornflowerBlue);
 
         DrawHud(originX, originY, scale);
+        if (_dungeon.Phase == DungeonPhase.UpgradeChoice)
+            DrawUpgradeMenu(originX, originY, scale);
+        if (_dungeon.Phase == DungeonPhase.RunOver)
+            DrawRunOver(originX, originY, scale);
 
         _spriteBatch.End();
 
@@ -173,22 +208,116 @@ public class Game1 : Game, IDisposable
     private float _viewLeftX;
     private float _viewTopY;
 
-    /// <summary>Health pips (top left) and the kill count (top right) as HUD rectangles.</summary>
+    /// <summary>Health pips, the dash-ready pip, and the score/kill/time readouts as HUD rectangles.</summary>
     private void DrawHud(int originX, int originY, float scale)
     {
-        for (var i = 0; i < DungeonTuning.PlayerMaxHealth; i++)
+        // Health pips (top left); empty pips read the lost hearts.
+        for (var i = 0; i < _dungeon.EffectiveMaxHealth; i++)
         {
             var filled = i < _dungeon.PlayerHealth;
             DrawRect(new Rectangle(originX + (int)(12 * scale) + i * (int)(18 * scale), originY + (int)(12 * scale),
                 (int)(12 * scale), (int)(12 * scale)), filled ? Color.IndianRed : Color.DimGray);
         }
 
-        var digits = _dungeon.Kills.ToString();
-        var x = originX + (int)(DungeonTuning.CameraViewWidth * scale) - (int)(12 * scale) - digits.Length * (int)(16 * scale);
+        // The dash-ready pip right under the hearts: bright when a dash is available.
+        DrawRect(new Rectangle(originX + (int)(12 * scale), originY + (int)(30 * scale),
+            (int)(12 * scale), (int)(6 * scale)), _dungeon.DashReady ? Color.Gold : Color.DimGray);
+
+        // Score / kills / time (top right column).
+        DrawReadout(originX, originY, scale, 12, "SCORE", _dungeon.Score);
+        DrawReadout(originX, originY, scale, 34, "KILLS", _dungeon.Kills);
+        DrawReadout(originX, originY, scale, 56, "TIME", (int)_dungeon.RunTimeSeconds);
+    }
+
+    private void DrawReadout(int originX, int originY, float scale, int y, string label, int value)
+    {
+        var digits = value.ToString();
+        var width = (label.Length * 4 + 2 + digits.Length * 7) * 1;
+        var x = originX + (int)(DungeonTuning.CameraViewWidth * scale) - (int)(12 * scale) - (int)(width * scale);
+        var y0 = originY + (int)(y * scale);
+        x = DrawGlyphText(x, y0, 1, label, Color.Gray);
+        DrawNumber(x + (int)(4 * scale), y0 - (int)(3 * scale), (int)(9 * scale), value, Color.White);
+    }
+
+    private void DrawUpgradeMenu(int originX, int originY, float scale)
+    {
+        // A dim panel, so the field reads as paused behind the choices.
+        DrawRect(new Rectangle(originX, originY, (int)(DungeonTuning.CameraViewWidth * scale), (int)(DungeonTuning.CameraViewHeight * scale)),
+            new Color(8, 6, 12) * 0.7f);
+
+        var choices = _dungeon.PendingChoices;
+        var boxW = (int)(150 * scale);
+        var boxH = (int)(120 * scale);
+        var gap = (int)(20 * scale);
+        var startX = originX + ((int)(DungeonTuning.CameraViewWidth * scale) - choices.Count * boxW - (choices.Count - 1) * gap) / 2;
+        for (var slot = 0; slot < choices.Count; slot++)
+        {
+            var choice = choices[slot];
+            var boxX = startX + slot * (boxW + gap);
+            var boxY = originY + (int)(120 * scale);
+            DrawRect(new Rectangle(boxX, boxY, boxW, boxH), new Color(30, 25, 38));
+            DrawRect(new Rectangle(boxX, boxY, boxW, (int)(2 * scale)), Color.Gold);
+
+            DrawGlyphText(boxX + (int)(10 * scale), boxY + (int)(10 * scale), 2, choice.Name, Color.White);
+            for (var i = 0; i < choice.MaxLevel; i++)
+                DrawRect(new Rectangle(boxX + (int)(10 * scale) + i * (int)(14 * scale), boxY + (int)(36 * scale),
+                    (int)(10 * scale), (int)(10 * scale)), i < choice.Level ? Color.Gold : Color.DimGray);
+            DrawGlyphText(boxX + (int)(10 * scale), boxY + (int)(58 * scale), 1, choice.Description, Color.Gray);
+
+            // The slot number that buys this choice (keyboard 1/2/3, pad A/B/X).
+            DrawDigit(boxX + boxW - (int)(22 * scale), boxY + boxH - (int)(26 * scale), (int)(14 * scale), slot + 1, Color.CornflowerBlue);
+        }
+    }
+
+    private void DrawRunOver(int originX, int originY, float scale)
+    {
+        DrawRect(new Rectangle(originX, originY, (int)(DungeonTuning.CameraViewWidth * scale), (int)(DungeonTuning.CameraViewHeight * scale)),
+            new Color(8, 6, 12) * 0.8f);
+
+        var viewW = (int)(DungeonTuning.CameraViewWidth * scale);
+        var centerX = originX + viewW / 2;
+        DrawGlyphText(centerX - (int)(36 * scale), originY + (int)(100 * scale), 3, "RUN OVER", Color.IndianRed);
+
+        DrawGlyphText(centerX - (int)(60 * scale), originY + (int)(160 * scale), 2, "SCORE", Color.Gray);
+        DrawNumber(centerX + (int)(20 * scale), originY + (int)(155 * scale), (int)(12 * scale), _dungeon.Score, Color.White);
+        DrawGlyphText(centerX - (int)(60 * scale), originY + (int)(190 * scale), 2, "KILLS", Color.Gray);
+        DrawNumber(centerX + (int)(20 * scale), originY + (int)(185 * scale), (int)(12 * scale), _dungeon.Kills, Color.White);
+        DrawGlyphText(centerX - (int)(60 * scale), originY + (int)(220 * scale), 2, "TIME", Color.Gray);
+        DrawNumber(centerX + (int)(20 * scale), originY + (int)(215 * scale), (int)(12 * scale), (int)_dungeon.RunTimeSeconds, Color.White);
+
+        DrawGlyphText(centerX - (int)(66 * scale), originY + (int)(270 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
+    }
+
+    /// <summary>Draws one 3x5 pixel glyph scaled; returns the next x. No font asset needed.</summary>
+    private int DrawGlyph(int x, int y, int scale, char c, Color color)
+    {
+        if (!Glyphs.TryGetValue(c, out var rows))
+            return x + (c == ' ' ? 2 * scale : 0);
+        for (var row = 0; row < rows.Length; row++)
+        for (var col = 0; col < 3; col++)
+        {
+            if ((rows[row] & (1 << (2 - col))) == 0)
+                continue;
+            DrawRect(new Rectangle(x + col * scale, y + row * scale, scale, scale), color);
+        }
+        return x + 4 * scale;
+    }
+
+    private int DrawGlyphText(int x, int y, int scale, string text, Color color)
+    {
+        foreach (var c in text)
+            x = DrawGlyph(x, y, scale, c, color);
+        return x;
+    }
+
+    /// <summary>Non-negative integer readout in scaled digit glyphs, so no font asset is needed.</summary>
+    private void DrawNumber(int x, int y, int size, int value, Color color)
+    {
+        var digits = value.ToString();
         foreach (var c in digits)
         {
-            DrawDigit(x, originY + (int)(12 * scale), (int)(12 * scale), c - '0', Color.White);
-            x += (int)(16 * scale);
+            DrawDigit(x, y, size, c - '0', color);
+            x += size + 4;
         }
     }
 
@@ -222,10 +351,30 @@ public class Game1 : Game, IDisposable
     private void DrawRect(Rectangle rect, Color color) =>
         _spriteBatch!.Draw(_pixel, rect, color);
 
-    public void Dispose()
+    /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>
+    private static readonly IReadOnlyDictionary<char, byte[]> Glyphs = new Dictionary<char, byte[]>
     {
-        _pixel?.Dispose();
-        _spriteBatch?.Dispose();
-        GC.SuppressFinalize(this);
-    }
+        ['A'] = new byte[] { 0b111, 0b101, 0b111, 0b101, 0b101 },
+        ['B'] = new byte[] { 0b110, 0b101, 0b110, 0b101, 0b110 },
+        ['C'] = new byte[] { 0b111, 0b100, 0b100, 0b100, 0b111 },
+        ['D'] = new byte[] { 0b110, 0b101, 0b101, 0b101, 0b110 },
+        ['E'] = new byte[] { 0b111, 0b100, 0b111, 0b100, 0b111 },
+        ['F'] = new byte[] { 0b111, 0b100, 0b111, 0b100, 0b100 },
+        ['G'] = new byte[] { 0b111, 0b100, 0b101, 0b101, 0b111 },
+        ['H'] = new byte[] { 0b101, 0b101, 0b111, 0b101, 0b101 },
+        ['I'] = new byte[] { 0b111, 0b010, 0b010, 0b010, 0b111 },
+        ['K'] = new byte[] { 0b101, 0b110, 0b100, 0b110, 0b101 },
+        ['L'] = new byte[] { 0b100, 0b100, 0b100, 0b100, 0b111 },
+        ['M'] = new byte[] { 0b101, 0b111, 0b111, 0b101, 0b101 },
+        ['N'] = new byte[] { 0b110, 0b101, 0b101, 0b101, 0b101 },
+        ['O'] = new byte[] { 0b111, 0b101, 0b101, 0b101, 0b111 },
+        ['P'] = new byte[] { 0b110, 0b101, 0b110, 0b100, 0b100 },
+        ['R'] = new byte[] { 0b111, 0b101, 0b110, 0b101, 0b101 },
+        ['S'] = new byte[] { 0b111, 0b100, 0b111, 0b001, 0b111 },
+        ['T'] = new byte[] { 0b111, 0b010, 0b010, 0b010, 0b010 },
+        ['U'] = new byte[] { 0b101, 0b101, 0b101, 0b101, 0b111 },
+        ['V'] = new byte[] { 0b101, 0b101, 0b101, 0b101, 0b010 },
+        ['W'] = new byte[] { 0b101, 0b101, 0b111, 0b111, 0b101 },
+        ['X'] = new byte[] { 0b101, 0b101, 0b010, 0b101, 0b101 },
+    };
 }

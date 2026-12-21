@@ -18,10 +18,12 @@ a solution member; CI builds it by name.)
 
 ## Controls
 
-| Action | Keyboard               | Gamepad               |
-| ------ | ---------------------- | --------------------- |
-| Move   | WASD / arrows          | Left stick / D-pad    |
-| Dash   | Space / J / Left Shift | A / B / Right trigger |
+| Action        | Keyboard               | Gamepad               |
+| ------------- | ---------------------- | --------------------- |
+| Move          | WASD / arrows          | Left stick / D-pad    |
+| Dash          | Space / J / Left Shift | A / B / Right trigger |
+| Pick upgrade  | 1 / 2 / 3              | A / B / X             |
+| Next run      | Enter / Space          | Start                 |
 
 Press anywhere on the boot screen to start — the gesture is the browser's audio unlock
 the later audio layer starts audible behind (#175, #177). Chromium does not count a

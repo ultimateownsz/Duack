@@ -20,14 +20,19 @@ dotnet run --project samples/Dungeon/Duack.Sample.Dungeon.Desktop
 
 ## Controls
 
-| Action  | Keyboard                    | Gamepad                     |
-| ------- | --------------------------- | --------------------------- |
-| Move    | WASD / arrows               | Left stick / D-pad          |
-| Dash    | Space / J / Left Shift      | A / B / Right trigger       |
-| Quit    | Esc                         | —                           |
+| Action        | Keyboard                    | Gamepad                     |
+| ------------- | --------------------------- | --------------------------- |
+| Move          | WASD / arrows               | Left stick / D-pad          |
+| Dash          | Space / J / Left Shift      | A / B / Right trigger       |
+| Pick upgrade  | 1 / 2 / 3                   | A / B / X                   |
+| Next run      | Enter / Space               | Start                       |
+| Quit          | Esc                         | —                           |
 
-Dash through a chaser to kill it; touching one while vulnerable hurts. On the third hit
-you go down and reset. Kills respawn after a short delay.
+Dash through a chaser to kill it; touching one while vulnerable hurts. Kills award
+points; at an authored threshold the world pauses and offers three upgrades (Swift
+Boots, Deep Lungs, Long Reach, Iron Skin — bought with 1/2/3 or A/B/X). On the third
+hit the run ends with a summary; the next run (Enter/Space or Start) resets the world
+but keeps every upgrade you chose, so each short run builds on the last.
 
 ## Layout
 

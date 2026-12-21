@@ -7,7 +7,22 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Duack.Sample.Story.Fna</RootNamespace>
     <AssemblyName>Duack.Sample.Story.Fna</AssemblyName>
+    <!-- FNA ships no NuGet package by policy (any NuGet FNA is unauthorized); the official
+         release zip is fetched once into externals/FNA and referenced as a project. -->
+    <FnaTag>26.11</FnaTag>
+    <FnaRoot>$(MSBuildThisFileDirectory)..\..\..\externals\FNA\</FnaRoot>
   </PropertyGroup>
+
+  <Target Name="BootstrapFna" BeforeTargets="BeforeResolveReferences"
+          Condition="!Exists('$(FnaRoot)FNA.csproj')">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\obj\fna" />
+    <DownloadFile SourceUrl="https://github.com/FNA-XNA/FNA/releases/download/$(FnaTag)/FNA-2611.zip"
+                  DestinationFolder="$(MSBuildProjectDirectory)\obj\fna\" />
+    <Unzip SourceFiles="$(MSBuildProjectDirectory)\obj\fna\FNA-2611.zip"
+           DestinationFolder="$(FnaRoot)"
+           OverwriteDestination="true" />
+    <Message Importance="high" Text="FNA $(FnaTag) bootstrapped into externals/FNA from the official release zip" />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
@@ -18,7 +33,7 @@
          This is the experiment's live question: is a third head one adapter + project files,
          with the adapter package's sources portable as-is? -->
     <Compile Include="..\..\..\src\Duack.MonoGame\*.cs" Link="Duack.MonoGame\%(Filename)%(Extension)" />
-    <PackageReference Include="FNA.Core" Version="24.*" />
+    <ProjectReference Include="$(FnaRoot)FNA.csproj" />
     <PackageReference Include="NVorbis" Version="0.10.5" />
   </ItemGroup>
 

@@ -62,9 +62,16 @@ in the new head's files only:
   there - the head uses XNA4's full Begin signature. Convenience-API
   drift is the one adaptation a MonoGame sample needs; the shared core
   and adapter sources needed none.
-- Restore ordering: the bootstrap must restore FNA itself because the
-  solution-level restore runs before the zip exists on a fresh
-  checkout (an MSBuild target in the head's csproj handles download,
-  unzip, and restore).
+- Restore ordering, the hard one: a ProjectReference to the
+  bootstrapped FNA cannot survive a restore that runs before the zip
+  exists - the solution-level restore never runs the bootstrap target
+  and an IDE restore hard-fails NU1105 on the not-yet-downloaded
+  project (found by the maintainer in Rider; CI's single dotnet build
+  had masked it). The working shape: the bootstrap DOWNLOADS, UNZIPS
+  AND BUILDS FNA (MSBuild Restore;Build of FNA.Core.csproj) before
+  reference resolution, and the head references the produced
+  FNA.dll by HintPath - a plain Reference takes no part in restore,
+  and hint-path resolution happens after the bootstrap has run, so
+  the fresh-clone restore and the first build both work.
 Runtime phase pending: the maintainer's local run (hero animating +
 audio playing) lands as comments on #238.

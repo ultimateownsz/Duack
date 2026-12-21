@@ -84,7 +84,7 @@ How it is worked:
 | 08-embedded-track-marks | 02 | plan/08-embedded-track-marks/phase-02-embedded-track-classification.md | Landed |
 | 08-embedded-track-marks | 03 | plan/08-embedded-track-marks/phase-03-tag-authoring.md | Landed |
 | 08-embedded-track-marks | 04 | plan/08-embedded-track-marks/phase-04-scan-report-ci.md | Landed |
-| 09-raw-asset-loading | 01 | plan/09-raw-asset-loading/phase-01-shared-contract.md | In progress |
+| 09-raw-asset-loading | 01 | plan/09-raw-asset-loading/phase-01-shared-contract.md | Landed (metric 3 of 3; the achj/achx order rode with the pins) |
 | 09-raw-asset-loading | 02 | plan/09-raw-asset-loading/phase-02-per-sample-layout.md | Landed (the web-head CI box rode with it) |
 
 02-working-contract, epilogue: a consumer or contributor pointing an

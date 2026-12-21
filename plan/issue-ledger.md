@@ -26,7 +26,7 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #232 | raw asset loading without a content pipeline | open — umbrella | unassigned | — | plan opened by PR #236; closes when the initiative's phases land, like #156 |
 | #233 | engine-free raw-asset loading contract | done (merged via PR #258, qa good) | orchestrator (no subagent tool this session) | PR #258 merged | contract in the shared core: Candidates + opener-injected RawAssetLoader, named miss, D10 atlas rule; issue closed by the PR |
 | #234 | route head asset loading through adapters | done (merged via PR #259, qa good, maintainer playable pass) | orchestrator (no subagent tool this session) | PR #259 merged | adapters in both story heads own the only FromStream; contract gained LoadUri for the atlas; issue closed by the PR |
-| #235 | headless pins for the raw-asset contract | open — phase 01 box | unassigned | — | blocked on #233/#234 |
+| #235 | headless pins for the raw-asset contract | done (merged via PR #260, qa good) | orchestrator (no subagent tool this session) | PR #260 merged | RawAssetsTests pin candidate orders (incl. D11's achj/achx), the named miss, LoadUri, and the committed font end to end; issue closed by the PR |
 | #237 | settings non-audio values experiment | open (exp doc 12) | unassigned | — | spike on exp/settings-non-audio-values; settings phase written only on a yes |
 | #238 | third-head adapter experiment | open (exp doc 13) | unassigned | — | runs against the #233 contract |
 | #239 | web async fetch experiment | open (exp doc 14) | unassigned | — | runs against the #233 contract |

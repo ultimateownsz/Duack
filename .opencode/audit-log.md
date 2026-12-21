@@ -1275,3 +1275,14 @@ ame, description) and focused instructions/examples. No production code
   entry (WebPlayerSettingsStore/localStorage on web, FilePlayerSettingsStore
   on desktop); reopens with the crossfade sample-quality redesign (D21) or
   a live-demo user report (commit 582e659).
+
+- **PR #260 (issue #235) merged** — the phase-01 headless pins landed on
+  master as squash `5658a75` after CI green on the final head, the QA
+  verdict (https://github.com/ultimateownsz/Duack/pull/260#issuecomment-7898638247)
+  and the maintainer's approve/qa/merge instruction. GitHub refuses
+  self-approval on own PRs, so the verdict is the review comment, per
+  the established protocol. The D11 extension (Animation candidate
+  order .achj then .achx, from the maintainer's aecli context) rode in
+  the same PR; .seqj/.tsx excluded with reasons, wider aecli surface
+  in the deferred register. Phase-01 Landed: metric 3 of 3 kinds
+  through the shared contract.

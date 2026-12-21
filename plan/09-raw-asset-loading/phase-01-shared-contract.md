@@ -33,6 +33,13 @@ contract — each head's `Game1` owns its own loading. Target for this
 phase: 3 of 3, pinned headlessly. Record the actual effect here when
 the phase lands, including regressions on the way.
 
+After: 3 of 3. Texture, font and animation all resolve through
+`RawAssets`/`RawAssetLoader` (PR #258), both story heads load their
+font through the per-head adapters (PR #259), and the pins in
+`Duack.Sample.Tests` hold the candidate orders, the named miss and
+the committed font end to end (PR #260, with the Animation
+achj-then-achx order from D11). No regressions on the way.
+
 ## Work
 
 The checkbox list is the phase's truth. It is non-exhaustive: work

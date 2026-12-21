@@ -45,6 +45,11 @@
   <UsingTask TaskName="ReadAudioManifestEntries" TaskFactory="RoslynCodeTaskFactory"
              AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <Task>
+      <ParameterGroup>
+        <ManifestPath ParameterType="System.String" Required="true" />
+        <PoolRoot ParameterType="System.String" Required="true" />
+        <Entries ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+      </ParameterGroup>
       <Using Namespace="System" />
       <Using Namespace="System.Collections.Generic" />
       <Using Namespace="System.IO" />

@@ -178,7 +178,7 @@ public class WebPlayerSettingsStoreTests
         Assert.True(store.TryLoad(out var loaded));
         Assert.Equal(1f, loaded!.MusicMasterVolume);
         Assert.Equal(0f, loaded.SfxMasterVolume);
-        Assert.Equal(10f, loaded.CrossfadeSeconds);
+        Assert.Equal(30f, loaded.CrossfadeSeconds);
     }
 
     [Fact]

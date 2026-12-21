@@ -58,6 +58,11 @@ public class Game1 : Game
     private Button _playPauseButton = null!;
     private CheckBox _crossfadeCheckBox = null!;
     private readonly System.Collections.Generic.List<Button> _presetButtons = new();
+    private readonly FilePlayerSettingsStore _settingsStore = new();
+    private ContainerRuntime _restoredTipBackground = null!;
+    private TextRuntime _restoredTipText = null!;
+    private float _restoredTipSeconds;
+    private (float Master, bool Enabled, int Preset) _persistedState;
     private ScrollBar _volumeBar = null!;
     private TextRuntime _volumeValueText = null!;
     private TextRuntime _statusText = null!;
@@ -136,6 +141,15 @@ public class Game1 : Game
         BuildUi();
         // Like the web head: nothing plays at startup. Track 0 stays highlighted as
         // the current track; the first Play click starts it.
+
+        // Player-settings persistence (exp 12, #237): restore before the first SyncUi
+        // paints, then say so the same way the web head does - a top-center pill
+        // (the audio tooltip's Gum equivalent) rather than a legend-row flash.
+        if (_sample.LoadPlayerSettings(_settingsStore))
+        {
+            ShowTip("Your audio settings were restored - they persist across restarts.", 6f);
+        }
+        _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
 
     /// <summary>Builds the web page's layout as a container tree: the header, the two
@@ -264,6 +278,47 @@ public class Game1 : Game
         AddTextTo(legendRow, "active", 0, 0, 12, Muted);
         AddSquareTo(legendRow, Orange);
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
+        // The settings tooltip: top-center, matching the web head's fixed pill. The
+        // container is root-level (focus-ring precedent: floats over the layout, never
+        // stacks in it) with absolute size; the fill rectangle matches the container's
+        // fixed size; the text centers horizontally via the same combo the card sections
+        // use (PixelsFromMiddle + Center origin) and sits at a fixed offset from the
+        // pill's top. The maintainer's screenshots caught the earlier version drifting
+        // to the lower middle with the text offset - the missing piece was XOrigin.
+        _restoredTipBackground = new ContainerRuntime
+        {
+            Width = 460,
+            Height = 30,
+            WidthUnits = Gum.DataTypes.DimensionUnitType.Absolute,
+            HeightUnits = Gum.DataTypes.DimensionUnitType.Absolute,
+            X = 0,
+            XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            XOrigin = RenderingLibrary.Graphics.HorizontalAlignment.Center,
+            Y = 8,
+            Visible = false,
+        };
+        _restoredTipBackground.AddToRoot();
+        var pillFill = new Gum.GueDeriving.RectangleRuntime
+        {
+            Width = 460,
+            Height = 30,
+            IsFilled = true,
+            FillColor = Color.FromNonPremultiplied(30, 41, 59, 255),
+            StrokeWidth = 0,
+            IsAntialiased = false,
+        };
+        _restoredTipBackground.Children.Add(pillFill);
+        _restoredTipText = new TextRuntime
+        {
+            Text = "",
+            FontSize = 12,
+            X = 0,
+            XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            XOrigin = RenderingLibrary.Graphics.HorizontalAlignment.Center,
+            Y = 8,
+        };
+        _restoredTipText.Color = Color.FromNonPremultiplied(74, 222, 128, 255);
+        _restoredTipBackground.Children.Add(_restoredTipText);
 
         var meterStack = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
         _stackedContainers.Add((meterStack, Gum.Managers.ChildrenLayout.TopToBottomStack));
@@ -378,6 +433,17 @@ public class Game1 : Game
             IsAntialiased = true,
         };
         _focusRing.AddToRoot();
+    }
+
+    /// <summary>Shows the centered settings pill with the given message - the restored
+    /// notice and the per-save "Saved" marker are the same tooltip, differing only in
+    /// message and dwell, so the player learns one place to look.</summary>
+    private void ShowTip(string message, float seconds)
+    {
+        _restoredTipText.Text = message;
+        _restoredTipBackground.Visible = true;
+        _restoredTipText.Visible = true;
+        _restoredTipSeconds = seconds;
     }
 
     private static TextRuntime AddTextTo(ContainerRuntime container, string text, float x, float y, int fontSize, Color color)
@@ -522,6 +588,27 @@ public class Game1 : Game
         _previousKeyboard = keyboard;
 
         SyncUi();
+
+        // Visible persistence (exp 12, #237): any change to the persisted trio - volume,
+        // toggle, duration preset; mouse, keyboard or pad alike - saves immediately and
+        // flashes "Saved", so the player knows it stuck without opening the settings file.
+        var state = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
+        if (state != _persistedState)
+        {
+            _persistedState = state;
+            if (_sample.SavePlayerSettings(_settingsStore))
+                ShowTip("Saved", 1.5f);
+        }
+        if (_restoredTipSeconds > 0f)
+        {
+            _restoredTipSeconds -= dt;
+            if (_restoredTipSeconds <= 0f)
+            {
+                _restoredTipBackground.Visible = false;
+                _restoredTipText.Visible = false;
+            }
+        }
+
         base.Update(gameTime);
     }
 

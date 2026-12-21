@@ -31,6 +31,21 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- The player-settings store carries caller-defined values: a nullable `CallerValues`
+  table beside the audio pair (`Dictionary<string, JsonElement>` - every JSON shape, no
+  custom converter, the audio pair stays authoritative, old files a valid subset). The
+  crossfade sample persists on both heads now - master volume and the duration preset
+  ride the audio pair, the crossfade toggle rides CallerValues - with visible
+  persistence: one top-center tooltip per head for per-save "Saved" and the boot-time
+  restored notice, the same feature set every other sample can reuse (#237).
+- FsCheck property-based tests graduate to the permanent store contract: round-trip
+  identity per head, clean failure on hostile input, forward compatibility with the
+  previous schema, and the caller-value shape boundary (test-only dependency, replay
+  seed on failure). The supported-shapes table lives in the experiment doc.
+- The crossfade seconds clamp widens from [0.1, 10] to [0.1, 30] in both sanitize paths:
+  real game transition windows run past 10 s (the sample ships 12 s and 16 s presets),
+  and the persisted `crossfade_seconds` must carry the caller's truth a devtools-
+  inspecting player reads (#237's finding).
 - CI compiles the crossfade web head explicitly: a named build step targets the showcase's
   project by path, so a drop out of the solution or a Blazor-only break still fails by name
   (#229's ruling re-landed against the layout; the story web head is a solution member and

@@ -54,7 +54,7 @@ public class AudioConfigBuilderTests
             .Build();
 
         Assert.Equal(1f, built.Buses[BusNames.Master].Volume);
-        Assert.Equal(10f, built.Music.CrossfadeSeconds);
+        Assert.Equal(30f, built.Music.CrossfadeSeconds);
         Assert.Equal(1f, built.Music.Contexts["Loud"]);
     }
 

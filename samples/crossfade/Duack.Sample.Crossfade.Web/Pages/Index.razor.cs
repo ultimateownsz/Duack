@@ -80,6 +80,24 @@ public partial class Index
         // event handlers.
         _meter?.Refresh();
         _status?.Refresh();
+
+        // The restored-settings tooltip fires once, here: the first tick has run the
+        // game's Initialize (which restored the payload), the boot screen is gone, and
+        // the pill's claim is already true when the player reads it. Same fixed
+        // top-center spot the shared audio hint occupies.
+        if (!_settingsTipShown && CrossfadeGame is { SettingsRestored: true })
+        {
+            _settingsTipShown = true;
+            ShowSettingsTip("\u2713 Your audio settings were restored - they persist across reloads.", 6000);
+        }
+
+        // Saves use the same top-center tooltip as the restored notice - one place the
+        // player learns to look, not a card line competing with the controls.
+        var flashing = CrossfadeGame is { ShowSaveFlash: true };
+        if (flashing && !_saveFlashShown)
+            ShowSettingsTip("\u2713 Saved", 1500);
+        _saveFlashShown = flashing;
+
         if (CrossfadeGame is { } game)
         {
             // The pad's stick adjust moved the volume outside this slider: mark
@@ -96,7 +114,8 @@ public partial class Index
                 $"{game.IsPlaying}|{game.IsPaused}|{game.CurrentTrackIndex}|" +
                 $"{game.HasActiveTrack}|{game.SelectedControl}|{game.CrossfadePresetIndex}|" +
                 $"{game.CrossfadeEnabled}|{game.MasterVolume:0.##}|" +
-                $"{game.CurrentTrackName}|{game.Tracks.Count}";
+                $"{game.CurrentTrackName}|{game.Tracks.Count}|" +
+                $"{game.ShowSaveFlash}|{game.SettingsRestored}";
             if (signature == _renderedState) return;
             _renderedState = signature;
         }
@@ -114,6 +133,13 @@ public partial class Index
     /// write-back fights the drag and snaps the thumb back), so the page only re-renders
     /// the value when it moved from somewhere else — the gamepad's stick adjust.</summary>
     private float _syncedVolume = 1f;
+    private bool _settingsTipShown;
+    private bool _saveFlashShown;
+
+    private void ShowSettingsTip(string text, int milliseconds)
+    {
+        try { _js?.InvokeVoid("duackShowSettingsTip", text, milliseconds); } catch { /* the pill is a nicety */ }
+    }
 
     private void SelectTrack(int index) => CrossfadeGame?.SelectTrack(index);
 

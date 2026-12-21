@@ -15,7 +15,7 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
-
+- player-settings - the store carries caller-defined values: a nullable `CallerValues` table (`Dictionary<string, JsonElement>`, every JSON shape, no custom converter, the audio pair authoritative, old files a valid subset), and the crossfade seconds clamp widens [0.1, 10] -> [0.1, 30] - real transition windows run past 10 s, and the persisted field must carry the caller's truth (#237, PR #267)
 - crossfade - the desktop overlap's outgoing fade: an un-authored fade-out is a 0.2 s fast ease (a dogfood default that contradicted the documented equal-power overlap), so the doc now states the precedence chain and the requirement — author `FadeOutSeconds` on the playlist tracks at the full window to get the documented behavior; the desktop-head paragraph also matches reality (the sample's own focus model drives input, not Gum's Forms registration, and the pad focus draws as a ring; the sample's volume rides the RIGHT stick)
 - crossfade - the desktop head beside the web head (`Duack.Sample.Crossfade.Desktop`, the same core over DesktopGL adapters with a Gum Forms UI mirroring the web card; Gum/KernSmith are sample-only, #250), and the stale claim that the sample sits outside `Duack.slnx` corrected with the move
 - crossfade - the sample's path after the per-sample layout move: `samples/crossfade/Duack.Sample.Crossfade.Web`, with the engine-free `Duack.Sample.Crossfade.Core` beside it (#248)

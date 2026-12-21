@@ -244,7 +244,7 @@ public class AudioConfig
             foreach (var bus in state.Buses.Keys.ToList())
                 state.Buses[bus] = System.Math.Clamp(float.IsNaN(state.Buses[bus]) ? 0f : state.Buses[bus], 0f, 1f);
 
-        Music.CrossfadeSeconds = System.Math.Clamp(Music.CrossfadeSeconds, 0.1f, 10f);
+        Music.CrossfadeSeconds = System.Math.Clamp(Music.CrossfadeSeconds, 0.1f, 30f);
 
         foreach (var context in Music.Contexts.Keys.ToList())
             Music.Contexts[context] = System.Math.Clamp(Music.Contexts[context], 0f, 1f);

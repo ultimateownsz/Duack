@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Duack.Sample.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -22,18 +23,30 @@ internal static class RawAssetAdapters
     // exp 14 (the branch is evidence, never merged as-is): the adapter prefetches the
     // sample's raw assets over async HTTP before the game loop starts and serves the
     // sync contract from the warm cache, so no async member leaks into the contract and
-    // the first draw never blocks on the network.
+    // the first draw never blocks on the network. Known misses are cached too, so a
+    // deliberately missing candidate never re-probes through KNI's sync XHR.
     private static readonly Dictionary<string, byte[]> Prefetched = new();
+    private static readonly HashSet<string> Missed = new();
 
-    /// <summary>Fetches every candidate of the sample's assets (plus the font's atlas page
-    /// and two deliberate probes: a missing texture for the named-miss report, and an
-    /// animation that only exists as .achx for the candidate-order fallback). Awaits
-    /// completion; call before the first draw frame.</summary>
+    internal sealed record AchxFrame(
+        string TextureName, float FrameLength, int Left, int Top, int Right, int Bottom);
+
+    /// <summary>Fetches every candidate of the sample's assets (plus the font's atlas
+    /// page and two deliberate probes: a missing texture for the named-miss report, and
+    /// an animation that only exists as .achx for the candidate-order fallback), then
+    /// the textures the parsed animation names. Awaits completion; call before the first
+    /// draw frame.</summary>
     public static async Task PrefetchAsync(HttpClient http)
     {
         await Prefetch(http, RawAssetKind.Font, "hud");
         await Prefetch(http, RawAssetKind.Texture, "missing");
         await Prefetch(http, RawAssetKind.Animation, "hero");
+
+        var achxUri = RawAssets.Candidates(RawAssetKind.Animation, "hero")
+            .FirstOrDefault(u => Prefetched.ContainsKey(u));
+        if (achxUri is not null)
+            foreach (var texture in ParseAchx(new MemoryStream(Prefetched[achxUri])).Select(f => f.TextureName).Distinct())
+                await Fetch(http, NextTo(achxUri, texture));
 
         Console.WriteLine("[exp14] prefetch complete: "
             + $"{Prefetched.Count} fetched, all before the first draw frame");
@@ -59,7 +72,7 @@ internal static class RawAssetAdapters
 
     private static async Task Fetch(HttpClient http, string uri)
     {
-        if (Prefetched.ContainsKey(uri))
+        if (Prefetched.ContainsKey(uri) || Missed.Contains(uri))
             return;
 
         try
@@ -69,16 +82,41 @@ internal static class RawAssetAdapters
         }
         catch (Exception ex)
         {
+            Missed.Add(uri);
             Console.WriteLine($"[exp14] miss {uri} - {ex.GetType().Name}");
         }
     }
 
-    /// <summary>Opens a URI from the warm prefetch cache, falling back to KNI's
-    /// <c>TitleContainer</c> (sync) when the prefetch has not run or missed it.</summary>
+    private static string NextTo(string fileUri, string fileName) =>
+        fileUri.Contains('/') ? fileUri[..(fileUri.LastIndexOf('/') + 1)] + fileName : fileName;
+
+    /// <summary>Parses the AnimationEditor .achx chain shape the sample's hero uses:
+    /// frames with a texture name relative to the .achx, a length in seconds, and
+    /// pixel coordinates. Spike-scoped - a real decoder belongs to the sample-quality
+    /// redesign if the verdict adopts.</summary>
+    internal static List<AchxFrame> ParseAchx(Stream stream)
+    {
+        var root = XDocument.Load(stream).Root ?? throw new InvalidDataException("empty achx");
+        var chain = root.Element("AnimationChain")
+            ?? throw new InvalidDataException("no AnimationChain in achx");
+        return chain.Elements("Frame").Select(e => new AchxFrame(
+            (string?)e.Element("TextureName") ?? "",
+            (float?)e.Element("FrameLength") ?? 0.5f,
+            (int?)e.Element("LeftCoordinate") ?? 0,
+            (int?)e.Element("TopCoordinate") ?? 0,
+            (int?)e.Element("RightCoordinate") ?? 0,
+            (int?)e.Element("BottomCoordinate") ?? 0)).ToList();
+    }
+
+    /// <summary>Opens a URI from the warm prefetch cache; known misses are negative-
+    /// cached so they never fall through to the sync fetch, and anything unprobed falls
+    /// back to KNI's <c>TitleContainer</c>.</summary>
     private static Stream? TryOpen(string uri)
     {
         if (Prefetched.TryGetValue(uri, out var bytes))
             return new MemoryStream(bytes);
+        if (Missed.Contains(uri))
+            return null;
 
         try
         {
@@ -92,8 +130,26 @@ internal static class RawAssetAdapters
 
     private static RawAssetLoader Loader => new(TryOpen);
 
-    /// <summary>Loads a texture by name (<c>Content/Textures/{name}.png</c>) and decodes it.
-    /// Sprites take this route when they land.</summary>
+    /// <summary>Loads the hero animation through the contract and decodes the texture
+    /// its frames name (resolved next to the .achx): the walking sprite the player
+    /// rectangle is replaced with, so the loading is visible on screen.</summary>
+    public static (List<AchxFrame> Frames, Texture2D Texture)? HeroSprite(GraphicsDevice graphicsDevice)
+    {
+        var (stream, uri) = Loader.Load(RawAssetKind.Animation, "hero");
+        using (stream)
+        {
+            var frames = ParseAchx(stream);
+            var textureName = frames.FirstOrDefault()?.TextureName;
+            if (string.IsNullOrEmpty(textureName))
+                return null;
+
+            using var textureStream = Loader.LoadUri(NextTo(uri, textureName));
+            Console.WriteLine($"[exp14] hero sprite: {frames.Count} frames, texture {NextTo(uri, textureName)}");
+            return (frames, Texture2D.FromStream(graphicsDevice, textureStream));
+        }
+    }
+
+    /// <summary>Loads a texture by name (<c>Content/Textures/{name}.png</c>) and decodes it.</summary>
     public static Texture2D Texture(GraphicsDevice graphicsDevice, string name)
     {
         using var stream = Loader.Load(RawAssetKind.Texture, name).Stream;

@@ -24,6 +24,9 @@ public class Game1 : Game, IDisposable
     private Texture2D _pixel = null!;
     private BmFont _hudFont = null!;
     private Texture2D _hudFontAtlas = null!;
+    private List<RawAssetAdapters.AchxFrame>? _heroFrames;
+    private Texture2D? _heroTexture;
+    private float _heroSeconds;
 
     private AudioLibrary _library = null!;
     private MusicPlaylistController _controller = null!;
@@ -146,6 +149,10 @@ public class Game1 : Game, IDisposable
         // through the shared raw-asset contract — the only FromStream lives in the adapter.
         (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
 
+        var hero = RawAssetAdapters.HeroSprite(GraphicsDevice);
+        _heroFrames = hero?.Frames;
+        _heroTexture = hero?.Texture;
+
         RawAssetAdapters.LogContractReports();
     }
 
@@ -155,6 +162,7 @@ public class Game1 : Game, IDisposable
 
         _manager.Update(dt);
         _states.Update(dt);
+        _heroSeconds += dt;
         // Voice lifetimes must age on the same unscaled dt: the authored limits never expire
         // otherwise, and one sustained burst would saturate the cap forever (#38).
         _sfx?.Update(dt);
@@ -327,7 +335,7 @@ public class Game1 : Game, IDisposable
         DrawRect(new Rectangle(startX, pathY + 60, npcX - startX, 6), Color.White * 0.25f);
         var progress = MathHelper.Clamp(_story.WalkProgress / StoryController.NoticeThreshold, 0f, 1f);
         var playerX = (int)MathHelper.Lerp(startX, npcX - 40, progress);
-        DrawRect(new Rectangle(playerX, pathY, 32, 60), Color.CornflowerBlue);
+        DrawHero(new Rectangle(playerX, pathY, 32, 60));
         DrawRect(new Rectangle(npcX, pathY, 32, 60), Color.Gold);
         if (_story.Scene == StoryScene.Notice)
         {
@@ -402,7 +410,7 @@ public class Game1 : Game, IDisposable
             DrawRect(foeRect, Color.White * (0.6f * foeFlash));
         }
 
-        DrawRect(new Rectangle(centerX - 220, y, 120, 120), Color.CornflowerBlue);
+        DrawHero(new Rectangle(centerX - 220, y, 120, 120));
         DrawRect(new Rectangle(centerX + 100, y, 120, 120), Color.Red);
 
         DrawHpBar(new Rectangle(centerX - 220, y - 14, 120, 8), _story.PlayerHp, Color.CornflowerBlue);
@@ -434,6 +442,35 @@ public class Game1 : Game, IDisposable
     {
         DrawRect(rect, Color.Black * 0.6f);
         DrawRect(new Rectangle(rect.X, rect.Y, (int)(rect.Width * MathHelper.Clamp(fill, 0f, 1f)), rect.Height), color);
+    }
+
+    /// <summary>Draws the player as the loaded hero animation's current frame (the
+    /// spike's visible loading proof), falling back to the rectangle when it did not
+    /// load. The frame advances on the .achx's authored lengths.</summary>
+    private void DrawHero(Rectangle bounds)
+    {
+        if (_heroFrames is null || _heroFrames.Count == 0 || _heroTexture is null)
+        {
+            DrawRect(bounds, Color.CornflowerBlue);
+            return;
+        }
+
+        var remaining = _heroSeconds % _heroFrames.Sum(f => f.FrameLength);
+        var frame = _heroFrames[0];
+        foreach (var candidate in _heroFrames)
+        {
+            if (remaining < candidate.FrameLength)
+            {
+                frame = candidate;
+                break;
+            }
+            remaining -= candidate.FrameLength;
+        }
+
+        var source = new Rectangle(frame.Left, frame.Top, frame.Right - frame.Left, frame.Bottom - frame.Top);
+        var width = (int)(bounds.Height * (source.Width / (float)source.Height));
+        var destination = new Rectangle(bounds.X - (width - bounds.Width) / 2, bounds.Y, width, bounds.Height);
+        _spriteBatch!.Draw(_heroTexture, destination, source, Color.White);
     }
 
     private void DrawRect(Rectangle rect, Color color) =>

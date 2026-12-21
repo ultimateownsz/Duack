@@ -40,3 +40,20 @@ finishes before the first draw frame; the contract itself (phase-01's
 shipped shape) is untouched - no async member. Evidence expected: the
 console lines ([exp14] fetched/miss/named miss/fallback resolved/prefetch
 complete) on a browser run, landing as comments on #239.
+
+Firefox run (maintainer, 2026-12-21, first evidence): the full expected
+sequence held - hud.fnt and hud.png fetched, the missing texture named
+as a miss, the achj probe missed and hero.achx fetched, "prefetch
+complete: 3 fetched" landing ~5.7 s before StartGame - and both report
+lines (named miss, fallback via candidate order) printed from
+LoadContent. Gotcha recorded: misses were not negative-cached, so the
+LoadContent probes re-fetched the known-missed candidates through
+KNI's synchronous XHR (the "Synchronous XMLHttpRequest on the main
+thread is deprecated" console warning); the adapter now caches known
+misses so a deliberate miss costs exactly one fetch. Visible half
+added after the maintainer replaced the placeholder with a real
+4-frame AnimationEditor chain: the adapter parses the achx's frames
+(texture relative to the achx, seconds, pixel coords), prefetches the
+named texture, and the story's player rectangle is replaced by the
+animated sprite in both the overworld walk and the battle screen - a
+running animation is the on-screen loading proof.

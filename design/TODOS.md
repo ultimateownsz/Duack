@@ -42,3 +42,9 @@ phases) or design/deferred.md (it is a parked feature idea).
   now; if a Blazor-workload gap shows up in CI, the workload install becomes part of CI.
   Check any future removal against all sample extensions (`.razor` included).
 
+- When the hoarder sample replaces the concurrency example, it ships with a
+  web csproj and its own `audio-manifest.json` alongside the desktop head -
+  the per-sample layout (phase-02, #249) makes that one project inside
+  `samples/<name>/`, not a restructure. The concurrency sample being
+  desktop-only is fine until then (maintainer ruling, #249 review).
+

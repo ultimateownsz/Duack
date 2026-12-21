@@ -200,3 +200,21 @@ Format:
   surface is shaped by no consumer yet.
 - Reopens when: a real consumer asks to author asset properties beyond the
   track mark that the CLI, a config builder, or a preset generator should read.
+
+### User's own tracks in the live crossfade demo (web drag-and-drop)
+- What: the crossfade web head (the live Pages demo) accepts audio files
+  dragged in by the user, builds a runtime library from them, and crossfades
+  between the user's own tracks - the demo becomes a playground for what a
+  crossfade does to music you actually know. The desktop head stays on the
+  checked-in sources: a consumer swapping files at the source is the desktop
+  flow.
+- Why not built: sample-experience work that comes after the restructure
+  (D21's redesign), and it carries real unknowns worth an experiment doc -
+  which formats the KNI backend can decode from in-memory user files (the
+  web head today loads OGG through the checked-in manifest), how a runtime
+  library is injected beside the manifest scan, and what the autoplay policy
+  does for user-gesture-initinated file loads.
+- Reopens when: the crossfade sample-quality redesign starts (per D21), or a
+  live-demo user asks for it; open the experiment doc first (feasibility:
+  can the KNI web backend play user-provided in-memory tracks end to end?).
+

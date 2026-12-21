@@ -62,6 +62,16 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #255 (story + concurrency per-sample restructure, #249):
+  good** - head `8ea4c2c`, base `master`; squash-merged after the maintainer's
+  playable pass on all three moved heads. Pure move: every change tracked as a
+  rename, story Game1s at 99% similarity, content byte-identical, CI green on
+  the updated solution. The one design call: the phase's shape line wanted the
+  mix-state controller and HUD text shared, but both depend on the story
+  demo's own types (bus readback via `SampleAudio`, captions over
+  `StoryScene`), so they ride with the story core (D20); the shared core keeps
+  the BmFont stack. D21 records the maintainer's restructure-first ruling.
+
 - **qa verdict on PR #254 (desktop crossfade head, #250): good** - head
   `09e18fa`, base `master`; squash-merged after the maintainer's playable
   pass. The PR's centerpiece finding: the crossfade skill always documented

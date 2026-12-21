@@ -17,6 +17,8 @@ public sealed class DungeonController
     private readonly Random _random;
     private DungeonCamera _camera = null!;
     private readonly List<DungeonEnemy> _enemies = new();
+    private readonly List<BulletInstance> _bullets = new();
+    private readonly List<DungeonBullet> _bulletSnapshot = new();
     private readonly List<ParticleInstance> _particles = new();
     private readonly List<DungeonParticle> _particleSnapshot = new();
 
@@ -34,6 +36,9 @@ public sealed class DungeonController
     private float _respawnCountdown;
     private float _freezeRemaining;
     private float _trailTimer;
+    private float _fireCooldown;
+    private float _aimX = 1f;
+    private float _aimY;
 
     // Survivors loop (#293): spendable points, the next level-up threshold, the run clock,
     // and the upgrade levels that persist across runs.
@@ -91,16 +96,22 @@ public sealed class DungeonController
     /// <summary>The upgrade menu's current choices; non-empty only while choosing (#293).</summary>
     public IReadOnlyList<DungeonUpgradeChoice> PendingChoices => _pendingChoices;
 
-    // The pool's per-level gains: effective stats are what the simulation moves by (#293).
+    // The pool's per-level gains: effective stats are what the simulation moves by (#296).
     public float EffectiveWalkSpeed => DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel * Level(DungeonUpgrades.SwiftBoots));
-    public float EffectiveDashCooldown => DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DashCooldownReductionPerLevel * Level(DungeonUpgrades.DeepLungs));
-    public float EffectiveDashReach => DungeonTuning.DashReach * (1f + DungeonTuning.DashReachGainPerLevel * Level(DungeonUpgrades.LongReach));
+    public float EffectiveDashCooldown => DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DeepLungsReductionPerLevel * Level(DungeonUpgrades.DeepLungs));
+    public float EffectiveFireInterval => DungeonTuning.FireIntervalSeconds * (1f - DungeonTuning.RapidFireReductionPerLevel * Level(DungeonUpgrades.RapidFire));
+    public int EffectiveBulletDamage => DungeonTuning.BulletDamage + Level(DungeonUpgrades.HeavyRounds);
+    public int EffectiveBulletCount => 1 + Level(DungeonUpgrades.TwinShot);
+    public bool DashUnlocked => Level(DungeonUpgrades.Dash) > 0;
     public int EffectiveMaxHealth => DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel * Level(DungeonUpgrades.IronSkin);
 
     private int Level(string name) => _upgradeLevels.TryGetValue(name, out var level) ? level : 0;
 
     /// <summary>The chasers on the field.</summary>
     public IReadOnlyList<DungeonEnemy> Enemies => _enemies;
+
+    /// <summary>The live bullets, flying toward the aim.</summary>
+    public IReadOnlyList<DungeonBullet> Bullets => _bulletSnapshot;
 
     /// <summary>The live particles (dash trail, kill and hurt bursts), life as 0..1.</summary>
     public IReadOnlyList<DungeonParticle> Particles => _particleSnapshot;
@@ -117,6 +128,9 @@ public sealed class DungeonController
     public float CameraY => _camera.Y;
     public float ShakeX => _camera.ShakeX;
     public float ShakeY => _camera.ShakeY;
+
+    /// <summary>The camera's remaining shake magnitude (the shots' and kills' kick).</summary>
+    public float ShakeMagnitude => _camera.ShakeMagnitude;
 
     public DungeonFrame Update(float deltaSeconds, in DungeonInput input)
     {
@@ -147,6 +161,7 @@ public sealed class DungeonController
 
         _dashCooldown = MathF.Max(0f, _dashCooldown - deltaSeconds);
         _iFrameTimer = MathF.Max(0f, _iFrameTimer - deltaSeconds);
+        _fireCooldown = MathF.Max(0f, _fireCooldown - deltaSeconds);
 
         // The dash counts for contact through its final frame: the timer expires during
         // movement, but the burst that reached the enemy is what resolves (#286).
@@ -154,14 +169,127 @@ public sealed class DungeonController
         HandleDashRequest(in input);
         dashContact |= _dashTimer > 0f;
         MovePlayer(deltaSeconds, input);
+        HandleShooting(in input);
         EmitTrail(deltaSeconds);
+        MoveBullets(deltaSeconds);
         MoveEnemies(deltaSeconds);
+        frame = ResolveBulletHits(frame);
         frame = ResolveContacts(deltaSeconds, dashContact);
 
         CheckLevelUp();
         DecaySquash(deltaSeconds);
         UpdateParticles(deltaSeconds);
         UpdateCamera(deltaSeconds);
+        return frame;
+    }
+
+    /// <summary>
+    /// The starting gun (#296): held fire releases one volley per authored interval toward
+    /// the aim direction (a zero aim keeps the last one); every upgrade level adds a bullet
+    /// at the authored spread. Each shot kicks the camera and sparks the muzzle.
+    /// </summary>
+    private void HandleShooting(in DungeonInput input)
+    {
+        var aimLength = MathF.Sqrt(input.AimX * input.AimX + input.AimY * input.AimY);
+        if (aimLength > 0.001f)
+        {
+            _aimX = input.AimX / aimLength;
+            _aimY = input.AimY / aimLength;
+        }
+
+        if (!input.Shoot || _fireCooldown > 0f)
+            return;
+        _fireCooldown = EffectiveFireInterval;
+
+        var baseAngle = MathF.Atan2(_aimY, _aimX);
+        var count = EffectiveBulletCount;
+        for (var i = 0; i < count; i++)
+        {
+            var angle = baseAngle + (i - (count - 1) / 2f) * DungeonTuning.TwinShotSpreadRadians;
+            _bullets.Add(new BulletInstance
+            {
+                X = _playerX,
+                Y = _playerY,
+                DirX = MathF.Cos(angle),
+                DirY = MathF.Sin(angle),
+                Damage = EffectiveBulletDamage,
+            });
+        }
+        _camera.AddShake(DungeonTuning.ShotShake);
+        MuzzleBurst();
+    }
+
+    /// <summary>Small sparks at the gun's mouth, gone in a blink.</summary>
+    private void MuzzleBurst()
+    {
+        var muzzleX = _playerX + _aimX * (DungeonTuning.PlayerHalf + 6f);
+        var muzzleY = _playerY + _aimY * (DungeonTuning.PlayerHalf + 6f);
+        for (var i = 0; i < DungeonTuning.MuzzleBurstCount; i++)
+        {
+            var angle = (float)(_random.NextDouble() * MathF.PI * 2f);
+            var speed = 30f + (float)_random.NextDouble() * 60f;
+            SpawnParticle(muzzleX, muzzleY, MathF.Cos(angle) * speed, MathF.Sin(angle) * speed,
+                DungeonTuning.MuzzleParticleLifeSeconds, 3f);
+        }
+    }
+
+    private void MoveBullets(float deltaSeconds)
+    {
+        var limit = DungeonTuning.BulletCullMargin;
+        for (var i = _bullets.Count - 1; i >= 0; i--)
+        {
+            var bullet = _bullets[i];
+            bullet.X += bullet.DirX * DungeonTuning.BulletSpeed * deltaSeconds;
+            bullet.Y += bullet.DirY * DungeonTuning.BulletSpeed * deltaSeconds;
+            if (bullet.X < -limit || bullet.X > DungeonTuning.WorldWidth + limit ||
+                bullet.Y < -limit || bullet.Y > DungeonTuning.WorldHeight + limit)
+                _bullets.RemoveAt(i);
+        }
+
+        _bulletSnapshot.Clear();
+        foreach (var bullet in _bullets)
+            _bulletSnapshot.Add(new DungeonBullet(bullet.X, bullet.Y));
+    }
+
+    /// <summary>
+    /// Bullet contact: a chaser takes the bullet's damage and dies at zero health — the
+    /// same kill juice and points as a dash kill (#296).
+    /// </summary>
+    private DungeonFrame ResolveBulletHits(DungeonFrame frame)
+    {
+        for (var bulletIndex = _bullets.Count - 1; bulletIndex >= 0; bulletIndex--)
+        {
+            var bullet = _bullets[bulletIndex];
+            for (var enemyIndex = _enemies.Count - 1; enemyIndex >= 0; enemyIndex--)
+            {
+                var enemy = _enemies[enemyIndex];
+                var dx = bullet.X - enemy.X;
+                var dy = bullet.Y - enemy.Y;
+                var reach = DungeonTuning.EnemyRadius + DungeonTuning.BulletRadius;
+                if (dx * dx + dy * dy > reach * reach)
+                    continue;
+
+                // One bullet damages one chaser, then is spent.
+                _bullets.RemoveAt(bulletIndex);
+                if (enemy.Health <= bullet.Damage)
+                {
+                    _enemies.RemoveAt(enemyIndex);
+                    Kills++;
+                    _score += DungeonTuning.PointsPerKill;
+                    _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
+                    frame = frame with { EnemyKilled = true };
+                    _freezeRemaining = DungeonTuning.HitStopSeconds;
+                    _camera.AddShake(DungeonTuning.ShakeOnKill);
+                    Burst(enemy.X, enemy.Y, DungeonTuning.KillBurstCount, DungeonTuning.KillParticleLifeSeconds,
+                        DungeonTuning.KillParticleSize, DungeonTuning.KillParticleMinSpeed, DungeonTuning.KillParticleMaxSpeed);
+                }
+                else
+                {
+                    _enemies[enemyIndex] = enemy with { Health = enemy.Health - bullet.Damage };
+                }
+                break;
+            }
+        }
         return frame;
     }
 
@@ -178,11 +306,14 @@ public sealed class DungeonController
         if (names.Count == 0)
             return;
 
+        // The menu supersedes the hit-stop: the freeze already held the kill frame, and a
+        // frozen beat after choosing would swallow the player's first input (#293).
+        _freezeRemaining = 0f;
         _pendingChoices.Clear();
         foreach (var name in names)
         {
-            var spec = DungeonUpgrades.Pool.First(u => u.Name == name);
-            _pendingChoices.Add(spec with { Level = Level(name) });
+            var poolEntry = DungeonUpgrades.Pool.First(u => u.Spec.Name == name);
+            _pendingChoices.Add(poolEntry.Spec with { Level = Level(name) });
         }
         Phase = DungeonPhase.UpgradeChoice;
     }
@@ -218,9 +349,18 @@ public sealed class DungeonController
         _playerY = DungeonTuning.WorldHeight / 2f;
         _velX = 0f;
         _velY = 0f;
+        // A fresh run faces the authored default, gun included: nothing of the last
+        // run's posture carries over but the upgrades (#293).
+        _facingX = 1f;
+        _facingY = 0f;
+        _dashDirX = 1f;
+        _dashDirY = 0f;
+        _aimX = 1f;
+        _aimY = 0f;
         _dashTimer = 0f;
         _dashCooldown = 0f;
         _iFrameTimer = 0f;
+        _fireCooldown = 0f;
         _freezeRemaining = 0f;
         PlayerHealth = EffectiveMaxHealth;
         Kills = 0;
@@ -243,7 +383,7 @@ public sealed class DungeonController
     /// </summary>
     private void HandleDashRequest(in DungeonInput input)
     {
-        if (!input.Dash || _dashCooldown > 0f || _dashTimer > 0f)
+        if (!input.Dash || !DashUnlocked || _dashCooldown > 0f || _dashTimer > 0f)
             return;
 
         _dashTimer = DungeonTuning.DashDurationSeconds;
@@ -358,7 +498,7 @@ public sealed class DungeonController
             var enemy = _enemies[i];
             var dx = _playerX - enemy.X;
             var dy = _playerY - enemy.Y;
-            var reach = DungeonTuning.PlayerHalf + DungeonTuning.EnemyRadius + (dashContact ? EffectiveDashReach : 0f);
+            var reach = DungeonTuning.PlayerHalf + DungeonTuning.EnemyRadius + (dashContact ? DungeonTuning.DashReach : 0f);
             if (dx * dx + dy * dy > reach * reach)
                 continue;
 
@@ -521,7 +661,7 @@ public sealed class DungeonController
             var dy = y - _playerY;
             if (dx * dx + dy * dy >= DungeonTuning.EnemySpawnMinPlayerDistance * DungeonTuning.EnemySpawnMinPlayerDistance)
             {
-                _enemies.Add(new DungeonEnemy(x, y));
+                _enemies.Add(new DungeonEnemy(x, y, DungeonTuning.EnemyMaxHealth));
                 return;
             }
         }
@@ -529,7 +669,7 @@ public sealed class DungeonController
         // All attempts landed too close: fall back to the farthest corner from the player.
         var cornerX = _playerX < DungeonTuning.WorldWidth / 2f ? DungeonTuning.WorldWidth - margin : margin;
         var cornerY = _playerY < DungeonTuning.WorldHeight / 2f ? DungeonTuning.WorldHeight - margin : margin;
-        _enemies.Add(new DungeonEnemy(cornerX, cornerY));
+        _enemies.Add(new DungeonEnemy(cornerX, cornerY, DungeonTuning.EnemyMaxHealth));
     }
 
     /// <summary>Mutable per-particle state; the public snapshot is built once per frame.</summary>
@@ -543,10 +683,23 @@ public sealed class DungeonController
         public float MaxLife;
         public float Size;
     }
+
+    /// <summary>Mutable per-bullet state; the public snapshot is built once per frame.</summary>
+    private sealed class BulletInstance
+    {
+        public float X;
+        public float Y;
+        public float DirX;
+        public float DirY;
+        public int Damage;
+    }
 }
 
-/// <summary>One chaser on the field: its position.</summary>
-public sealed record DungeonEnemy(float X, float Y);
+/// <summary>One chaser on the field: its position and remaining health.</summary>
+public sealed record DungeonEnemy(float X, float Y, int Health);
+
+/// <summary>One live bullet: position only; its flight and damage are internal.</summary>
+public sealed record DungeonBullet(float X, float Y);
 
 /// <summary>What one frame did to the world: the one-shot feel events heads react to (#286).</summary>
 public readonly record struct DungeonFrame(bool EnemyKilled, bool PlayerHit, bool PlayerDown);

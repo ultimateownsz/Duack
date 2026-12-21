@@ -11,7 +11,8 @@ public class DungeonDashTests
 {
     private const float Dt = 1f / 60f;
 
-    private static DungeonController NewGame() => new(new Random(1234));
+    // Dash is not free anymore: every dash pin runs on a run that bought it (#296).
+    private static DungeonController NewGame() => DungeonTestPlay.NewDashingGame();
 
     /// <summary>Speed in world units per second, read from the position delta of one step.</summary>
     private static float Speed(DungeonController game, in DungeonInput input)
@@ -48,7 +49,7 @@ public class DungeonDashTests
 
         // Then walk takes over at the authored walk speed.
         var next = Speed(game, new DungeonInput(1f, 0f, Dash: false));
-        Assert.Equal(DungeonTuning.WalkSpeed, next, 0.5f);
+        Assert.Equal(game.EffectiveWalkSpeed, next, 0.5f);
     }
 
     [Fact]
@@ -69,7 +70,7 @@ public class DungeonDashTests
         var x0 = game.PlayerX;
         game.Update(Dt, dash);
         Assert.False(game.PlayerDashing);
-        Assert.InRange(game.PlayerX - x0, 0f, DungeonTuning.WalkSpeed * Dt + 0.001f);
+        Assert.InRange(game.PlayerX - x0, 0f, game.EffectiveWalkSpeed * Dt + 0.001f);
 
         // Past the cooldown: the next request fires again.
         for (var i = 0; i < (int)MathF.Ceiling(DungeonTuning.DashCooldownSeconds / Dt) + 2; i++)

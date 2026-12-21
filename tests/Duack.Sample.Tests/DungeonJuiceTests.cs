@@ -26,15 +26,17 @@ public class DungeonJuiceTests
         // The kill landed inside the play helper's last frame: the freeze is running.
         Assert.Equal(DungeonTuning.HitStopSeconds, game.FreezeRemaining, 3f);
 
-        // While frozen, nothing moves no matter what the player holds.
+        // While frozen, nothing moves no matter what the player holds. (The gun may have
+        // emptied the field by the time the dash landed; the pin guards for that.)
         var held = new DungeonInput(1f, 1f, Dash: true);
         var (px, py) = (game.PlayerX, game.PlayerY);
-        var enemyBefore = (game.Enemies[0].X, game.Enemies[0].Y);
+        var enemiesBefore = game.Enemies.Select(e => (e.X, e.Y)).ToList();
         game.Update(DungeonTestPlay.Dt, held);
         game.Update(DungeonTestPlay.Dt, held);
         Assert.Equal(px, game.PlayerX);
         Assert.Equal(py, game.PlayerY);
-        Assert.Equal(enemyBefore, (game.Enemies[0].X, game.Enemies[0].Y));
+        var enemiesAfter = game.Enemies.Select(e => (e.X, e.Y)).ToList();
+        Assert.Equal(enemiesBefore, enemiesAfter);
 
         // Past the freeze, the world runs again.
         for (var i = 0; i < (int)MathF.Ceiling(DungeonTuning.HitStopSeconds / DungeonTestPlay.Dt) + 2; i++)
@@ -47,7 +49,7 @@ public class DungeonJuiceTests
     [Fact]
     public void Dash_start_stretches_along_the_dash_axis()
     {
-        var game = NewGame();
+        var game = DungeonTestPlay.NewDashingGame();
         game.Update(DungeonTestPlay.Dt, new DungeonInput(1f, 0f, Dash: true));
 
         // Stretch along X, squashed across it: the authored dash pose.
@@ -58,7 +60,7 @@ public class DungeonJuiceTests
     [Fact]
     public void Dash_up_stretches_along_y_instead()
     {
-        var game = NewGame();
+        var game = DungeonTestPlay.NewDashingGame();
         game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, -1f, Dash: true));
 
         Assert.Equal(1f + DungeonTuning.DashStretchPeak, game.PlayerScaleY, 3f);
@@ -68,7 +70,7 @@ public class DungeonJuiceTests
     [Fact]
     public void The_pose_eases_back_to_rest()
     {
-        var game = NewGame();
+        var game = DungeonTestPlay.NewDashingGame();
         game.Update(DungeonTestPlay.Dt, new DungeonInput(1f, 0f, Dash: true));
 
         // The deviation bleeds off exponentially (the dash-stop squash overwrites the
@@ -84,7 +86,7 @@ public class DungeonJuiceTests
     [Fact]
     public void Dash_stop_squashes_the_player()
     {
-        var game = NewGame();
+        var game = DungeonTestPlay.NewDashingGame();
         game.Update(DungeonTestPlay.Dt, new DungeonInput(1f, 0f, Dash: true));
 
         // Ride out the burst; the end frame lands the dash-stop squash along the dash axis.
@@ -107,7 +109,7 @@ public class DungeonJuiceTests
     [Fact]
     public void Dash_leaves_a_trail_of_particles()
     {
-        var game = NewGame();
+        var game = DungeonTestPlay.NewDashingGame();
         game.Update(DungeonTestPlay.Dt, new DungeonInput(1f, 0f, Dash: true));
 
         // Riding the burst, the trail keeps emitting short-lived particles.
@@ -131,33 +133,39 @@ public class DungeonJuiceTests
     {
         var game = NewGame();
 
-        // Play the kill inline so the kill site is the chased enemy's position the frame
-        // before it died (the chaser walks up to a frame between capture and death).
+        // Play the kill with the gun, tracking ONE target (re-identified each frame as the
+        // chaser nearest its last known spot) so the kill site is where that chaser stood
+        // when the killing bullet connected.
         var killsBefore = game.Kills;
-        var (killX, killY) = (0f, 0f);
-        for (var frame = 0; frame < 900 && game.Kills == killsBefore; frame++)
+        DungeonEnemy target = game.Enemies[0];
+        var (killX, killY) = (target.X, target.Y);
+        for (var frame = 0; frame < 3000 && game.Kills == killsBefore; frame++)
         {
-            DungeonEnemy target = game.Enemies[0];
+            if (game.Phase != DungeonPhase.Running)
+                break;
+
+            // Re-identify the tracked chaser; the tracked one dying is the loop's exit.
+            DungeonEnemy tracked = game.Enemies[0];
             var best = float.MaxValue;
             foreach (var candidate in game.Enemies)
             {
-                var ddx = candidate.X - game.PlayerX;
-                var ddy = candidate.Y - game.PlayerY;
+                var ddx = candidate.X - killX;
+                var ddy = candidate.Y - killY;
                 var d = ddx * ddx + ddy * ddy;
                 if (d < best)
                 {
                     best = d;
-                    target = candidate;
+                    tracked = candidate;
                 }
             }
-            var dx = target.X - game.PlayerX;
-            var dy = target.Y - game.PlayerY;
+            (killX, killY) = (tracked.X, tracked.Y);
+
+            var dx = tracked.X - game.PlayerX;
+            var dy = tracked.Y - game.PlayerY;
             var dist = MathF.Sqrt(dx * dx + dy * dy);
             if (dist < 0.001f)
                 continue;
-            (killX, killY) = (target.X, target.Y);
-            var dash = dist < 60f && !game.PlayerDashing && !game.PlayerInvulnerable;
-            game.Update(DungeonTestPlay.Dt, new DungeonInput(dx / dist, dy / dist, dash));
+            game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, AimX: dx / dist, AimY: dy / dist, Shoot: true));
         }
         Assert.True(game.Kills > killsBefore, "the play loop must land a kill");
 

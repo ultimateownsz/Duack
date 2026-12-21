@@ -20,8 +20,11 @@ public class DungeonUpgradeTests
     public void A_kill_awards_the_authored_points()
     {
         var game = NewGame();
-        DungeonTestPlay.DashKillNearest(game);
 
+        // A bullet kill from a fresh run: no purchases yet, so score is purely the kill.
+        var kills = DungeonTestPlay.ShootKillNearest(game);
+
+        Assert.True(kills >= 1);
         Assert.Equal(DungeonTuning.PointsPerKill * game.Kills, game.Score);
     }
 
@@ -61,11 +64,20 @@ public class DungeonUpgradeTests
             case DungeonUpgrades.SwiftBoots:
                 Assert.Equal(DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel), game.EffectiveWalkSpeed, 2f);
                 break;
-            case DungeonUpgrades.DeepLungs:
-                Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DashCooldownReductionPerLevel), game.EffectiveDashCooldown, 3f);
+            case DungeonUpgrades.RapidFire:
+                Assert.Equal(DungeonTuning.FireIntervalSeconds * (1f - DungeonTuning.RapidFireReductionPerLevel), game.EffectiveFireInterval, 3f);
                 break;
-            case DungeonUpgrades.LongReach:
-                Assert.Equal(DungeonTuning.DashReach * (1f + DungeonTuning.DashReachGainPerLevel), game.EffectiveDashReach, 2f);
+            case DungeonUpgrades.TwinShot:
+                Assert.Equal(2, game.EffectiveBulletCount);
+                break;
+            case DungeonUpgrades.HeavyRounds:
+                Assert.Equal(DungeonTuning.BulletDamage + 1, game.EffectiveBulletDamage);
+                break;
+            case DungeonUpgrades.Dash:
+                Assert.True(game.DashUnlocked);
+                break;
+            case DungeonUpgrades.DeepLungs:
+                Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DeepLungsReductionPerLevel), game.EffectiveDashCooldown, 3f);
                 break;
             case DungeonUpgrades.IronSkin:
                 Assert.Equal(DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel, game.EffectiveMaxHealth);
@@ -111,19 +123,54 @@ public class DungeonUpgradeTests
         var all = new Dictionary<string, int>
         {
             [DungeonUpgrades.SwiftBoots] = DungeonTuning.WalkSpeedMaxLevel,
-            [DungeonUpgrades.DeepLungs] = 0,
-            [DungeonUpgrades.LongReach] = 1,
+            [DungeonUpgrades.RapidFire] = DungeonTuning.RapidFireMaxLevel,
+            [DungeonUpgrades.TwinShot] = 0,
+            [DungeonUpgrades.HeavyRounds] = 0,
+            [DungeonUpgrades.Dash] = DungeonTuning.DashMaxLevel,
+            [DungeonUpgrades.DeepLungs] = 1,
             [DungeonUpgrades.IronSkin] = DungeonTuning.IronSkinMaxLevel,
         };
 
         var choices = DungeonUpgrades.DrawChoices(all, new Random(5));
 
-        // Two upgrades remain, so the menu offers both — never a maxed one.
-        Assert.Equal(2, choices.Count);
+        // Exactly three upgrades remain eligible, so the menu offers all three — never a
+        // maxed one, and the dash-dependent one rides along once dash is owned.
+        Assert.Equal(3, choices.Count);
         Assert.DoesNotContain(DungeonUpgrades.SwiftBoots, choices);
+        Assert.DoesNotContain(DungeonUpgrades.RapidFire, choices);
+        Assert.DoesNotContain(DungeonUpgrades.Dash, choices);
         Assert.DoesNotContain(DungeonUpgrades.IronSkin, choices);
+        Assert.Contains(DungeonUpgrades.TwinShot, choices);
+        Assert.Contains(DungeonUpgrades.HeavyRounds, choices);
         Assert.Contains(DungeonUpgrades.DeepLungs, choices);
-        Assert.Contains(DungeonUpgrades.LongReach, choices);
+    }
+
+    [Fact]
+    public void Draw_choices_hides_upgrades_whose_prerequisite_is_not_owned()
+    {
+        // Deep Lungs sharpens the dash — meaningless before dash is owned (#296). With
+        // everything else maxed and dash unbought, dash itself is the only eligible draw
+        // and Deep Lungs stays hidden.
+        var all = new Dictionary<string, int>
+        {
+            [DungeonUpgrades.SwiftBoots] = DungeonTuning.WalkSpeedMaxLevel,
+            [DungeonUpgrades.RapidFire] = DungeonTuning.RapidFireMaxLevel,
+            [DungeonUpgrades.TwinShot] = DungeonTuning.TwinShotMaxLevel,
+            [DungeonUpgrades.HeavyRounds] = DungeonTuning.HeavyRoundsMaxLevel,
+            [DungeonUpgrades.Dash] = 0,
+            [DungeonUpgrades.DeepLungs] = 0,
+            [DungeonUpgrades.IronSkin] = DungeonTuning.IronSkinMaxLevel,
+        };
+
+        var choices = DungeonUpgrades.DrawChoices(all, new Random(5));
+        Assert.Single(choices);
+        Assert.Equal(DungeonUpgrades.Dash, choices[0]);
+
+        // With dash owned, the pool opens up: Deep Lungs becomes the only eligible draw.
+        all[DungeonUpgrades.Dash] = 1;
+        choices = DungeonUpgrades.DrawChoices(all, new Random(5));
+        Assert.Single(choices);
+        Assert.Equal(DungeonUpgrades.DeepLungs, choices[0]);
     }
 
     [Fact]
@@ -132,8 +179,11 @@ public class DungeonUpgradeTests
         var all = new Dictionary<string, int>
         {
             [DungeonUpgrades.SwiftBoots] = DungeonTuning.WalkSpeedMaxLevel,
-            [DungeonUpgrades.DeepLungs] = DungeonTuning.DashCooldownMaxLevel,
-            [DungeonUpgrades.LongReach] = DungeonTuning.DashReachMaxLevel,
+            [DungeonUpgrades.RapidFire] = DungeonTuning.RapidFireMaxLevel,
+            [DungeonUpgrades.TwinShot] = DungeonTuning.TwinShotMaxLevel,
+            [DungeonUpgrades.HeavyRounds] = DungeonTuning.HeavyRoundsMaxLevel,
+            [DungeonUpgrades.Dash] = DungeonTuning.DashMaxLevel,
+            [DungeonUpgrades.DeepLungs] = DungeonTuning.DeepLungsMaxLevel,
             [DungeonUpgrades.IronSkin] = 1,
         };
 
@@ -149,8 +199,11 @@ public class DungeonUpgradeTests
         var all = new Dictionary<string, int>
         {
             [DungeonUpgrades.SwiftBoots] = DungeonTuning.WalkSpeedMaxLevel,
-            [DungeonUpgrades.DeepLungs] = DungeonTuning.DashCooldownMaxLevel,
-            [DungeonUpgrades.LongReach] = DungeonTuning.DashReachMaxLevel,
+            [DungeonUpgrades.RapidFire] = DungeonTuning.RapidFireMaxLevel,
+            [DungeonUpgrades.TwinShot] = DungeonTuning.TwinShotMaxLevel,
+            [DungeonUpgrades.HeavyRounds] = DungeonTuning.HeavyRoundsMaxLevel,
+            [DungeonUpgrades.Dash] = DungeonTuning.DashMaxLevel,
+            [DungeonUpgrades.DeepLungs] = DungeonTuning.DeepLungsMaxLevel,
             [DungeonUpgrades.IronSkin] = DungeonTuning.IronSkinMaxLevel,
         };
 
@@ -233,11 +286,20 @@ public class DungeonUpgradeTests
             case DungeonUpgrades.SwiftBoots:
                 Assert.Equal(DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel), game.EffectiveWalkSpeed, 2f);
                 break;
-            case DungeonUpgrades.DeepLungs:
-                Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DashCooldownReductionPerLevel), game.EffectiveDashCooldown, 3f);
+            case DungeonUpgrades.RapidFire:
+                Assert.Equal(DungeonTuning.FireIntervalSeconds * (1f - DungeonTuning.RapidFireReductionPerLevel), game.EffectiveFireInterval, 3f);
                 break;
-            case DungeonUpgrades.LongReach:
-                Assert.Equal(DungeonTuning.DashReach * (1f + DungeonTuning.DashReachGainPerLevel), game.EffectiveDashReach, 2f);
+            case DungeonUpgrades.TwinShot:
+                Assert.Equal(2, game.EffectiveBulletCount);
+                break;
+            case DungeonUpgrades.HeavyRounds:
+                Assert.Equal(DungeonTuning.BulletDamage + 1, game.EffectiveBulletDamage);
+                break;
+            case DungeonUpgrades.Dash:
+                Assert.True(game.DashUnlocked);
+                break;
+            case DungeonUpgrades.DeepLungs:
+                Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DeepLungsReductionPerLevel), game.EffectiveDashCooldown, 3f);
                 break;
             case DungeonUpgrades.IronSkin:
                 Assert.Equal(DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel, game.EffectiveMaxHealth);

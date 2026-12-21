@@ -6,7 +6,7 @@ namespace Duack.Sample.Dungeon;
 /// <summary>Where the run stands: playing, picking an upgrade, or picking up the pieces.</summary>
 public enum DungeonPhase
 {
-    /// <summary>The run is live: move, dash, kill, collect.</summary>
+    /// <summary>The run is live: move, shoot, dash, kill, collect.</summary>
     Running,
 
     /// <summary>A points threshold was crossed; the world holds while the player chooses an upgrade.</summary>
@@ -20,41 +20,51 @@ public enum DungeonPhase
 public sealed record DungeonUpgradeChoice(string Name, string Description, int Level, int MaxLevel);
 
 /// <summary>
-/// The survivors loop's upgrade pool (#293): simple upgrades, felt not heard while the game
-/// runs silent — the audio-identity previews raised in #171's thread are a later-phase idea
-/// riding the audio layer, not this pool. Names are constants because the pins and the heads
-/// must agree on them exactly.
+/// The upgrade pool (#296): the starting kit is the gun alone, so every purchase must read
+/// as a change — fire rate, spread, damage, mobility, survivability — at magnitudes that
+/// show. Dash is itself for sale (buy to unlock), and the dash-dependent upgrade only
+/// appears once dash is owned. Names are constants because the pins and the heads must
+/// agree on them exactly.
 /// </summary>
 public static class DungeonUpgrades
 {
     public const string SwiftBoots = "Swift Boots";
+    public const string RapidFire = "Rapid Fire";
+    public const string TwinShot = "Twin Shot";
+    public const string HeavyRounds = "Heavy Rounds";
+    public const string Dash = "Dash";
     public const string DeepLungs = "Deep Lungs";
-    public const string LongReach = "Long Reach";
     public const string IronSkin = "Iron Skin";
 
-    /// <summary>The whole pool with its per-upgrade pitch and max level, in HUD order.</summary>
-    public static readonly IReadOnlyList<DungeonUpgradeChoice> Pool = new[]
+    /// <summary>The whole pool with its per-upgrade pitch, max level, and prerequisite upgrade, in HUD order.</summary>
+    public static readonly IReadOnlyList<(DungeonUpgradeChoice Spec, string? Requires)> Pool = new[]
     {
-        new DungeonUpgradeChoice(SwiftBoots, "Move faster", 0, DungeonTuning.WalkSpeedMaxLevel),
-        new DungeonUpgradeChoice(DeepLungs, "Dash again sooner", 0, DungeonTuning.DashCooldownMaxLevel),
-        new DungeonUpgradeChoice(LongReach, "Dash connects farther", 0, DungeonTuning.DashReachMaxLevel),
-        new DungeonUpgradeChoice(IronSkin, "One more heart", 0, DungeonTuning.IronSkinMaxLevel),
+        (new DungeonUpgradeChoice(SwiftBoots, "Move faster", 0, DungeonTuning.WalkSpeedMaxLevel), (string?)null),
+        (new DungeonUpgradeChoice(RapidFire, "Shoot sooner", 0, DungeonTuning.RapidFireMaxLevel), (string?)null),
+        (new DungeonUpgradeChoice(TwinShot, "One more bullet", 0, DungeonTuning.TwinShotMaxLevel), (string?)null),
+        (new DungeonUpgradeChoice(HeavyRounds, "One shot, one kill", 0, DungeonTuning.HeavyRoundsMaxLevel), (string?)null),
+        (new DungeonUpgradeChoice(Dash, "Burst through", 0, DungeonTuning.DashMaxLevel), (string?)null),
+        (new DungeonUpgradeChoice(DeepLungs, "Dash again sooner", 0, DungeonTuning.DeepLungsMaxLevel), Dash),
+        (new DungeonUpgradeChoice(IronSkin, "One more heart", 0, DungeonTuning.IronSkinMaxLevel), (string?)null),
     };
 
     /// <summary>
-    /// Draws the menu's choices: only non-maxed upgrades are eligible, at most
-    /// <see cref="DungeonTuning.ChoicesOffered"/> of them, distinct, in random order from the
-    /// injected random. A short pool offers what remains; an exhausted pool offers nothing,
-    /// and level-ups stop firing.
+    /// Draws the menu's choices: only non-maxed upgrades whose prerequisite is owned are
+    /// eligible, at most <see cref="DungeonTuning.ChoicesOffered"/> of them, distinct, in
+    /// random order from the injected random. A short pool offers what remains; an
+    /// exhausted pool offers nothing, and level-ups stop firing.
     /// </summary>
     public static List<string> DrawChoices(IReadOnlyDictionary<string, int> levels, Random random)
     {
         var available = new List<string>();
-        foreach (var upgrade in Pool)
+        foreach (var (spec, requires) in Pool)
         {
-            levels.TryGetValue(upgrade.Name, out var level);
-            if (level < upgrade.MaxLevel)
-                available.Add(upgrade.Name);
+            levels.TryGetValue(spec.Name, out var level);
+            if (level >= spec.MaxLevel)
+                continue;
+            if (requires is not null && (!levels.TryGetValue(requires, out var owned) || owned <= 0))
+                continue;
+            available.Add(spec.Name);
         }
 
         var count = Math.Min(DungeonTuning.ChoicesOffered, available.Count);

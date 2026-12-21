@@ -18,7 +18,7 @@ public partial class Index
         base.OnAfterRender(firstRender);
         if (firstRender)
         {
-            JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
+            _ = JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
         }
     }
 
@@ -33,7 +33,7 @@ public partial class Index
         // Hide the boot-screen overlay now that the user has gestured (audio can play).
         try
         {
-            JsRuntime.InvokeVoidAsync("eval", "document.getElementById('boot-screen').style.display = 'none';");
+            _ = JsRuntime.InvokeVoidAsync("eval", "document.getElementById('boot-screen').style.display = 'none';");
         }
         catch { /* ignore - boot screen may already be hidden */ }
 

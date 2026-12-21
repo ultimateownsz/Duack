@@ -147,7 +147,7 @@ public class Game1 : Game
         // (the audio tooltip's Gum equivalent) rather than a legend-row flash.
         if (_sample.LoadPlayerSettings(_settingsStore))
         {
-            ShowTip("Your audio settings were restored \u2713 - they persist across restarts.", 6f);
+            ShowTip("Your audio settings were restored - they persist across restarts.", 6f);
         }
         _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }

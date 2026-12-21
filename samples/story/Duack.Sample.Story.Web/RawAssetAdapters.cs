@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
+using System.Threading.Tasks;
 using Duack.Sample.Core;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;

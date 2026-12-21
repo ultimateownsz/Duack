@@ -48,22 +48,23 @@
       <Using Namespace="System" />
       <Using Namespace="System.Collections.Generic" />
       <Using Namespace="System.IO" />
-      <Using Namespace="System.Text.Json" />
+      <Using Namespace="System.Text.RegularExpressions" />
       <Using Namespace="Microsoft.Build.Framework" />
       <Using Namespace="Microsoft.Build.Utilities" />
       <Code Type="Fragment" Language="cs">
         <![CDATA[
+        // Regex over the duackcli-generated manifest, not System.Text.Json: the task factory
+        // compiles against MSBuild's own assemblies, where System.Text.Json is not visible.
+        // The manifest is machine-written by `duackcli scan`, so the "path": "..." shape is
+        // stable; every hit is existence-checked against the pool below.
         var entries = new List<TaskItem>();
-        using var document = JsonDocument.Parse(File.ReadAllText(ManifestPath));
-        foreach (var entry in document.RootElement.GetProperty("entries").EnumerateObject())
+        foreach (Match match in Regex.Matches(File.ReadAllText(ManifestPath), "\"path\"\s*:\s*\"([\w .\-/]+)\""))
         {
-            var relative = entry.Value.GetProperty("path").GetString();
-            if (string.IsNullOrEmpty(relative))
-                continue;
+            var relative = match.Groups[1].Value;
             var full = Path.GetFullPath(Path.Combine(PoolRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
             if (!File.Exists(full))
             {
-                Log.LogError($"[pool] manifest entry '{entry.Name}' points at '{relative}' which does not exist in the pool");
+                Log.LogError($"[pool] manifest entry '{relative}' does not exist in the pool");
                 continue;
             }
             var item = new TaskItem(full);

@@ -284,33 +284,44 @@ public class Game1 : Game
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
         _saveFlashText = AddTextTo(legendRow, "", 0, 0, 12, Green);
 
-        // The restored-settings pill: root-level, absolutely positioned like the focus
-        // ring, so it floats over the layout instead of stacking in it - the Gum shape
-        // of the web sample's fixed top-center tooltip.
-        _restoredTipBackground = new Gum.GueDeriving.RectangleRuntime
+        // The restored-settings pill: root-level and absolutely positioned like the
+        // focus ring so it floats over the layout - the Gum shape of the web tooltip -
+        // with one container owning both halves: the background rectangle sizes to the
+        // container (RelativeToParent units, the WrapCard pattern), and the text centers
+        // in it on both axes (PixelsFromMiddle from the container's middle). The pill
+        // itself centers in the window.
+        _restoredTipBackground = new ContainerRuntime
+        {
+            Width = 430,
+            Height = 30,
+            X = 0,
+            XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            Y = 0,
+            YUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            Visible = false,
+        };
+        _restoredTipBackground.AddToRoot();
+        var pillFill = new Gum.GueDeriving.RectangleRuntime
         {
             Width = 430,
             Height = 30,
             IsFilled = true,
             FillColor = Color.FromNonPremultiplied(30, 41, 59, 255),
             StrokeWidth = 0,
-            X = 0,
-            XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
-            Y = 8,
-            Visible = false,
+            IsAntialiased = false,
         };
-        _restoredTipBackground.AddToRoot();
+        _restoredTipBackground.Children.Add(pillFill);
         _restoredTipText = new TextRuntime
         {
             Text = "Your settings were restored \u2713 - they persist across restarts.",
             FontSize = 12,
             X = 0,
             XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
-            Y = 15,
-            Visible = false,
+            Y = 0,
+            YUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
         };
         _restoredTipText.Color = Color.FromNonPremultiplied(74, 222, 128, 255);
-        _restoredTipText.AddToRoot();
+        _restoredTipBackground.Children.Add(_restoredTipText);
 
         var meterStack = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
         _stackedContainers.Add((meterStack, Gum.Managers.ChildrenLayout.TopToBottomStack));

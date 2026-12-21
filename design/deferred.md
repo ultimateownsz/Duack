@@ -224,3 +224,19 @@ Format:
 - Reopens when: the crossfade sample-quality redesign starts (per D21, beside
   the drag-and-drop user-tracks experiment), or a live-demo user reports
   losing their volume between visits.
+### .seqj sequences as a raw-asset kind + headless animation authoring (aecli)
+- What: a `Sequence` raw-asset kind for `.seqj` (a sequence composes animation
+  chains across tracks - the playlist to the chain's track, per D11), plus the
+  AnimationEditor's `aecli` as a headless samples-pipeline tool in the role
+  `duackcli` plays for audio: a CI `check` gate on committed animation files,
+  `describe`/`render --gif` for docs, and scripted edits via `--ops` without the
+  editor open (downloaded release binary, not an FRB2 checkout).
+- Why not built: no sample ships an animation asset yet - the contract's
+  Animation kind (`.achj` then `.achx`, D11) has no consumer to resolve for,
+  and a sequence kind plus a new external tool dependency are both shaped by
+  that same missing consumer; the aecli surface (formats, ops, exit codes) is
+  documented in the skill and stable to adopt when the trigger hits.
+- Reopens when: a sample actually loads an animation through the contract
+  (the sample-quality redesign's game samples are the likely first consumer) -
+  the sequence kind opens only when one consumes a `.seqj`, and the aecli
+  pipeline opens with the first committed animation asset worth gating.

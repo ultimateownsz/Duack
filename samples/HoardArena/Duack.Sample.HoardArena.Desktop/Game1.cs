@@ -20,8 +20,10 @@ public static class Program
 /// <see cref="ArenaController"/> — waves of homing enemies, cooldown-gated shooting, enemy
 /// health, points, and the wave-clear/next-wave seam the later gameplay-driven mix states
 /// (#171) ride. Music loops the battle track through <see cref="MusicManager"/>; every shot
-/// plays the shoot cue through the standard <see cref="SfxManager"/> sfx path (no duck), and
-/// the wave-spawn sting ducks the music.
+/// plays the shoot cue through the standard <see cref="SfxManager"/> sfx path (no duck),
+/// each kill draws a variation cue from the authored bag (#275), the wave-spawn sting ducks
+/// the music, and the active-voice counter with its slot bars shows the global cap the
+/// limiter enforces.
 ///
 /// <para>Keyboard: WASD or arrows move, Space or J holds fire, Esc quits. Gamepad: left
 /// stick or D-pad moves, A (or the right trigger) holds fire.</para>
@@ -40,6 +42,7 @@ public class Game1 : Game
     private MusicManager _manager = null!;
     private SfxManager _sfx = null!;
     private readonly ArenaController _arena = new();
+    private readonly PixelGlyphHud _hud = new();
 
     public Game1()
     {
@@ -73,7 +76,8 @@ public class Game1 : Game
             _manager,
             masterVolume: config.Buses[BusNames.Master].Volume,
             sfxBusVolume: config.Buses[BusNames.Sfx].Volume,
-            sfxConfig: config.Sfx);
+            sfxConfig: config.Sfx,
+            voiceLimits: ArenaAudio.BuildVoiceLimits());
 
         _manager.Play(ArenaAudio.ArenaPlaylist);
     }
@@ -138,17 +142,19 @@ public class Game1 : Game
         return new ArenaInput(System.Math.Clamp(moveX, -1f, 1f), System.Math.Clamp(moveY, -1f, 1f), shoot);
     }
 
-    /// <summary>Feeds one arena frame into the audio system: the cue plays through the sfx path.</summary>
+    /// <summary>Feeds one arena frame into the audio system.</summary>
     private void ApplyFrame(in ArenaFrame frame)
     {
-        if (frame.Sfx is null)
-            return;
-
         // Shots ride the standard sfx path without ducking (a machine-gun duck pulse would
-        // pump the music); the wave-spawn sting ducks — the gameplay event the later
+        // pump the music); kill cues draw from the authored bag (#275) so cue variation is
+        // audible under gameplay; the wave-spawn sting ducks — the gameplay event the later
         // gameplay-driven mix states build on (#171).
         var duck = frame.Sfx == ArenaController.WaveSpawnCue;
-        _sfx.Play(frame.Sfx, frame.Pitch, duck: duck);
+        if (frame.Sfx is not null)
+            _sfx.Play(frame.Sfx, frame.Pitch, duck: duck);
+        if (frame.KillCues is not null)
+            foreach (var killCue in frame.KillCues)
+                _sfx.Play(killCue, duck: false);
     }
 
     protected override void Draw(GameTime gameTime)
@@ -197,101 +203,42 @@ public class Game1 : Game
             color);
     }
 
-    /// <summary>Wave and score readout as pixel glyphs, plus the wave-clear countdown bar.</summary>
+    /// <summary>Wave, score, and the active-voice counter, drawn by the engine-free pixel-glyph renderer (#275).</summary>
     private void DrawHud(int originX, int originY, float scale)
     {
         var hudX = originX + (int)(12 * scale);
         var hudY = originY + (int)(12 * scale);
+        var activeVoices = _sfx.ActiveVoiceCount;
 
-        DrawGlyphText(hudX, hudY, 2, "WAVE", Color.White);
-        DrawNumber(hudX + 70, hudY - 2, 14, _arena.Wave, Color.White);
+        _hud.Begin();
+        _hud.Text(hudX, hudY, 2, "WAVE", HudColor.White);
+        _hud.Number(hudX + 70, hudY - 2, 14, _arena.Wave, HudColor.White);
 
-        DrawGlyphText(hudX + 130, hudY, 2, "SCORE", Color.White);
-        DrawNumber(hudX + 220, hudY - 2, 14, _arena.Score, Color.White);
+        _hud.Text(hudX + 130, hudY, 2, "SCORE", HudColor.White);
+        _hud.Number(hudX + 220, hudY - 2, 14, _arena.Score, HudColor.White);
+
+        // The active-voice counter: digits plus one slot bar per capped voice, so the
+        // voice limit is visible even without listening (#275).
+        _hud.Text(hudX + 330, hudY, 2, "VOICES", HudColor.White);
+        _hud.Counter(hudX + 440, hudY - 2, 14, activeVoices, HudColor.White);
+        _hud.VoiceSlots(hudX, originY + (int)((ArenaController.ArenaHeight - 30) * scale),
+            (int)(20 * scale), (int)(8 * scale), (int)(4 * scale),
+            activeVoices, ArenaAudio.GlobalVoiceCap, HudColor.OrangeRed, HudColor.Dim);
 
         if (_arena.Phase == ArenaPhase.WaveClear)
         {
-            DrawGlyphText(hudX, hudY + 30, 2, "WAVE CLEAR", Color.Lime);
+            _hud.Text(hudX, hudY + 30, 2, "WAVE CLEAR", HudColor.Lime);
             var barWidth = (int)(120 * scale);
             var fill = (int)(barWidth * System.Math.Clamp(_arena.WaveClearCountdown / ArenaController.WaveClearDelaySeconds, 0f, 1f));
             DrawRect(new Rectangle(hudX, hudY + 48, barWidth, (int)(6 * scale)), Color.Black * 0.6f);
             DrawRect(new Rectangle(hudX, hudY + 48, fill, (int)(6 * scale)), Color.Lime);
         }
+
+        foreach (var rect in _hud.Frame)
+            DrawRect(new Rectangle(rect.X, rect.Y, rect.Width, rect.Height), ToColor(rect.Color));
     }
 
-    /// <summary>Draws one 3x5 pixel glyph scaled; returns the next x. No font asset needed.</summary>
-    private int DrawGlyph(int x, int y, int scale, char c, Color color)
-    {
-        if (!Glyphs.TryGetValue(c, out var rows))
-            return x;
-        for (var row = 0; row < rows.Length; row++)
-        for (var col = 0; col < 3; col++)
-        {
-            if ((rows[row] & (1 << (2 - col))) == 0)
-                continue;
-            DrawRect(new Rectangle(x + col * scale, y + row * scale, scale, scale), color);
-        }
-        return x + 4 * scale;
-    }
-
-    private void DrawGlyphText(int x, int y, int scale, string text, Color color)
-    {
-        foreach (var c in text)
-            x = DrawGlyph(x, y, scale, c, color);
-    }
-
-    /// <summary>Non-negative integer readout in scaled digit glyphs, so no font asset is needed.</summary>
-    private void DrawNumber(int x, int y, int size, int value, Color color)
-    {
-        var digits = value.ToString();
-        foreach (var c in digits)
-        {
-            DrawDigit(x, y, size, c - '0', color);
-            x += size + 4;
-        }
-    }
-
-    /// <summary>Seven-segment digit readout (the concurrency example's no-asset pattern).</summary>
-    private void DrawDigit(int x, int y, int size, int digit, Color color)
-    {
-        var seg = System.Math.Max(2, size / 7);
-        var on = digit switch
-        {
-            0 => new[] { true, true, true, false, true, true, true },
-            1 => new[] { false, false, true, false, false, true, false },
-            2 => new[] { true, false, true, true, true, false, true },
-            3 => new[] { true, false, true, true, false, true, true },
-            4 => new[] { false, true, true, true, false, true, false },
-            5 => new[] { true, true, false, true, false, true, true },
-            6 => new[] { true, true, false, true, true, true, true },
-            7 => new[] { true, false, true, false, false, true, false },
-            8 => new[] { true, true, true, true, true, true, true },
-            9 => new[] { true, true, true, true, false, true, true },
-            _ => new[] { false, false, false, false, false, false, false },
-        };
-        if (on[0]) DrawRect(new Rectangle(x + seg, y, size - 2 * seg, seg), color);
-        if (on[1]) DrawRect(new Rectangle(x, y + seg, seg, size / 2 - seg), color);
-        if (on[2]) DrawRect(new Rectangle(x + size - seg, y + seg, seg, size / 2 - seg), color);
-        if (on[3]) DrawRect(new Rectangle(x + seg, y + size / 2, size - 2 * seg, seg), color);
-        if (on[4]) DrawRect(new Rectangle(x, y + size / 2 + seg, seg, size / 2 - seg), color);
-        if (on[5]) DrawRect(new Rectangle(x + size - seg, y + size / 2 + seg, seg, size / 2 - seg), color);
-        if (on[6]) DrawRect(new Rectangle(x + seg, y + size - seg, size - 2 * seg, seg), color);
-    }
-
-    /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>
-    private static readonly IReadOnlyDictionary<char, byte[]> Glyphs = new Dictionary<char, byte[]>
-    {
-        ['A'] = new byte[] { 0b111, 0b101, 0b111, 0b101, 0b101 },
-        ['C'] = new byte[] { 0b111, 0b100, 0b100, 0b100, 0b111 },
-        ['D'] = new byte[] { 0b110, 0b101, 0b101, 0b101, 0b110 },
-        ['E'] = new byte[] { 0b111, 0b100, 0b111, 0b100, 0b111 },
-        ['L'] = new byte[] { 0b100, 0b100, 0b100, 0b100, 0b111 },
-        ['O'] = new byte[] { 0b111, 0b101, 0b101, 0b101, 0b111 },
-        ['R'] = new byte[] { 0b111, 0b101, 0b110, 0b101, 0b101 },
-        ['S'] = new byte[] { 0b111, 0b100, 0b111, 0b001, 0b111 },
-        ['V'] = new byte[] { 0b101, 0b101, 0b101, 0b101, 0b010 },
-        ['W'] = new byte[] { 0b101, 0b101, 0b111, 0b111, 0b101 },
-    };
+    private static Color ToColor(in HudColor color) => new(color.R, color.G, color.B, color.A);
 
     private void DrawRect(Rectangle rect, Color color) =>
         _spriteBatch!.Draw(_pixel, rect, color);

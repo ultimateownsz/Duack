@@ -4,8 +4,13 @@ KNI/Blazor WASM head of the hoarde arena — the same engine-free core
 (`Duack.Sample.HoardArena`) and placeholder-rectangle gameplay as the desktop head: waves
 of homing enemies, cooldown-gated shooting, enemy health, points, and the
 wave-clear/next-wave seam. Music rides the platform `MediaPlayer` (HTML `<audio>`);
-one-shot cues ride `WebAudioSfxBackend` (WebAudio `AudioBufferSourceNode`), and the
-wave-spawn sting ducks the music.
+one-shot cues ride `WebAudioSfxBackend` (WebAudio `AudioBufferSourceNode`), each kill
+draws a variation cue from the authored marble bag, and the wave-spawn sting ducks the
+music. Like the desktop head, the sample leads with voice limits and cue variation: the
+on-screen VOICES counter and its slot bars hold at or below the global cap of 8 under the
+wave's real burst pressure, with the same shared bus vocabulary
+(`WithBus("ambience", ...)`, `WithBus("ui", ...)`, un-routed cues on `sfx`) documented in
+[the desktop README](../Duack.Sample.HoardArena.Desktop/README.md#voice-limits-and-cue-variation).
 
 ## Run
 
@@ -38,7 +43,8 @@ Firefox resumes from the pad alone (the shared host's first-gesture resume, #160
 - The web head runs a variable timestep (one update per animation frame with the real
   elapsed time), so the wave-clear delay stays wall-clock accurate even when the browser
   delivers frames slowly.
-- Voice limits (global cap 8, oldest stealing) bound the WebAudio burst, matching the
-  story web head.
+- Voice limits (global cap 8, oldest stealing, the authored lifetimes in
+  `ArenaAudio.BuildVoiceLimits`) bound the WebAudio burst; the on-screen VOICES counter
+  and its slot bars show the cap holding under gameplay.
 
 The desktop counterpart is `samples/HoardArena/Duack.Sample.HoardArena.Desktop`.

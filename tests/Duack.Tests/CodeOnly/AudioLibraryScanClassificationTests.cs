@@ -85,7 +85,8 @@ public class AudioLibraryScanClassificationTests : IDisposable
         Assert.Empty(warnings); // a symmetric resolution is not a conflict
 
         var manifest = library.ToManifest();
-        var entry = manifest.Entries["jingle"];
+        Assert.NotNull(manifest.Entries);
+        var entry = manifest.Entries!["jingle"];
         Assert.Equal(AudioRole.Sfx, entry.Role);
         Assert.Equal(ClassificationSource.Tag, entry.ClassifiedBy);
         Assert.Equal("Tracks/jingle.wav", entry.Path);
@@ -100,7 +101,8 @@ public class AudioLibraryScanClassificationTests : IDisposable
 
         var manifest = AudioLibrary.ScanDirectory(_dir).ToManifest();
 
-        var entry = manifest.Entries["battle"];
+        Assert.NotNull(manifest.Entries);
+        var entry = manifest.Entries!["battle"];
         Assert.Equal(AudioRole.Track, entry.Role);
         Assert.Equal(ClassificationSource.Tag, entry.ClassifiedBy);
         Assert.Equal("SFX/battle.wav", entry.Path);
@@ -116,12 +118,14 @@ public class AudioLibraryScanClassificationTests : IDisposable
 
         var manifest = AudioLibrary.ScanDirectory(_dir).ToManifest();
 
-        Assert.Equal(ClassificationSource.Directory, manifest.Entries["hit"].ClassifiedBy);
-        Assert.Equal("SFX/hit.wav", manifest.Entries["hit"].Path);
-        Assert.Equal(AudioRole.Sfx, manifest.Entries["hit"].Role);
-        Assert.Equal(ClassificationSource.Directory, manifest.Entries["overworld"].ClassifiedBy);
-        Assert.Equal("Tracks/overworld.ogg", manifest.Entries["overworld"].Path);
-        Assert.Equal(AudioRole.Track, manifest.Entries["overworld"].Role);
+        Assert.NotNull(manifest.Entries);
+        var entries = manifest.Entries!;
+        Assert.Equal(ClassificationSource.Directory, entries["hit"].ClassifiedBy);
+        Assert.Equal("SFX/hit.wav", entries["hit"].Path);
+        Assert.Equal(AudioRole.Sfx, entries["hit"].Role);
+        Assert.Equal(ClassificationSource.Directory, entries["overworld"].ClassifiedBy);
+        Assert.Equal("Tracks/overworld.ogg", entries["overworld"].Path);
+        Assert.Equal(AudioRole.Track, entries["overworld"].Role);
     }
 
     [Fact]
@@ -179,7 +183,8 @@ public class AudioLibraryScanClassificationTests : IDisposable
         var parsed = AudioLibraryManifestJson.Deserialize(json);
 
         Assert.Equal(AudioLibraryManifest.CurrentSchemaVersion, parsed.SchemaVersion);
-        var entry = parsed.Entries["battle"];
+        Assert.NotNull(parsed.Entries);
+        var entry = parsed.Entries!["battle"];
         Assert.Equal(AudioRole.Track, entry.Role);
         Assert.Equal(ClassificationSource.Tag, entry.ClassifiedBy);
         Assert.Equal("SFX/battle.wav", entry.Path);
@@ -201,7 +206,8 @@ public class AudioLibraryScanClassificationTests : IDisposable
         var library = AudioLibrary.FromManifest(parsed);
 
         Assert.Equal(1, parsed.SchemaVersion); // preserved, not silently upgraded on load
-        Assert.Empty(parsed.Entries);
+        Assert.NotNull(parsed.Entries); // the initializer's empty table, not a null
+        Assert.Empty(parsed.Entries!);
         Assert.True(library.IsSfx("hit"));
         Assert.True(library.IsTrack("overworld"));
     }

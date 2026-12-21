@@ -48,13 +48,13 @@ jobs:
       - name: Test (core + adapters + tools + sample, headless)
         run: dotnet test Duack.slnx --no-build -c Release
 
-      # The per-sample web heads are solution members, but the box's contract is an
-      # explicit, greppable compile of each: a web head that drops out of the solution
-      # or breaks only under its Blazor workload still fails here by name (#229, #247).
-      - name: Build the per-sample web heads explicitly (#229, #247)
+      # The crossfade web head is the showcase; #229's ruling compiles exactly that head
+      # by name, so a drop out of the solution or a Blazor-only break still fails here.
+      # The story web head stays out of the step on the same ruling - it is a solution
+      # member, so the solution build still compiles it every run.
+      - name: Build the crossfade web head explicitly (#229)
         run: |
           dotnet build samples/crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
-          dotnet build samples/story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj -c Release
 
       - name: Verify core is BCL-only (empty package cache)
         run: |

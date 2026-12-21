@@ -77,7 +77,7 @@ public static class PlayerSettingsArbitrary
             select (key, value))
         select new JsonObject(pairs
             .GroupBy(p => p.key, StringComparer.Ordinal)
-            .Select(g => KeyValuePair.Create(g.Key, g.Last().value)));
+            .Select(g => new KeyValuePair<string, JsonNode?>(g.Key, g.Last().value)));
 
     /// <summary>Caller-defined values as the store persists them: a generated JSON object's
     /// entries as <see cref="JsonElement"/>s, mixed shapes included.</summary>

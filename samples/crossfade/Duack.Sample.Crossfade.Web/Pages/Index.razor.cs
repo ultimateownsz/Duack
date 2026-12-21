@@ -80,6 +80,17 @@ public partial class Index
         // event handlers.
         _meter?.Refresh();
         _status?.Refresh();
+
+        // The restored-settings tooltip fires once, here: the first tick has run the
+        // game's Initialize (which restored the payload), the boot screen is gone, and
+        // the pill's claim is already true when the player reads it. Same fixed
+        // top-center spot the shared audio hint occupies.
+        if (!_settingsTipShown && CrossfadeGame is { SettingsRestored: true })
+        {
+            _settingsTipShown = true;
+            try { _js?.InvokeVoid("duackShowSettingsTip"); } catch { /* the pill is a nicety */ }
+        }
+
         if (CrossfadeGame is { } game)
         {
             // The pad's stick adjust moved the volume outside this slider: mark

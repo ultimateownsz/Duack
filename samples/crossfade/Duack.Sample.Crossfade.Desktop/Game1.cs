@@ -59,6 +59,9 @@ public class Game1 : Game
     private CheckBox _crossfadeCheckBox = null!;
     private readonly System.Collections.Generic.List<Button> _presetButtons = new();
     private readonly FilePlayerSettingsStore _settingsStore = new();
+    private Gum.GueDeriving.RectangleRuntime _restoredTipBackground = null!;
+    private TextRuntime _restoredTipText = null!;
+    private float _restoredTipSeconds;
     private TextRuntime _saveFlashText = null!;
     private float _saveFlashSeconds;
     private (float Master, bool Enabled, int Preset) _persistedState;
@@ -142,11 +145,13 @@ public class Game1 : Game
         // the current track; the first Play click starts it.
 
         // Player-settings persistence (exp 12, #237): restore before the first SyncUi
-        // paints, and say so - the player's proof the settings survived the restart.
+        // paints, then say so the same way the web head does - a top-center pill
+        // (the audio tooltip's Gum equivalent) rather than a legend-row flash.
         if (_sample.LoadPlayerSettings(_settingsStore))
         {
-            _saveFlashText.Text = "Your settings were restored \u2713";
-            _saveFlashSeconds = 4f;
+            _restoredTipBackground.Visible = true;
+            _restoredTipText.Visible = true;
+            _restoredTipSeconds = 6f;
         }
         _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
@@ -278,6 +283,34 @@ public class Game1 : Game
         AddSquareTo(legendRow, Orange);
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
         _saveFlashText = AddTextTo(legendRow, "", 0, 0, 12, Green);
+
+        // The restored-settings pill: root-level, absolutely positioned like the focus
+        // ring, so it floats over the layout instead of stacking in it - the Gum shape
+        // of the web sample's fixed top-center tooltip.
+        _restoredTipBackground = new Gum.GueDeriving.RectangleRuntime
+        {
+            Width = 430,
+            Height = 30,
+            IsFilled = true,
+            FillColor = Color.FromNonPremultiplied(30, 41, 59, 255),
+            StrokeWidth = 0,
+            X = 0,
+            XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            Y = 8,
+            Visible = false,
+        };
+        _restoredTipBackground.AddToRoot();
+        _restoredTipText = new TextRuntime
+        {
+            Text = "Your settings were restored \u2713 - they persist across restarts.",
+            FontSize = 12,
+            X = 0,
+            XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            Y = 15,
+            Visible = false,
+        };
+        _restoredTipText.Color = Color.FromNonPremultiplied(74, 222, 128, 255);
+        _restoredTipText.AddToRoot();
 
         var meterStack = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
         _stackedContainers.Add((meterStack, Gum.Managers.ChildrenLayout.TopToBottomStack));
@@ -555,6 +588,15 @@ public class Game1 : Game
             _saveFlashSeconds -= dt;
             if (_saveFlashSeconds <= 0f)
                 _saveFlashText.Text = "";
+        }
+        if (_restoredTipSeconds > 0f)
+        {
+            _restoredTipSeconds -= dt;
+            if (_restoredTipSeconds <= 0f)
+            {
+                _restoredTipBackground.Visible = false;
+                _restoredTipText.Visible = false;
+            }
         }
 
         base.Update(gameTime);

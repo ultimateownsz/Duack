@@ -118,8 +118,7 @@ One line per released preview; the detail follows below.
   with the fall-through and both-attempted miss pinned
 - Samples: the dungeon sample's game-feel core — top-down walk + dash with i-frames,
   camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder
-  rectangles, playable on both heads and pinned headlessly; it runs silent until the
-  audio layer (#286).
+  rectangles, playable on both heads (#286).
 
 ### Changed
 

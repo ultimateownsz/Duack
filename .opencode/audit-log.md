@@ -1297,3 +1297,10 @@ ame, description) and focused instructions/examples. No production code
   need negative caching (KNI sync-XHR deprecation) and an animation's
   texture resolves relative to the .achx. Shipping code lands with the
   sample-quality initiative; #239 closed with a pointer.
+
+- **PR #262 merged** — CS4014 is now a repo-wide build error via .editorconfig
+  (the CA2014 precedent), squash `df441c3`, after the maintainer caught a
+  fire-and-forget warning while building the exp/web-async-fetch spike. Four
+  pre-existing unawaited calls (two per web head) state their intent with
+  explicit discards; the IDE flags new ones as errors at review time. CHANGELOG
+  entry under Unreleased/Internal. No tracked issue (warning-class fix).

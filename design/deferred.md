@@ -244,3 +244,12 @@ Format:
   support LDtk tile animations like `.tsx` (the dungeon samples'
   tileset decision, experiment 09) - filed by the maintainer
   2026-12-21.
+
+- Which non-audio data should samples persist next to the audio pair (progress bits,
+  gameplay toggles beyond the crossfade one, per-sample preferences)? The CallerValues
+  table and the store's property suite (exp 12, #237) make any shape carryable and
+  testable; what's missing is a consumer that actually needs it.
+- Reopens when: a sample has a concrete value worth persisting across platforms - the
+  sample-quality redesign's game samples are the likely first consumer. The store, the
+  persistence wiring pattern (snapshot-trio change-driven saves) and the tooltip UX are
+  all shipped in the crossfade samples for reuse.

@@ -1326,3 +1326,19 @@ ame, description) and focused instructions/examples. No production code
   squashed to a single commit at the maintainer's request before merging
   (lease push f3b4955->1695449). Changelog Internal line added on master
   post-merge per the retired TODO's own instruction.
+
+- **experiment #237 Adopted** — the settings-non-audio-values spike
+  (branch exp/settings-non-audio-values, PR #266 never merged, kept as
+  evidence) resolved yes across all layers: CallerValues (nullable
+  Dictionary<string, JsonElement>) carries caller-defined values with no
+  custom converter under the source-generated AOT context; the FsCheck
+  properties P1-P5b passed CI with no counterexample; the crossfade
+  sample consumes the store on both heads with visible persistence UX
+  (one tooltip per head for saved + restored, top-center); and the
+  maintainer's three-time devtools flag forced the honest resolution -
+  the crossfade clamp widened [0.1, 10] -> [0.1, 30] in both sanitize
+  paths so the persisted field carries the caller's truth. The
+  maintainer verified both heads (12/16 s presets round-trip exactly).
+  #237 closed with a pointer; the which-data-next follow-up is in the
+  deferred register with a reopening condition; the shipping PR carries
+  the exact code with CHANGELOG and duack-skills updates.

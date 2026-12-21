@@ -107,6 +107,19 @@ settings were restored" line (web) / a "Your settings were restored"
 flash (desktop, 4 s). Persistence is asserted on screen, not assumed.
 The maintainer's one-run-per-head remains the runtime evidence.
 
+The restored notice then moved into the audio-hint tooltip pattern
+(the maintainer's stress test, and it held): the web sample now shows
+"Your saved settings were restored" as the same fixed pill the
+shared audio hint uses - green instead of amber - with the timing
+difference the two hints demand: the audio hint shows from page load
+(the policy it warns about is decided then), the settings pill fires
+once from the page's first game tick, after the boot screen, because
+its claim is only true once the game's Initialize restored a payload.
+Auto-hides after 6 s, click dismisses, and the card itself stays
+clean (only the transient Saved marker remains in it). The pattern
+extends beyond audio: a per-sample host JS function plus a one-shot
+razor-side trigger, no shared-file changes needed.
+
 One more finding from the runtime wiring, worth a row in the shapes
 table: the sample's 12 s and 16 s duration presets EXCEED the audio
 pair's CrossfadeSeconds clamp of [0.1, 10] - persisted through the

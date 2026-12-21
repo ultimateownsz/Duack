@@ -115,6 +115,7 @@ public partial class Index
     /// write-back fights the drag and snaps the thumb back), so the page only re-renders
     /// the value when it moved from somewhere else — the gamepad's stick adjust.</summary>
     private float _syncedVolume = 1f;
+    private bool _settingsTipShown;
 
     private void SelectTrack(int index) => CrossfadeGame?.SelectTrack(index);
 

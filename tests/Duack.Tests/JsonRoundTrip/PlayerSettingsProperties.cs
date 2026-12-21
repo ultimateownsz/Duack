@@ -38,9 +38,9 @@ public static class PlayerSettingsArbitrary
          from thousandths in Gen.Choose(0, 1000)
          select sign == 1 ? thousandths / 1000f : -thousandths / 1000f).ToArbitrary();
 
-    /// <summary>Finite crossfade seconds inside the persisted clamp range.</summary>
+    /// <summary>Finite crossfade seconds inside the persisted clamp range [0.1, 30].</summary>
     public static Arbitrary<float> CrossfadeSeconds() =>
-        (from tenths in Gen.Choose(1, 100) select tenths / 10f).ToArbitrary();
+        (from tenths in Gen.Choose(1, 300) select tenths / 10f).ToArbitrary();
 
     private static Gen<bool> Bool() =>
         Gen.Choose(0, 1).Select(i => i == 1);

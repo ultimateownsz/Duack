@@ -278,26 +278,29 @@ public class Game1 : Game
         AddTextTo(legendRow, "active", 0, 0, 12, Muted);
         AddSquareTo(legendRow, Orange);
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
-        // The restored-settings pill: root-level and absolutely positioned like the
-        // focus ring so it floats over the layout - the Gum shape of the web tooltip -
-        // with one container owning both halves: the background rectangle sizes to the
-        // container (RelativeToParent units, the WrapCard pattern), and the text centers
-        // in it on both axes (PixelsFromMiddle from the container's middle). The pill
-        // itself centers in the window.
+        // The settings tooltip: top-center, matching the web head's fixed pill. The
+        // container is root-level (focus-ring precedent: floats over the layout, never
+        // stacks in it) with absolute size; the fill rectangle matches the container's
+        // fixed size; the text centers horizontally via the same combo the card sections
+        // use (PixelsFromMiddle + Center origin) and sits at a fixed offset from the
+        // pill's top. The maintainer's screenshots caught the earlier version drifting
+        // to the lower middle with the text offset - the missing piece was XOrigin.
         _restoredTipBackground = new ContainerRuntime
         {
-            Width = 430,
+            Width = 460,
             Height = 30,
+            WidthUnits = Gum.DataTypes.DimensionUnitType.Absolute,
+            HeightUnits = Gum.DataTypes.DimensionUnitType.Absolute,
             X = 0,
             XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
-            Y = 0,
-            YUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            XOrigin = RenderingLibrary.Graphics.HorizontalAlignment.Center,
+            Y = 8,
             Visible = false,
         };
         _restoredTipBackground.AddToRoot();
         var pillFill = new Gum.GueDeriving.RectangleRuntime
         {
-            Width = 430,
+            Width = 460,
             Height = 30,
             IsFilled = true,
             FillColor = Color.FromNonPremultiplied(30, 41, 59, 255),
@@ -311,8 +314,8 @@ public class Game1 : Game
             FontSize = 12,
             X = 0,
             XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
-            Y = 0,
-            YUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
+            XOrigin = RenderingLibrary.Graphics.HorizontalAlignment.Center,
+            Y = 8,
         };
         _restoredTipText.Color = Color.FromNonPremultiplied(74, 222, 128, 255);
         _restoredTipBackground.Children.Add(_restoredTipText);

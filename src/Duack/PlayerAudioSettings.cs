@@ -42,7 +42,10 @@ public class PlayerAudioSettings
     /// </summary>
     public Dictionary<string, System.Text.Json.JsonElement>? CallerValues { get; set; }
 
-    /// <summary>Fade time when switching between music tracks, clamped to [0.1, 10] seconds. Defaults to 3.5 s so the blend is hearable.</summary>
+    /// <summary>Fade time when switching between music tracks, clamped to [0.1, 30] seconds. Defaults to 3.5 s so the blend is hearable;
+    /// the upper bound is 30 s (not the old 10) because real game transition windows run past 10 s - the crossfade sample
+    /// ships 12 s and 16 s presets, and the persisted field must carry the truth a devtools-inspecting player reads
+    /// (exp 12 finding: the [0.1, 10] clamp made 12/16 s presets round-trip as 10, hiding the real value in caller keys).</summary>
     /// <remarks>
     /// Desktop only: the KNI head plays music through a single native <c>MediaPlayer</c>, so it
     /// hard-stops and fades in instead of crossfading. The overlay hides the row there.
@@ -71,7 +74,7 @@ public class PlayerAudioSettings
         MasterVolume = Clamp(MasterVolume, 0f, 1f);
         MusicMasterVolume = Clamp(MusicMasterVolume, 0f, 1f);
         SfxMasterVolume = Clamp(SfxMasterVolume, 0f, 1f);
-        CrossfadeSeconds = Clamp(CrossfadeSeconds, 0.1f, 10f);
+        CrossfadeSeconds = Clamp(CrossfadeSeconds, 0.1f, 30f);
     }
 
     private static float Clamp(float value, float min, float max) =>

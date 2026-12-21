@@ -45,7 +45,7 @@ End every implementing commit with a `Refs: #N` footer so
 Review verdicts and listening results go in issue comments as evidence,
 never as status.
 
-- [ ] the hoarde arena runs wave gameplay on both heads from an engine-free
+- [x] the hoarde arena runs wave gameplay on both heads from an engine-free
   core with placeholder rectangles and headless pins (#274)
 - [ ] voice limits, kill-cue variation through the bag, and the visible
   active-voice counter ride the pixel-glyph HUD salvaged out of the
@@ -62,7 +62,7 @@ start; they are not this phase's scope.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- Added the hoarde arena sample (`samples/HoardArena/`), the portfolio's first playable game: wave gameplay on desktop and web heads from one engine-free core, the wave-clear/next-wave seam pinned headlessly (#274)
 
 ## Decisions and gotchas
 

@@ -27,7 +27,7 @@ asset loaded through the contract. Evidence lands as comments on #238.
 Time box: one afternoon per head - FNA first; the FlatRedBall variant
 only if FNA resolves yes.
 
-Result: (open - the verdict lands with the spike's evidence on #238)
+Result: Adopted (evidence in the compile/runtime notes below; #238 closed)
 
 Spike (branch exp/third-head-adapter, never merged as-is): a new FNA
 desktop head (samples/story/Duack.Sample.Story.Fna) builds the story

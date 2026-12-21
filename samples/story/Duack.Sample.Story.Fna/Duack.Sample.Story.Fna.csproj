@@ -22,7 +22,8 @@
     <Unzip SourceFiles="$(MSBuildProjectDirectory)\obj\fna\FNA-2611.zip"
            DestinationFolder="$(FnaRoot)" />
     <Message Importance="high" Text="FNA $(FnaTag) bootstrapped into externals/FNA from the official release zip" />
-    <MSBuild Projects="$(FnaRoot)FNA\FNA.Core.csproj" Targets="Restore;Build" Properties="Configuration=Release" />
+    <MSBuild Projects="$(FnaRoot)FNA\FNA.Core.csproj" Targets="Restore;Build"
+             Properties="Configuration=Release;NoWarn=CA2255" />
   </Target>
 
   <!-- FNA's natives (SDL3, FNA3D, FAudio) ship as the fnalibs artifact of FNA's daily-builds

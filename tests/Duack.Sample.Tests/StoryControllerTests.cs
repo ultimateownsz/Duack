@@ -1,5 +1,4 @@
-﻿using Duack.Sample.Core;
-using Duack.Sample.Story;
+﻿using Duack.Sample.Story;
 
 namespace Duack.Sample.Tests;
 
@@ -353,12 +352,12 @@ public class StoryControllerTests
     {
         // Per-sample audio ownership (exp 16, #268): the story sample's SFX live under
         // the story sample's core project.
-        var probe = Path.Combine("samples", "story", "Duack.Sample.Story", "Content", "Audio", "SFX", "battle-start.wav");
+        var probe = Path.Combine("samples", "Story", "Duack.Sample.Story", "Content", "Audio", "SFX", "battle-start.wav");
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, probe)))
             dir = dir.Parent!;
         Assert.True(dir is not null, "repository root (with the story sample's SFX content) not found");
-        return Path.Combine(dir.FullName, "samples", "story", "Duack.Sample.Story", "Content", "Audio", "SFX");
+        return Path.Combine(dir.FullName, "samples", "Story", "Duack.Sample.Story", "Content", "Audio", "SFX");
     }
 
     /// <summary>16-bit PCM WAV duration in seconds (RIFF/WAVE chunks walked for the data block).</summary>

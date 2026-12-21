@@ -11,7 +11,7 @@
   </ItemGroup>
   <!-- The sample's own audio (exp 16, #268): per-sample Content under the shared core, so no
        sample borrows another's files. This sample's SFX lives at
-       samples/concurrency/Duack.Sample.Concurrency/Content/Audio/SFX. -->
+       samples/Concurrency/Duack.Sample.Concurrency/Content/Audio/SFX. -->
   <ItemGroup>
     <Content Include="Content\Audio\SFX\*.wav"
              Link="Content\Audio\SFX\%(Filename)%(Extension)"

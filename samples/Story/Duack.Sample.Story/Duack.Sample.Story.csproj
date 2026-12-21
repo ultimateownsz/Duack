@@ -10,10 +10,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
-    <!-- The story demo's engine-free behavior (story frames, demo mix, mix-state
-         controller, HUD text) lives here. The BmFont HUD stack is genuinely shared
-         plumbing and stays in the shared Duack.Sample.Core, referenced - not copied. -->
-    <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
+    <!-- The sample owns everything it runs: the engine-free behavior (story frames,
+         demo mix, mix-state controller, HUD text) and its shared-with-no-one plumbing
+         (the BmFont HUD stack, the raw-asset contract) live here, beside its Content.
+         A second sample needing the same plumbing copies it - per-sample ownership
+         over shared abstractions (exp 16, #268). -->
   </ItemGroup>
 
 </Project>

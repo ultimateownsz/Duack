@@ -1,4 +1,4 @@
-namespace Duack.Sample.Core;
+namespace Duack.Sample.Story;
 
 using System.Globalization;
 

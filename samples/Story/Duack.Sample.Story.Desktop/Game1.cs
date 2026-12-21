@@ -1,24 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using Duack;
-using Duack.KNI;
-using Duack.Sample.Core;
+﻿using Duack;
+using Duack.MonoGame;
+using Duack.Sample.Story;
 using Duack.Sample.Story;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Duack.Sample.Story.Web;
+namespace Duack.Sample.Story.Desktop;
+
+public static class Program
+{
+    public static void Main() => new Game1().Run();
+}
 
 /// <summary>
-/// KNI/BlazorGL web counterpart of the desktop sample: same scripted storyline, same rendering,
-/// same duck meter — but music rides the platform <c>MediaPlayer</c> (HTML &lt;audio&gt;) and SFX
-/// ride <see cref="WebAudioSfxBackend"/> (WebAudio <c>AudioBufferSourceNode</c>) so one-shot cues
-/// can overlap the music track while <see cref="DuckMixer"/> dips the music volume.
+/// MonoGame DesktopGL sample for Duack as a scripted Pokémon-style storyline: the rectangle walks
+/// the overworld (overworld track), gets noticed (notice sfx), chats (dialog sfx per line), then
+/// battles (battle-start sting, battle track) trading pitched hit cues until someone faints and the
+/// story loops. All cues come from the two-directory <c>Content/Audio</c> convention via
+/// <see cref="AudioLibrary"/>, play through the <see cref="SfxManager"/> (which ducks the music
+/// automatically), and scene music switches through auto-built single-track playlists.
+///
+/// <para>Keys: Space advances/skips, R restarts the story, S plays a random discovered sfx,
+/// 1/2 force the overworld/battle playlist, Esc quits.</para>
 /// </summary>
-public class Game1 : Game, IDisposable
+public class Game1 : Game
 {
+    // Scan the app base dir (where the csproj copied Content), not the working directory —
+    // `dotnet run` from the repo root must find the same files TitleContainer loads.
+    private static readonly string AudioRoot = Path.Combine(AppContext.BaseDirectory, "Content", "Audio");
+
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
     private Texture2D _pixel = null!;
@@ -26,19 +36,18 @@ public class Game1 : Game, IDisposable
     private Texture2D _hudFontAtlas = null!;
 
     private AudioLibrary _library = null!;
+    private SoundEffectClipLibrary _clips = null!;
     private MusicPlaylistController _controller = null!;
     private MusicManager _manager = null!;
-    private SfxManager? _sfx = null!;
+    private SfxManager _sfx = null!;
     private MixStateController _states = null!;
     private readonly StoryController _story = new();
     private MarbleBag<string> _hitBag = null!;
 
-    private float _flash;
-    private float _hitFlash;
-    private int _hitSide = -1;
-    private float _duckPeakHold = 1f;
-
-    private bool _musicStarted;
+    private float _flash; // seconds of screen flash remaining (battle-start)
+    private float _hitFlash; // seconds of hit-entity flash remaining
+    private int _hitSide; // -1 none, 0 player, 1 foe
+    private float _duckPeakHold = 1f; // lowest duck ratio seen, decays toward 1.0
 
     public Game1()
     {
@@ -51,89 +60,40 @@ public class Game1 : Game, IDisposable
     {
         base.Initialize();
 
-        // Web cannot enumerate directories; rebuild the library from the checked-in manifest.
-        AudioLibraryManifest manifest;
-        try
-        {
-            // Try multiple paths since KNI TitleContainer resolution varies by platform.
-            Stream? stream = null;
-            string[] paths = { "Audio/audio-manifest.json", "Content/Audio/audio-manifest.json" };
-            foreach (var p in paths)
-            {
-                try
-                {
-                    stream = TitleContainer.OpenStream(p);
-                    break;
-                }
-                catch { }
-            }
-            if (stream == null)
-                throw new FileNotFoundException("audio-manifest.json not found");
+        // --- Discover the two-directory convention (no cue is registered by hand) ---
+        _library = AudioLibrary.ScanDirectory(AudioRoot);
+        Console.WriteLine($"[Sample] discovered sfx: [{string.Join(", ", _library.Sfx)}]");
+        Console.WriteLine($"[Sample] discovered tracks: [{string.Join(", ", _library.Tracks)}]");
 
-            using (stream)
-            using (var reader = new StreamReader(stream))
-            {
-                manifest = AudioLibraryManifestJson.Deserialize(reader.ReadToEnd());
-            }
-            Console.WriteLine($"[Duack] Loaded manifest: {manifest.Sfx.Count} sfx, {manifest.Tracks.Count} tracks");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[Duack] Failed to load manifest: {ex.Message}");
-            manifest = new AudioLibraryManifest { Sfx = new List<string>(), Tracks = new List<string>() };
-        }
-        _library = AudioLibrary.FromManifest(manifest);
-
+        // Bag of hit cues (any discovered cue whose name starts with "hit") so a battle never
+        // plays the same hit twice in a row; with a single "hit" cue this is just "hit" every time.
         var hitCues = _library.Sfx.Where(n => n.StartsWith("hit", StringComparison.Ordinal)).ToList();
-        _hitBag = new MarbleBag<string>(hitCues.Count > 0 ? hitCues : new[] { StoryController.HitCue }, avoidImmediateRepeat: true);
+        _hitBag = new MarbleBag<string>(hitCues.Count > 0 ? hitCues : new[] { StoryController.HitCue }, random: null, avoidImmediateRepeat: true);
 
+        // --- Auto-build the playlists: one looping playlist per track + the "music" bag ---
+        // The context mapping and the mix itself live in the shared sample core (SampleAudio),
+        // so the web head plays exactly the same story and configuration.
         var playlists = SampleAudio.BuildPlaylists(_library);
+        Console.WriteLine("[Sample] playlists:");
+        Console.WriteLine(PlaylistJson.Serialize(playlists));
+
         var config = SampleAudio.BuildConfig();
 
-        // KNI adapter: platform MediaPlayer (HTML <audio>) for music.
-        var backend = new MediaPlayerMusicBackend(
-            new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
+        // --- Wire the desktop adapters: music + one-shot sfx over one clip library ---
+        _clips = new SoundEffectClipLibrary(_library);
         _controller = new MusicPlaylistController(playlists);
-        _manager = new MusicManager(backend, _controller, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
+        _manager = new MusicManager(new SoundEffectMusicBackend(_clips), _controller, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
+        _sfx = new SfxManager(_library, new SoundEffectSfxBackend(_clips), _manager, masterVolume: config.Buses[BusNames.Master].Volume, sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
 
-        // WebAudio SFX backend: one-shots overlap the music track while DuckMixer dips music.
-        // Cue URLs are relative to the app root; WAV files live in wwwroot/Content/Audio/SFX/.
-        var sfxUrls = _library.Sfx.Select(cue => new KeyValuePair<string, string>(
-            cue, $"Content/Audio/SFX/{cue}.wav"));
-        var sfxBackend = new WebAudioSfxBackend(new WebAudioNative(), sfxUrls);
-        // Voice limits on the web head too (#38): same cap as the desktop stress
-        // example, so a heavy page burst cannot saturate WebAudio. DefaultVoiceSeconds is the
-        // authored lifetime; aged by SfxManager.Update every frame below.
-        _sfx = new SfxManager(_library, sfxBackend, _manager, "sfx",
-            masterVolume: config.Buses[BusNames.Master].Volume,
-            sfxBusVolume: config.Buses[BusNames.Sfx].Volume,
-            sfxConfig: config.Sfx,
-            voiceLimits: new VoiceLimitConfig
-            {
-                GlobalMaxVoices = 8,
-                DefaultVoiceSeconds = 1.0f,
-                DefaultStealingPolicy = VoiceStealingPolicy.Oldest,
-            });
-
-        // First-track latency (maintainer ruling, Nov 25 round 5): the platform <audio>
-        // fetches its OGG on first play - warm the browser HTTP cache for every track URL
-        // right after the start gesture (this runs post-gesture), so the first track starts
-        // from cache. The platform MediaPlayer API offers no preload seam (KniMediaPlayerHost
-        // reaches only Play/Stop), so the cache warm is the honest mechanism; the element's
-        // one-time OGG decode on play remains, and the SFX buffers are already fully decoded
-        // by the backend's constructor call above.
-        sfxBackend.WarmHttpCache(_library.Tracks
-            .Select(track => $"Content/Audio/Tracks/{track}.ogg")
-            .ToArray());
+        // The mix-state scenario rides the story: the field holds "calm", the battle entry eases
+        // into "combat" while the battle-track crossfade plays (#127).
+        _states = new MixStateController(config, _manager, _sfx);
+        _states.ApplyCalm();
 
         _manager.TrackCompleted += finished =>
-            System.Diagnostics.Debug.WriteLine($"[Sample] track finished: {finished.Name} ({finished.Context})");
+            Console.WriteLine($"[Sample] track finished: {finished.Name} ({finished.Context})");
 
-        // The mix-state scenario rides the story, same as the desktop head: the field holds
-        // "calm", the battle entry eases into "combat" while the battle-track crossfade
-        // plays (#127).
-        _states = new MixStateController(config, _manager, _sfx!);
-        _states.ApplyCalm();
+        _manager.Play(StoryController.OverworldPlaylist);
     }
 
     protected override void LoadContent()
@@ -153,20 +113,11 @@ public class Game1 : Game, IDisposable
 
         _manager.Update(dt);
         _states.Update(dt);
-        // Voice lifetimes must age on the same unscaled dt: the authored limits never expire
-        // otherwise, and one sustained burst would saturate the cap forever (#38).
-        _sfx?.Update(dt);
 
-        if (_flash > 0f) _flash = Math.Max(0f, _flash - dt);
-        if (_hitFlash > 0f) _hitFlash = Math.Max(0f, _hitFlash - dt);
-
-        // Start music on first update — the user already gestured (boot-screen click), so
-        // browser autoplay policy is satisfied.
-        if (!_musicStarted)
-        {
-            _musicStarted = true;
-            _manager.Play(StoryController.OverworldPlaylist);
-        }
+        if (_flash > 0f)
+            _flash = Math.Max(0f, _flash - dt);
+        if (_hitFlash > 0f)
+            _hitFlash = Math.Max(0f, _hitFlash - dt);
 
         // The demo is a non-interactive showcase (maintainer ruling, Nov 25 round 3): the
         // storyline advances on its own timers, no key drives anything.
@@ -175,22 +126,29 @@ public class Game1 : Game, IDisposable
         base.Update(gameTime);
     }
 
+    /// <summary>Feeds one story frame into the audio system: scene music switch, then the cue.</summary>
     private void ApplyFrame(StoryFrame frame)
     {
-        // One readback line per scene switch, same as the desktop head: it keeps the mixed
-        // bus readback visible in a non-interactive demo (unified mixer path, #36, Nov 2026).
         if (frame.SceneChanged)
         {
             _states.OnScene(_story.Scene);
-            System.Diagnostics.Debug.WriteLine($"[Sample] scene: {_story.Scene} {_states.Describe()}");
+            Console.WriteLine($"[Sample] scene: {_story.Scene} {_states.Describe()}");
         }
 
-        if (frame.Music is not null || frame.SceneChanged)
+        // Release any lingering duck from the previous scene so it doesn't bleed
+        // into the incoming track's crossfade (e.g., dialog SFX still playing).
+        if (frame.SceneChanged || frame.Music is not null)
             _manager.ReleaseDucks();
 
+        // Any scene change: cut lingering one-shots (e.g. a long dialog cue) so they cannot
+        // bleed into the new screen.
         if (frame.SceneChanged)
-            _sfx?.Stop();
+            _sfx.Stop();
 
+        // Battle-start sting: the cue fires on the DIALOG screen now (every cue lands on the
+        // screen it belongs to; the switches load screens clean), so the battle playlist starts
+        // crossfading here, one beat before the intro screen appears - and the intro screen's
+        // own BattleIntroSeconds pause keeps the battle itself starting from a settled mix.
         if (frame.Sfx == StoryController.BattleStartCue)
         {
             if (_manager.CurrentTrack?.Name != StoryController.BattlePlaylist)
@@ -199,6 +157,8 @@ public class Game1 : Game, IDisposable
 
         if (frame.Music is not null && _manager.CurrentTrack?.Name != frame.Music)
         {
+            // Hard-stop the previous track so it is never heard fading out on the new screen;
+            // the incoming track then fades in from silence.
             _manager.Stop();
             _manager.Play(frame.Music, fadeInSeconds: 0.8f);
         }
@@ -206,23 +166,24 @@ public class Game1 : Game, IDisposable
         if (frame.Sfx is not null)
         {
             // Never let a previous one-shot (e.g. a long dialog cue) bleed into the next cue.
-            _sfx?.Stop();
+            _sfx.Stop();
 
             // Every story cue ducks: no beat shares its frame with a music switch anymore
             // (the fainting blow lands on the battle screen; the walk switch frame carries no
             // sfx), so there is no "cue accompanying a switch" to exempt from ducking.
             // Hit cues draw from the MarbleBag so a battle never plays the same hit twice in a row
-            // (matches the desktop sample).
+            // (the XACT-successor variation feature); with a single "hit" cue this is just "hit".
             var cueName = frame.Sfx;
             if (frame.Sfx == StoryController.HitCue && _hitBag is not null)
                 cueName = _hitBag.Draw();
 
-            if (_sfx!.Play(cueName, frame.Pitch, duck: true, bus: frame.Bus) &&
+            if (_sfx.Play(cueName, frame.Pitch, duck: true, bus: frame.Bus) &&
                 (frame.Sfx == StoryController.HitCue || frame.Sfx == StoryController.BattleStartCue))
             {
                 _flash = 0.12f;
                 if (frame.Sfx == StoryController.HitCue)
                 {
+                    // Who got hit: player attacks on odd BattleRound (after increment), foe on even.
                     _hitSide = (_story.BattleRound % 2 == 1) ? 1 : 0;
                     _hitFlash = 0.25f;
                 }
@@ -232,41 +193,50 @@ public class Game1 : Game, IDisposable
 
     protected override void Draw(GameTime gameTime)
     {
+        var viewport = GraphicsDevice.Viewport;
         var inBattle = _story.Scene is StoryScene.Battle or StoryScene.BattleIntro;
+
         GraphicsDevice.Clear(inBattle ? Color.DarkRed : Color.DarkGreen);
 
         _spriteBatch!.Begin(samplerState: SamplerState.PointClamp);
 
-        DrawDuckBar(GraphicsDevice.Viewport);
-        DrawCaption(GraphicsDevice.Viewport);
+        DrawDuckBar(viewport);
+        DrawCaption(viewport);
 
         switch (_story.Scene)
         {
             case StoryScene.Walk:
             case StoryScene.Notice:
-                DrawOverworld(GraphicsDevice.Viewport);
+                DrawOverworld(viewport);
                 break;
             case StoryScene.Dialog:
-                DrawOverworld(GraphicsDevice.Viewport);
-                DrawDialog(GraphicsDevice.Viewport);
+                DrawOverworld(viewport);
+                DrawDialog(viewport);
                 break;
             case StoryScene.BattleIntro:
+                DrawBattle(viewport);
+                break;
             case StoryScene.Battle:
-                DrawBattle(GraphicsDevice.Viewport);
+                DrawBattle(viewport);
                 break;
         }
 
+        // Flash overlay for the battle-start sting and every hit.
         if (_flash > 0f)
-            _spriteBatch.Draw(_pixel, GraphicsDevice.Viewport.Bounds, Color.White * (_flash / 0.12f));
+            _spriteBatch.Draw(_pixel, viewport.Bounds, Color.White * (_flash / 0.12f));
 
         _spriteBatch.End();
+
         base.Draw(gameTime);
     }
 
-    // --- Rendering helpers (same as desktop) ---
-
+    /// <summary>
+    /// Top strip visualizing <see cref="MusicManager.DuckRatio"/> — the sidechain ducking meter.
+    /// 1.0 = music at full volume; lower = the music is ducked (quieter) while a sound effect speaks.
+    /// </summary>
     private void DrawDuckBar(Viewport viewport)
     {
+        // Decay the peak-hold marker toward 1.0 (slow, familiar VU-meter behaviour).
         if (_duckPeakHold < _manager.DuckRatio)
             _duckPeakHold = _manager.DuckRatio;
         else
@@ -275,45 +245,63 @@ public class Game1 : Game, IDisposable
         var x = 8;
         var w = viewport.Width - 16;
 
+        // Title strip naming the meter.
         var title = new Rectangle(x, 8, w, 10);
         DrawRect(title, Color.Black * 0.7f);
+        // "DUCK" label block on the left of the title strip.
         DrawRect(new Rectangle(title.X + 4, title.Y + 3, 30, 4), Color.White * 0.85f);
+        // Ratio readout block on the right (wider = more ducked).
         var readout = new Rectangle(title.Right - 50, title.Y + 3, (int)(46 * (1f - _manager.DuckRatio)), 4);
         if (readout.Width > 0)
             DrawRect(readout, _manager.DuckRatio < 0.99f ? Color.OrangeRed : Color.LightGreen);
 
+        // --- Lane 1: MUSIC (the ducked signal) ---
         var musicLabel = new Rectangle(x, 20, 46, 12);
         DrawRect(musicLabel, Color.Black * 0.5f);
+        // "M" glyph as a small block inside the label.
         DrawRect(new Rectangle(musicLabel.X + 4, musicLabel.Y + 3, 8, 6), Color.CornflowerBlue);
 
         var musicBar = new Rectangle(x + 48, 20, w - 48, 12);
         DrawRect(musicBar, Color.Black * 0.6f);
         var ratio = _manager.DuckRatio;
         var musicFill = new Rectangle(musicBar.X, musicBar.Y, (int)(musicBar.Width * ratio), musicBar.Height);
-        var musicColor = ratio > 0.99f ? Color.LightGreen : ratio > 0.6f ? Color.Orange : Color.OrangeRed;
+        var musicColor = ratio > 0.99f ? Color.LightGreen
+                       : ratio > 0.6f ? Color.Orange
+                       : Color.OrangeRed;
         DrawRect(musicFill, musicColor);
 
+        // Tick marks on the music lane.
         for (var i = 0; i <= 4; i++)
         {
             var tx = musicBar.X + (int)(musicBar.Width * (i / 4f));
             DrawRect(new Rectangle(tx, musicBar.Bottom - 3, 1, 3), Color.White * 0.35f);
         }
 
+        // Peak-hold tick: thin vertical marker at the deepest dip, decays slowly.
         var peakX = musicBar.X + (int)(musicBar.Width * _duckPeakHold);
         DrawRect(new Rectangle(peakX, musicBar.Y, 2, musicBar.Height), Color.White * 0.9f);
 
+        // --- Lane 2: SFX (the sidechain trigger) ---
         var sfxLabel = new Rectangle(x, 34, 46, 12);
         DrawRect(sfxLabel, Color.Black * 0.5f);
+        // "S" glyph as a small block inside the label.
         DrawRect(new Rectangle(sfxLabel.X + 4, sfxLabel.Y + 3, 8, 6), Color.Orange);
 
         var sfxBar = new Rectangle(x + 48, 34, w - 48, 12);
         DrawRect(sfxBar, Color.Black * 0.6f);
 
+        // SFX lane: solid flash while ducking (no fast pulsing — Jakob's Law: familiar calm meters).
         if (ratio < 0.99f)
+        {
             DrawRect(new Rectangle(sfxBar.X, sfxBar.Y, sfxBar.Width, sfxBar.Height), Color.Orange * 0.85f);
+        }
         else
+        {
+            // Idle: a thin baseline so the lane reads as "ready".
             DrawRect(new Rectangle(sfxBar.X, sfxBar.Y + sfxBar.Height / 2, sfxBar.Width, 2), Color.White * 0.15f);
+        }
 
+        // --- Sidechain connector: SFX lane feeds into the MUSIC lane (small vertical bar). ---
         DrawRect(new Rectangle(x + 44, 32, 2, 4), Color.White * 0.4f);
     }
 
@@ -322,13 +310,21 @@ public class Game1 : Game, IDisposable
         var pathY = viewport.Height / 2;
         var startX = 60;
         var npcX = viewport.Width - 140;
+
+        // The walking path.
         DrawRect(new Rectangle(startX, pathY + 60, npcX - startX, 6), Color.White * 0.25f);
+
+        // The player rectangle, position driven by the story's walk progress.
         var progress = MathHelper.Clamp(_story.WalkProgress / StoryController.NoticeThreshold, 0f, 1f);
         var playerX = (int)MathHelper.Lerp(startX, npcX - 40, progress);
         DrawRect(new Rectangle(playerX, pathY, 32, 60), Color.CornflowerBlue);
+
+        // The NPC rectangle (yellow, standing at the notice spot).
         DrawRect(new Rectangle(npcX, pathY, 32, 60), Color.Gold);
+
         if (_story.Scene == StoryScene.Notice)
         {
+            // "!" above the NPC.
             DrawRect(new Rectangle(npcX + 12, pathY - 26, 8, 18), Color.Yellow);
             DrawRect(new Rectangle(npcX + 12, pathY - 5, 8, 6), Color.Yellow);
         }
@@ -336,18 +332,28 @@ public class Game1 : Game, IDisposable
 
     private void DrawDialog(Viewport viewport)
     {
+        // A text box with one pip per dialog line; filled pips = lines already read.
+        // The line's text renders from the HUD font atlas; a blinking caret keeps the box
+        // reading as live speech rather than a static panel.
         var box = new Rectangle(40, viewport.Height - 110, viewport.Width - 80, 90);
         DrawRect(box, Color.Black * 0.8f);
         DrawRect(new Rectangle(box.X, box.Y, box.Width, 3), Color.White * 0.6f);
+
+        // Speaker portrait (a small colored square) on the left.
         DrawRect(new Rectangle(box.X + 12, box.Y + 12, 40, 40), Color.Gold);
         DrawRect(new Rectangle(box.X + 16, box.Y + 16, 32, 32), Color.DarkGoldenrod);
+
         var line = SampleHud.DialogLines[Math.Min(_story.DialogLine, SampleHud.DialogLines.Length - 1)];
         var textX = box.X + 110;
         var textY = box.Y + 16;
         var layout = BmFontText.Layout(_hudFont, line, box.Right - textX - 16);
         DrawText(layout, new Vector2(textX, textY), Color.White);
+
+        // Blinking caret at the end of the first laid-out line.
         if ((Environment.TickCount64 / 400) % 2 == 0)
             DrawRect(new Rectangle(textX + layout.Width + 4, textY + 2, 6, 6), Color.White);
+
+        // Pips: one per dialog line, filled = read.
         for (var i = 0; i < StoryController.DialogLineCount; i++)
         {
             var pip = new Rectangle(box.X + 16 + i * 26, box.Bottom - 16, 18, 8);
@@ -384,6 +390,8 @@ public class Game1 : Game, IDisposable
         var centerX = viewport.Width / 2;
         var y = viewport.Height / 2 + 40;
 
+        // Player (left, blue) and foe (right, red) as simple rectangles.
+        // The entity that just got hit flashes white and scales up briefly so the blow is readable.
         var playerFlash = (_hitSide == 0 && _hitFlash > 0f) ? (_hitFlash / 0.25f) : 0f;
         var foeFlash = (_hitSide == 1 && _hitFlash > 0f) ? (_hitFlash / 0.25f) : 0f;
 
@@ -403,9 +411,20 @@ public class Game1 : Game, IDisposable
         DrawRect(new Rectangle(centerX - 220, y, 120, 120), Color.CornflowerBlue);
         DrawRect(new Rectangle(centerX + 100, y, 120, 120), Color.Red);
 
+        // A "strike" marker on the side that just attacked, so the blow reads even without sound.
+        if (_hitFlash > 0f)
+        {
+            var attackerX = (_hitSide == 0) ? (centerX + 100 + 60) : (centerX - 220 + 60);
+            var markerColor = (_hitSide == 0) ? Color.CornflowerBlue : Color.Red;
+            DrawRect(new Rectangle(attackerX - 4, y - 30, 8, 180), markerColor * (_hitFlash / 0.25f));
+        }
+
+        // HP bars driven by the story state.
         DrawHpBar(new Rectangle(centerX - 220, y - 14, 120, 8), _story.PlayerHp, Color.CornflowerBlue);
         DrawHpBar(new Rectangle(centerX + 100, y - 14, 120, 8), _story.FoeHp, Color.Red);
 
+        // "Hit number" pips so traded blows are visible even without sound, centered with
+        // comfortable spacing (5 per row, 2 rows max).
         const int pipSize = 12;
         const int pipGap = 6;
         const int pipsPerRow = 5;
@@ -419,13 +438,6 @@ public class Game1 : Game, IDisposable
             var py = 52 + row * (pipSize + pipGap);
             DrawRect(new Rectangle(px, py, pipSize, pipSize), Color.White * 0.7f);
         }
-
-        if (_hitFlash > 0f)
-        {
-            var attackerX = (_hitSide == 0) ? (centerX + 100 + 60) : (centerX - 220 + 60);
-            var markerColor = (_hitSide == 0) ? Color.CornflowerBlue : Color.Red;
-            DrawRect(new Rectangle(attackerX - 4, y - 30, 8, 180), markerColor * (_hitFlash / 0.25f));
-        }
     }
 
     private void DrawHpBar(Rectangle rect, float fill, Color color)
@@ -436,10 +448,4 @@ public class Game1 : Game, IDisposable
 
     private void DrawRect(Rectangle rect, Color color) =>
         _spriteBatch!.Draw(_pixel, rect, color);
-
-    /// <inheritdoc />
-    public new void Dispose()
-    {
-        base.Dispose();
-    }
 }

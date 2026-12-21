@@ -1,7 +1,7 @@
 # Duack.Sample.Story.Desktop
 
 MonoGame DesktopGL sample for Duack as a scripted Pokémon-style storyline (the same
-`StoryController` from the sample's own `samples/story/Duack.Sample.Story.Core` that the web head runs): a rectangle
+`StoryController` from the sample's own `samples/Story/Duack.Sample.Story.Core` that the web head runs): a rectangle
 walks the overworld (overworld track), gets noticed by an NPC (notice sfx), chats (dialog
 sfx per line), then battles (battle-start sting, battle track) trading pitched hit cues
 until one monster faints and the whole story loops back to the walk.
@@ -9,7 +9,7 @@ until one monster faints and the whole story loops back to the walk.
 ## Run
 
 ```
-dotnet run --project samples/story/Duack.Sample.Story.Desktop -c Release
+dotnet run --project samples/Story/Duack.Sample.Story.Desktop -c Release
 ```
 
 ## The loop (no controls)
@@ -38,7 +38,7 @@ Each scene switch also prints one bus readback line to the console (`master`, `m
   (it did not read well); hits now play at natural pitch. The `MarbleBag<T>` utility itself
   remains a core feature (see `MarbleBagTests`) and is still used by the bag-shuffled `music`
   playlist. The hit cadence, HP bars, and story beats are the pure, headless-pinned
-  `StoryController` in the sample's own `samples/story/Duack.Sample.Story.Core` (pinned by
+  `StoryController` in the sample's own `samples/Story/Duack.Sample.Story.Core` (pinned by
   `tests/Duack.Sample.Tests`) — the web sample runs the exact same storyline from that core.
 - The top strip visualizes `MusicManager.DuckRatio` — ducking you can see.
 - `MusicPlaylistController` + `MusicManager` crossfade scene switches over the
@@ -54,7 +54,7 @@ sample borrows another's files. This build's `Content/Audio/` is a copy of the s
 tree:
 
 ```
-samples/story/Duack.Sample.Story/Content/Audio/
+samples/Story/Duack.Sample.Story/Content/Audio/
   SFX/          battle-start.wav, dialog.wav, hit.wav, notice-video-game-sfx.wav
   Tracks/       battle.ogg, hospital.ogg, overworld.ogg
   _masters/     (gitignored) WAV masters for the Tracks songs
@@ -62,26 +62,26 @@ samples/story/Duack.Sample.Story/Content/Audio/
 
 Drop your own files into that tree (`SFX/` for wav one-shots, `Tracks/` for ogg loops), tag
 and regenerate with
-`dotnet run --project tools/DuackCli -- scan samples/story/Duack.Sample.Story/Content/Audio`,
+`dotnet run --project tools/DuackCli -- scan samples/Story/Duack.Sample.Story/Content/Audio`,
 and every head — desktop and web — picks them up on the next build.
 
 The shipped OGGs are regenerated from the gitignored masters with:
 
 ```
-dotnet run --project tools/DuackCli -- convert samples/story/Duack.Sample.Story/Content/Audio/_masters samples/story/Duack.Sample.Story/Content/Audio/Tracks --all
+dotnet run --project tools/DuackCli -- convert samples/Story/Duack.Sample.Story/Content/Audio/_masters samples/Story/Duack.Sample.Story/Content/Audio/Tracks --all
 ```
 
 To keep scene tracks at equal loudness (so crossfades don't jump in volume), normalize the
 masters first:
 
 ```
-dotnet run --project tools/DuackCli -- normalize samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters_normalized
-dotnet run --project tools/DuackCli -- convert samples/story/Duack.Sample.Story.Desktop/Content/Audio/_masters_normalized samples/story/Duack.Sample.Story.Desktop/Content/Audio/Tracks --all
+dotnet run --project tools/DuackCli -- normalize samples/Story/Duack.Sample.Story.Desktop/Content/Audio/_masters samples/Story/Duack.Sample.Story.Desktop/Content/Audio/_masters_normalized
+dotnet run --project tools/DuackCli -- convert samples/Story/Duack.Sample.Story.Desktop/Content/Audio/_masters_normalized samples/Story/Duack.Sample.Story.Desktop/Content/Audio/Tracks --all
 ```
 
 (or run `tools/NormalizeSampleAudio.ps1` to do both steps).
 
 To swap in real audio, drop your files into `SFX/` (small wav one-shots) and `Tracks/`
 (ogg loops) and see `samples/AUDIO_ATTRIBUTIONS.md`. The web counterpart is
-`samples/story/Duack.Sample.Story.Web`.
+`samples/Story/Duack.Sample.Story.Web`.
 

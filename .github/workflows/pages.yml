@@ -30,7 +30,7 @@ jobs:
         run: dotnet workload install wasm-tools
 
       - name: Publish crossfade sample
-        run: dotnet publish samples/crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release -o _site_crossfade
+        run: dotnet publish samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release -o _site_crossfade
 
       - name: Assemble Pages site
         run: |

@@ -1,4 +1,4 @@
-namespace Duack.Sample.Core;
+namespace Duack.Sample.Story;
 
 /// <summary>
 /// The kinds of raw asset the samples load without a content pipeline. The audio manifest stays

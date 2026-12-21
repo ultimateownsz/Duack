@@ -1,5 +1,5 @@
 using System.IO;
-using Duack.Sample.Core;
+using Duack.Sample.Story;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 

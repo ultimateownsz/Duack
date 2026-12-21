@@ -1,4 +1,3 @@
-using Duack.Sample.Core;
 using Duack.Sample.Story;
 
 namespace Duack.Sample.Tests;

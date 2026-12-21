@@ -21,7 +21,7 @@ coverage*.xml
 publish/
 
 ## Sample audio masters (regenerate the shipped OGGs with
-## `dotnet run --project tools/DuackCli -- convert samples/story/Duack.Sample.Story/Content/Audio/_masters samples/story/Duack.Sample.Story/Content/Audio/Tracks --all`)
+## `dotnet run --project tools/DuackCli -- convert samples/Story/Duack.Sample.Story/Content/Audio/_masters samples/Story/Duack.Sample.Story/Content/Audio/Tracks --all`)
 _masters/
 
 ## OS
@@ -32,5 +32,5 @@ Thumbs.db
 artifacts/
 *.nupkg
 *.snupkg
-samples/crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio/
-samples/story/Duack.Sample.Story.Web/wwwroot/Content/Audio/
+samples/Crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio/
+samples/Story/Duack.Sample.Story.Web/wwwroot/Content/Audio/

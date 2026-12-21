@@ -20,7 +20,6 @@
          storyline and demo wiring stay pinned without a graphics device or engine package.
          The sample embeds playlists for the CLI bridge through the core JSON layer, and the
          tests assert the embedding round-trips. -->
-    <ProjectReference Include="..\..\samples\Duack.Sample.Core\Duack.Sample.Core.csproj" />
     <ProjectReference Include="..\..\samples\story\Duack.Sample.Story\Duack.Sample.Story.csproj" />
     <ProjectReference Include="..\..\samples\crossfade\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
   </ItemGroup>

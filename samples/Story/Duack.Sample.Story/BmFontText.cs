@@ -1,4 +1,4 @@
-namespace Duack.Sample.Core;
+namespace Duack.Sample.Story;
 
 /// <summary>One glyph placed for drawing: the quad's top-left in layout space plus its atlas cell.</summary>
 public readonly record struct BmGlyphPlacement(char Character, int X, int Y, BmGlyph Glyph);

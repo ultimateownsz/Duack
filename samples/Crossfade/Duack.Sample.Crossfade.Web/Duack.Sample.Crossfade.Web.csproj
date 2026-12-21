@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268): the sample's own
-       audio-manifest.json (duackcli scan samples/crossfade/Duack.Sample.Crossfade/Content/Audio)
+       audio-manifest.json (duackcli scan samples/Crossfade/Duack.Sample.Crossfade/Content/Audio)
        names exactly the files a head serves, so the build copies those entries - no glob, no
        orphans. The copy is the serving mechanism (Blazor serves static files only from
        wwwroot); this head authors no audio. After adding files, regenerate the manifest with

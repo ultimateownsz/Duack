@@ -7,7 +7,7 @@ per-file source table (original download names, artists, licenses) lives in the 
 project's `Common/Content/Audio/ATTRIBUTIONS.md`; check it before redistributing the samples
 beyond itch/GitHub. `dialog.wav` and `hit.wav` are authored specifically for
 the sample; the sample's `hospital.wav` is a shortened edit of the game's master. The
-files exist so the story heads (`samples/story/Duack.Sample.Story.Desktop` and
+files exist so the story heads (`samples/Story/Duack.Sample.Story.Desktop` and
 `...Story.Web`) build and run on first try with no external downloads.
 
 If you swap in your own music and SFX, drop them into the two-directory convention and

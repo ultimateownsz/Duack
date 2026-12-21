@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AnimationChainArraySave>
+  <Name>hero</Name>
+  <AnimationChain>
+    <Name>idle</Name>
+    <Length>0.5</Length>
+    <Frame>
+      <Texture>hero.png</Texture>
+      <FrameLength>0.5</FrameLength>
+      <Left>0</Left><Top>0</Top><Right>32</Right><Bottom>32</Bottom>
+    </Frame>
+  </AnimationChain>
+</AnimationChainArraySave>

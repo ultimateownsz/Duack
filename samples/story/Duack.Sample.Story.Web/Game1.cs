@@ -145,6 +145,8 @@ public class Game1 : Game, IDisposable
         // HUD text: the committed BMFont atlas (no content pipeline, no SpriteFont), loaded
         // through the shared raw-asset contract — the only FromStream lives in the adapter.
         (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
+
+        RawAssetAdapters.LogContractReports();
     }
 
     protected override void Update(GameTime gameTime)

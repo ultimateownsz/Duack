@@ -27,3 +27,16 @@ names the missing candidate. Evidence lands as comments on #239.
 Time box: one afternoon - one spike branch, one web-head run.
 
 Result: (open - the verdict lands with the spike's evidence on #239)
+
+Spike (branch exp/web-async-fetch, never merged as-is): the web story
+head's RawAssetAdapters gained an async PrefetchAsync(HttpClient) that
+fetches every candidate of the sample's assets (hud font + its atlas
+page resolved by the parsed fnt, a deliberately missing texture, and an
+animation that exists only as .achx) while the boot screen shows, and
+the sync TryOpen serves the warm cache first (TitleContainer stays the
+fallback). Index.razor kicks the prefetch after first render and the
+now-async JSInvokable StartGame awaits it before Run, so every fetch
+finishes before the first draw frame; the contract itself (phase-01's
+shipped shape) is untouched - no async member. Evidence expected: the
+console lines ([exp14] fetched/miss/named miss/fallback resolved/prefetch
+complete) on a browser run, landing as comments on #239.

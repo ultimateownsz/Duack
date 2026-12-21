@@ -1,4 +1,6 @@
 using System;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Microsoft.Xna.Framework;
@@ -8,27 +10,36 @@ namespace Duack.Sample.Story.Web.Pages;
 public partial class Index
 {
     [Inject] public Func<Game> GameFactory { get; set; } = default!;
+    [Inject] public HttpClient Http { get; set; } = default!;
 
     private Game? _game;
     private bool _started;
     private bool _gameRunning;
+    private Task? _prefetch;
 
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
         if (firstRender)
         {
+            // Warm the raw-asset cache while the boot screen shows its Start button: the
+            // fetches overlap the user's reading time and are awaited before Run.
+            _prefetch = RawAssetAdapters.PrefetchAsync(Http);
             JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
         }
     }
 
     /// <summary>Called from JS when the user clicks "Start" on the boot screen.</summary>
     [JSInvokable]
-    public void StartGame()
+    public async Task StartGame()
     {
         if (_gameRunning) return; // already running
 
         _started = true;
+
+        // Every raw-asset fetch is finished here, before the first draw frame.
+        if (_prefetch is not null)
+            await _prefetch;
 
         // Hide the boot-screen overlay now that the user has gestured (audio can play).
         try

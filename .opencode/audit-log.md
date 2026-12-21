@@ -1263,3 +1263,15 @@ ame, description) and focused instructions/examples. No production code
   ref pack — which caught a real parameter mismatch (root in TryLoad) before
   the push. Decision D10 recorded: the font atlas resolves from the parsed
   .fnt's PageFile next to the fnt, not as a candidate extension.
+
+- **PR #259 (issue #234) merged** — per-head raw-asset adapters landed on
+  master as squash `7122244` after CI green (both checks), the QA verdict
+  (https://github.com/ultimateownsz/Duack/pull/259#issuecomment-7898286133)
+  and the maintainer's playable pass + merge instruction. The only
+  FromStream in each story head now lives in RawAssetAdapters; the web
+  head's audio-manifest multi-path fallback stays head-side (audio-only,
+  out of the box's scope). Contract extension: RawAssetLoader.LoadUri.
+- **design/deferred.md** — added the sample audio-settings persistence
+  entry (WebPlayerSettingsStore/localStorage on web, FilePlayerSettingsStore
+  on desktop); reopens with the crossfade sample-quality redesign (D21) or
+  a live-demo user report (commit 582e659).

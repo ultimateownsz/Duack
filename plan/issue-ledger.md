@@ -25,7 +25,7 @@ A restarted run recovers from this file alone; plan status lives in the phase do
 | #229 | CI builds the web sample explicitly | done — PR #256 squash-merged (qa good, maintainer go); scoped per the issue's ruling: the named step compiles the crossfade web head only | orchestrator (no subagent tool this session) | PR #256 merged | phase-02's final box ticked; deferred register's #231-revert entry is a pointer to the phase; phase-02 Landed, phase-01 unblocked |
 | #232 | raw asset loading without a content pipeline | open — umbrella | unassigned | — | plan opened by PR #236; closes when the initiative's phases land, like #156 |
 | #233 | engine-free raw-asset loading contract | done (merged via PR #258, qa good) | orchestrator (no subagent tool this session) | PR #258 merged | contract in the shared core: Candidates + opener-injected RawAssetLoader, named miss, D10 atlas rule; issue closed by the PR |
-| #234 | route head asset loading through adapters | open — phase 01 box | unassigned | — | blocked on #233 |
+| #234 | route head asset loading through adapters | done (merged via PR #259, qa good, maintainer playable pass) | orchestrator (no subagent tool this session) | PR #259 merged | adapters in both story heads own the only FromStream; contract gained LoadUri for the atlas; issue closed by the PR |
 | #235 | headless pins for the raw-asset contract | open — phase 01 box | unassigned | — | blocked on #233/#234 |
 | #237 | settings non-audio values experiment | open (exp doc 12) | unassigned | — | spike on exp/settings-non-audio-values; settings phase written only on a yes |
 | #238 | third-head adapter experiment | open (exp doc 13) | unassigned | — | runs against the #233 contract |

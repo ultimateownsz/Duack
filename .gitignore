@@ -34,4 +34,3 @@ artifacts/
 *.snupkg
 samples/Crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio/
 samples/Story/Duack.Sample.Story.Web/wwwroot/Content/Audio/
-samples/HoardArena/Duack.Sample.HoardArena.Web/wwwroot/Content/Audio/

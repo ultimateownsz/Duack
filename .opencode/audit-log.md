@@ -62,19 +62,17 @@ content; the dates cross-check against git history.
 
 ### Internal
 
-- **PR #279 reviewed (qa good), merge approved** — the hoarde arena sample, 07
-  phase-02 box 1 (#274): verdict at
-  https://github.com/ultimateownsz/Duack/pull/279#issuecomment-7926999611;
-  findings (changelog entry over the line contract, environmental
-  RawAssetsTests failures) independently verified and resolved in this
-  commit's docs pass.
-
-- **PR #281 reviewed (qa good), merge approved** — the hoarde arena's voice
-  limits and cue variation, 07 phase-02 box 2 (#275): verdict at
-  https://github.com/ultimateownsz/Duack/pull/281#issuecomment-7927396509;
-  the C7 pixel-glyph salvage verified against the concurrency sample's
-  renderer; the changelog line-contract miss resolved in this commit's
-  docs pass.
+- **PRs #279 and #281 merged then REVERTED same day, at the maintainer's
+  direction** — the hoarde arena sample (07 phase-02 boxes 1-2, #274/#275)
+  landed with green CI and good qa verdicts (records: PR comments
+  https://github.com/ultimateownsz/Duack/pull/279#issuecomment-7926999611
+  and https://github.com/ultimateownsz/Duack/pull/281#issuecomment-7927396509),
+  but the maintainer played the merged result and it does not read as a
+  survivor's-like - sparse homing waves, manual up-only shots, discrete
+  wave-clear pauses. The gameplay shape goes to brainstorm in #282 before
+  anything re-lands; the plan index row is Blocked on that brainstorm and
+  the phase-02 boxes are unticked. The code stays recoverable from the
+  squash commits.
 
 ## 2026-12-20
 

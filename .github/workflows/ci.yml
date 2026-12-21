@@ -50,9 +50,8 @@ jobs:
           set -e
           dotnet run --project tools/DuackCli -- scan samples/Story/Duack.Sample.Story/Content/Audio --strict --report artifacts/scan-report-story.json
           dotnet run --project tools/DuackCli -- scan samples/Crossfade/Duack.Sample.Crossfade/Content/Audio --strict --report artifacts/scan-report-crossfade.json
-          dotnet run --project tools/DuackCli -- scan samples/HoardArena/Duack.Sample.HoardArena/Content/Audio --strict --report artifacts/scan-report-hoard-arena.json
           dotnet run --project tools/DuackCli -- scan samples/Concurrency/Duack.Sample.Concurrency/Content/Audio --strict --out artifacts/concurrency-audio-manifest.json --report artifacts/scan-report-concurrency.json
-          git diff --exit-code -- samples/Story/Duack.Sample.Story/Content/Audio/audio-manifest.json samples/Crossfade/Duack.Sample.Crossfade/Content/Audio/audio-manifest.json samples/HoardArena/Duack.Sample.HoardArena/Content/Audio/audio-manifest.json
+          git diff --exit-code -- samples/Story/Duack.Sample.Story/Content/Audio/audio-manifest.json samples/Crossfade/Duack.Sample.Crossfade/Content/Audio/audio-manifest.json
 
       - name: Upload scan reports
         if: failure()
@@ -74,12 +73,6 @@ jobs:
       - name: Build the crossfade web head explicitly (#229)
         run: |
           dotnet build samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
-
-      # The hoarde arena's web head is not a solution member - this explicit step is its
-      # only compile check (#274).
-      - name: Build the hoard arena web head explicitly (#274)
-        run: |
-          dotnet build samples/HoardArena/Duack.Sample.HoardArena.Web/Duack.Sample.HoardArena.Web.csproj -c Release
 
       - name: Verify core is BCL-only (empty package cache)
         run: |

@@ -47,20 +47,21 @@ Then open the launched URL (e.g. https://localhost:5000) and click a button.
 
 ## Content
 
-`wwwroot/Content/Audio/Tracks/` holds OGG versions of the desktop sample's songs
-(`overworld`, `battle`, `hospital`), produced from the gitignored desktop WAV masters with
-`duackcli convert`. To keep the tracks at equal loudness, normalize the masters first:
+This head authors no audio. The sample's tracks (`overworld`, `battle`, `hospital`) live
+in its own Content tree - `samples/Story/Duack.Sample.Story/Content/Audio/Tracks/` - and
+the build copies them into `wwwroot/Content/Audio/` (Blazor serves static files only from
+wwwroot). The gitignored WAV masters ride the same tree; to keep the tracks at equal
+loudness, normalize the masters first:
 
 ```
-dotnet run --project tools/DuackCli -- normalize samples/Duack.Sample.Desktop/Content/Audio/_masters samples/Duack.Sample.Desktop/Content/Audio/_masters_normalized
-dotnet run --project tools/DuackCli -- convert samples/Duack.Sample.Desktop/Content/Audio/_masters_normalized samples/Duack.Sample.Web/wwwroot/Content/Audio/Tracks --all
-dotnet run --project tools/DuackCli -- scan samples/Duack.Sample.Web/wwwroot/Content/Audio
+dotnet run --project tools/DuackCli -- normalize samples/Story/Duack.Sample.Story/Content/Audio/_masters samples/Story/Duack.Sample.Story/Content/Audio/_masters_normalized
+dotnet run --project tools/DuackCli -- convert samples/Story/Duack.Sample.Story/Content/Audio/_masters_normalized samples/Story/Duack.Sample.Story/Content/Audio/Tracks --all
 ```
 
-After changing the tracks, regenerate the manifest:
+After changing the tracks, regenerate the sample's manifest:
 
 ```
-dotnet run --project tools/DuackCli -- scan samples/Duack.Sample.Web/wwwroot/Content/Audio
+dotnet run --project tools/DuackCli -- scan samples/Story/Duack.Sample.Story/Content/Audio
 ```
 
 To swap in real audio, see `samples/AUDIO_ATTRIBUTIONS.md`.

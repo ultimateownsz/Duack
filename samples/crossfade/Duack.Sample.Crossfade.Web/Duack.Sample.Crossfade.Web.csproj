@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <RootNamespace>Duack.Sample.Crossfade.Web</RootNamespace>
+    <RootNamespace>Duack.Sample.Crossfade</RootNamespace>
     <AssemblyName>Duack.Sample.Crossfade.Web</AssemblyName>
     <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>

@@ -100,7 +100,7 @@ Open finding:
   `duackcli scan samples/Crossfade/Duack.Sample.Crossfade/Content/Audio`
   to confirm the CLI reproduces it byte-for-byte when convenient.
 
-Pending: CI (the inline task compiles in the named web-head step)
-and the maintainer's one-run-per-head - desktop heads scan and play
-from their sample's tree, the crossfade web serves exactly the
+Resolved: CI green (build-and-test + workspace-checks) and the
+maintainer's one-run-per-head confirmed - desktop heads load and
+play from their sample's tree, the crossfade web serves exactly the
 manifest's entries.

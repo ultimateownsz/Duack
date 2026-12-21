@@ -1,5 +1,8 @@
 namespace Duack.Sample.Story;
 
+using System.Collections.Generic;
+using System.IO;
+
 /// <summary>
 /// The kinds of raw asset the samples load without a content pipeline. The audio manifest stays
 /// audio-only: non-audio assets resolve by kind and name here, never through the manifest.

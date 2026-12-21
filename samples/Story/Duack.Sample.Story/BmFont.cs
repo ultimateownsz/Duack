@@ -1,6 +1,8 @@
 namespace Duack.Sample.Story;
 
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 
 /// <summary>A glyph's cell in the atlas page and its placement metrics, as authored by the .fnt.</summary>
 public readonly record struct BmGlyph(

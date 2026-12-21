@@ -85,8 +85,9 @@ public class Game1 : Game
         // --- Wire the desktop adapters: music + one-shot sfx over one clip library ---
         _clips = new SoundEffectClipLibrary(_library);
         _controller = new MusicPlaylistController(playlists);
-        _manager = new MusicManager(new SoundEffectMusicBackend(_clips), _controller, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
-        _sfx = new SfxManager(_library, new SoundEffectSfxBackend(_clips), _manager, masterVolume: config.Buses[BusNames.Master].Volume, sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
+        var buses = config.Buses!;
+        _manager = new MusicManager(new SoundEffectMusicBackend(_clips), _controller, config.Music, masterVolume: buses[BusNames.Master].Volume);
+        _sfx = new SfxManager(_library, new SoundEffectSfxBackend(_clips), _manager, masterVolume: buses[BusNames.Master].Volume, sfxBusVolume: buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
 
         // The mix-state scenario rides the story: the field holds "calm", the battle entry eases
         // into "combat" while the battle-track crossfade plays (#127).

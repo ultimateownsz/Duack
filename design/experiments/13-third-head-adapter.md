@@ -62,6 +62,12 @@ in the new head's files only:
   there - the head uses XNA4's full Begin signature. Convenience-API
   drift is the one adaptation a MonoGame sample needs; the shared core
   and adapter sources needed none.
+- Nullable-analysis drift between heads: AudioConfig.Buses is a
+  nullable Dictionary (like Entries), and the desktop head compiles
+  its Game1 only because its csproj never enables nullable - the FNA
+  head does enable it, so the copied bus-indexing lines were genuine
+  CS0021 there. Fixed in the head with one non-null local; the
+  shipping pass should unify the heads' nullable settings.
 - Restore ordering, the hard one: a ProjectReference to the
   bootstrapped FNA cannot survive a restore that runs before the zip
   exists - the solution-level restore never runs the bootstrap target

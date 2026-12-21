@@ -16,5 +16,6 @@
   <Project Path="samples/crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
   <Project Path="samples/crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />
   <Project Path="samples/story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
+  <Project Path="samples/story/Duack.Sample.Story.Fna/Duack.Sample.Story.Fna.csproj" />
 </Solution>
 

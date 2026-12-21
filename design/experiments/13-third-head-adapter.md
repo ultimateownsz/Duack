@@ -28,3 +28,21 @@ Time box: one afternoon per head - FNA first; the FlatRedBall variant
 only if FNA resolves yes.
 
 Result: (open - the verdict lands with the spike's evidence on #238)
+
+Spike (branch exp/third-head-adapter, never merged as-is): a new FNA
+desktop head (samples/story/Duack.Sample.Story.Fna) builds the story
+sample. The audio adapter problem is the spike's live question: FNA
+implements the same XNA4 API as MonoGame.Framework but is a different
+assembly, so Duuck.MonoGame cannot be referenced - the head compiles
+the adapter package's SOURCES into itself (Compile Include of
+src/Duack.MonoGame/*.cs) against the FNA.Core package, with zero
+changes to those sources; if that compiles, the adapter layer is
+source-portable across the XNA4 family, not just binary-bound to
+MonoGame. The head loads font, and the hero animation (the Gulfin
+chain + texture, carried over from exp 14) through a new FNA
+RawAssetAdapters - the adapter is a near-copy of the MonoGame one,
+TitleContainer and FromStream included; the achx parser is
+spike-scoped duplication of the web head's, with extraction into the
+sample core left as a shipping decision. The sample core and both
+existing heads are untouched except Duack.slnx listing the new
+project.

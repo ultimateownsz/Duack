@@ -52,7 +52,7 @@ issue comments as evidence, never as status.
   `Duack.Sample.Core` — kind-based candidate-extension resolution
   (texture `.png`, font `.fnt` + atlas, animation `.achj`), a named
   miss on no candidate, the audio manifest staying audio-only (#233)
-- [ ] put the per-head decode (desktop `Texture2D.FromStream`, web
+- [x] put the per-head decode (desktop `Texture2D.FromStream`, web
   fetch/decode) behind the contract as adapters and route both heads'
   sprite and font loading through it (#234)
 - [ ] pin the contract headlessly in `Duack.Sample.Tests` — candidate
@@ -69,6 +69,10 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   path composition, mirroring the clip library), `RawAssetLoader`
   opens them through an injected stream opener and names every
   attempted path on a miss (#233)
+- Both story heads route their font loading through per-head
+  `RawAssetAdapters` (the only `FromStream` in each head), with the
+  texture route ready for sprites; the contract gained `LoadUri` for
+  the atlas page (#234)
 
 ## Decisions and gotchas
 

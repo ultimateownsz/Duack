@@ -101,13 +101,23 @@ public sealed class RawAssetLoader
         uri = null;
         return false;
     }
+
+    /// <summary>Loads one specific URI (e.g. a font's atlas page, resolved by
+    /// <see cref="RawAssets.FontAtlasPage"/>). The miss names the URI.</summary>
+    public Stream LoadUri(string uri)
+    {
+        if (string.IsNullOrEmpty(uri))
+            throw new ArgumentException("Asset URI is required.", nameof(uri));
+
+        return _tryOpen(uri) ?? throw new RawAssetNotFoundException(uri);
+    }
 }
 
 /// <summary>A raw asset no candidate could load. The message names every attempted path — the
 /// miss is reported, not swallowed.</summary>
 public sealed class RawAssetNotFoundException : Exception
 {
-    public RawAssetKind Kind { get; }
+    public RawAssetKind? Kind { get; }
     public string Name { get; }
     public IReadOnlyList<string> Attempted { get; }
 
@@ -118,5 +128,13 @@ public sealed class RawAssetNotFoundException : Exception
         Kind = kind;
         Name = name;
         Attempted = attempted;
+    }
+
+    public RawAssetNotFoundException(string uri)
+        : base($"No raw asset was found at '{uri}'.")
+    {
+        Kind = null;
+        Name = uri;
+        Attempted = new[] { uri };
     }
 }

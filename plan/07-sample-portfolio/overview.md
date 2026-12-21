@@ -25,15 +25,22 @@ under the mix-state initiative. The stealth room owns ducking (alert
 cues duck the music), spatial panned footsteps, and an ambience bus
 faded by region. The world-swap puzzle owns crossfade-as-mechanic (one
 map, stone/water and brimstone/lava variants, swap crossfades the
-themes). The hoarde arena owns voice limits and cue variation (a visible
-active-voice counter, kill cues through the bag) and replaces the
-button-only concurrency sample, which is removed in its own change.
-A consumer request widens its scope once: its waves also drive the
-two named mix states, combat while any enemy lives and a calm
-transition on the last kill, with the next wave interrupting the
-calm fade mid-transition (#171) - the gameplay-driven mix-state case
-the scripted story demos cannot show, and the only sample whose
-gameplay produces the interruption naturally. An upgrade menu at a points threshold makes
+themes). The dungeon sample (working name; the portfolio's fifth slot,
+formerly the hoarde arena) owns voice limits and cue variation (a
+visible active-voice counter, kill cues through the bag) and replaces
+the button-only concurrency sample, which is removed in its own
+change - but only once the game is fun (maintainer redirect
+2026-12-21, #282 superseded): the wave-shooter cut was reverted
+because an audio showcase wearing a gameplay skin is not a game, so
+this sample is built game-feel-first (the deepnight GameFeelDemo's
+techniques on LDtk rooms, Dead Cells hybrid pacing) with Duack's
+audio layered on a fun game. #171's consumer request widens its
+scope once: the rooms' encounters drive the two named mix states,
+combat while any enemy lives and a calm transition on the room's
+last kill, with the next room's fight interrupting the calm fade
+mid-transition (#171) - the gameplay-driven mix-state case the
+scripted story demos cannot show, and the only sample whose gameplay
+produces the interruption naturally. An upgrade menu at a points threshold makes
 the tweaks replayable: three choices, each an audible change on one
 owned topic - rapid fire pressures the voice cap, rich kills add a
 second cue family to the bag, war drums deepen the combat state and

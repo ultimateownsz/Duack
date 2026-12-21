@@ -1304,3 +1304,17 @@ ame, description) and focused instructions/examples. No production code
   pre-existing unawaited calls (two per web head) state their intent with
   explicit discards; the IDE flags new ones as errors at review time. CHANGELOG
   entry under Unreleased/Internal. No tracked issue (warning-class fix).
+
+- **experiment #238 Adopted** — the third-head-adapter spike (branch
+  exp/third-head-adapter, PR #263 never merged, kept as evidence)
+  resolved yes at both layers: CI compiles the FNA story head with the
+  Duack.MonoGame adapter SOURCES unchanged (source-portable across the
+  XNA4 family), and the maintainer's local run played the full story
+  audio with the hero animating. Findings recorded in the doc: FNA
+  ships no NuGet by policy (bootstrap builds the official release zip
+  and references FNA.dll by hint path - a ProjectReference cannot
+  survive a pre-bootstrap restore, Rider NU1105); fnalibs natives come
+  from FNA-XNA/fnalibs-dailies via gh; MonoGame convenience-API drift
+  (Begin overloads) is the only adaptation the head needed; FNA's own
+  CA2255 is suppressed in the bootstrap build. #238 closed with a
+  pointer.

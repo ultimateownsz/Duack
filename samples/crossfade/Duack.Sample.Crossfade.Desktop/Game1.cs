@@ -302,7 +302,7 @@ public class Game1 : Game
         var keyboardLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 6 };
         _stackedContainers.Add((keyboardLegend, Gum.Managers.ChildrenLayout.TopToBottomStack));
         legendColumns.Children.Add(keyboardLegend);
-        AddTextTo(keyboardLegend, "Keyboard", 0, 0, 13, Ink);
+        AddTextTo(keyboardLegend, "Mouse & keyboard", 0, 0, 13, Ink);
         AddTextTo(keyboardLegend, "1/2/3  track        Space  next track", 0, 0, 12, Muted);
         AddTextTo(keyboardLegend, "X  crossfade on/off   P  play / pause   S  stop", 0, 0, 12, Muted);
         var padLegend = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 6 };

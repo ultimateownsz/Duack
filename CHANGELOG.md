@@ -36,7 +36,10 @@ One line per released preview; the detail follows below.
   (#229's ruling re-landed against the layout; the story web head is a solution member and
   stays out of the step on the same ruling).
   The crossfade web README documents the controls per input in a table like the desktop
-  head's, with the volume's right-stick ownership and the story demo's post-move path.
+  head's, with the volume's right-stick ownership and the story demo's post-move path. Both
+  heads' controls guides - the README tables and the on-screen legends - name the column
+  "Mouse & keyboard" with the click targets spelled out, since a left click drives every
+  control on both heads.
 
 - The release workflow's skills-changelog promotion folds `## Unreleased` under a
   `## <version>` package-preview heading instead of dating it — the dated heading it

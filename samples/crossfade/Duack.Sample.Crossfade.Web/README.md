@@ -6,14 +6,14 @@ Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B
 
 Every control of the two section columns, per input:
 
-| Action | Keyboard & mouse | Gamepad |
+| Action | Mouse & keyboard | Gamepad |
 |---|---|---|
 | Play track 1 / 2 / 3 | Click the track row, or `1` / `2` / `3` | Move the highlight to the track row, then `A` |
 | Previous track | The `< Previous` button | `LT` or the button |
 | Play / pause / resume (pause preserves position) | `P` or the transport button | `Y` or the button |
 | Stop (full teardown) | `S` or the Stop button | `B` or the button |
 | Next track | `Space` | `RT` or the button |
-| Crossfade toggle (equal-power ramp vs hard cut) | `X` or the "Crossfade enabled" checkbox | `X` or the checkbox |
+| Crossfade toggle (equal-power ramp vs hard cut; audible on the next switch) | `X` or left-click the "Crossfade enabled" checkbox | `X` or the checkbox |
 | Crossfade duration 4s / 8s / 12s / 16s | Click the preset buttons | `LB` (shorter) / `RB` (longer) |
 | Master volume | Drag the vertical slider | `R-Stick` (up/down, from anywhere) |
 | Move the focus highlight | — | `L-Stick` / D-Pad |

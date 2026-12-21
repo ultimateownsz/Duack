@@ -31,6 +31,13 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- exp 12 (#237): the player-settings store carries caller-defined values as a nullable
+  `CallerValues` table beside the audio pair (JsonElement keeps every JSON shape, no custom
+  converter; the audio pair stays authoritative; old files are a valid subset). FsCheck
+  property-based tests pin round-trip identity per head, clean failure on hostile input,
+  forward compatibility, and the shape boundary - test-only dependency, replay seed on
+  failure. no duack-skills change: the exp branch is evidence, never merged; skills update
+  when the shape ships under plan/ per the experiment's verdict.
 - CI compiles the crossfade web head explicitly: a named build step targets the showcase's
   project by path, so a drop out of the solution or a Blazor-only break still fails by name
   (#229's ruling re-landed against the layout; the story web head is a solution member and

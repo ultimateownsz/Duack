@@ -9,26 +9,26 @@ namespace Duack.Tests.JsonRoundTrip;
 
 /// <summary>
 /// FsCheck generators for the player-settings store (experiment 12, issue #237): arbitrary
-/// audio pairs plus arbitrary caller-defined <see cref="JsonElement"/> values, and hostile
-/// serialized inputs. FsCheck prints the replay seed on failure, so any CI failure reproduces
-/// locally. Lone surrogates are filtered from generated strings: they are not representable
-/// as valid JSON, which is a documented unsupported shape (see the experiment doc's shapes
-/// table), not a round-trip bug.
+/// audio pairs plus arbitrary caller-defined <see cref="JsonElement"/> values. FsCheck prints
+/// the replay seed on failure, so any CI failure reproduces locally. Generated strings are
+/// built from valid scalar code points only: lone surrogates are not representable as valid
+/// JSON, a documented unsupported shape rather than a round-trip bug.
 /// </summary>
 public static class PlayerSettingsArbitrary
 {
-    private static Gen<string> JsonSafeString() =>
-        Arb.Default.UnicodeString().Generator
-            .Select(s => s ?? "")
-            .Where(HasNoLoneSurrogate);
-
-    private static bool HasNoLoneSurrogate(string s)
-    {
-        for (var i = 0; i < s.Length; i++)
-            if (char.IsSurrogate(s[i]) && (i + 1 == s.Length || !char.IsSurrogatePair(s[i], s[i + 1])))
-                return false;
-        return true;
-    }
+    /// <summary>Unicode strings FsCheck cannot reach through the C# default arbitraries:
+    /// ASCII printable, Latin-1 and symbols, and the BMP beyond the surrogate block - valid
+    /// scalar code points, so every generated string is JSON-representable.</summary>
+    public static Gen<string> JsonSafeString() =>
+        from count in Gen.Choose(0, 12)
+        from chars in Gen.ListOf(
+            Gen.Frequency(
+                Tuple.Create(6, Gen.Choose(32, 126)),
+                Tuple.Create(2, Gen.Choose(0xA0, 0x7FF)),
+                Tuple.Create(2, Gen.Choose(0x800, 0xD7FF)),
+                Tuple.Create(1, Gen.Choose(0xE000, 0xFFFD)))
+            .Select(cp => (char)cp))
+        select new string(chars.ToArray());
 
     /// <summary>The audio floats the store can persist: finite, within the persisted [0, 1]
     /// range plus negatives to prove sign survives. Generating NaN/Infinity would test JSON's
@@ -42,24 +42,32 @@ public static class PlayerSettingsArbitrary
     public static Arbitrary<float> CrossfadeSeconds() =>
         (from tenths in Gen.Choose(1, 100) select tenths / 10f).ToArbitrary();
 
+    private static Gen<bool> Bool() =>
+        Gen.Choose(0, 1).Select(i => i == 1);
+
+    private static Gen<double> FiniteDouble() =>
+        Gen.Frequency(
+            Tuple.Create(4, from milli in Gen.Choose(-1_000_000, 1_000_000) select milli / 1000.0),
+            Tuple.Create(1, Gen.Elements(
+                double.MinValue, double.MaxValue, double.Epsilon, -0.0, 0.0,
+                double.MinValue / 2, double.MaxValue / 2)));
+
     private static Gen<JsonNode?> JsonValue(int depth) =>
         Gen.Frequency(
             Tuple.Create(4, Gen.Constant<JsonNode?>(null)),
-            Tuple.Create(4, Arb.Default.Bool().Generator.Select(b => (JsonNode?)JsonValue.Create(b))),
+            Tuple.Create(4, Bool().Select(b => (JsonNode?)JsonValue.Create(b))),
             Tuple.Create(3, Gen.Elements(
                 long.MinValue, long.MaxValue, 0L, -1L, 1L, long.MinValue / 2, long.MaxValue / 2)
                 .Select(l => (JsonNode?)JsonValue.Create(l))),
             Tuple.Create(3, Gen.Choose(int.MinValue, int.MaxValue).Select(i => (JsonNode?)JsonValue.Create(i))),
-            Tuple.Create(4, Arb.Default.Float().Generator
-                .Where(double.IsFinite)
-                .Select(d => (JsonNode?)JsonValue.Create(d))),
+            Tuple.Create(4, FiniteDouble().Select(d => (JsonNode?)JsonValue.Create(d))),
             Tuple.Create(5, JsonSafeString().Select(s => (JsonNode?)JsonValue.Create(s))),
             depth > 0
                 ? Tuple.Create(3, JsonObject(depth - 1).Select(o => (JsonNode?)o))
                 : Tuple.Create(0, Gen.Constant<JsonNode?>(null)),
             depth > 0
                 ? Tuple.Create(2, Gen.ListOf(JsonValue(depth - 1))
-                    .Select(l => (JsonNode?)new JsonArray(l.Cast<JsonNode?>().ToArray())))
+                    .Select(l => (JsonNode?)new JsonArray(l.ToArray())))
                 : Tuple.Create(0, Gen.Constant<JsonNode?>(null)));
 
     private static Gen<JsonObject> JsonObject(int depth) =>
@@ -95,41 +103,36 @@ public static class PlayerSettingsArbitrary
              SchemaVersion = version,
              CallerValues = values,
          }).ToArbitrary();
-
 }
 
-/// <summary>A string the store can actually persist: unicode, punctuation, whitespace - but no
-/// lone surrogates, which valid JSON cannot represent (a documented unsupported shape).
-/// A separate type so the class-wide string default stays untouched for hostile-input
-/// properties, where any bytes are the point.</summary>
+/// <summary>A string the store can actually persist: unicode, punctuation, whitespace - built
+/// from valid scalar code points. A separate type so the class-wide string default stays
+/// untouched for hostile-input properties, where any bytes are the point.</summary>
 public sealed record JsonSafeText(string Value);
 
 public static class JsonSafeTextArbitrary
 {
     public static Arbitrary<JsonSafeText> JsonSafeText() =>
-        Arb.Default.UnicodeString().Generator
-            .Select(s => s ?? "")
-            .Where(NoLoneSurrogate)
-            .Select(s => new JsonSafeText(s)).ToArbitrary();
-
-    private static bool NoLoneSurrogate(string s)
-    {
-        for (var i = 0; i < s.Length; i++)
-            if (char.IsSurrogate(s[i]) && (i + 1 == s.Length || !char.IsSurrogatePair(s[i], s[i + 1])))
-                return false;
-        return true;
-    }
+        PlayerSettingsArbitrary.JsonSafeString().Select(s => new JsonSafeText(s)).ToArbitrary();
 }
 
 /// <summary>
 /// The settings store's FsCheck properties (experiment 12, #237): round-trip identity per
 /// head, clean failure on hostile input, forward compatibility with the previous schema,
 /// and the caller-value shape boundary. These graduate to the permanent store contract if
-/// the experiment resolves yes.
+/// the experiment resolves yes. The stores' own paths exercise the source-generated context;
+/// the context-free properties mirror it with the same test-side SnakeCase options the
+/// schema-version pins already use.
 /// </summary>
 [Properties(Arbitrary = new[] { typeof(PlayerSettingsArbitrary), typeof(JsonSafeTextArbitrary) }, MaxTest = 200, QuietOnSuccess = true)]
 public class PlayerSettingsProperties
 {
+    private static readonly JsonSerializerOptions SnakeCase = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        PropertyNameCaseInsensitive = true
+    };
+
     private sealed class TempRoot : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(
@@ -171,22 +174,24 @@ public class PlayerSettingsProperties
         foreach (var (key, value) in written.CallerValues)
         {
             Assert.True(read.CallerValues.TryGetValue(key, out var readBack), $"key '{key}' lost");
-            Assert.True(value.DeepEqual(readBack), $"value for '{key}' changed shape");
+            Assert.True(JsonElement.DeepEquals(value, readBack), $"value for '{key}' changed shape");
         }
     }
 
-    // P1. Round-trip identity through the source-generated context itself.
+    // P1. Round-trip identity through the serialization shape (the store heads below run the
+    // source-generated context; this mirrors it context-free, as the schema-version pins do).
     [Property]
-    public void Round_trip_identity_through_the_source_generated_context(PlayerAudioSettings store)
+    public void Round_trip_identity_through_the_settings_shape(PlayerAudioSettings store)
     {
-        var json = JsonSerializer.Serialize(store, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
-        var read = JsonSerializer.Deserialize(json, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
+        var json = JsonSerializer.Serialize(store, SnakeCase);
+        var read = JsonSerializer.Deserialize<PlayerAudioSettings>(json, SnakeCase);
 
         Assert.NotNull(read);
         AssertRoundTrips(store, read!);
     }
 
-    // P2. Round-trip identity per head: the desktop file store.
+    // P2. Round-trip identity per head: the desktop file store (through the source-generated
+    // context, on real files).
     [Property(MaxTest = 100)]
     public void Round_trip_identity_through_the_desktop_file_store(PlayerAudioSettings store)
     {
@@ -198,7 +203,8 @@ public class PlayerSettingsProperties
         AssertRoundTrips(store, read!);
     }
 
-    // P2. Round-trip identity per head: the web store over a localStorage-shaped KV storage.
+    // P2. Round-trip identity per head: the web store over a localStorage-shaped KV storage
+    // (through the source-generated context, through real JSON strings).
     [Property]
     public void Round_trip_identity_through_the_web_kv_store(PlayerAudioSettings store)
     {
@@ -216,7 +222,7 @@ public class PlayerSettingsProperties
     public void Hostile_serialized_input_never_throws_on_either_head(
         PlayerAudioSettings store, int cut, int shape, string noise)
     {
-        var json = JsonSerializer.Serialize(store, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
+        var json = JsonSerializer.Serialize(store, SnakeCase);
         var hostile = shape % 5 switch
         {
             0 => json[..Math.Min(Math.Abs(cut) % (json.Length + 1), json.Length)],
@@ -257,7 +263,7 @@ public class PlayerSettingsProperties
             }
             """;
 
-        var read = JsonSerializer.Deserialize(legacy, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
+        var read = JsonSerializer.Deserialize<PlayerAudioSettings>(legacy, SnakeCase);
 
         Assert.NotNull(read);
         Assert.Null(read!.CallerValues);
@@ -289,8 +295,8 @@ public class PlayerSettingsProperties
             },
         };
 
-        var json = JsonSerializer.Serialize(store, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
-        var read = JsonSerializer.Deserialize(json, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
+        var json = JsonSerializer.Serialize(store, SnakeCase);
+        var read = JsonSerializer.Deserialize<PlayerAudioSettings>(json, SnakeCase);
 
         Assert.NotNull(read);
         Assert.NotNull(read!.CallerValues);
@@ -298,7 +304,7 @@ public class PlayerSettingsProperties
         foreach (var (key, value) in store.CallerValues)
         {
             Assert.True(read.CallerValues.TryGetValue(key, out var readBack), $"key '{key}' lost");
-            Assert.True(value.DeepEqual(readBack), $"value for '{key}' changed shape");
+            Assert.True(JsonElement.DeepEquals(value, readBack), $"value for '{key}' changed shape");
         }
     }
 
@@ -310,13 +316,13 @@ public class PlayerSettingsProperties
         store.CallerValues ??= new Dictionary<string, JsonElement>();
         store.CallerValues["master_volume"] = JsonSerializer.SerializeToElement<JsonNode?>(0.123f);
 
-        var read = JsonSerializer.Deserialize(
-            JsonSerializer.Serialize(store, PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings),
-            PlayerAudioSettingsJsonContext.Default.PlayerAudioSettings);
+        var read = JsonSerializer.Deserialize<PlayerAudioSettings>(
+            JsonSerializer.Serialize(store, SnakeCase), SnakeCase);
 
         Assert.NotNull(read);
         Assert.Equal(store.MasterVolume, read!.MasterVolume);
         Assert.True(read.CallerValues!.TryGetValue("master_volume", out var readBack));
-        Assert.True(JsonSerializer.SerializeToElement<JsonNode?>(0.123f).DeepEqual(readBack));
+        Assert.True(JsonElement.DeepEquals(
+            JsonSerializer.SerializeToElement<JsonNode?>(0.123f), readBack));
     }
 }

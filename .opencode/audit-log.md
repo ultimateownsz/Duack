@@ -1286,3 +1286,14 @@ ame, description) and focused instructions/examples. No production code
   the same PR; .seqj/.tsx excluded with reasons, wider aecli surface
   in the deferred register. Phase-01 Landed: metric 3 of 3 kinds
   through the shared contract.
+
+- **experiment #239 Adopted** — the web-async-fetch spike (branch
+  exp/web-async-fetch, PR #261 never merged, kept as evidence) resolved
+  yes: an adapter-side prefetch serves the sync contract on the web
+  head with no async member on the contract, every fetch before the
+  first draw, named miss + candidate-order fallback reported, and the
+  hero sprite visibly animating in Firefox and Chromium (maintainer
+  evidence in the issue thread). Gotchas recorded in the doc: misses
+  need negative caching (KNI sync-XHR deprecation) and an animation's
+  texture resolves relative to the .achx. Shipping code lands with the
+  sample-quality initiative; #239 closed with a pointer.

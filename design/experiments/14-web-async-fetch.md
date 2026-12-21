@@ -26,4 +26,25 @@ names the missing candidate. Evidence lands as comments on #239.
 
 Time box: one afternoon - one spike branch, one web-head run.
 
-Result: (open - the verdict lands with the spike's evidence on #239)
+Result: Adopted - the web head can serve the sync, engine-free contract
+from an async prefetch without widening it. Evidence: Firefox and
+Chromium runs (maintainer, 2026-12-21), both showing the full
+sequence - hud.fnt + hud.png + hero.achx + the animation's own texture
+(Gulfin.png, resolved relative to the achx) fetched while the boot
+screen shows, "prefetch complete: 4 fetched, all before the first draw
+frame" landing before StartGame, the named miss and the achj-to-achx
+fallback reported from LoadContent, and the animated hero sprite
+visible on screen in both scenes in both browsers. The contract gained
+no async member; the async-ness lives entirely in the adapter's
+prefetch, awaited before Run. Two gotchas recorded: misses must be
+negative-cached (otherwise the sync LoadContent probes re-fetch known
+misses through KNI's synchronous XHR - the deprecation warning in the
+first Firefox run), and an animation's texture resolves relative to
+the .achx like the font's atlas page (authored data the loader
+follows). Maintainer addendum: the AnimationEditor + aecli pair
+accelerates authoring these assets headlessly (the Gulfin chain was
+authored in the AE and pushed mid-experiment), so the samples
+pipeline can build sprite/animation content from user instructions
+without the editor open. Spike branch exp/web-async-fetch (PR #261,
+never merged); shipping code lands with the sample-quality
+initiative, whose phase-01 links back here.

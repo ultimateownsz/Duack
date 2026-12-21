@@ -67,7 +67,10 @@ One line per released preview; the detail follows below.
   font's atlas page (#234)
 - The raw-asset contract is pinned headlessly in the sample tests:
   per-kind candidate order, the named miss, and the committed font
-  loading through the contract end to end with its atlas page (#235)
+  loading through the contract end to end with its atlas page (#235).
+  The Animation kind now carries a candidate order - .achj (JSON)
+  first, .achx (XML) second, the same chains in two serializations -
+  with the fall-through and both-attempted miss pinned
 
 ### Changed
 

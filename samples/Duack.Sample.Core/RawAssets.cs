@@ -13,7 +13,8 @@ public enum RawAssetKind
     /// parsed font's <see cref="BmFont.PageFile"/> names, resolved next to the <c>.fnt</c>).</summary>
     Font,
 
-    /// <summary>A smooth-animation clip in the Aseprite JSON hash format (<c>.achj</c>).</summary>
+    /// <summary>An animation chain clip in the AnimationEditor formats — <c>.achj</c> (JSON)
+    /// first, <c>.achx</c> (XML) second; the two are the same chains in two serializations.</summary>
     Animation,
 }
 
@@ -33,7 +34,7 @@ public static class RawAssets
         {
             RawAssetKind.Texture => new[] { $"{root}/Textures/{name}.png" },
             RawAssetKind.Font => new[] { $"{root}/Fonts/{name}.fnt" },
-            RawAssetKind.Animation => new[] { $"{root}/Animations/{name}.achj" },
+            RawAssetKind.Animation => new[] { $"{root}/Animations/{name}.achj", $"{root}/Animations/{name}.achx" },
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown raw asset kind."),
         };
 

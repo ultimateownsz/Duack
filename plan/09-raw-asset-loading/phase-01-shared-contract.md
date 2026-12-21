@@ -88,3 +88,10 @@ commit as the work the decision describes.
   from the parsed `.fnt`'s `PageFile` resolved in the fnt's own
   directory (`RawAssets.FontAtlasPage`), because the page name is
   authored data the loader must follow, not a path to guess (#233)
+- D11: the Animation kind carries a candidate ORDER - `.achj` (JSON)
+  first, `.achx` (XML) second, the same chains in two serializations
+  the AnimationEditor round-trips - mirroring the clip library's
+  ogg-first order. `.seqj` is NOT a candidate: a sequence is a
+  composition of chains across tracks (the playlist to the chain's
+  track), so it earns its own kind only when a sample consumes one;
+  `.tsx` is tile data, not animation (#235)

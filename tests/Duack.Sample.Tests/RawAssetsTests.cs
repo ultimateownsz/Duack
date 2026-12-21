@@ -20,7 +20,7 @@ public class RawAssetsTests
             RawAssets.Candidates(RawAssetKind.Texture, "sprite"));
         Assert.Equal(new[] { "Content/Fonts/hud.fnt" },
             RawAssets.Candidates(RawAssetKind.Font, "hud"));
-        Assert.Equal(new[] { "Content/Animations/hero.achj" },
+        Assert.Equal(new[] { "Content/Animations/hero.achj", "Content/Animations/hero.achx" },
             RawAssets.Candidates(RawAssetKind.Animation, "hero"));
     }
 
@@ -58,6 +58,26 @@ public class RawAssetsTests
         Assert.Null(stream);
         Assert.Null(uri);
         Assert.Equal(new[] { "Content/Textures/sprite.png" }, attempted);
+    }
+
+    [Fact]
+    public void Animation_falls_through_achj_to_achx_and_reports_both_on_a_miss()
+    {
+        var loader = Loader(new Dictionary<string, string>
+        {
+            ["Content/Animations/hero.achx"] = "chains",
+        });
+
+        var (stream, uri) = loader.Load(RawAssetKind.Animation, "hero");
+        using (stream)
+        using (var reader = new StreamReader(stream))
+            Assert.Equal("Content/Animations/hero.achx", uri);
+
+        var missing = Loader(new Dictionary<string, string>());
+        Assert.False(missing.TryLoad(RawAssetKind.Animation, "hero",
+            out _, out _, out var attempted));
+        Assert.Equal(new[] { "Content/Animations/hero.achj", "Content/Animations/hero.achx" },
+            attempted);
     }
 
     [Fact]

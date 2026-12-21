@@ -1,0 +1,127 @@
+using System;
+using Duack.Sample.Dungeon;
+
+namespace Duack.Sample.Tests;
+
+/// <summary>
+/// Pins the chaser enemies: they close on the player, a dash through one kills it, contact
+/// outside i-frames hurts with knockback, kills respawn after the authored delay, and going
+/// down resets the player (#286).
+/// </summary>
+public class DungeonEnemyTests
+{
+    private static DungeonController NewGame() => new(new Random(1234));
+
+    [Fact]
+    public void The_world_spawns_the_authored_chaser_count()
+    {
+        var game = NewGame();
+        Assert.Equal(DungeonTuning.EnemyCount, game.Enemies.Count);
+    }
+
+    [Fact]
+    public void Chasers_close_on_the_player()
+    {
+        var game = NewGame();
+        var enemy = game.Enemies[0];
+        var start = Distance(game, enemy);
+
+        for (var i = 0; i < 60; i++)
+            game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));
+
+        Assert.True(Distance(game, game.Enemies[0]) < start);
+    }
+
+    [Fact]
+    public void A_dash_through_an_enemy_kills_it()
+    {
+        var game = NewGame();
+
+        var kills = DungeonTestPlay.DashKillNearest(game);
+
+        Assert.True(kills >= 1, "dashing through a chaser must kill it");
+        Assert.Equal(kills, game.Kills);
+    }
+
+    [Fact]
+    public void Killed_enemies_respawn_after_the_authored_delay()
+    {
+        var game = NewGame();
+        DungeonTestPlay.DashKillNearest(game);
+        Assert.Equal(DungeonTuning.EnemyCount - 1, game.Enemies.Count);
+
+        // Past the respawn delay (the hit-stop eats a few countdown frames first) the
+        // field is back at full strength.
+        for (var i = 0; i < 200 && game.Enemies.Count < DungeonTuning.EnemyCount; i++)
+            game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));
+
+        Assert.Equal(DungeonTuning.EnemyCount, game.Enemies.Count);
+        // The newcomer spawned at least the authored distance away; the surviving chasers
+        // have spent the delay converging on the player, so only the max distance pins it.
+        var farthest = 0f;
+        foreach (var enemy in game.Enemies)
+            farthest = MathF.Max(farthest, Distance(game, enemy));
+        Assert.True(farthest >= DungeonTuning.EnemySpawnMinPlayerDistance - 1f);
+    }
+
+    [Fact]
+    public void Enemy_contact_hurts_the_player_outside_i_frames()
+    {
+        var game = NewGame();
+
+        var frame = DungeonTestPlay.WalkIntoContactHit(game);
+
+        Assert.True(frame.PlayerHit);
+        Assert.Equal(DungeonTuning.PlayerMaxHealth - 1, game.PlayerHealth);
+        Assert.True(game.PlayerInvulnerable);
+    }
+
+    [Fact]
+    public void Contact_i_frames_prevent_repeat_damage()
+    {
+        var game = NewGame();
+        DungeonTestPlay.WalkIntoContactHit(game);
+        var afterFirst = game.PlayerHealth;
+
+        // Stay put inside the i-frame window: the chaser overlapping the player cannot
+        // stack damage until the window expires.
+        for (var i = 0; i < (int)(DungeonTuning.PlayerHitIFrameSeconds * 0.5f / DungeonTestPlay.Dt); i++)
+            game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));
+
+        Assert.Equal(afterFirst, game.PlayerHealth);
+    }
+
+    [Fact]
+    public void Going_down_resets_the_player()
+    {
+        var game = NewGame();
+
+        // One continuous play loop: walk into the nearest chaser whenever vulnerable, stand
+        // still through the i-frames. Three contact hits down the player, the third lands
+        // the PlayerDown frame, and the reset restores health and the spawn position.
+        DungeonFrame frame = default;
+        for (var guard = 0; guard < 5000 && !frame.PlayerDown; guard++)
+        {
+            var enemy = game.Enemies[0];
+            var dx = enemy.X - game.PlayerX;
+            var dy = enemy.Y - game.PlayerY;
+            var dist = MathF.Sqrt(dx * dx + dy * dy);
+            var input = game.PlayerInvulnerable || dist < 0.001f
+                ? new DungeonInput(0f, 0f, Dash: false)
+                : new DungeonInput(dx / dist, dy / dist, Dash: false);
+            frame = game.Update(DungeonTestPlay.Dt, input);
+        }
+
+        Assert.True(frame.PlayerDown);
+        Assert.Equal(DungeonTuning.PlayerMaxHealth, game.PlayerHealth);
+        Assert.Equal(DungeonTuning.WorldWidth / 2f, game.PlayerX);
+        Assert.Equal(DungeonTuning.WorldHeight / 2f, game.PlayerY);
+    }
+
+    private static float Distance(DungeonController game, DungeonEnemy enemy)
+    {
+        var dx = enemy.X - game.PlayerX;
+        var dy = enemy.Y - game.PlayerY;
+        return MathF.Sqrt(dx * dx + dy * dy);
+    }
+}

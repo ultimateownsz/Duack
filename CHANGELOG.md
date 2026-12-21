@@ -35,6 +35,10 @@ One line per released preview; the detail follows below.
   project by path, so a drop out of the solution or a Blazor-only break still fails by name
   (#229's ruling re-landed against the layout; the story web head is a solution member and
   stays out of the step on the same ruling).
+  CS4014 is now a build error via .editorconfig (the CA2014 precedent): the sample
+  heads' fire-and-forget JS interop and render invalidations state their intent with
+  explicit `_ =` discards (four pre-existing calls across the story and crossfade web
+  heads), and a new unawaited call fails the build instead of warning.
   The crossfade web README documents the controls per input in a table like the desktop
   head's, with the volume's right-stick ownership and the story demo's post-move path. Both
   heads' controls guides - the README tables and the on-screen legends - name the column

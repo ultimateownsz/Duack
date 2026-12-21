@@ -20,7 +20,7 @@ public partial class Index
         if (firstRender)
         {
             _js = JsRuntime as IJSInProcessRuntime;
-            JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
+            _ = JsRuntime.InvokeAsync<object>("initRenderJS", DotNetObjectReference.Create(this));
         }
     }
 
@@ -47,7 +47,7 @@ public partial class Index
                 _game = GameFactory();
                 _game.Run();
                 _gameRunning = true;
-                InvokeAsync(StateHasChanged);
+                _ = InvokeAsync(StateHasChanged);
             }
             catch (Exception ex)
             {

@@ -19,14 +19,17 @@ public readonly record struct ArenaInput(float MoveX, float MoveY, bool Shoot);
 
 /// <summary>
 /// What one frame did to the world: play <see cref="Sfx"/> at <see cref="Pitch"/> through the
-/// standard sfx path, and the one-shot wave-seam facts (<see cref="WaveCleared"/> on the frame
-/// the last enemy of the wave dies, <see cref="WaveSpawned"/> on the frame the next wave spawns).
+/// standard sfx path, one cue per kill from the authored kill-cue bag (<see cref="KillCues"/>,
+/// so cue variation is audible under gameplay), and the one-shot wave-seam facts
+/// (<see cref="WaveCleared"/> on the frame the last enemy of the wave dies,
+/// <see cref="WaveSpawned"/> on the frame the next wave spawns).
 /// The wave seam is an explicit frame field because the gameplay-driven mix states (#171) ride
 /// exactly those two events.
 /// </summary>
 public readonly record struct ArenaFrame(
     string? Sfx = null,
     float Pitch = 0f,
+    IReadOnlyList<string>? KillCues = null,
     bool WaveCleared = false,
     bool WaveSpawned = false);
 
@@ -73,12 +76,21 @@ public sealed class ArenaController
 
     private readonly List<ArenaEnemy> _enemies = new();
     private readonly List<ArenaBullet> _bullets = new();
+    private readonly MarbleBag<string> _killCues;
     private float _playerX = ArenaWidth / 2f;
     private float _playerY = PlayerSpawnY;
     private float _fireCooldown;
     private float _clearCountdown;
 
-    public ArenaController() => SpawnWave(1);
+    /// <summary>
+    /// The kill-cue bag's composition is authored config (<see cref="ArenaAudio.KillCues"/>
+    /// by default); the random is injectable so the headless pins draw deterministically.
+    /// </summary>
+    public ArenaController(Random? random = null, IReadOnlyList<string>? killCues = null)
+    {
+        _killCues = new MarbleBag<string>(killCues ?? ArenaAudio.KillCues, random, avoidImmediateRepeat: true);
+        SpawnWave(1);
+    }
 
     public ArenaPhase Phase { get; private set; } = ArenaPhase.WaveActive;
 
@@ -121,7 +133,7 @@ public sealed class ArenaController
         if (Phase == ArenaPhase.WaveActive)
         {
             AdvanceEnemies(deltaSeconds);
-            ResolveBulletHits();
+            ResolveBulletHits(ref frame);
 
             if (_enemies.Count == 0)
             {
@@ -180,8 +192,9 @@ public sealed class ArenaController
         }
     }
 
-    private void ResolveBulletHits()
+    private void ResolveBulletHits(ref ArenaFrame frame)
     {
+        List<string>? killCues = null;
         for (var bulletIndex = _bullets.Count - 1; bulletIndex >= 0; bulletIndex--)
         {
             var bullet = _bullets[bulletIndex];
@@ -200,6 +213,10 @@ public sealed class ArenaController
                 {
                     _enemies.RemoveAt(enemyIndex);
                     Score += PointsPerKill;
+                    // Every kill draws from the bag, so consecutive kills never sound the
+                    // same even when the same shot cadence produces them (#275).
+                    if (_killCues.TryDraw(out var killCue))
+                        (killCues ??= new List<string>()).Add(killCue);
                 }
                 else
                 {
@@ -208,6 +225,9 @@ public sealed class ArenaController
                 break;
             }
         }
+
+        if (killCues is not null)
+            frame = frame with { KillCues = killCues };
     }
 
     private void SpawnWave(int wave)

@@ -47,7 +47,7 @@ never as status.
 
 - [x] the hoarde arena runs wave gameplay on both heads from an engine-free
   core with placeholder rectangles and headless pins (#274)
-- [ ] voice limits, kill-cue variation through the bag, and the visible
+- [x] voice limits, kill-cue variation through the bag, and the visible
   active-voice counter ride the pixel-glyph HUD salvaged out of the
   concurrency sample (#275)
 - [ ] the concurrency sample is removed in its own change after the arena
@@ -63,6 +63,7 @@ One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
 - Added the hoarde arena sample (`samples/HoardArena/`), the portfolio's first playable game: wave gameplay on desktop and web heads from one engine-free core, the wave-clear/next-wave seam pinned headlessly (#274)
+- Added kill cues drawn from an authored marble bag and a visible active-voice counter under the global cap to the hoarde arena, on the pixel-glyph HUD salvaged from the concurrency sample (#275)
 
 ## Decisions and gotchas
 

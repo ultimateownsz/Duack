@@ -13,6 +13,14 @@
             <h1>Duack — Crossfade Demo</h1>
             <p class="crossfade-lead">Choose a track, then hear Duack blend from the current track into the next one.</p>
             <p class="crossfade-audience">A focused demonstration of playlist control and configurable music transitions for game developers.</p>
+            @if (game.SettingsRestored)
+            {
+                <p class="crossfade-status" role="status">&#10003; Your saved settings were restored — they persist across reloads.</p>
+            }
+            @if (game.ShowSaveFlash)
+            {
+                <p class="crossfade-status" role="status">&#10003; Saved</p>
+            }
 
             <div class="crossfade-player">
                 <section>

@@ -96,7 +96,8 @@ public partial class Index
                 $"{game.IsPlaying}|{game.IsPaused}|{game.CurrentTrackIndex}|" +
                 $"{game.HasActiveTrack}|{game.SelectedControl}|{game.CrossfadePresetIndex}|" +
                 $"{game.CrossfadeEnabled}|{game.MasterVolume:0.##}|" +
-                $"{game.CurrentTrackName}|{game.Tracks.Count}";
+                $"{game.CurrentTrackName}|{game.Tracks.Count}|" +
+                $"{game.ShowSaveFlash}|{game.SettingsRestored}";
             if (signature == _renderedState) return;
             _renderedState = signature;
         }

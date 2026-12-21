@@ -37,6 +37,16 @@ public class Game1 : Game, IDisposable
     private readonly GraphicsDeviceManager _graphics;
 
     private CrossfadeSample _sample = null!;
+    private readonly WebPlayerSettingsStore _settingsStore = new(new LocalStorageKeyValueStorage());
+    private (float Master, bool Enabled, int Preset) _persistedState;
+    private float _saveFlashSeconds;
+
+    /// <summary>True from boot when a stored payload was restored - the page's persistent
+    /// "your settings were restored" line (visible persistence, exp 12 #237).</summary>
+    public bool SettingsRestored { get; private set; }
+
+    /// <summary>True for ~1.5 s after any save - the page's transient "Saved" pill.</summary>
+    public bool ShowSaveFlash => _saveFlashSeconds > 0f;
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private float _previousStickY;
@@ -120,6 +130,11 @@ public class Game1 : Game, IDisposable
 
         var backend = new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
         _sample = new CrossfadeSample(manifest, backend);
+
+        // Restore before the first update paints, and tell the page so it can tell the
+        // player: persistence they can see without opening devtools.
+        SettingsRestored = _sample.LoadPlayerSettings(_settingsStore);
+        _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
 
     protected override void LoadContent()
@@ -131,6 +146,19 @@ public class Game1 : Game, IDisposable
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
         _sample.Update(dt);
+
+        // Visible persistence (exp 12, #237): any change to the persisted trio - volume,
+        // toggle, duration preset; page, keys or pad alike - saves immediately and shows
+        // the transient Saved pill, so the player knows it stuck without opening devtools.
+        var state = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
+        if (state != _persistedState)
+        {
+            _persistedState = state;
+            if (_sample.SavePlayerSettings(_settingsStore))
+                _saveFlashSeconds = 1.5f;
+        }
+        if (_saveFlashSeconds > 0f)
+            _saveFlashSeconds -= dt;
 
         var keyboard = Keyboard.GetState();
         var tracks = _sample.Tracks;

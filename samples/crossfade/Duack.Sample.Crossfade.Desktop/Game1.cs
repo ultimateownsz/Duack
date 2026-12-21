@@ -58,6 +58,10 @@ public class Game1 : Game
     private Button _playPauseButton = null!;
     private CheckBox _crossfadeCheckBox = null!;
     private readonly System.Collections.Generic.List<Button> _presetButtons = new();
+    private readonly FilePlayerSettingsStore _settingsStore = new();
+    private TextRuntime _saveFlashText = null!;
+    private float _saveFlashSeconds;
+    private (float Master, bool Enabled, int Preset) _persistedState;
     private ScrollBar _volumeBar = null!;
     private TextRuntime _volumeValueText = null!;
     private TextRuntime _statusText = null!;
@@ -136,6 +140,15 @@ public class Game1 : Game
         BuildUi();
         // Like the web head: nothing plays at startup. Track 0 stays highlighted as
         // the current track; the first Play click starts it.
+
+        // Player-settings persistence (exp 12, #237): restore before the first SyncUi
+        // paints, and say so - the player's proof the settings survived the restart.
+        if (_sample.LoadPlayerSettings(_settingsStore))
+        {
+            _saveFlashText.Text = "Your settings were restored \u2713";
+            _saveFlashSeconds = 4f;
+        }
+        _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
 
     /// <summary>Builds the web page's layout as a container tree: the header, the two
@@ -264,6 +277,7 @@ public class Game1 : Game
         AddTextTo(legendRow, "active", 0, 0, 12, Muted);
         AddSquareTo(legendRow, Orange);
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
+        _saveFlashText = AddTextTo(legendRow, "", 0, 0, 12, Green);
 
         var meterStack = new ContainerRuntime { ChildrenLayout = Gum.Managers.ChildrenLayout.TopToBottomStack, StackSpacing = 8 };
         _stackedContainers.Add((meterStack, Gum.Managers.ChildrenLayout.TopToBottomStack));
@@ -522,6 +536,27 @@ public class Game1 : Game
         _previousKeyboard = keyboard;
 
         SyncUi();
+
+        // Visible persistence (exp 12, #237): any change to the persisted trio - volume,
+        // toggle, duration preset; mouse, keyboard or pad alike - saves immediately and
+        // flashes "Saved", so the player knows it stuck without opening the settings file.
+        var state = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
+        if (state != _persistedState)
+        {
+            _persistedState = state;
+            if (_sample.SavePlayerSettings(_settingsStore))
+            {
+                _saveFlashText.Text = "Saved \u2713";
+                _saveFlashSeconds = 1.5f;
+            }
+        }
+        if (_saveFlashSeconds > 0f)
+        {
+            _saveFlashSeconds -= dt;
+            if (_saveFlashSeconds <= 0f)
+                _saveFlashText.Text = "";
+        }
+
         base.Update(gameTime);
     }
 

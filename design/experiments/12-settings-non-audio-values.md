@@ -85,3 +85,24 @@ the web head (localStorage round-trip of a save through the deployed
 sample), which the headless web-store properties mirror over
 IKeyValueStorage; the desktop half is fully headless (real files, the
 source-generated context).
+
+Runtime half (added after the maintainer's ask): the crossfade
+sample now CONSUMES the store on both heads. The engine-free core
+gains LoadPlayerSettings/SavePlayerSettings over IPlayerSettingsStore
+- master volume and the selected duration preset ride the audio pair,
+and the crossfade-enabled toggle rides CallerValues under
+`crossfade_enabled`: the caller-defined gameplay value the experiment
+was after. The desktop head persists through FilePlayerSettingsStore
+(per-user file), the web head through WebPlayerSettingsStore over
+KNI's LocalStorageKeyValueStorage (localStorage, synchronous JS
+imports). Saving is change-driven: each head snapshots the persisted
+trio (volume, toggle, preset) and saves on any change - mouse,
+keyboard and pad all land there, no per-control wiring.
+
+The visible-persistence UX (the maintainer's question - how does a
+player know without opening devtools or the settings file): the
+crossfade card shows a transient "Saved" marker on every save, and on
+boot with a stored payload the page shows a persistent "Your saved
+settings were restored" line (web) / a "Your settings were restored"
+flash (desktop, 4 s). Persistence is asserted on screen, not assumed.
+The maintainer's one-run-per-head remains the runtime evidence.

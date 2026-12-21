@@ -173,12 +173,73 @@ public sealed class CrossfadeSample
     /// whole preset window instead of stopping like the web head does.</summary>
     public void StopPlayback() => _manager.Stop(fadeOutSeconds: 0f);
 
-    public void ToggleCrossfade()
+    public void ToggleCrossfade() => SetCrossfadeEnabled(!_crossfadeEnabled);
+
+    /// <summary>Applies the toggle's state, not just its flip: the settings load calls this
+    /// with the persisted value. The body is ToggleCrossfade's, unchanged.</summary>
+    private void SetCrossfadeEnabled(bool enabled)
     {
-        _crossfadeEnabled = !_crossfadeEnabled;
-        _config.Music.CrossfadeSeconds = _crossfadeEnabled ? _originalCrossfade : 0f;
-        ApplyAuthoredFadeOut(_crossfadeEnabled ? _originalCrossfade : 0f);
+        _crossfadeEnabled = enabled;
+        _config.Music.CrossfadeSeconds = enabled ? _originalCrossfade : 0f;
+        ApplyAuthoredFadeOut(enabled ? _originalCrossfade : 0f);
     }
+
+    // ---- Player-settings persistence (exp 12, #237): master volume and the duration
+    // preset ride the settings store's audio pair; the enabled toggle rides the
+    // caller-defined CallerValues table - a gameplay-shaped value the library does not know.
+
+    /// <summary>The CallerValues key the crossfade toggle persists under.</summary>
+    public const string CrossfadeEnabledKey = "crossfade_enabled";
+
+    /// <summary>
+    /// Applies the stored settings. Returns true when a payload was restored, so the head can
+    /// tell the player their settings persisted (the visible-persistence UX): volume, the
+    /// nearest duration preset, and the crossfade toggle.
+    /// </summary>
+    public bool LoadPlayerSettings(IPlayerSettingsStore store)
+    {
+        if (!store.TryLoad(out var settings) || settings is null)
+            return false;
+
+        SetMasterVolume(settings.MasterVolume);
+        SelectCrossfadePreset(NearestPresetTo(settings.CrossfadeSeconds));
+        SetCrossfadeEnabled(ReadCrossfadeToggle(settings));
+        return true;
+    }
+
+    /// <summary>Persists the current state. Master volume and the selected preset are the
+    /// audio pair; the toggle is the caller-defined value - the experiment's live proof the
+    /// store carries a gameplay setting without the library knowing it.</summary>
+    public bool SavePlayerSettings(IPlayerSettingsStore store) => store.Save(new PlayerAudioSettings
+    {
+        MasterVolume = MasterVolume,
+        CrossfadeSeconds = _crossfadePresets[_crossfadePresetIndex],
+        CallerValues = new Dictionary<string, System.Text.Json.JsonElement>
+        {
+            [CrossfadeEnabledKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadeEnabled),
+        },
+    });
+
+    private int NearestPresetTo(float seconds)
+    {
+        var best = _crossfadePresetIndex;
+        var bestDistance = float.MaxValue;
+        for (var i = 0; i < _crossfadePresets.Count; i++)
+        {
+            var distance = Math.Abs(_crossfadePresets[i] - seconds);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static bool ReadCrossfadeToggle(PlayerAudioSettings settings) =>
+        settings.CallerValues is not null
+        && settings.CallerValues.TryGetValue(CrossfadeEnabledKey, out var value)
+        && value.ValueKind == System.Text.Json.JsonValueKind.True;
 
     public void SelectCrossfadePreset(int index)
     {

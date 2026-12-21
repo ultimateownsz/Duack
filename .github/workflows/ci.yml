@@ -42,6 +42,28 @@ jobs:
       - name: Restore
         run: dotnet restore Duack.slnx
 
+      # The manifest-drift gate (#268 follow-up, the TODOS item): each sample's committed
+      # audio-manifest.json is regenerated in place by the same scan that authored it, so
+      # a manifest that drifted from its audio files fails the diff; --strict additionally
+      # fails on misfiled audio (a cue resolving to both roles, or music-length files in
+      # SFX/). The concurrency sample ships no manifest (its wavs are linked directly),
+      # so its scan writes to artifacts/ - the strict findings still gate.
+      - name: Audio scan gate (strict + manifest drift, per sample)
+        run: |
+          mkdir -p artifacts
+          set -e
+          dotnet run --project tools/DuackCli -- scan samples/Story/Duack.Sample.Story/Content/Audio --strict --report artifacts/scan-report-story.json
+          dotnet run --project tools/DuackCli -- scan samples/Crossfade/Duack.Sample.Crossfade/Content/Audio --strict --report artifacts/scan-report-crossfade.json
+          dotnet run --project tools/DuackCli -- scan samples/Concurrency/Duack.Sample.Concurrency/Content/Audio --strict --out artifacts/concurrency-audio-manifest.json --report artifacts/scan-report-concurrency.json
+          git diff --exit-code -- samples/Story/Duack.Sample.Story/Content/Audio/audio-manifest.json samples/Crossfade/Duack.Sample.Crossfade/Content/Audio/audio-manifest.json
+
+      - name: Upload scan reports
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: scan-reports
+          path: artifacts/scan-report-*.json
+
       - name: Build (all projects, both TFMs represented)
         run: dotnet build Duack.slnx --no-restore -c Release
 

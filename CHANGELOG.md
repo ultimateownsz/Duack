@@ -31,6 +31,14 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- CI gates every sample's audio (the #268 follow-up, landing the TODOS item): a strict
+  `duackcli scan` per sample root fails the pipeline on misfiled audio, the story and
+  crossfade manifests are regenerated in place and diffed so a manifest cannot drift
+  from its audio files, and the scan reports upload as CI artifacts on failure. The
+  desktop heads gain the code-only twin: at startup they read `ScanReport.FromDirectory`
+  over their own `Content/Audio` and log the same findings, so a local run explains
+  misfiled audio without the CLI.
+
 - Per-sample content ownership, the experiment-16 layout: each sample owns its audio,
   its plumbing, and its code under `samples/<Sample>/Duack.Sample.<Sample>/`
   (`samples/Story`, `samples/Crossfade`, `samples/Concurrency` - capitalized

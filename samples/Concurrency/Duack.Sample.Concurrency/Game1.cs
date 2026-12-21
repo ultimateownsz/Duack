@@ -51,6 +51,17 @@ public class Game1 : Game
         // The two-directory convention: no cue is registered by hand.
         var audioRoot = Path.Combine(AppContext.BaseDirectory, "Content", "Audio");
         var library = AudioLibrary.ScanDirectory(audioRoot);
+
+        // Code-only audio scan (#268 follow-up): the same findings `duackcli scan --strict`
+        // reports, read straight from the library - no CLI, so a local run explains misfiled
+        // audio (a music file in SFX/, a cue resolving to both roles) at startup.
+        var scan = ScanReport.FromDirectory(audioRoot);
+        foreach (var warning in scan.Warnings)
+            Console.WriteLine("[Concurrency] audio scan warning: {warning}");
+        foreach (var finding in scan.LongSfxWarnings)
+            Console.WriteLine("[Concurrency] audio scan finding: {finding}");
+        if (scan.AmbiguityCount > 0)
+            Console.WriteLine("[Concurrency] audio scan: {scan.AmbiguityCount} ambiguous cue(s) - the first file wins");
         if (library.Sfx.Count == 0)
             throw new InvalidOperationException($"No SFX discovered under {audioRoot}");
 

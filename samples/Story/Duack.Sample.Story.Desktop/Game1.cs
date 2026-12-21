@@ -65,6 +65,17 @@ public class Game1 : Game
         Console.WriteLine($"[Sample] discovered sfx: [{string.Join(", ", _library.Sfx)}]");
         Console.WriteLine($"[Sample] discovered tracks: [{string.Join(", ", _library.Tracks)}]");
 
+        // Code-only audio scan (#268 follow-up): the same findings `duackcli scan --strict`
+        // reports, read straight from the library - no CLI, so a local run explains misfiled
+        // audio (a music file in SFX/, a cue resolving to both roles) at startup.
+        var scan = ScanReport.FromDirectory(AudioRoot);
+        foreach (var warning in scan.Warnings)
+            Console.WriteLine("[Sample] audio scan warning: {warning}");
+        foreach (var finding in scan.LongSfxWarnings)
+            Console.WriteLine("[Sample] audio scan finding: {finding}");
+        if (scan.AmbiguityCount > 0)
+            Console.WriteLine("[Sample] audio scan: {scan.AmbiguityCount} ambiguous cue(s) - the first file wins");
+
         // Bag of hit cues (any discovered cue whose name starts with "hit") so a battle never
         // plays the same hit twice in a row; with a single "hit" cue this is just "hit" every time.
         var hitCues = _library.Sfx.Where(n => n.StartsWith("hit", StringComparison.Ordinal)).ToList();

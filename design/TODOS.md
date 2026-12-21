@@ -6,13 +6,6 @@ are deleted, not ticked: this is not a plan lane, and there is no state
 to keep. If an item grows, it leaves this file for plan/ (it needs
 phases) or design/deferred.md (it is a parked feature idea).
 
-- Validate the samples' checked-in audio manifests in CI: regenerate with
-  `duackcli scan` and fail on diff (or run `duackcli scan --strict`) against
-  `samples/**/wwwroot/Content/Audio/audio-manifest.json`, so the committed
-  audio files and the manifests the web heads load cannot drift apart (the
-  CLI's preview.8 upgrade — role-tag classification, strict scan, scan-as-data —
-  is otherwise only used at authoring time; #232's raw-asset initiative covers
-  loading, not this gate). File the issue when picking it up.
 - Fix the hard-rule text in `AGENTS.md` that names the source-generated settings context:
   it lists `PlayerSettingsJson`, which does not exist - the actual context is the internal
   `PlayerAudioSettingsJsonContext` (`src/Duack/PlayerAudioSettings.cs:73`). One-line docs

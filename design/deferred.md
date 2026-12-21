@@ -240,3 +240,7 @@ Format:
   (the sample-quality redesign's game samples are the likely first consumer) -
   the sequence kind opens only when one consumes a `.seqj`, and the aecli
   pipeline opens with the first committed animation asset worth gating.
+  Upstream thread: vchelaru/FlatRedBall2#2327 asks the AE/aecli to
+  support LDtk tile animations like `.tsx` (the dungeon samples'
+  tileset decision, experiment 09) - filed by the maintainer
+  2026-12-21.

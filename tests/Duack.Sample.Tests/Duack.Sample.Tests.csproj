@@ -23,8 +23,6 @@
          tests assert the embedding round-trips. -->
     <ProjectReference Include="..\..\samples\Story\Duack.Sample.Story\Duack.Sample.Story.csproj" />
     <ProjectReference Include="..\..\samples\Crossfade\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
-    <!-- The dungeon game-feel core: every authored constant of the feel layer pinned headlessly (#286). -->
-    <ProjectReference Include="..\..\samples\Dungeon\Duack.Sample.Dungeon\Duack.Sample.Dungeon.csproj" />
   </ItemGroup>
 
 </Project>

@@ -69,15 +69,10 @@ jobs:
       # The crossfade web head is the showcase; #229's ruling compiles exactly that head
       # by name, so a drop out of the solution or a Blazor-only break still fails here.
       # The story web head stays out of the step on the same ruling - it is a solution
-      # member, so the solution build still compiles it every run. The dungeon web head
-      # is not a solution member at all: it builds by name the same way (#286).
+      # member, so the solution build still compiles it every run.
       - name: Build the crossfade web head explicitly (#229)
         run: |
           dotnet build samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
-
-      - name: Build the dungeon web head explicitly (#286)
-        run: |
-          dotnet build samples/Dungeon/Duack.Sample.Dungeon.Web/Duack.Sample.Dungeon.Web.csproj -c Release
 
       - name: Verify core is BCL-only (empty package cache)
         run: |

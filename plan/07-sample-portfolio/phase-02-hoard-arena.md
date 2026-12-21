@@ -53,7 +53,7 @@ End every implementing commit with a `Refs: #N` footer so
 Review verdicts and play results go in issue comments as evidence,
 never as status.
 
-- [x] the dungeon game's game-feel core: top-down movement, dash,
+- [ ] the dungeon game's game-feel core: top-down movement, dash,
   camera lookahead/lerp/shake, hit-stop, squash & stretch, particles —
   placeholder rectangles, every authored constant pinned headlessly (#286)
 - [ ] the dungeon game loads LDtk rooms through the #230 spike's proven
@@ -75,7 +75,7 @@ sequencing follows).
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- Added the dungeon sample's game-feel core: top-down walk + dash with i-frames, camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder rectangles, both heads, pinned headlessly (#286)
+- (none yet)
 
 ## Decisions and gotchas
 

@@ -23,7 +23,6 @@
          tests assert the embedding round-trips. -->
     <ProjectReference Include="..\..\samples\Story\Duack.Sample.Story\Duack.Sample.Story.csproj" />
     <ProjectReference Include="..\..\samples\Crossfade\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
-    <ProjectReference Include="..\..\samples\HoardArena\Duack.Sample.HoardArena\Duack.Sample.HoardArena.csproj" />
   </ItemGroup>
 
 </Project>

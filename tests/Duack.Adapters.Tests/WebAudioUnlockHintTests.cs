@@ -83,7 +83,7 @@ public static class WebAudioUnlockHintTests
         var samples = new[]
         {
             Path.Combine(RepoRoot(), "samples", "Story", "Duack.Sample.Story.Web", "wwwroot", "webaudio-sfx.js"),
-            Path.Combine(RepoRoot(), "samples", "crossfade", "Duack.Sample.Crossfade.Web", "wwwroot", "webaudio-sfx.js"),
+            Path.Combine(RepoRoot(), "samples", "Crossfade", "Duack.Sample.Crossfade.Web", "wwwroot", "webaudio-sfx.js"),
         };
         foreach (var sample in samples)
         {

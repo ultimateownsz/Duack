@@ -102,12 +102,9 @@ public class Game1 : Game
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
 
-        // HUD text: the committed BMFont atlas (no content pipeline, no SpriteFont), the same
-        // Texture2D.FromStream path the sprite-loading recipe proved on the web head.
-        using (var reader = new StreamReader(TitleContainer.OpenStream("Content/Fonts/hud.fnt")))
-            _hudFont = BmFont.Parse(reader);
-        using (var stream = TitleContainer.OpenStream(Path.Combine("Content", "Fonts", _hudFont.PageFile)))
-            _hudFontAtlas = Texture2D.FromStream(GraphicsDevice, stream);
+        // HUD text: the committed BMFont atlas (no content pipeline, no SpriteFont), loaded
+        // through the shared raw-asset contract — the only FromStream lives in the adapter.
+        (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
     }
 
     protected override void Update(GameTime gameTime)

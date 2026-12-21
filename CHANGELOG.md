@@ -61,6 +61,10 @@ One line per released preview; the detail follows below.
   `RawAssetLoader` opens them through an injected stream opener,
   reporting a named miss listing every attempted path; the audio
   manifest stays audio-only (#233)
+- Both story heads load their fonts through per-head raw-asset adapters
+  (the only `Texture2D.FromStream` in each head), with the texture route
+  ready for sprites; the contract gained `RawAssetLoader.LoadUri` for the
+  font's atlas page (#234)
 
 ### Changed
 

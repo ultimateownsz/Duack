@@ -1318,3 +1318,11 @@ ame, description) and focused instructions/examples. No production code
   (Begin overloads) is the only adaptation the head needed; FNA's own
   CA2255 is suppressed in the bootstrap build. #238 closed with a
   pointer.
+
+- **PR #265 (issue #264) merged** — the scan-classification nullable sweep
+  landed as squash `e973223` (CI green, zero CS8602/CS8604 in the run log
+  where every prior run showed five). Entries is nullable on the manifest
+  by design; the tests now assert non-null before indexing. The branch was
+  squashed to a single commit at the maintainer's request before merging
+  (lease push f3b4955->1695449). Changelog Internal line added on master
+  post-merge per the retired TODO's own instruction.

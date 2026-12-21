@@ -39,6 +39,10 @@ One line per released preview; the detail follows below.
   heads' fire-and-forget JS interop and render invalidations state their intent with
   explicit `_ =` discards (four pre-existing calls across the story and crossfade web
   heads), and a new unawaited call fails the build instead of warning.
+  The scan-classification tests gate the manifest's nullable Entries table with
+  explicit non-null asserts before indexing - the five CS8602/CS8604 warnings from
+  the preview.9 release run are gone, and a missing entry fails an assert with a
+  clear message instead (#264).
   The crossfade web README documents the controls per input in a table like the desktop
   head's, with the volume's right-stick ownership and the story demo's post-move path. Both
   heads' controls guides - the README tables and the on-screen legends - name the column

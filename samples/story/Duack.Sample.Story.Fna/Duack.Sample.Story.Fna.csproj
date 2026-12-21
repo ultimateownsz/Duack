@@ -21,7 +21,7 @@
     <Unzip SourceFiles="$(MSBuildProjectDirectory)\obj\fna\FNA-2611.zip"
            DestinationFolder="$(FnaRoot)" />
     <Message Importance="high" Text="FNA $(FnaTag) bootstrapped into externals/FNA from the official release zip" />
-    <MSBuild Projects="$(FnaRoot)FNA\FNA.csproj" Targets="Restore" />
+    <MSBuild Projects="$(FnaRoot)FNA\FNA.csproj" Targets="Restore" Properties="TargetFramework=net8.0" />
   </Target>
 
   <ItemGroup>
@@ -33,7 +33,7 @@
          This is the experiment's live question: is a third head one adapter + project files,
          with the adapter package's sources portable as-is? -->
     <Compile Include="..\..\..\src\Duack.MonoGame\*.cs" Link="Duack.MonoGame\%(Filename)%(Extension)" />
-    <ProjectReference Include="$(FnaRoot)FNA\FNA.csproj" />
+    <ProjectReference Include="$(FnaRoot)FNA\FNA.csproj" SetTargetFramework="TargetFramework=net8.0" />
     <PackageReference Include="NVorbis" Version="0.10.5" />
   </ItemGroup>
 

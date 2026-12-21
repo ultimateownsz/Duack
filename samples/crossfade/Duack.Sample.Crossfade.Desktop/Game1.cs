@@ -597,7 +597,7 @@ public class Game1 : Game
         {
             _persistedState = state;
             if (_sample.SavePlayerSettings(_settingsStore))
-                ShowTip("Saved \u2713", 1.5f);
+                ShowTip("Saved", 1.5f);
         }
         if (_restoredTipSeconds > 0f)
         {

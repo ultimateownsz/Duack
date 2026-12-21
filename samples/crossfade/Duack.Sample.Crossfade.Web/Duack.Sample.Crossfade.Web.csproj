@@ -94,10 +94,10 @@
       </ManifestAudio>
     </ItemGroup>
     <Copy SourceFiles="@(ManifestAudio)"
-          DestinationFiles="@(ManifestAudio -> '$(WebAudioRoot)\%(ManifestAudio.RelativePath)')"
+          DestinationFiles="@(ManifestAudio -> '$(WebAudioRoot)\%(RelativePath)')"
           SkipUnchangedFiles="true" />
     <ItemGroup>
-      <ServedAudio Include="@(ManifestAudio -> '$(WebAudioRoot)\%(ManifestAudio.RelativePath)')" />
+      <ServedAudio Include="@(ManifestAudio -> '$(WebAudioRoot)\%(RelativePath)')" />
       <StaleAudio Include="$(WebAudioRoot)\**\*.*" Exclude="@(ServedAudio)" />
     </ItemGroup>
     <Delete Files="@(StaleAudio)" />

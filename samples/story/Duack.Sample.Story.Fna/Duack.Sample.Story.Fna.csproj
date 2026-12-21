@@ -19,8 +19,7 @@
     <DownloadFile SourceUrl="https://github.com/FNA-XNA/FNA/releases/download/$(FnaTag)/FNA-2611.zip"
                   DestinationFolder="$(MSBuildProjectDirectory)\obj\fna\" />
     <Unzip SourceFiles="$(MSBuildProjectDirectory)\obj\fna\FNA-2611.zip"
-           DestinationFolder="$(FnaRoot)"
-           OverwriteDestination="true" />
+           DestinationFolder="$(FnaRoot)" />
     <Message Importance="high" Text="FNA $(FnaTag) bootstrapped into externals/FNA from the official release zip" />
   </Target>
 

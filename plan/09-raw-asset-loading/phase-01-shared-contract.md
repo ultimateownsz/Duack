@@ -48,7 +48,7 @@ with a `Refs: #N` footer so `git log --grep '#N'` gives the exact set to
 review, document or revert. Review verdicts and listening results go in
 issue comments as evidence, never as status.
 
-- [ ] define the engine-free raw-asset contract in
+- [x] define the engine-free raw-asset contract in
   `Duack.Sample.Core` — kind-based candidate-extension resolution
   (texture `.png`, font `.fnt` + atlas, animation `.achj`), a named
   miss on no candidate, the audio manifest staying audio-only (#233)
@@ -64,7 +64,11 @@ issue comments as evidence, never as status.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- The shared core now owns an engine-free raw-asset contract:
+  `RawAssets.Candidates` composes the per-kind candidate URIs (pure
+  path composition, mirroring the clip library), `RawAssetLoader`
+  opens them through an injected stream opener and names every
+  attempted path on a miss (#233)
 
 ## Decisions and gotchas
 
@@ -72,4 +76,7 @@ Stable IDs from the range reserved for this phase in `../overview.md`,
 assigned in first-come order. The ID lands in both files in the same
 commit as the work the decision describes.
 
-- (none yet)
+- D10: the font atlas is not a candidate extension — the page loads
+  from the parsed `.fnt`'s `PageFile` resolved in the fnt's own
+  directory (`RawAssets.FontAtlasPage`), because the page name is
+  authored data the loader must follow, not a path to guess (#233)

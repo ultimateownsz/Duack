@@ -58,7 +58,7 @@
         // The manifest is machine-written by `duackcli scan`, so the "path": "..." shape is
         // stable; every hit is existence-checked against the pool below.
         var entries = new List<TaskItem>();
-        foreach (Match match in Regex.Matches(File.ReadAllText(ManifestPath), "\"path\"\s*:\s*\"([\w .\-/]+)\""))
+        foreach (Match match in Regex.Matches(File.ReadAllText(ManifestPath), @"""path""\s*:\s*""([\w .\-/]+)"""))
         {
             var relative = match.Groups[1].Value;
             var full = Path.GetFullPath(Path.Combine(PoolRoot, relative.Replace('/', Path.DirectorySeparatorChar)));

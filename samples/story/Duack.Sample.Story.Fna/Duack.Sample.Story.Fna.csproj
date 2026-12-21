@@ -11,6 +11,7 @@
          release zip is fetched once into externals/FNA and referenced as a project. -->
     <FnaTag>26.11</FnaTag>
     <FnaRoot>$(MSBuildThisFileDirectory)..\..\..\externals\</FnaRoot>
+    <FnaLibsRoot>$(MSBuildThisFileDirectory)..\..\..\externals\fnalibs\</FnaLibsRoot>
   </PropertyGroup>
 
   <Target Name="BootstrapFna" BeforeTargets="BeforeResolveReferences"
@@ -22,6 +23,26 @@
            DestinationFolder="$(FnaRoot)" />
     <Message Importance="high" Text="FNA $(FnaTag) bootstrapped into externals/FNA from the official release zip" />
     <MSBuild Projects="$(FnaRoot)FNA\FNA.Core.csproj" Targets="Restore;Build" Properties="Configuration=Release" />
+  </Target>
+
+  <!-- FNA's natives (SDL3, FNA3D, FAudio) ship as the fnalibs artifact of FNA's daily-builds
+       repo; fetched once via gh (the sandbox-free way - the artifact needs auth) and copied
+       next to the exe where FNADllMap looks for them. CI never runs the head, so it skips. -->
+  <Target Name="BootstrapFnalibs" AfterTargets="Build"
+          Condition="'$(GITHUB_ACTIONS)' != 'true' and !Exists('$(FnaLibsRoot)x64\SDL3.dll')">
+    <MakeDir Directories="$(FnaLibsRoot)" />
+    <Exec Command="gh run download --repo FNA-XNA/fnalibs-dailies --name fnalibs --dir &quot;$(FnaLibsRoot.TrimEnd('\'))&quot;"
+          StandardOutputImportance="high" />
+  </Target>
+  <Target Name="CopyFnalibs" AfterTargets="Build"
+          Condition="'$(GITHUB_ACTIONS)' != 'true' and Exists('$(FnaLibsRoot)x64\SDL3.dll')">
+    <ItemGroup>
+      <FnaNatives Include="$(FnaLibsRoot)x64\**\*.*" />
+      <FnaNatives Include="$(FnaLibsRoot)D3D12\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FnaNatives)"
+          DestinationFiles="@(FnaNatives->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
   </Target>
 
   <ItemGroup>

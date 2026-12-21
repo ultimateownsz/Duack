@@ -123,7 +123,7 @@ public class DungeonJuiceTests
 
         // Every trail particle is gone shortly after the burst ends.
         Idle(game, 30); // 0.5s
-        Assert.Equal(0, game.Particles.Count);
+        Assert.Empty(game.Particles);
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public class DungeonJuiceTests
 
         // The burst burns out within the authored particle lifetime (plus the freeze).
         Idle(game, (int)MathF.Ceiling((DungeonTuning.HitStopSeconds + DungeonTuning.KillParticleLifeSeconds) / DungeonTestPlay.Dt) + 2);
-        Assert.Equal(0, game.Particles.Count);
+        Assert.Empty(game.Particles);
     }
 
     [Fact]

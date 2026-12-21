@@ -14,6 +14,8 @@
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade/Duack.Sample.Crossfade.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />
+  <Project Path="samples/Dungeon/Duack.Sample.Dungeon/Duack.Sample.Dungeon.csproj" />
+  <Project Path="samples/Dungeon/Duack.Sample.Dungeon.Desktop/Duack.Sample.Dungeon.Desktop.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
 </Solution>
 

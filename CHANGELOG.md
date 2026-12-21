@@ -116,6 +116,10 @@ One line per released preview; the detail follows below.
   The Animation kind now carries a candidate order - .achj (JSON)
   first, .achx (XML) second, the same chains in two serializations -
   with the fall-through and both-attempted miss pinned
+- Samples: the dungeon sample's game-feel core — top-down walk + dash with i-frames,
+  camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder
+  rectangles, playable on both heads and pinned headlessly; it runs silent until the
+  audio layer (#286).
 
 ### Changed
 

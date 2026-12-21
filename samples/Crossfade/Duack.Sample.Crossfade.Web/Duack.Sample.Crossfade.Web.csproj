@@ -1,0 +1,107 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Crossfade</RootNamespace>
+    <AssemblyName>Duack.Sample.Crossfade.Web</AssemblyName>
+    <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
+    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="nkast.Xna.Framework" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Content" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Graphics" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Audio" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Media" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Input" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Game" Version="4.3.9001" />
+    <PackageReference Include="nkast.Kni.Platform.Blazor.GL" Version="4.3.9001" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <!-- The web head reads the checked-in audio-manifest.json through the core JSON layer
+         (AudioLibraryManifestJson) and installs the music backend that plays through the browser. -->
+    <ProjectReference Include="..\..\..\src\Duack.KNI\Duack.KNI.csproj" />
+    <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
+  </ItemGroup>
+
+  <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268): the sample's own
+       audio-manifest.json (duackcli scan samples/Crossfade/Duack.Sample.Crossfade/Content/Audio)
+       names exactly the files a head serves, so the build copies those entries - no glob, no
+       orphans. The copy is the serving mechanism (Blazor serves static files only from
+       wwwroot); this head authors no audio. After adding files, regenerate the manifest with
+       the scan command above. -->
+  <PropertyGroup>
+    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\Duack.Sample.Crossfade\Content\Audio</AudioPoolRoot>
+    <AudioPoolManifest>$(AudioPoolRoot)\audio-manifest.json</AudioPoolManifest>
+    <WebAudioRoot>$(MSBuildProjectDirectory)\wwwroot\Content\Audio</WebAudioRoot>
+  </PropertyGroup>
+  <UsingTask TaskName="ReadAudioManifestEntries" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ManifestPath ParameterType="System.String" Required="true" />
+      <PoolRoot ParameterType="System.String" Required="true" />
+      <Entries ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        // Regex over the duackcli-generated manifest, not System.Text.Json: the task factory
+        // compiles against MSBuild's own assemblies, where System.Text.Json is not visible.
+        // The manifest is machine-written by `duackcli scan`, so the "path": "..." shape is
+        // stable; every hit is existence-checked against the pool below.
+        var entries = new List<TaskItem>();
+        foreach (Match match in Regex.Matches(File.ReadAllText(ManifestPath), @"""path""\s*:\s*""([\w .\-/]+)"""))
+        {
+            var relative = match.Groups[1].Value;
+            var full = Path.GetFullPath(Path.Combine(PoolRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
+            if (!File.Exists(full))
+            {
+                Log.LogError($"[pool] manifest entry '{relative}' does not exist in the pool");
+                continue;
+            }
+            var item = new TaskItem(full);
+            item.SetMetadata("RelativePath", relative.Replace('/', Path.DirectorySeparatorChar));
+            entries.Add(item);
+        }
+        Entries = entries.ToArray();
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CopyManifestAudioContent"
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
+          Inputs="$(AudioPoolManifest)"
+          Outputs="$(WebAudioRoot)\audio-manifest.json">
+    <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
+      <Output TaskParameter="Entries" ItemName="ManifestAudio" />
+    </ReadAudioManifestEntries>
+    <ItemGroup>
+      <ManifestAudio Include="$(AudioPoolManifest)">
+        <RelativePath>audio-manifest.json</RelativePath>
+      </ManifestAudio>
+    </ItemGroup>
+    <Copy SourceFiles="@(ManifestAudio)"
+          DestinationFiles="@(ManifestAudio -> '$(WebAudioRoot)\%(RelativePath)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ServedAudio Include="@(ManifestAudio -> '$(WebAudioRoot)\%(RelativePath)')" />
+      <StaleAudio Include="$(WebAudioRoot)\**\*.*" Exclude="@(ServedAudio)" />
+    </ItemGroup>
+    <Delete Files="@(StaleAudio)" />
+  </Target>
+
+</Project>
+

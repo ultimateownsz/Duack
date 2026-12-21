@@ -54,7 +54,7 @@ jobs:
       # member, so the solution build still compiles it every run.
       - name: Build the crossfade web head explicitly (#229)
         run: |
-          dotnet build samples/crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
+          dotnet build samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
 
       - name: Verify core is BCL-only (empty package cache)
         run: |

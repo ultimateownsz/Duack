@@ -8,13 +8,12 @@
   <Project Path="tests/Duack.Adapters.Tests/Duack.Adapters.Tests.csproj" />
   <Project Path="tests/Duack.Tools.Tests/Duack.Tools.Tests.csproj" />
   <Project Path="tests/Duack.Sample.Tests/Duack.Sample.Tests.csproj" />
-  <Project Path="samples/story/Duack.Sample.Story.Core/Duack.Sample.Story.Core.csproj" />
-  <Project Path="samples/story/Duack.Sample.Story.Desktop/Duack.Sample.Story.Desktop.csproj" />
-  <Project Path="samples/concurrency/Duack.Sample.Concurrency/Duack.Sample.Concurrency.csproj" />
-  <Project Path="samples/Duack.Sample.Core/Duack.Sample.Core.csproj" />
-  <Project Path="samples/crossfade/Duack.Sample.Crossfade.Core/Duack.Sample.Crossfade.Core.csproj" />
-  <Project Path="samples/crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
-  <Project Path="samples/crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />
-  <Project Path="samples/story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
+  <Project Path="samples/Story/Duack.Sample.Story/Duack.Sample.Story.csproj" />
+  <Project Path="samples/Story/Duack.Sample.Story.Desktop/Duack.Sample.Story.Desktop.csproj" />
+  <Project Path="samples/Concurrency/Duack.Sample.Concurrency/Duack.Sample.Concurrency.csproj" />
+  <Project Path="samples/Crossfade/Duack.Sample.Crossfade/Duack.Sample.Crossfade.csproj" />
+  <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
+  <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />
+  <Project Path="samples/Story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
 </Solution>
 

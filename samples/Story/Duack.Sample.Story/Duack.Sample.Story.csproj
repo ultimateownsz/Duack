@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Story</RootNamespace>
+    <AssemblyName>Duack.Sample.Story</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <!-- The sample owns everything it runs: the engine-free behavior (story frames,
+         demo mix, mix-state controller, HUD text) and its shared-with-no-one plumbing
+         (the BmFont HUD stack, the raw-asset contract) live here, beside its Content.
+         A second sample needing the same plumbing copies it - per-sample ownership
+         over shared abstractions (exp 16, #268). -->
+  </ItemGroup>
+
+</Project>

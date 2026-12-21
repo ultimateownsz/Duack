@@ -95,6 +95,10 @@ One line per released preview; the detail follows below.
 
 ### Added
 
+- The hoarde arena sample (`samples/HoardArena/`), the portfolio's first playable game:
+  waves of enemies spawn, die under cooldown-gated shooting, and the last kill clears
+  the wave — the next wave follows after an authored delay — on desktop and web heads from one engine-free core (#274).
+
 - A desktop head for the crossfade sample: the same engine-free core and the same controls
   as the web page, running on MonoGame DesktopGL with a Gum Forms UI that mirrors the web
   page's card (track buttons, transport, crossfade toggle, volume slider, duration presets,

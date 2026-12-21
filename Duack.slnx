@@ -15,5 +15,9 @@
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
+  <!-- The hoarde arena sample. Its web head is not a solution member: it is built by
+       its own explicit CI step (#274), never via the solution. -->
+  <Project Path="samples/HoardArena/Duack.Sample.HoardArena/Duack.Sample.HoardArena.csproj" />
+  <Project Path="samples/HoardArena/Duack.Sample.HoardArena.Desktop/Duack.Sample.HoardArena.Desktop.csproj" />
 </Solution>
 

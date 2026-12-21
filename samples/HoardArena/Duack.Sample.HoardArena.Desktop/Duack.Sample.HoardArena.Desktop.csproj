@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.HoardArena.Desktop</RootNamespace>
+    <AssemblyName>Duack.Sample.HoardArena.Desktop</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.MonoGame\Duack.MonoGame.csproj" />
+    <!-- The arena's behavior (wave lifecycle, input model, demo mix) lives in the
+         engine-free core the web head shares. -->
+    <ProjectReference Include="..\Duack.Sample.HoardArena\Duack.Sample.HoardArena.csproj" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Duack.Sample.HoardArena\Content\Audio\**\*.*"
+             Link="Content\Audio\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

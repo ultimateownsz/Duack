@@ -58,6 +58,17 @@ content; the dates cross-check against git history.
   pass. 121 tool tests OK, `plan_check` pass. Detail: PR #197 verdict
   comment.
 
+## 2026-12-21
+
+### Internal
+
+- **PR #279 reviewed (qa good), merge approved** — the hoarde arena sample, 07
+  phase-02 box 1 (#274): verdict at
+  https://github.com/ultimateownsz/Duack/pull/279#issuecomment-7926999611;
+  findings (changelog entry over the line contract, environmental
+  RawAssetsTests failures) independently verified and resolved in this
+  commit's docs pass.
+
 ## 2026-12-20
 
 ### Internal

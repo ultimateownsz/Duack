@@ -48,6 +48,16 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The story demos and the concurrency sample moved to the per-sample layout (#240's
+  adopted experiment, continuing #248): the story demo lives at `samples/story/` with
+  its own engine-free `Duack.Sample.Story.Core` (the story frames, the demo mix, the
+  mix-state controller, and the HUD text - each depends on the story demo's own types)
+  beside its desktop and web heads, and the concurrency sample lives at
+  `samples/concurrency/`. The shared `Duack.Sample.Core` keeps the genuinely shared
+  plumbing - the BmFont HUD stack - referenced, not copied. Behavior, controls, and
+  content are unchanged; the crossfade heads' shared-content links follow the story
+  desktop's new path.
+
 - The desktop overlap crossfade follows its documented behavior end to end: both volumes
   ride the equal-power curve for the whole CrossfadeSeconds. A QA review found the playtest
   loop's root cause - the library defaults an un-authored outgoing fade to a 0.2s fast ease

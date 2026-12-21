@@ -1,6 +1,6 @@
 using Duack;
 
-namespace Duack.Sample.Core;
+namespace Duack.Sample.Story.Core;
 
 /// <summary>
 /// The shared mix-state scenario both story demos ride: a calm field vs a combat area, with the

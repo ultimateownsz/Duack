@@ -6,9 +6,9 @@ audible in isolation.
 
 ## Run it
 
-    dotnet run --project samples/Duack.Sample.Concurrency
+    dotnet run --project samples/concurrency/Duack.Sample.Concurrency
 
-The SFX assets are reused from `Duack.Sample.Desktop` by the project file (no
+The SFX assets are reused from the story desktop head (`samples/story/Duack.Sample.Story.Desktop`) by the project file (no
 content pipeline in this project); the run fails fast with a clear message when
 none are discovered.
 

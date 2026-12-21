@@ -1,5 +1,6 @@
 using System.Globalization;
 using Duack.Sample.Core;
+using Duack.Sample.Story.Core;
 
 namespace Duack.Sample.Tests;
 
@@ -161,12 +162,12 @@ public class BmFontTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            var candidate = Path.Combine(dir.FullName, "samples", "Duack.Sample.Desktop", "Content", "Fonts", "hud.fnt");
+            var candidate = Path.Combine(dir.FullName, "samples", "story", "Duack.Sample.Story.Desktop", "Content", "Fonts", "hud.fnt");
             if (File.Exists(candidate))
                 return candidate;
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("hud.fnt not found under a samples/Duack.Sample.Desktop/Content/Fonts directory above the test output");
+        throw new FileNotFoundException("hud.fnt not found under a samples/story/Duack.Sample.Story.Desktop/Content/Fonts directory above the test output");
     }
 }

@@ -57,3 +57,31 @@ replay seed on failure, and the properties graduate to the permanent
 store contract if the verdict is yes. P6 (mixer clamp invariants) is
 deferred: the spike does not touch the clamp path, per the spec's
 own gate.
+
+CI evidence (PR #266's run, 2026-12-21): the full suite passes with
+the properties in it (Duack.Tests: 545 passed, 0 failed - the eight
+properties at 200 cases each, the file-head pair at 100) and the
+existing settings pins stay green; no counterexample surfaced on the
+first run, so there is no pinned regression to add (deliverable 3 is
+empty by success, not by omission).
+
+Supported value shapes (the caller's prediction table, deliverable 2):
+
+| Shape | Supported | Notes / failure mode |
+| --- | --- | --- |
+| strings (unicode keys + values, empty-string keys) | yes | P1/P5 green across 200 generated cases each |
+| longs incl. MinValue/MaxValue | yes | boundary values pinned in P5 |
+| doubles incl. MinValue/MaxValue/Epsilon/-0.0 | yes | JSON shortest-round-trip keeps exact bits |
+| bools, nulls | yes | P5 pinned |
+| nested objects/arrays, empty object/array | yes | generator depth 2 plus pinned shapes |
+| caller key named like an audio property | yes, separate table | P5b: the audio property stays authoritative |
+| NaN / Infinity in a value | no | not representable in JSON at all - a format limit, not a store limit; the audio pair sanitizes before save (existing pins) |
+| lone surrogates in a string | no | not valid JSON; excluded from generators, documented |
+| duplicate keys in raw JSON | N/A via the API | dictionary keys are unique by construction; raw-file duplicates are last-wins System.Text.Json behavior, not store surface |
+| hostile serialized input | clean failure | P3: truncations, appended garbage, random strings - failure-or-clean-store, never throws, on both heads |
+
+The remaining runtime evidence is the maintainer's browser pass on
+the web head (localStorage round-trip of a save through the deployed
+sample), which the headless web-store properties mirror over
+IKeyValueStorage; the desktop half is fully headless (real files, the
+source-generated context).

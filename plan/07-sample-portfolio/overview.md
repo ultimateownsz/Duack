@@ -58,7 +58,7 @@ the block. Phases cite other phases' IDs; nothing is renumbered or
 reused.
 
 - phase-01: D10 to D19, G10 to G19
-- (one line per phase, added when the phase doc is written)
+- phase-02: D20 to D29, G20 to G29
 
 ## Cross-cutting caveats
 

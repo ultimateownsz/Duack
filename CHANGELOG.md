@@ -55,6 +55,12 @@ One line per released preview; the detail follows below.
   page's card (track buttons, transport, crossfade toggle, volume slider, duration presets,
   the two-segment transition meter). Gum and KernSmith are sample-only dependencies - the
   library stays code-only (#250).
+- The shared sample core now owns an engine-free raw-asset contract:
+  `RawAssets.Candidates` composes per-kind candidate URIs (texture
+  `.png`, font `.fnt` + atlas, animation `.achj`) and
+  `RawAssetLoader` opens them through an injected stream opener,
+  reporting a named miss listing every attempted path; the audio
+  manifest stays audio-only (#233)
 
 ### Changed
 

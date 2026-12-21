@@ -207,7 +207,8 @@ public class Game1 : Game
 
         GraphicsDevice.Clear(inBattle ? Color.DarkRed : Color.DarkGreen);
 
-        _spriteBatch!.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+        _spriteBatch!.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+            DepthStencilState.Default, RasterizerState.CullNone, null, Matrix.Identity);
 
         DrawDuckBar(viewport);
         DrawCaption(viewport);

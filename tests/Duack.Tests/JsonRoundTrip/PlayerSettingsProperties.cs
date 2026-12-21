@@ -23,10 +23,10 @@ public static class PlayerSettingsArbitrary
         from count in Gen.Choose(0, 12)
         from chars in Gen.ListOf(
             Gen.Frequency(
-                Tuple.Create(6, Gen.Choose(32, 126)),
-                Tuple.Create(2, Gen.Choose(0xA0, 0x7FF)),
-                Tuple.Create(2, Gen.Choose(0x800, 0xD7FF)),
-                Tuple.Create(1, Gen.Choose(0xE000, 0xFFFD)))
+                (6, Gen.Choose(32, 126)),
+                (2, Gen.Choose(0xA0, 0x7FF)),
+                (2, Gen.Choose(0x800, 0xD7FF)),
+                (1, Gen.Choose(0xE000, 0xFFFD)))
             .Select(cp => (char)cp))
         select new string(chars.ToArray());
 
@@ -47,33 +47,33 @@ public static class PlayerSettingsArbitrary
 
     private static Gen<double> FiniteDouble() =>
         Gen.Frequency(
-            Tuple.Create(4, from milli in Gen.Choose(-1_000_000, 1_000_000) select milli / 1000.0),
-            Tuple.Create(1, Gen.Elements(
+            (4, from milli in Gen.Choose(-1_000_000, 1_000_000) select milli / 1000.0),
+            (1, Gen.Elements(
                 double.MinValue, double.MaxValue, double.Epsilon, -0.0, 0.0,
                 double.MinValue / 2, double.MaxValue / 2)));
 
-    private static Gen<JsonNode?> JsonValue(int depth) =>
+    private static Gen<JsonNode?> JsonValueGen(int depth) =>
         Gen.Frequency(
-            Tuple.Create(4, Gen.Constant<JsonNode?>(null)),
-            Tuple.Create(4, Bool().Select(b => (JsonNode?)JsonValue.Create(b))),
-            Tuple.Create(3, Gen.Elements(
+            (4, Gen.Constant<JsonNode?>(null)),
+            (4, Bool().Select(b => (JsonNode?)JsonValue.Create(b))),
+            (3, Gen.Elements(
                 long.MinValue, long.MaxValue, 0L, -1L, 1L, long.MinValue / 2, long.MaxValue / 2)
                 .Select(l => (JsonNode?)JsonValue.Create(l))),
-            Tuple.Create(3, Gen.Choose(int.MinValue, int.MaxValue).Select(i => (JsonNode?)JsonValue.Create(i))),
-            Tuple.Create(4, FiniteDouble().Select(d => (JsonNode?)JsonValue.Create(d))),
-            Tuple.Create(5, JsonSafeString().Select(s => (JsonNode?)JsonValue.Create(s))),
+            (3, Gen.Choose(int.MinValue, int.MaxValue).Select(i => (JsonNode?)JsonValue.Create(i))),
+            (4, FiniteDouble().Select(d => (JsonNode?)JsonValue.Create(d))),
+            (5, JsonSafeString().Select(s => (JsonNode?)JsonValue.Create(s))),
             depth > 0
-                ? Tuple.Create(3, JsonObject(depth - 1).Select(o => (JsonNode?)o))
-                : Tuple.Create(0, Gen.Constant<JsonNode?>(null)),
+                ? (3, JsonObject(depth - 1).Select(o => (JsonNode?)o))
+                : (0, Gen.Constant<JsonNode?>(null)),
             depth > 0
-                ? Tuple.Create(2, Gen.ListOf(JsonValue(depth - 1))
+                ? (2, Gen.ListOf(JsonValueGen(depth - 1))
                     .Select(l => (JsonNode?)new JsonArray(l.ToArray())))
-                : Tuple.Create(0, Gen.Constant<JsonNode?>(null)));
+                : (0, Gen.Constant<JsonNode?>(null)));
 
     private static Gen<JsonObject> JsonObject(int depth) =>
         from pairs in Gen.ListOf(
             from key in JsonSafeString()
-            from value in JsonValue(depth)
+            from value in JsonValueGen(depth)
             select (key, value))
         select new JsonObject(pairs
             .GroupBy(p => p.key, StringComparer.Ordinal)
@@ -223,7 +223,8 @@ public class PlayerSettingsProperties
         PlayerAudioSettings store, int cut, int shape, string noise)
     {
         var json = JsonSerializer.Serialize(store, SnakeCase);
-        var hostile = shape % 5 switch
+        var pick = Math.Abs(shape) % 5;
+        var hostile = pick switch
         {
             0 => json[..Math.Min(Math.Abs(cut) % (json.Length + 1), json.Length)],
             1 => json + noise,

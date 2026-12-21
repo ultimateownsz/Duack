@@ -1351,3 +1351,28 @@ ame, description) and focused instructions/examples. No production code
   three contract experiments (#239, #238, #237) are now Adopted and
   shipped or evidence-kept; the sample-quality initiative opens with
   its answers in hand.
+
+- **Experiment 16 closed Adopted (#268)** — the "pool owned by no
+  sample" question answered NO through three maintainer reshapes,
+  landing on per-sample ownership: each sample owns its audio, its
+  plumbing, and its code under `samples/<Sample>/Duack.Sample.<Sample>/`
+  (capitalized directories, `.Core` suffix dropped following the
+  Duack + Duack.MonoGame/.KNI naming; the shared `Duack.Sample.Core`
+  dissolved - the story sample was its only consumer, so BmFont and
+  the raw-asset contract moved into the story core). The
+  manifest-driven crossfade web copy works: the build reads the
+  sample's own audio-manifest.json and copies exactly its entries
+  into wwwroot with a stale-clean pass. Spike evidence on branch
+  `exp/shared-content-pool` (PR #269, never merged, both CI checks
+  green at head 0e2da1f); maintainer confirmed one run per head.
+  QA verdict comment on PR #269; evidence comment closed #268. Two
+  fix-loop lessons recorded in the exp doc: the crossfade web head's
+  assembly name was historically `Duack.Sample.Crossfade` and
+  collided with the renamed core (became `.Web`; RootNamespace kept
+  for the razor partials), and the dissolved project's SDK-default
+  implicit usings surfaced as missing-using errors in the moved
+  files. Agreed follow-ups: a shipping PR with the exact code, then
+  the manifest-drift CI gate (duackcli scan --strict per sample
+  root, report under gitignored artifacts/) - landing the TODOS
+  item. Open finding: the crossfade tracks-only manifest was
+  hand-derived; a CLI rescan should confirm byte-for-byte.

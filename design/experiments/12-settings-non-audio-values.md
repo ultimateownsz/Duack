@@ -106,3 +106,16 @@ boot with a stored payload the page shows a persistent "Your saved
 settings were restored" line (web) / a "Your settings were restored"
 flash (desktop, 4 s). Persistence is asserted on screen, not assumed.
 The maintainer's one-run-per-head remains the runtime evidence.
+
+One more finding from the runtime wiring, worth a row in the shapes
+table: the sample's 12 s and 16 s duration presets EXCEED the audio
+pair's CrossfadeSeconds clamp of [0.1, 10] - persisted through the
+audio pair they would silently round-trip as 8 s. The durable form of
+a sample-specific selection like this is the caller table: the preset
+INDEX rides CallerValues (validated against the live preset list on
+load, nearest-seconds fallback for payloads that predate the key),
+while the clamped seconds stay in the audio pair for the library's
+own consumers. The general rule the experiment hands the shipping
+pass: put semantics the library owns in the audio pair, put the
+caller's exact selections in CallerValues, and never assume an audio
+pair clamp fits caller data.

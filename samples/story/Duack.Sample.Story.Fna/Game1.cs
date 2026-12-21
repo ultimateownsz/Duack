@@ -207,7 +207,7 @@ public class Game1 : Game
 
         GraphicsDevice.Clear(inBattle ? Color.DarkRed : Color.DarkGreen);
 
-        _spriteBatch!.Begin(samplerState: SamplerState.PointClamp);
+        _spriteBatch!.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
 
         DrawDuckBar(viewport);
         DrawCaption(viewport);

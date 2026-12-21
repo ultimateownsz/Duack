@@ -1,13 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<AnimationChainArraySave>
-  <Name>hero</Name>
+<AnimationChainArraySave xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <FileRelativeTextures>true</FileRelativeTextures>
+  <TimeMeasurementUnit>Second</TimeMeasurementUnit>
+  <CoordinateType>Pixel</CoordinateType>
   <AnimationChain>
     <Name>idle</Name>
-    <Length>0.5</Length>
     <Frame>
-      <Texture>hero.png</Texture>
+      <TextureName>Gulfin.png</TextureName>
       <FrameLength>0.5</FrameLength>
-      <Left>0</Left><Top>0</Top><Right>32</Right><Bottom>32</Bottom>
+      <LeftCoordinate>22</LeftCoordinate>
+      <RightCoordinate>160</RightCoordinate>
+      <TopCoordinate>44</TopCoordinate>
+      <BottomCoordinate>152</BottomCoordinate>
+    </Frame>
+    <Frame>
+      <TextureName>Gulfin.png</TextureName>
+      <FrameLength>0.5</FrameLength>
+      <LeftCoordinate>214</LeftCoordinate>
+      <RightCoordinate>352</RightCoordinate>
+      <TopCoordinate>46</TopCoordinate>
+      <BottomCoordinate>152</BottomCoordinate>
+    </Frame>
+    <Frame>
+      <TextureName>Gulfin.png</TextureName>
+      <FrameLength>0.5</FrameLength>
+      <LeftCoordinate>406</LeftCoordinate>
+      <RightCoordinate>544</RightCoordinate>
+      <TopCoordinate>48</TopCoordinate>
+      <BottomCoordinate>152</BottomCoordinate>
+    </Frame>
+    <Frame>
+      <TextureName>Gulfin.png</TextureName>
+      <FrameLength>0.5</FrameLength>
+      <LeftCoordinate>598</LeftCoordinate>
+      <RightCoordinate>736</RightCoordinate>
+      <TopCoordinate>46</TopCoordinate>
+      <BottomCoordinate>152</BottomCoordinate>
     </Frame>
   </AnimationChain>
 </AnimationChainArraySave>

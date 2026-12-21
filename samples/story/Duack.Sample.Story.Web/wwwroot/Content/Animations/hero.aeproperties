@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AESettingsSave xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <OffsetMultiplier>1</OffsetMultiplier>
+  <ExpandedNode>idle</ExpandedNode>
+  <SnapToGrid>true</SnapToGrid>
+  <GridSize>16</GridSize>
+  <WireframeZoomPercent>150</WireframeZoomPercent>
+  <PreviewZoomPercent>100</PreviewZoomPercent>
+  <WireframePanX>-197.6582</WireframePanX>
+  <WireframePanY>16.32785</WireframePanY>
+  <PreviewPanX>0</PreviewPanX>
+  <PreviewPanY>0</PreviewPanY>
+</AESettingsSave>

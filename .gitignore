@@ -32,3 +32,5 @@ Thumbs.db
 artifacts/
 *.nupkg
 *.snupkg
+samples/crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio/
+samples/story/Duack.Sample.Story.Web/wwwroot/Content/Audio/

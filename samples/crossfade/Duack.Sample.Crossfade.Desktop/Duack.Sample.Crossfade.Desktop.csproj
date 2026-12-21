@@ -27,9 +27,8 @@
   <!-- Shared audio and font content from the desktop story sample — the same source of
        truth the web head copies from (single audio tree, single committed atlas). -->
   <ItemGroup>
-    <Content Include="..\..\story\Duack.Sample.Story.Desktop\Content\**\*.*"
-             Exclude="..\..\story\Duack.Sample.Story.Desktop\Content\Audio\**\audio-manifest.json">
-      <Link>Content\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    <Content Include="..\..\Content\Audio\**\*.*">
+      <Link>Content\Audio\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

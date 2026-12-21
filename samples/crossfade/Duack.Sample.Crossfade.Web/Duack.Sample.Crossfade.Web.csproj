@@ -31,28 +31,70 @@
     <ProjectReference Include="..\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
   </ItemGroup>
 
-  <!-- Copy shared audio content from the desktop sample so there's a single source of truth.
-       After adding new files, regenerate the web manifest with:
-       dotnet run -project tools/DuackCli scan samples/crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio -->
-  <ItemGroup>
-    <SharedAudioContent Include="..\..\story\Duack.Sample.Story.Desktop\Content\Audio\**\*.*"
-                       Exclude="..\..\story\Duack.Sample.Story.Desktop\Content\Audio\**\audio-manifest.json" />
-  </ItemGroup>
-  <Target Name="CleanStaleSharedAudio"
-          BeforeTargets="CopySharedAudioContent">
-    <!-- Remove SFX files from web that no longer exist in desktop (keeps wwwroot clean). -->
-    <ItemGroup>
-      <StaleSfx Include="wwwroot\Content\Audio\SFX\*.*" Exclude="@(SharedAudioContent)" />
-    </ItemGroup>
-    <Delete Files="@(StaleSfx)" />
-  </Target>
-  <Target Name="CopySharedAudioContent"
+  <!-- The shared audio pool, copied MANIFEST-DRIVEN (exp 16, #268): the pool's
+       audio-manifest.json (duackcli scan samples/Content/Audio) names exactly the files a
+       head serves, so the build copies those entries - no glob, no orphans. The copy is the
+       serving mechanism (Blazor serves static files only from wwwroot); this head authors no
+       audio. After adding files to the pool, regenerate its manifest with:
+       dotnet run -project tools/DuackCli scan samples/Content/Audio -->
+  <PropertyGroup>
+    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\..\Content\Audio</AudioPoolRoot>
+    <AudioPoolManifest>$(AudioPoolRoot)\audio-manifest.json</AudioPoolManifest>
+    <WebAudioRoot>$(MSBuildProjectDirectory)\wwwroot\Content\Audio</WebAudioRoot>
+  </PropertyGroup>
+  <UsingTask TaskName="ReadAudioManifestEntries" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.Json" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        var entries = new List<TaskItem>();
+        using var document = JsonDocument.Parse(File.ReadAllText(ManifestPath));
+        foreach (var entry in document.RootElement.GetProperty("entries").EnumerateObject())
+        {
+            var relative = entry.Value.GetProperty("path").GetString();
+            if (string.IsNullOrEmpty(relative))
+                continue;
+            var full = Path.GetFullPath(Path.Combine(PoolRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
+            if (!File.Exists(full))
+            {
+                Log.LogError($"[pool] manifest entry '{entry.Name}' points at '{relative}' which does not exist in the pool");
+                continue;
+            }
+            var item = new TaskItem(full);
+            item.SetMetadata("RelativePath", relative.Replace('/', Path.DirectorySeparatorChar));
+            entries.Add(item);
+        }
+        Entries = entries.ToArray();
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CopyManifestAudioContent"
           BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
-          Inputs="@(SharedAudioContent)"
-          Outputs="@(SharedAudioContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Audio\%(RecursiveDir)%(Filename)%(Extension)')">
-    <Copy SourceFiles="@(SharedAudioContent)"
-          DestinationFiles="@(SharedAudioContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Audio\%(RecursiveDir)%(Filename)%(Extension)')"
+          Inputs="$(AudioPoolManifest)"
+          Outputs="$(WebAudioRoot)\audio-manifest.json">
+    <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
+      <Output TaskParameter="Entries" ItemName="ManifestAudio" />
+    </ReadAudioManifestEntries>
+    <ItemGroup>
+      <ManifestAudio Include="$(AudioPoolManifest)">
+        <RelativePath>audio-manifest.json</RelativePath>
+      </ManifestAudio>
+    </ItemGroup>
+    <Copy SourceFiles="@(ManifestAudio)"
+          DestinationFiles="@(ManifestAudio -> '$(WebAudioRoot)\%(ManifestAudio.RelativePath)')"
           SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ServedAudio Include="@(ManifestAudio -> '$(WebAudioRoot)\%(ManifestAudio.RelativePath)')" />
+      <StaleAudio Include="$(WebAudioRoot)\**\*.*" Exclude="@(ServedAudio)" />
+    </ItemGroup>
+    <Delete Files="@(StaleAudio)" />
   </Target>
 
 </Project>

@@ -33,3 +33,11 @@ Every control of the two section columns, per input:
 The duration presets, the transition meter (elapsed vs duration, from → to
 readback), and the brief `looped` badge after a `Repeat = Track` restart are on
 the card, matching the web page.
+
+## Where the audio lives
+
+The tracks and sound effects come from the **shared audio pool** (`samples/Content/Audio/`,
+exp 16 #268) — the build copies it into this executable's `Content/Audio/`. To try the
+sample with your own audio, drop files into the pool (`SFX/` for wav one-shots, `Tracks/`
+for ogg loops), regenerate its manifest with
+`dotnet run --project tools/DuackCli -- scan samples/Content/Audio`, and rebuild.

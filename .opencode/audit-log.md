@@ -62,6 +62,20 @@ content; the dates cross-check against git history.
 
 ### Internal
 
+- **qa verdict on PR #256 (the crossfade web head's explicit CI build, #229): good** -
+  head `b8eafce`, base `master`; squash-merged on the maintainer's go. Scoped per the
+  ruling on #229: the named step compiles the showcase's project by path, and the story
+  web head stays out of the step on the same ruling (still compiled as a solution
+  member). Both checked-in manifests were already schema 2, so the regeneration half
+  retired a stale TODO. Phase-02 lands: 3 of 3 samples in the per-sample layout, the
+  deferred register's #231-revert entry is a pointer to the phase, and phase-01 (the
+  shared raw-asset contract) unblocks.
+- **qa verdict on PR #257 (Mouse & keyboard controls guides, #250 follow-up): good** -
+  head `ed57f20`, rebuilt from master's #256 squash with only the guides commit, so the
+  withdrawn two-head CI step could not ride along; squash-merged. Both README tables
+  and both on-screen legends name the column "Mouse & keyboard" with the click targets
+  spelled out.
+
 - **qa verdict on PR #255 (story + concurrency per-sample restructure, #249):
   good** - head `8ea4c2c`, base `master`; squash-merged after the maintainer's
   playable pass on all three moved heads. Pure move: every change tracked as a

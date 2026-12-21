@@ -10,7 +10,7 @@
     <!-- FNA ships no NuGet package by policy (any NuGet FNA is unauthorized); the official
          release zip is fetched once into externals/FNA and referenced as a project. -->
     <FnaTag>26.11</FnaTag>
-    <FnaRoot>$(MSBuildThisFileDirectory)..\..\..\externals\FNA\</FnaRoot>
+    <FnaRoot>$(MSBuildThisFileDirectory)..\..\..\externals\</FnaRoot>
   </PropertyGroup>
 
   <Target Name="BootstrapFna" BeforeTargets="BeforeResolveReferences"

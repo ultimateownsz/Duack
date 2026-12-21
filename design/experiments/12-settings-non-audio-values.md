@@ -27,7 +27,11 @@ on #237.
 
 Time box: one afternoon - one spike branch, one run per head.
 
-Result: (open - the verdict lands with the spike's evidence on #237)
+Result: Adopted - the maintainer verified both heads: settings persist
+(visible-persistence UX: a tooltip per save and a restored notice at
+boot on both heads), exact values round-trip including the 12/16 s
+presets, and the devtools payload is truthful after the clamp
+widening. The properties graduate with the shipping PR.
 
 Spike (branch exp/settings-non-audio-values, never merged as-is): the
 store carries caller-defined values as a nullable
@@ -120,10 +124,22 @@ clean (only the transient Saved marker remains in it). The pattern
 extends beyond audio: a per-sample host JS function plus a one-shot
 razor-side trigger, no shared-file changes needed.
 
+Final resolution of the clamp finding, after the maintainer flagged
+the same boundary three times: the caller-table workaround (preset
+index + exact seconds under CallerValues) was correct round-trip-wise
+but a lie at the field level - devtools shows crossfade_seconds first,
+and a clamped 10 with the truth buried in a collapsed caller_values
+object failed the maintainer's inspection standard. The clamp itself
+was the arbitrary part: real transition windows run past 10 s (the
+sample ships 12 s and 16 s presets), so the audio pair's bound widens
+to [0.1, 30] in both sanitize paths. The persisted field carries the
+caller's truth; the CallerValues preset keys remain as
+backward-compatible redundancy.
+
 One more finding from the runtime wiring, worth a row in the shapes
 table: the sample's 12 s and 16 s duration presets EXCEED the audio
-pair's CrossfadeSeconds clamp of [0.1, 10] - persisted through the
-audio pair they would silently round-trip as 8 s. The durable form of
+pair's original CrossfadeSeconds clamp of [0.1, 10] - persisted
+through the audio pair they would silently round-trip as 8 s. The durable form of
 a sample-specific selection like this is the caller table: the preset
 INDEX rides CallerValues (validated against the live preset list on
 load, nearest-seconds fallback for payloads that predate the key),

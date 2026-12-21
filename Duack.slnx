@@ -11,7 +11,6 @@
   <Project Path="samples/Story/Duack.Sample.Story/Duack.Sample.Story.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story.Desktop/Duack.Sample.Story.Desktop.csproj" />
   <Project Path="samples/Concurrency/Duack.Sample.Concurrency/Duack.Sample.Concurrency.csproj" />
-  <Project Path="samples/Duack.Sample.Core/Duack.Sample.Core.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade/Duack.Sample.Crossfade.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />

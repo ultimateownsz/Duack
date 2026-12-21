@@ -14,7 +14,10 @@ namespace Duack.Sample.Dungeon;
 public sealed class DungeonController
 {
     private readonly Random _random;
+    private readonly DungeonCamera _camera;
     private readonly List<DungeonEnemy> _enemies = new();
+    private readonly List<ParticleInstance> _particles = new();
+    private readonly List<DungeonParticle> _particleSnapshot = new();
 
     private float _playerX = DungeonTuning.WorldWidth / 2f;
     private float _playerY = DungeonTuning.WorldHeight / 2f;
@@ -28,10 +31,17 @@ public sealed class DungeonController
     private float _dashCooldown;
     private float _iFrameTimer;
     private float _respawnCountdown;
+    private float _freezeRemaining;
+    private float _trailTimer;
+
+    // Squash & stretch as deviations from scale 1 along the world axes, easing back to rest.
+    private float _devX;
+    private float _devY;
 
     public DungeonController(Random? random = null)
     {
         _random = random ?? new Random();
+        _camera = new DungeonCamera(_random, _playerX, _playerY);
         for (var i = 0; i < DungeonTuning.EnemyCount; i++)
             SpawnEnemy();
     }
@@ -54,8 +64,35 @@ public sealed class DungeonController
     /// <summary>The chasers on the field.</summary>
     public IReadOnlyList<DungeonEnemy> Enemies => _enemies;
 
+    /// <summary>The live particles (dash trail, kill and hurt bursts), life as 0..1.</summary>
+    public IReadOnlyList<DungeonParticle> Particles => _particleSnapshot;
+
+    /// <summary>Seconds of hit-stop freeze still running; 0 while the world is live.</summary>
+    public float FreezeRemaining => _freezeRemaining;
+
+    /// <summary>The squash &amp; stretch pose as world-axis scales (1 is rest).</summary>
+    public float PlayerScaleX => 1f + _devX;
+    public float PlayerScaleY => 1f + _devY;
+
+    /// <summary>The camera's clamped view center (shake excluded; heads add the shake offset).</summary>
+    public float CameraX => _camera.X;
+    public float CameraY => _camera.Y;
+    public float ShakeX => _camera.ShakeX;
+    public float ShakeY => _camera.ShakeY;
+
     public DungeonFrame Update(float deltaSeconds, in DungeonInput input)
     {
+        var frame = new DungeonFrame();
+
+        if (_freezeRemaining > 0f)
+        {
+            // Hit-stop: the world holds its pose while the freeze burns off; only the
+            // camera keeps living, so the shake reads through the stop (#286).
+            _freezeRemaining = MathF.Max(0f, _freezeRemaining - deltaSeconds);
+            UpdateCamera(deltaSeconds);
+            return frame;
+        }
+
         _dashCooldown = MathF.Max(0f, _dashCooldown - deltaSeconds);
         _iFrameTimer = MathF.Max(0f, _iFrameTimer - deltaSeconds);
 
@@ -65,8 +102,14 @@ public sealed class DungeonController
         HandleDashRequest(in input);
         dashContact |= _dashTimer > 0f;
         MovePlayer(deltaSeconds, input);
+        EmitTrail(deltaSeconds);
         MoveEnemies(deltaSeconds);
-        return ResolveContacts(deltaSeconds, dashContact);
+        frame = ResolveContacts(deltaSeconds, dashContact);
+
+        DecaySquash(deltaSeconds);
+        UpdateParticles(deltaSeconds);
+        UpdateCamera(deltaSeconds);
+        return frame;
     }
 
     /// <summary>
@@ -87,6 +130,9 @@ public sealed class DungeonController
         _dashDirY = _facingY;
         _velX = _dashDirX * DungeonTuning.DashSpeed;
         _velY = _dashDirY * DungeonTuning.DashSpeed;
+        _trailTimer = 0f;
+        _camera.AddShake(DungeonTuning.ShakeOnDash);
+        StretchPose(_dashDirX, _dashDirY);
     }
 
     private void MovePlayer(float deltaSeconds, in DungeonInput input)
@@ -141,6 +187,17 @@ public sealed class DungeonController
             _dashTimer = 0f;
             _velX = _dashDirX * DungeonTuning.WalkSpeed;
             _velY = _dashDirY * DungeonTuning.WalkSpeed;
+            // The burst ends in a squash along the dash axis: the body catches up.
+            if (MathF.Abs(_dashDirX) >= MathF.Abs(_dashDirY))
+            {
+                _devX = -DungeonTuning.DashStopSquash;
+                _devY = DungeonTuning.DashStopStretch;
+            }
+            else
+            {
+                _devY = -DungeonTuning.DashStopSquash;
+                _devX = DungeonTuning.DashStopStretch;
+            }
         }
     }
 
@@ -188,6 +245,12 @@ public sealed class DungeonController
                 // arrives EnemyRespawnDelaySeconds later (#286).
                 _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
                 frame = frame with { EnemyKilled = true };
+
+                // The kill juice: a small freeze, a shake, and the body bursting to particles.
+                _freezeRemaining = DungeonTuning.HitStopSeconds;
+                _camera.AddShake(DungeonTuning.ShakeOnKill);
+                Burst(enemy.X, enemy.Y, DungeonTuning.KillBurstCount, DungeonTuning.KillParticleLifeSeconds,
+                    DungeonTuning.KillParticleSize, DungeonTuning.KillParticleMinSpeed, DungeonTuning.KillParticleMaxSpeed);
             }
             else if (!PlayerInvulnerable)
             {
@@ -200,6 +263,11 @@ public sealed class DungeonController
                 _iFrameTimer = DungeonTuning.PlayerHitIFrameSeconds;
                 PlayerHealth--;
                 frame = frame with { PlayerHit = true };
+                _camera.AddShake(DungeonTuning.ShakeOnPlayerHit);
+                _devX = -DungeonTuning.HitSquashPeak;
+                _devY = -DungeonTuning.HitSquashPeak;
+                Burst(_playerX, _playerY, DungeonTuning.PlayerHitBurstCount, DungeonTuning.PlayerHitParticleLifeSeconds,
+                    DungeonTuning.KillParticleSize, DungeonTuning.KillParticleMinSpeed / 2f, DungeonTuning.KillParticleMaxSpeed / 2f);
 
                 if (PlayerHealth <= 0)
                 {
@@ -209,6 +277,7 @@ public sealed class DungeonController
                     _velX = 0f;
                     _velY = 0f;
                     frame = frame with { PlayerDown = true };
+                    _camera.AddShake(DungeonTuning.ShakeOnPlayerDown);
                 }
             }
         }
@@ -224,6 +293,96 @@ public sealed class DungeonController
         }
 
         return frame;
+    }
+
+    /// <summary>
+    /// Sets the stretch pose along the dominant axis of the given direction: stretched
+    /// along it, squashed across it (the deepnight GameFeelDemo dash pose) (#286).
+    /// </summary>
+    private void StretchPose(float dirX, float dirY)
+    {
+        if (MathF.Abs(dirX) >= MathF.Abs(dirY))
+        {
+            _devX = DungeonTuning.DashStretchPeak;
+            _devY = -DungeonTuning.DashCrossSquash;
+        }
+        else
+        {
+            _devY = DungeonTuning.DashStretchPeak;
+            _devX = -DungeonTuning.DashCrossSquash;
+        }
+    }
+
+    private void DecaySquash(float deltaSeconds)
+    {
+        var decay = MathF.Exp(-DungeonTuning.SquashDecayRate * deltaSeconds);
+        _devX *= decay;
+        _devY *= decay;
+        if (MathF.Abs(_devX) < 0.0005f)
+            _devX = 0f;
+        if (MathF.Abs(_devY) < 0.0005f)
+            _devY = 0f;
+    }
+
+    /// <summary>While dashing, emits a trail particle at the player on the authored interval.</summary>
+    private void EmitTrail(float deltaSeconds)
+    {
+        if (!PlayerDashing)
+            return;
+        _trailTimer -= deltaSeconds;
+        if (_trailTimer > 0f)
+            return;
+        _trailTimer = DungeonTuning.DashTrailIntervalSeconds;
+        SpawnParticle(_playerX, _playerY, 0f, 0f, DungeonTuning.TrailParticleLifeSeconds, DungeonTuning.TrailParticleSize);
+    }
+
+    /// <summary>A radial burst of particles around a point, speeds between the authored bounds.</summary>
+    private void Burst(float x, float y, int count, float life, float size, float minSpeed, float maxSpeed)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var angle = (float)(_random.NextDouble() * MathF.PI * 2f);
+            var speed = minSpeed + (float)_random.NextDouble() * (maxSpeed - minSpeed);
+            SpawnParticle(x, y, MathF.Cos(angle) * speed, MathF.Sin(angle) * speed, life, size);
+        }
+    }
+
+    private void SpawnParticle(float x, float y, float velX, float velY, float life, float size)
+    {
+        if (_particles.Count >= DungeonTuning.MaxParticles)
+            _particles.RemoveAt(0);
+        _particles.Add(new ParticleInstance { X = x, Y = y, VelX = velX, VelY = velY, Life = life, MaxLife = life, Size = size });
+    }
+
+    private void UpdateParticles(float deltaSeconds)
+    {
+        var drag = MathF.Exp(-DungeonTuning.ParticleDragRate * deltaSeconds);
+        for (var i = _particles.Count - 1; i >= 0; i--)
+        {
+            var particle = _particles[i];
+            particle.Life -= deltaSeconds;
+            if (particle.Life <= 0f)
+            {
+                _particles.RemoveAt(i);
+                continue;
+            }
+            particle.X += particle.VelX * deltaSeconds;
+            particle.Y += particle.VelY * deltaSeconds;
+            particle.VelX *= drag;
+            particle.VelY *= drag;
+        }
+
+        _particleSnapshot.Clear();
+        foreach (var particle in _particles)
+            _particleSnapshot.Add(new DungeonParticle(particle.X, particle.Y, particle.Life / particle.MaxLife, particle.Size));
+    }
+
+    /// <summary>The camera lookahead tracks the player's actual velocity, so it relaxes when still.</summary>
+    private void UpdateCamera(float deltaSeconds)
+    {
+        var dirX = Math.Clamp(_velX / DungeonTuning.WalkSpeed, -1f, 1f);
+        var dirY = Math.Clamp(_velY / DungeonTuning.WalkSpeed, -1f, 1f);
+        _camera.Update(deltaSeconds, _playerX, _playerY, dirX, dirY);
     }
 
     /// <summary>Spawns a chaser at a random point kept well away from the player.</summary>
@@ -247,6 +406,18 @@ public sealed class DungeonController
         var cornerX = _playerX < DungeonTuning.WorldWidth / 2f ? DungeonTuning.WorldWidth - margin : margin;
         var cornerY = _playerY < DungeonTuning.WorldHeight / 2f ? DungeonTuning.WorldHeight - margin : margin;
         _enemies.Add(new DungeonEnemy(cornerX, cornerY));
+    }
+
+    /// <summary>Mutable per-particle state; the public snapshot is built once per frame.</summary>
+    private sealed class ParticleInstance
+    {
+        public float X;
+        public float Y;
+        public float VelX;
+        public float VelY;
+        public float Life;
+        public float MaxLife;
+        public float Size;
     }
 }
 

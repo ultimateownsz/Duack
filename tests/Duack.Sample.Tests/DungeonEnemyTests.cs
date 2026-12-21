@@ -50,9 +50,9 @@ public class DungeonEnemyTests
         DungeonTestPlay.DashKillNearest(game);
         Assert.Equal(DungeonTuning.EnemyCount - 1, game.Enemies.Count);
 
-        // Past the respawn delay the field is back at full strength, and the newcomer
-        // did not appear on top of the player.
-        for (var i = 0; i < (int)(DungeonTuning.EnemyRespawnDelaySeconds / DungeonTestPlay.Dt) + 2; i++)
+        // Past the respawn delay (the hit-stop eats a few countdown frames first) the
+        // field is back at full strength.
+        for (var i = 0; i < 200 && game.Enemies.Count < DungeonTuning.EnemyCount; i++)
             game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));
 
         Assert.Equal(DungeonTuning.EnemyCount, game.Enemies.Count);

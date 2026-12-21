@@ -124,7 +124,7 @@ regenerate once per tree when tags enter your authoring flow (#247).
 ## Web host wiring
 
 ```csharp
-// fetch checked-in wwwroot/Content/Audio/audio-manifest.json
+// fetch the build-copied wwwroot/Content/Audio/audio-manifest.json
 var manifest = AudioLibraryManifestJson.Deserialize(json);
 var library = AudioLibrary.FromManifest(manifest);
 ```

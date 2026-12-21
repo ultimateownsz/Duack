@@ -43,7 +43,7 @@ longer fades for deliberate mood shifts.
 
 ### Runnable reference: the crossfade sample
 
-`samples/crossfade/Duack.Sample.Crossfade.Web` is a complete KNI / Blazor WASM project that wires
+`samples/Crossfade/Duack.Sample.Crossfade.Web` is a complete KNI / Blazor WASM project that wires
 crossfades, playlists, and the transition telemetry end to end: track selection,
 4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and a
 transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
@@ -51,10 +51,10 @@ transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
 the backend construction (`MediaPlayerMusicBackend(new KniMediaPlayerHost(),
 contentRoot: "Content/Audio/Tracks", extension: ".ogg")`), the manifest-based
 library, and the manifest → playlist flow are all in that sample. Both heads and the
-sample's engine-free core sit in `Duack.slnx`; `tests/Duack.Sample.Tests` pins the
-shared `Duack.Sample.Core`, not the heads.
+sample's engine-free core (`Duack.Sample.Crossfade`) sit in `Duack.slnx`; `tests/Duack.Sample.Tests`
+pins that core, not the heads.
 
-A desktop head ships beside it — `samples/crossfade/Duack.Sample.Crossfade.Desktop` —
+A desktop head ships beside it — `samples/Crossfade/Duack.Sample.Crossfade.Desktop` —
 the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +
 `SoundEffectMusicBackend`) with a Gum Forms UI mirroring the web page's card. Input
 does NOT go through Gum's Forms keyboard/gamepad registration: the heads drive the
@@ -63,8 +63,7 @@ activates, drawn as a ring around the focused control on desktop), with the mast
 volume on the RIGHT stick and the keyboard shortcuts kept for parity (#250). Gum and
 KernSmith are sample-only dependencies - the library stays code-only: the reference
 for wiring the core on a desktop engine with a real UI. `tests/Duack.Sample.Tests`
-pins both the shared `Duack.Sample.Core` and the crossfade sample's own core, not
-the heads.
+pins the story and crossfade samples' own cores, not the heads.
 
 The same demo runs in the browser (GitHub Pages): the crossfade demo listed in the README's samples table. Browsers suspend audio until a user gesture, so the demo starts on a click.
 
@@ -358,7 +357,7 @@ The game-clock race and the debug-runtime split are adapter wiring, not
 crossfade logic - see the `adapters` skill's web-specific concerns. What remains
 here is transition UI: a meter, progress bar or volume thumb the game drives
 per frame. Three things break such UI in a Blazor/KNI web head that desktop
-never sees - the crossfade sample (`samples/crossfade/Duack.Sample.Crossfade.Web`) carries
+never sees - the crossfade sample (`samples/Crossfade/Duack.Sample.Crossfade.Web`) carries
 the working code for all three.
 
 **The game clock races the wall clock when the host delivers ticks slowly.** KNI's

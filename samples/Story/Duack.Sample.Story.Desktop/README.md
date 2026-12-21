@@ -1,7 +1,7 @@
 # Duack.Sample.Story.Desktop
 
 MonoGame DesktopGL sample for Duack as a scripted Pokémon-style storyline (the same
-`StoryController` from the sample's own `samples/Story/Duack.Sample.Story.Core` that the web head runs): a rectangle
+`StoryController` from the sample's own core `Duack.Sample.Story` that the web head runs): a rectangle
 walks the overworld (overworld track), gets noticed by an NPC (notice sfx), chats (dialog
 sfx per line), then battles (battle-start sting, battle track) trading pitched hit cues
 until one monster faints and the whole story loops back to the walk.
@@ -38,7 +38,7 @@ Each scene switch also prints one bus readback line to the console (`master`, `m
   (it did not read well); hits now play at natural pitch. The `MarbleBag<T>` utility itself
   remains a core feature (see `MarbleBagTests`) and is still used by the bag-shuffled `music`
   playlist. The hit cadence, HP bars, and story beats are the pure, headless-pinned
-  `StoryController` in the sample's own `samples/Story/Duack.Sample.Story.Core` (pinned by
+  `StoryController` in the sample's own core `Duack.Sample.Story` (pinned by
   `tests/Duack.Sample.Tests`) — the web sample runs the exact same storyline from that core.
 - The top strip visualizes `MusicManager.DuckRatio` — ducking you can see.
 - `MusicPlaylistController` + `MusicManager` crossfade scene switches over the

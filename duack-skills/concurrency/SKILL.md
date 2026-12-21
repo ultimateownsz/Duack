@@ -90,9 +90,9 @@ which are a deferred experiment.
 
 ## Concurrency example
 
-`samples/Duack.Sample.Concurrency` is the dedicated concurrency example — the storyline samples are
+`samples/Concurrency/Duack.Sample.Concurrency` is the dedicated concurrency example — the storyline samples are
 deliberately left untouched. Run it with
-`dotnet run --project samples/Duack.Sample.Concurrency` (it reuses the desktop sample's SFX
+`dotnet run --project samples/Concurrency/Duack.Sample.Concurrency` (it owns its own SFX copies
 assets via the project file). Click **PLAY** for a single cue, **MANY** for 50 overlapping cues
 through a manager capped at 8 voices, or **STOP** to silence everything mid-listen (Space/T and
 the keys mirror the buttons). The two-digit readout and the eight slot bars show

@@ -32,13 +32,13 @@
     <ProjectReference Include="..\..\Duack.Sample.Core\Duack.Sample.Core.csproj" />
   </ItemGroup>
 
-  <!-- Copy the shared audio pool into wwwroot (exp 16, #268): the pool at samples/Content/Audio
-       is the single source of truth - this head authors no audio, the copy is the serving
-       mechanism (Blazor serves static files only from wwwroot). After adding files to the pool,
-       regenerate its manifest with:
-       dotnet run -project tools/DuackCli scan samples/Content/Audio -->
+  <!-- Copy this sample's audio into wwwroot (exp 16, #268): the sample's Content tree lives
+       under the shared core (samples/Duack.Sample.Core/Content/story/Audio) - this head
+       authors no audio, the copy is the serving mechanism (Blazor serves static files only
+       from wwwroot). After adding files, regenerate the sample's manifest with:
+       dotnet run -project tools/DuackCli scan samples/Duack.Sample.Core/Content/story/Audio -->
   <ItemGroup>
-    <SharedAudioContent Include="..\..\Content\Audio\**\*.*" />
+    <SharedAudioContent Include="..\..\Duack.Sample.Core\Content\story\Audio\**\*.*" />
     <!-- The HUD font is shared the same way: one committed atlas, both heads read it. -->
     <SharedFontContent Include="..\Duack.Sample.Story.Desktop\Content\Fonts\**\*.*" />
   </ItemGroup>

@@ -31,14 +31,14 @@
     <ProjectReference Include="..\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
   </ItemGroup>
 
-  <!-- The shared audio pool, copied MANIFEST-DRIVEN (exp 16, #268): the pool's
-       audio-manifest.json (duackcli scan samples/Content/Audio) names exactly the files a
-       head serves, so the build copies those entries - no glob, no orphans. The copy is the
-       serving mechanism (Blazor serves static files only from wwwroot); this head authors no
-       audio. After adding files to the pool, regenerate its manifest with:
-       dotnet run -project tools/DuackCli scan samples/Content/Audio -->
+  <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268): the sample's own
+       audio-manifest.json (duackcli scan samples/Duack.Sample.Core/Content/crossfade/Audio)
+       names exactly the files a head serves, so the build copies those entries - no glob, no
+       orphans. The copy is the serving mechanism (Blazor serves static files only from
+       wwwroot); this head authors no audio. After adding files, regenerate the manifest with
+       the scan command above. -->
   <PropertyGroup>
-    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\..\Content\Audio</AudioPoolRoot>
+    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\..\Duack.Sample.Core\Content\crossfade\Audio</AudioPoolRoot>
     <AudioPoolManifest>$(AudioPoolRoot)\audio-manifest.json</AudioPoolManifest>
     <WebAudioRoot>$(MSBuildProjectDirectory)\wwwroot\Content\Audio</WebAudioRoot>
   </PropertyGroup>

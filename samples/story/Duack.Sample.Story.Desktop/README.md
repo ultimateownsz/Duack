@@ -48,25 +48,26 @@ Each scene switch also prints one bus readback line to the console (`master`, `m
 
 ## Content layout
 
-Audio comes from the **shared audio pool** (`samples/Content/Audio/`, exp 16 #268): one
-committed directory of CLI-tagged masters every sample head references — this build's
-`Content/Audio/` is a copy of it, so a desktop build with your own audio starts there:
+Audio comes from this sample's own Content tree (exp 16 #268): every sample owns its audio
+under the shared core — `samples/Duack.Sample.Core/Content/<sample>/Audio/` — so no sample
+borrows another's files. This build's `Content/Audio/` is a copy of the story sample's tree:
 
 ```
-samples/Content/Audio/
+samples/Duack.Sample.Core/Content/story/Audio/
   SFX/          battle-start.wav, dialog.wav, hit.wav, notice-video-game-sfx.wav
   Tracks/       battle.ogg, hospital.ogg, overworld.ogg
   _masters/     (gitignored) WAV masters for the Tracks songs
 ```
 
-Drop your own files into the pool (`SFX/` for wav one-shots, `Tracks/` for ogg loops), tag
-and regenerate with `dotnet run --project tools/DuackCli -- scan samples/Content/Audio`,
+Drop your own files into that tree (`SFX/` for wav one-shots, `Tracks/` for ogg loops), tag
+and regenerate with
+`dotnet run --project tools/DuackCli -- scan samples/Duack.Sample.Core/Content/story/Audio`,
 and every head — desktop and web — picks them up on the next build.
 
 The shipped OGGs are regenerated from the gitignored masters with:
 
 ```
-dotnet run --project tools/DuackCli -- convert samples/Content/Audio/_masters samples/Content/Audio/Tracks --all
+dotnet run --project tools/DuackCli -- convert samples/Duack.Sample.Core/Content/story/Audio/_masters samples/Duack.Sample.Core/Content/story/Audio/Tracks --all
 ```
 
 To keep scene tracks at equal loudness (so crossfades don't jump in volume), normalize the

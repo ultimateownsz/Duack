@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "sfx": [],
+  "tracks": [
+    "battle",
+    "hospital",
+    "overworld"
+  ],
+  "entries": {
+    "battle": {
+      "role": "track",
+      "classified_by": "directory",
+      "path": "Tracks/battle.ogg"
+    },
+    "hospital": {
+      "role": "track",
+      "classified_by": "directory",
+      "path": "Tracks/hospital.ogg"
+    },
+    "overworld": {
+      "role": "track",
+      "classified_by": "directory",
+      "path": "Tracks/overworld.ogg"
+    }
+  }
+}

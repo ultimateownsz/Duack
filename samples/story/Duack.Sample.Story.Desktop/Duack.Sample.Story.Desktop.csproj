@@ -15,11 +15,12 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\**\*.*" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The shared audio pool (exp 16, #268): one committed directory of CLI-tagged masters
-         every head references. Your own audio: drop files into samples/Content/Audio/ (SFX/
-         for sound effects, Tracks/ for music), tag them with `duackcli tag`, then regenerate
-         the manifest with `dotnet run -project tools/DuackCli scan samples/Content/Audio`. -->
-    <Content Include="..\..\Content\Audio\**\*.*"
+    <!-- The sample's audio, owned per sample (exp 16, #268): each sample has its own Content
+         tree under the shared core's Content, so no sample borrows another's audio. This
+         sample's audio lives at samples/Duack.Sample.Core/Content/story/Audio. Your own
+         audio: drop files into its SFX/ or Tracks/, tag with `duackcli tag`, then regenerate
+         the manifest with `dotnet run -project tools/DuackCli scan samples/Duack.Sample.Core/Content/story/Audio`. -->
+    <Content Include="..\..\Duack.Sample.Core\Content\story\Audio\**\*.*"
              Link="Content\Audio\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

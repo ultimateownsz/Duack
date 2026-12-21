@@ -9,10 +9,11 @@
     <ProjectReference Include="..\..\..\src\Duack.MonoGame\Duack.MonoGame.csproj" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
   </ItemGroup>
-  <!-- Reuse the shared audio pool's SFX without duplicating binaries; this example owns no
-       content of its own (exp 16, #268: the pool is samples/Content/Audio). -->
+  <!-- The sample's own audio (exp 16, #268): per-sample Content under the shared core, so no
+       sample borrows another's files. This sample's SFX lives at
+       samples/Duack.Sample.Core/Content/concurrency/Audio/SFX. -->
   <ItemGroup>
-    <Content Include="..\..\Content\Audio\SFX\*.wav"
+    <Content Include="..\..\Duack.Sample.Core\Content\concurrency\Audio\SFX\*.wav"
              Link="Content\Audio\SFX\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -351,13 +351,14 @@ public class StoryControllerTests
     /// </summary>
     private static string FindShippedSfxDirectory()
     {
-        // The shared audio pool (exp 16, #268): the shipped SFX live at samples/Content/Audio.
-        var probe = Path.Combine("samples", "Content", "Audio", "SFX", "battle-start.wav");
+        // Per-sample audio ownership (exp 16, #268): the story sample's SFX live under
+        // the shared core's Content tree.
+        var probe = Path.Combine("samples", "Duack.Sample.Core", "Content", "story", "Audio", "SFX", "battle-start.wav");
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, probe)))
             dir = dir.Parent!;
-        Assert.True(dir is not null, "repository root (with the shared audio pool's SFX content) not found");
-        return Path.Combine(dir.FullName, "samples", "Content", "Audio", "SFX");
+        Assert.True(dir is not null, "repository root (with the story sample's SFX content) not found");
+        return Path.Combine(dir.FullName, "samples", "Duack.Sample.Core", "Content", "story", "Audio", "SFX");
     }
 
     /// <summary>16-bit PCM WAV duration in seconds (RIFF/WAVE chunks walked for the data block).</summary>

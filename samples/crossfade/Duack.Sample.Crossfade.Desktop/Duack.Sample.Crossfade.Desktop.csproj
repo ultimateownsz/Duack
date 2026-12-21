@@ -27,7 +27,7 @@
   <!-- Shared audio and font content from the desktop story sample — the same source of
        truth the web head copies from (single audio tree, single committed atlas). -->
   <ItemGroup>
-    <Content Include="..\..\Content\Audio\**\*.*">
+    <Content Include="..\..\Duack.Sample.Core\Content\crossfade\Audio\**\*.*">
       <Link>Content\Audio\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

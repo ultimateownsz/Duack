@@ -46,3 +46,25 @@ spike-scoped duplication of the web head's, with extraction into the
 sample core left as a shipping decision. The sample core and both
 existing heads are untouched except Duack.slnx listing the new
 project.
+
+Compile phase (CI green, PR #263 never merged, 2026-12-21): the head
+builds with the Duack.MonoGame sources unchanged - the audio adapter
+layer is source-portable across the XNA4 family. Findings so far, all
+in the new head's files only:
+- FNA ships no NuGet package by policy (any NuGet FNA is unauthorized),
+  so the head bootstraps the official release zip (pinned 26.11) into
+  externals/ and project-references FNA.Core.csproj - the SDK-style
+  net8.0 project; FNA.csproj in the zip is the legacy non-SDK VS
+  project (defaults to net40 on a modern SDK and fails without the
+  targeting pack).
+- FNA is XNA4-accurate, not MonoGame-compatible: MonoGame's
+  convenience SpriteBatch.Begin(samplerState:) overload does not exist
+  there - the head uses XNA4's full Begin signature. Convenience-API
+  drift is the one adaptation a MonoGame sample needs; the shared core
+  and adapter sources needed none.
+- Restore ordering: the bootstrap must restore FNA itself because the
+  solution-level restore runs before the zip exists on a fresh
+  checkout (an MSBuild target in the head's csproj handles download,
+  unzip, and restore).
+Runtime phase pending: the maintainer's local run (hero animating +
+audio playing) lands as comments on #238.

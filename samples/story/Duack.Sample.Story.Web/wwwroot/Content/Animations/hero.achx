@@ -4,7 +4,7 @@
   <TimeMeasurementUnit>Second</TimeMeasurementUnit>
   <CoordinateType>Pixel</CoordinateType>
   <AnimationChain>
-    <Name>idle</Name>
+    <Name>hero</Name>
     <Frame>
       <TextureName>Gulfin.png</TextureName>
       <FrameLength>0.5</FrameLength>

@@ -1376,3 +1376,23 @@ ame, description) and focused instructions/examples. No production code
   root, report under gitignored artifacts/) - landing the TODOS
   item. Open finding: the crossfade tracks-only manifest was
   hand-derived; a CLI rescan should confirm byte-for-byte.
+
+- **PR #271 merged** (squash) — the #268 follow-up: CI gates every
+  sample's audio. A strict `duackcli scan` per sample root (run from
+  the in-repo tools/DuackCli, no NuGet install) fails the pipeline on
+  misfiled audio and uploads the scan reports as artifacts on
+  failure; the story and crossfade manifests regenerate in place and
+  diff, so a committed manifest cannot drift from its audio files -
+  the gate caught the hand-derived crossfade manifest's one-byte
+  trailing-newline drift on its first run, and the committed manifest
+  is now byte-for-byte CLI output. The concurrency sample ships no
+  manifest, so its scan output diverts to artifacts/. The three
+  desktop heads carry the code-only twin: `ScanReport.FromDirectory`
+  findings logged at startup, so a local run explains misfiled audio
+  without the CLI. The docs-writer pass rode along: four skills
+  (crossfade, mix-states, concurrency, audio-library) and three
+  sample READMEs still carried pre-restructure paths or claims -
+  including the oldest stale names in the repo (mix-states named
+  `samples/Duack.Sample.Desktop`, pre-#249) and the concurrency
+  skill's "reuses the desktop sample's SFX" claim, false since the
+  ownership move. The manifest-drift TODOS item is landed and removed.

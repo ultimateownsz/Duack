@@ -65,6 +65,9 @@ One line per released preview; the detail follows below.
   (the only `Texture2D.FromStream` in each head), with the texture route
   ready for sprites; the contract gained `RawAssetLoader.LoadUri` for the
   font's atlas page (#234)
+- The raw-asset contract is pinned headlessly in the sample tests:
+  per-kind candidate order, the named miss, and the committed font
+  loading through the contract end to end with its atlas page (#235)
 
 ### Changed
 

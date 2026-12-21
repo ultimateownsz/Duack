@@ -191,6 +191,13 @@ public sealed class CrossfadeSample
     /// <summary>The CallerValues key the crossfade toggle persists under.</summary>
     public const string CrossfadeEnabledKey = "crossfade_enabled";
 
+    /// <summary>The CallerValues key the selected preset index persists under. The preset is
+    /// the sample's own data - its durations (up to 16 s) exceed the audio pair's
+    /// CrossfadeSeconds clamp of [0.1, 10], so the index, not the seconds, is the durable
+    /// form (exp 12 finding: the audio pair carries the clamped seconds for the library's
+    /// own consumers, the caller table carries the sample's exact selection).</summary>
+    public const string CrossfadePresetIndexKey = "crossfade_preset_index";
+
     /// <summary>
     /// Applies the stored settings. Returns true when a payload was restored, so the head can
     /// tell the player their settings persisted (the visible-persistence UX): volume, the
@@ -202,7 +209,7 @@ public sealed class CrossfadeSample
             return false;
 
         SetMasterVolume(settings.MasterVolume);
-        SelectCrossfadePreset(NearestPresetTo(settings.CrossfadeSeconds));
+        SelectCrossfadePreset(ReadPresetIndex(settings) ?? NearestPresetTo(settings.CrossfadeSeconds));
         SetCrossfadeEnabled(ReadCrossfadeToggle(settings));
         return true;
     }
@@ -217,6 +224,7 @@ public sealed class CrossfadeSample
         CallerValues = new Dictionary<string, System.Text.Json.JsonElement>
         {
             [CrossfadeEnabledKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadeEnabled),
+            [CrossfadePresetIndexKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadePresetIndex),
         },
     });
 
@@ -224,7 +232,7 @@ public sealed class CrossfadeSample
     {
         var best = _crossfadePresetIndex;
         var bestDistance = float.MaxValue;
-        for (var i = 0; i < _crossfadePresets.Count; i++)
+        for (var i = 0; i < _crossfadePresets.Length; i++)
         {
             var distance = Math.Abs(_crossfadePresets[i] - seconds);
             if (distance < bestDistance)
@@ -240,6 +248,19 @@ public sealed class CrossfadeSample
         settings.CallerValues is not null
         && settings.CallerValues.TryGetValue(CrossfadeEnabledKey, out var value)
         && value.ValueKind == System.Text.Json.JsonValueKind.True;
+
+    /// <summary>The stored preset index, or null when absent/out of range (a preset list that
+    /// shrank between versions must fall back to nearest-seconds, not crash the load).</summary>
+    private int? ReadPresetIndex(PlayerAudioSettings settings)
+    {
+        if (settings.CallerValues is null
+            || !settings.CallerValues.TryGetValue(CrossfadePresetIndexKey, out var value)
+            || value.ValueKind != System.Text.Json.JsonValueKind.Number
+            || !value.TryGetInt32(out var index))
+            return null;
+
+        return (uint)index < (uint)_crossfadePresets.Length ? index : null;
+    }
 
     public void SelectCrossfadePreset(int index)
     {

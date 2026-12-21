@@ -59,7 +59,7 @@ public class Game1 : Game
     private CheckBox _crossfadeCheckBox = null!;
     private readonly System.Collections.Generic.List<Button> _presetButtons = new();
     private readonly FilePlayerSettingsStore _settingsStore = new();
-    private Gum.GueDeriving.RectangleRuntime _restoredTipBackground = null!;
+    private ContainerRuntime _restoredTipBackground = null!;
     private TextRuntime _restoredTipText = null!;
     private float _restoredTipSeconds;
     private (float Master, bool Enabled, int Preset) _persistedState;

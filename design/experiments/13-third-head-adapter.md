@@ -73,5 +73,22 @@ in the new head's files only:
   FNA.dll by HintPath - a plain Reference takes no part in restore,
   and hint-path resolution happens after the bootstrap has run, so
   the fresh-clone restore and the first build both work.
-Runtime phase pending: the maintainer's local run (hero animating +
-audio playing) lands as comments on #238.
+Result: Adopted - the runtime phase confirmed it. The maintainer's
+local run (2026-12-21) had the hero animating as the player and the
+full story audio flow playing through the FNA head: a third head is
+one adapter plus project files, exactly the initiative's claim. The
+full bootstrap chain that ships a fresh clone to a running game:
+official release zip -> FNA.Core.csproj built by the bootstrap ->
+FNA.dll referenced by hint path (the restore-ordering finding) ->
+fnalibs natives fetched via gh from FNA-XNA/fnalibs-dailies and
+copied next to the exe (FNA ships source-only; the natives are the
+one piece the release zip does not carry). Residual notes: FNA's own
+FNADllMap.cs raises CA2255 when compiled (a by-design
+ModuleInitializer - suppressed in the bootstrap build, it is external
+code, not ours to fix), and the achx parser remains spike-scoped
+duplication of the web head's; whether it extracts into the sample
+core is the shipping decision. The FlatRedBall variant named in the
+time box is unnecessary now: FNA answered the question at one head
+per the box's own "only if FNA resolves yes" gate... resolved YES, so
+the FRB variant remains available but unproven; a consumer that
+actually ships on FlatRedBall reopens it.

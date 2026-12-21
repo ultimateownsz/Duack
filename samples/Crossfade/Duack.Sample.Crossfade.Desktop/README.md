@@ -1,8 +1,8 @@
 # Duack.Sample.Crossfade.Desktop — Crossfade Demo (Desktop)
 
 The desktop head of the crossfade sample: the same engine-free core the web head
-plays (`Duack.Sample.Crossfade.Core` — tracks, presets, transport, gamepad focus),
-wired to MonoGame DesktopGL adapters. The audio tree is the shared desktop
+plays (`Duack.Sample.Crossfade` — tracks, presets, transport, gamepad focus),
+wired to MonoGame DesktopGL adapters. The audio tree is the sample's own
 content (the same files the web head publishes), and the UI is a Gum Forms
 card mirroring the web page — no content pipeline anywhere.
 

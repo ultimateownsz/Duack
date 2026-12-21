@@ -3,7 +3,7 @@
 Self-contained Blazor WebAssembly **Game demo** for Duack's KNI (web) adapter. No additional engine
 dependency — it drives `Duack.KNI.MediaPlayerMusicBackend` (platform `MediaPlayer`, an HTML
 `<audio>` element on BlazorGL) directly with a render-loop timer. The storyline itself is the
-sample's own engine-free `samples/Story/Duack.Sample.Story.Core` (the same `StoryController` the desktop head
+sample's own engine-free core `Duack.Sample.Story` (the same `StoryController` the desktop head
 uses); story cues now play through `WebAudioSfxBackend`, so one-shots overlap the music track
 while `DuckMixer` dips the music volume.
 

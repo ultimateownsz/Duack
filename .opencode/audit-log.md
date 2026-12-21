@@ -1342,3 +1342,12 @@ ame, description) and focused instructions/examples. No production code
   #237 closed with a pointer; the which-data-next follow-up is in the
   deferred register with a reopening condition; the shipping PR carries
   the exact code with CHANGELOG and duack-skills updates.
+
+- **PR #267 merged** (squash `58d1cfa`) — experiment 12's exact code
+  shipped: CallerValues, crossfade-sample persistence on both heads
+  with the shared tooltip UX, the [0.1, 30] crossfade clamp, and the
+  graduated FsCheck properties. CHANGELOG Added/Changed entries, the
+  player-settings skill updated with the skills-changelog line. All
+  three contract experiments (#239, #238, #237) are now Adopted and
+  shipped or evidence-kept; the sample-quality initiative opens with
+  its answers in hand.

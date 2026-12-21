@@ -8,11 +8,6 @@ using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Sample.Dungeon.Web;
 
-public static class Program
-{
-    public static void Main() => new Game1().Run();
-}
-
 /// <summary>
 /// KNI/BlazorGL web counterpart of the dungeon head: the same engine-free
 /// <see cref="DungeonController"/> — walk + dash over chasers, with the camera rig

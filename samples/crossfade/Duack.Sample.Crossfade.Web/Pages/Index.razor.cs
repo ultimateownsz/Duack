@@ -88,8 +88,15 @@ public partial class Index
         if (!_settingsTipShown && CrossfadeGame is { SettingsRestored: true })
         {
             _settingsTipShown = true;
-            try { _js?.InvokeVoid("duackShowSettingsTip"); } catch { /* the pill is a nicety */ }
+            ShowSettingsTip("\u2713 Your audio settings were restored - they persist across reloads.", 6000);
         }
+
+        // Saves use the same top-center tooltip as the restored notice - one place the
+        // player learns to look, not a card line competing with the controls.
+        var flashing = CrossfadeGame is { ShowSaveFlash: true };
+        if (flashing && !_saveFlashShown)
+            ShowSettingsTip("\u2713 Saved", 1500);
+        _saveFlashShown = flashing;
 
         if (CrossfadeGame is { } game)
         {
@@ -127,6 +134,12 @@ public partial class Index
     /// the value when it moved from somewhere else — the gamepad's stick adjust.</summary>
     private float _syncedVolume = 1f;
     private bool _settingsTipShown;
+    private bool _saveFlashShown;
+
+    private void ShowSettingsTip(string text, int milliseconds)
+    {
+        try { _js?.InvokeVoid("duackShowSettingsTip", text, milliseconds); } catch { /* the pill is a nicety */ }
+    }
 
     private void SelectTrack(int index) => CrossfadeGame?.SelectTrack(index);
 

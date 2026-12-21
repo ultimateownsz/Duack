@@ -62,8 +62,6 @@ public class Game1 : Game
     private Gum.GueDeriving.RectangleRuntime _restoredTipBackground = null!;
     private TextRuntime _restoredTipText = null!;
     private float _restoredTipSeconds;
-    private TextRuntime _saveFlashText = null!;
-    private float _saveFlashSeconds;
     private (float Master, bool Enabled, int Preset) _persistedState;
     private ScrollBar _volumeBar = null!;
     private TextRuntime _volumeValueText = null!;
@@ -149,9 +147,7 @@ public class Game1 : Game
         // (the audio tooltip's Gum equivalent) rather than a legend-row flash.
         if (_sample.LoadPlayerSettings(_settingsStore))
         {
-            _restoredTipBackground.Visible = true;
-            _restoredTipText.Visible = true;
-            _restoredTipSeconds = 6f;
+            ShowTip("Your audio settings were restored \u2713 - they persist across restarts.", 6f);
         }
         _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
@@ -282,8 +278,6 @@ public class Game1 : Game
         AddTextTo(legendRow, "active", 0, 0, 12, Muted);
         AddSquareTo(legendRow, Orange);
         AddTextTo(legendRow, "Duack transition", 0, 0, 12, Muted);
-        _saveFlashText = AddTextTo(legendRow, "", 0, 0, 12, Green);
-
         // The restored-settings pill: root-level and absolutely positioned like the
         // focus ring so it floats over the layout - the Gum shape of the web tooltip -
         // with one container owning both halves: the background rectangle sizes to the
@@ -313,7 +307,7 @@ public class Game1 : Game
         _restoredTipBackground.Children.Add(pillFill);
         _restoredTipText = new TextRuntime
         {
-            Text = "Your settings were restored \u2713 - they persist across restarts.",
+            Text = "",
             FontSize = 12,
             X = 0,
             XUnits = Gum.Converters.GeneralUnitType.PixelsFromMiddle,
@@ -436,6 +430,17 @@ public class Game1 : Game
             IsAntialiased = true,
         };
         _focusRing.AddToRoot();
+    }
+
+    /// <summary>Shows the centered settings pill with the given message - the restored
+    /// notice and the per-save "Saved" marker are the same tooltip, differing only in
+    /// message and dwell, so the player learns one place to look.</summary>
+    private void ShowTip(string message, float seconds)
+    {
+        _restoredTipText.Text = message;
+        _restoredTipBackground.Visible = true;
+        _restoredTipText.Visible = true;
+        _restoredTipSeconds = seconds;
     }
 
     private static TextRuntime AddTextTo(ContainerRuntime container, string text, float x, float y, int fontSize, Color color)
@@ -589,16 +594,7 @@ public class Game1 : Game
         {
             _persistedState = state;
             if (_sample.SavePlayerSettings(_settingsStore))
-            {
-                _saveFlashText.Text = "Saved \u2713";
-                _saveFlashSeconds = 1.5f;
-            }
-        }
-        if (_saveFlashSeconds > 0f)
-        {
-            _saveFlashSeconds -= dt;
-            if (_saveFlashSeconds <= 0f)
-                _saveFlashText.Text = "";
+                ShowTip("Saved \u2713", 1.5f);
         }
         if (_restoredTipSeconds > 0f)
         {

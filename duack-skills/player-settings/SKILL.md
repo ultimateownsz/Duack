@@ -41,7 +41,8 @@ public class PlayerAudioSettings
     float MasterVolume = 1f;       // master bus [0,1]
     float MusicMasterVolume = 1f;   // music bus [0,1]
     float SfxMasterVolume = 1f;     // SFX bus [0,1]
-    float CrossfadeSeconds = 3.5f;  // [0.1,10]
+    float CrossfadeSeconds = 3.5f;  // [0.1,30]
+    Dictionary<string, JsonElement>? CallerValues = null;  // caller-defined values; every JSON shape, no converter, the audio pair stays authoritative
     static FromConfig(AudioConfig);
     void Sanitize();
 }

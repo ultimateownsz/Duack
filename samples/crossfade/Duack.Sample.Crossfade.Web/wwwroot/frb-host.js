@@ -115,3 +115,37 @@ window.duackSetVolume = function (v) {
     var s = document.getElementById('volume-slider');
     if (s) s.value = v;
 };
+
+// The settings-restored tooltip (exp 12, #237): the same fixed pill the shared audio
+// hint uses, green instead of amber, and - unlike the audio hint, which shows from page
+// load because the policy it warns about is decided from load - this one is shown only
+// after the boot screen, once, by the page's tick: the game reports a restored payload,
+// the pill says so, auto-hides after 6 s, and a click dismisses it early.
+window.duackShowSettingsTip = function (text, seconds) {
+    var tip = document.getElementById('settings-restored-tip');
+    if (tip) {
+        tip.textContent = text;
+        tip.style.display = 'block';
+        clearTimeout(tip._hide);
+        tip._hide = setTimeout(function () { tip.style.display = 'none'; }, seconds || 6000);
+        return;
+    }
+    tip = document.createElement('div');
+    tip.id = 'settings-restored-tip';
+    tip.textContent = text;
+    tip.style.position = 'fixed';
+    tip.style.top = '0.5rem';
+    tip.style.left = '50%';
+    tip.style.transform = 'translateX(-50%)';
+    tip.style.padding = '0.4rem 0.9rem';
+    tip.style.background = '#1e293b';
+    tip.style.color = '#4ade80';
+    tip.style.borderRadius = '6px';
+    tip.style.fontFamily = 'system-ui, sans-serif';
+    tip.style.fontSize = '0.85rem';
+    tip.style.zIndex = '1100';
+    tip.style.cursor = 'pointer';
+    tip.onclick = function () { tip.style.display = 'none'; };
+    document.body.appendChild(tip);
+    tip._hide = setTimeout(function () { tip.style.display = 'none'; }, seconds || 6000);
+};

@@ -284,7 +284,7 @@ public class PlayerSettingsTests
 
         Assert.Equal(1f, effective.Buses[BusNames.Music].Volume);
         Assert.Equal(0f, effective.Buses[BusNames.Sfx].Volume);
-        Assert.Equal(10f, effective.Music.CrossfadeSeconds);
+        Assert.Equal(30f, effective.Music.CrossfadeSeconds);
     }
 
     [Fact]

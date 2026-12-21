@@ -80,7 +80,7 @@ How it is worked:
 | 05-zero-gain-outcome | 01 | plan/05-zero-gain-outcome/phase-01-ship-zero-gain-outcome.md | Landed |
 | 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |
 | 07-sample-portfolio | 01 | plan/07-sample-portfolio/phase-01-sprite-loading-spike.md | In progress |
-| 07-sample-portfolio | 02 | plan/07-sample-portfolio/phase-02-hoard-arena.md | Blocked (the merged gameplay does not read as a survivors-like - maintainer verdict 2026-12-21; code reverted, shape under brainstorm in #282) |
+| 07-sample-portfolio | 02 | plan/07-sample-portfolio/phase-02-hoard-arena.md | Blocked (superseded: the survivors-like route is dropped — #282 closed; the phase re-specs to a game-feel-first game on LDtk rooms, audio layered once fun, per the maintainer's 2026-12-21 direction; #171 stays the reference) |
 | 08-embedded-track-marks | 01 | plan/08-embedded-track-marks/phase-01-duration-warnings.md | Landed |
 | 08-embedded-track-marks | 02 | plan/08-embedded-track-marks/phase-02-embedded-track-classification.md | Landed |
 | 08-embedded-track-marks | 03 | plan/08-embedded-track-marks/phase-03-tag-authoring.md | Landed |

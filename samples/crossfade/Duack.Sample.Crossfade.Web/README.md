@@ -2,24 +2,29 @@
 
 Minimal **Crossfade demo** using the KNI (web) adapter. Built to isolate and A/B crossfade behavior.
 
-**Controls:**
-- Click track rows or press `1` / `2` / `3` to switch tracks (triggers a crossfade)
-- `Space` — next track
-- `P` or the transport button — one state-driven button: ▶ Play → ⏸ Pause → ▶ Resume (pausing preserves the exact position)
-- `S` or the Stop button — ends the current track (full `Stop` teardown)
-- Click preset buttons at the bottom: `4s` / `8s` / `12s` / `16s`
-- The "Crossfade enabled" checkbox in the transition section — toggle crossfade on/off
-- Drag the vertical volume slider in the transition section — master bus volume, applied live
+## Controls (identical behavior on the desktop head)
 
-**Gamepad (#160):** any button starts the game from the boot screen. The left stick or D-Pad
-moves a visible highlight across the page's controls — up/down or left/right — and `A`
-activates the highlighted one, answering like a mouse click on it: the current track
-(playing or paused) play/pauses, any other row crossfades into it; on the volume slider
-the stick adjusts the level. Shortcuts work without moving the highlight: `B` stop,
-`X` toggle crossfade, `Y` play/pause, `LB`/`RB` previous/next crossfade duration,
-`LT`/`RT` previous/next track. Chromium does not count a pad press as a user-activation
-gesture, so a run started from the pad needs one click or keypress before audio is audible
-(Firefox resumes from the pad alone) — the on-screen amber hint says so until then.
+Every control of the two section columns, per input:
+
+| Action | Keyboard & mouse | Gamepad |
+|---|---|---|
+| Play track 1 / 2 / 3 | Click the track row, or `1` / `2` / `3` | Move the highlight to the track row, then `A` |
+| Previous track | The `< Previous` button | `LT` or the button |
+| Play / pause / resume (pause preserves position) | `P` or the transport button | `Y` or the button |
+| Stop (full teardown) | `S` or the Stop button | `B` or the button |
+| Next track | `Space` | `RT` or the button |
+| Crossfade toggle (equal-power ramp vs hard cut) | `X` or the "Crossfade enabled" checkbox | `X` or the checkbox |
+| Crossfade duration 4s / 8s / 12s / 16s | Click the preset buttons | `LB` (shorter) / `RB` (longer) |
+| Master volume | Drag the vertical slider | `R-Stick` (up/down, from anywhere) |
+| Move the focus highlight | — | `L-Stick` / D-Pad |
+| Activate the highlighted control | — | `A` |
+
+**Gamepad (#160):** any button starts the game from the boot screen. Shortcuts work
+without moving the highlight; the master volume rides the RIGHT stick from anywhere,
+so the left stick only moves the highlight. Chromium does not count a pad press as a
+user-activation gesture, so a run started from the pad needs one click or keypress
+before audio is audible (Firefox resumes from the pad alone) — the on-screen amber
+hint says so until then.
 
 **Pause/resume (Duack #67):** `P` or the Pause button pauses the active track preserving its
 exact position and resumes from it — distinct from the Play button's full `Stop`/`Play` teardown,
@@ -27,7 +32,7 @@ so both contracts are testable side by side. On web the pause is the element's o
 position readback is the element's real clock; on desktop the clip clock freezes with the
 instance. Pausing mid-crossfade pauses the active track in place; the fade continues on resume.
 
-The legend overlay explains the controls. Use longer durations (12s/16s) to clearly hear tracks overlapping on the web backend. For a full scripted example with SFX and ducking, see [Duack.Sample.Web](../../Duack.Sample.Web) (**Game demo**).
+The legend overlay explains the controls. Use longer durations (12s/16s) to clearly hear tracks overlapping on the web backend. For a full scripted example with SFX and ducking, see [the story demo](../../story/Duack.Sample.Story.Web) (**Game demo**).
 
 **Unattended playback:** with no interaction, the current track keeps playing forever — every
 restart runs the same fade in / fade out, until you press Stop. Each restart shows a brief

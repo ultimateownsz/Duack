@@ -163,19 +163,11 @@ Format:
   below.
 
 ### CI compile of the current web sample head
-- What: an explicit CI build step for `Duack.Sample.Web` (the current shared
-  web head), the change merged as PR #231 and reverted, briefly re-landed as
-  PR #243 and withdrawn the same hour.
-- Why not built: the maintainer's revert reason (on record 2026-12-20): the
-  shared web head is due the per-sample layout refactor (#240 / exp 15), and
-  the web page's showcase should be the crossfade sample only — compiling the
-  current head in CI would churn into the refactor that replaces it. Do not
-  re-attempt this against `Duack.Sample.Web` as it stands.
-- Moved: the reopening condition is being met — the per-sample layout ships
-  as phase 02 of `plan/09-raw-asset-loading` (exp 15 Adopted, #240), and the
-  explicit CI web build re-lands with it, targeting the per-sample web heads
-  (#229, #247). The entry stays as the history of the revert and its reason;
-  the work lives in the phase.
+- Landed as phase-02 of `plan/09-raw-asset-loading` (the per-sample layout,
+  #240): the explicit CI build step compiles each per-sample web head by path
+  (#229, #247), and both checked-in manifests are schema 2. This entry stays
+  as the history of the #231 revert and its reason; the work lives in the
+  phase folder.
 
 ### Load-time gain from manifest measurements (normalize stops rewriting WAVs)
 - What: `duackcli normalize` measures and writes per-track gain into

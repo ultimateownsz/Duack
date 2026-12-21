@@ -13,16 +13,6 @@ phases) or design/deferred.md (it is a parked feature idea).
   CLI's preview.8 upgrade — role-tag classification, strict scan, scan-as-data —
   is otherwise only used at authoring time; #232's raw-asset initiative covers
   loading, not this gate). File the issue when picking it up.
-- Both checked-in sample manifests (`samples/story/Duack.Sample.Story.Web` and
-  `samples/Duack.Sample.Crossfade` wwwroot `audio-manifest.json`) are still
-  schema_version 1: the duack-skills copies are current (all stamped
-  preview.8; audio-library/cli/MIGRATION document schema 2), but a v1 manifest
-  carries no per-cue entries, so a tag-classified cue would be probed at its
-  role-conventional path and 404 on the web head (#203's additive entries
-  exist precisely to fix that). Re-run `duackcli scan` on both audio roots to
-  upgrade them to schema 2 - needs the .NET SDK, so it is a maintainer or CI
-  step, not a sandbox one (09's caveat C1). File the issue when picking it up.
-
 - Fix the CS8602/CS8604 nullable warnings in
   `tests/Duack.Tests/CodeOnly/AudioLibraryScanClassificationTests.cs` (lines 88, 103,
   119, 182, 204 — seen in the maintainer's preview.9 release run; pre-existing, test-only,

@@ -23,7 +23,7 @@
   (web + desktop) build in CI with every pin green, the Pages
   deployment publishes the crossfade web head, every checked-in
   manifest is schema 2, and the explicit CI build step compiles the
-  per-sample web heads.
+  per-sample web heads. Metric: 3 of 3 samples in the per-sample layout (crossfade, story, concurrency); no regressions on the way - every box landed as a rename-or-add change with CI green and the maintainer's playable pass.
 
 ## Context
 
@@ -66,7 +66,7 @@ go in issue comments as evidence, never as status.
   plumbing referenced, not copied (#249)
 - [x] add the desktop crossfade head — one project inside
   `samples/crossfade/`, no core changes, keyboard + gamepad (#250)
-- [ ] re-land the explicit CI web build against the per-sample web
+- [x] re-land the explicit CI web build against the per-sample web
   heads and regenerate every checked-in manifest to schema 2 (#229,
   #247)
 
@@ -76,6 +76,7 @@ One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
 - The crossfade sample moved to `samples/crossfade/` with its own engine-free core beside the KNI web head - behavior and the published demo unchanged (#248)
+- The explicit CI web build re-landed against the per-sample web heads: a named step compiles each head by path (#231's shape, the layout's targets), because solution membership alone is not the contract; both checked-in manifests were already schema 2 by the time the box landed, so the regeneration half was a stale TODO, retired (#229, #247)
 - The story demos and the concurrency sample moved into their per-sample directories - `samples/story/` (the engine-free `Duack.Sample.Story.Core` with the story frames, demo mix, mix-state controller, and HUD text, beside the desktop and web heads) and `samples/concurrency/` - with the shared core keeping the BmFont stack, referenced not copied, and behavior unchanged (#249)
 - The desktop crossfade head landed: one project inside `samples/crossfade/` over DesktopGL adapters with a Gum Forms card mirroring the web page, the sample's own engine-free focus model driving keyboard + gamepad (ring highlight, A activates, right stick = volume), and the documented equal-power overlap restored by authoring the outgoing fade at the full window - the crossfade-specific pieces (focus model, meter math) moved from the shared core into the sample's own core, and Stop is an explicit-zero teardown because the authored fades otherwise turn Stop into a slow fade (#250)
 

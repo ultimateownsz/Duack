@@ -31,6 +31,12 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- CI compiles each per-sample web head explicitly: a named build step targets the crossfade
+  and story web projects by path, so a head that drops out of the solution or breaks only
+  under its Blazor workload still fails by name (#229, #247 re-landed against the layout).
+  The crossfade web README documents the controls per input in a table like the desktop
+  head's, with the volume's right-stick ownership and the story demo's post-move path.
+
 - The release workflow's skills-changelog promotion folds `## Unreleased` under a
   `## <version>` package-preview heading instead of dating it — the dated heading it
   wrote at the preview.9 tag failed `plan_check`'s section-key rule (the skills

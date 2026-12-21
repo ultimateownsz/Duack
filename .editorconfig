@@ -6,3 +6,9 @@ root = true
 
 [*.cs]
 dotnet_diagnostic.CA2014.severity = error
+
+# CS4014 is a build error, not a review-time warning: the boot flows' JS interop
+# and render invalidations are deliberately fire-and-forget (explicit `_ =`
+# discards state it), so a NEW unawaited call is a dropped-result bug - the
+# maintainer's IDE caught one as a warning and it should never have been one.
+dotnet_diagnostic.CS4014.severity = error

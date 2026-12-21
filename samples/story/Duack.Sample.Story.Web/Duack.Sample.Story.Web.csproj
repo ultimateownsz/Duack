@@ -8,9 +8,6 @@
     <AssemblyName>Duack.Sample.Story.Web</AssemblyName>
     <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
-    <!-- The boot flow's JS interop is deliberately fire-and-forget (explicit discards); any
-         NEW unawaited call is a regression, so CS4014 fails the build instead of warning. -->
-    <WarningsAsErrors>CS4014</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

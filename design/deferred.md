@@ -210,3 +210,17 @@ Format:
   live-demo user asks for it; open the experiment doc first (feasibility:
   can the KNI web backend play user-provided in-memory tracks end to end?).
 
+### Audio-settings persistence wired into the samples
+- What: the samples use the existing player-settings stack - the web heads
+  load/save `PlayerAudioSettings` through `WebPlayerSettingsStore` +
+  Duack.KNI's `LocalStorageKeyValueStorage` (browser localStorage), the
+  desktop heads through `FilePlayerSettingsStore` (a visible local JSON file)
+  - so a visitor's volume (and later settings) survive a reload, with the
+  volume slider in the crossfade demo as the first wired control.
+- Why not built: the API is shipped and tested in the core but no sample uses
+  it - the current samples are engine-behavior demos, not a player-facing
+  shell, so persistence has nothing to remember yet; wiring it onto samples
+  that the sample-quality redesign will rebuild is throwaway surface.
+- Reopens when: the crossfade sample-quality redesign starts (per D21, beside
+  the drag-and-drop user-tracks experiment), or a live-demo user reports
+  losing their volume between visits.

@@ -30,6 +30,18 @@ public class PlayerAudioSettings
     /// <summary>Master bus volume (scales music and SFX alike), clamped to [0, 1].</summary>
     public float MasterVolume { get; set; } = 1f;
 
+    /// <summary>
+    /// Caller-defined values carried alongside the audio pair: a game may persist its own
+    /// toggles, progress bits or preferences here without the library knowing their names or
+    /// shapes. The audio pair above stays authoritative - these keys never override it - and
+    /// <see cref="Sanitize"/> never touches them (caller data is opaque, not clamped).
+    /// <see cref="System.Text.Json.JsonElement"/> keeps every JSON shape the caller wrote with
+    /// no custom converter, so the source-generated AOT context covers it unchanged. Absent in
+    /// files persisted by earlier schemas; reads then stay null (the old shape is a valid
+    /// subset, not a migration).
+    /// </summary>
+    public Dictionary<string, System.Text.Json.JsonElement>? CallerValues { get; set; }
+
     /// <summary>Fade time when switching between music tracks, clamped to [0.1, 10] seconds. Defaults to 3.5 s so the blend is hearable.</summary>
     /// <remarks>
     /// Desktop only: the KNI head plays music through a single native <c>MediaPlayer</c>, so it

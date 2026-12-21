@@ -55,7 +55,7 @@ issue comments as evidence, never as status.
 - [x] put the per-head decode (desktop `Texture2D.FromStream`, web
   fetch/decode) behind the contract as adapters and route both heads'
   sprite and font loading through it (#234)
-- [ ] pin the contract headlessly in `Duack.Sample.Tests` — candidate
+- [x] pin the contract headlessly in `Duack.Sample.Tests` — candidate
   order per kind, the atlas-vs-strings pin the font loader inherits,
   and the reported-miss path (#235)
 
@@ -73,6 +73,10 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   `RawAssetAdapters` (the only `FromStream` in each head), with the
   texture route ready for sprites; the contract gained `LoadUri` for
   the atlas page (#234)
+- Headless pins in `Duack.Sample.Tests`: per-kind candidate order,
+  first-openable load, the named miss, `LoadUri`, atlas resolution,
+  and the committed font loading through the contract end to end
+  with its atlas (#235)
 
 ## Decisions and gotchas
 
@@ -84,3 +88,10 @@ commit as the work the decision describes.
   from the parsed `.fnt`'s `PageFile` resolved in the fnt's own
   directory (`RawAssets.FontAtlasPage`), because the page name is
   authored data the loader must follow, not a path to guess (#233)
+- D11: the Animation kind carries a candidate ORDER - `.achj` (JSON)
+  first, `.achx` (XML) second, the same chains in two serializations
+  the AnimationEditor round-trips - mirroring the clip library's
+  ogg-first order. `.seqj` is NOT a candidate: a sequence is a
+  composition of chains across tracks (the playlist to the chain's
+  track), so it earns its own kind only when a sample consumes one;
+  `.tsx` is tile data, not animation (#235)

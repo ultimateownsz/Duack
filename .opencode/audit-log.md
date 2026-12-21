@@ -1252,3 +1252,14 @@ ame, description) and focused instructions/examples. No production code
   merge was not part of what the maintainer approved; revert commit `271845b` on
   `master` (merge-commit revert, no conflicts), issue #229 reopened with a comment.
   The web head returns to never-compiled-by-CI until #229 is re-approved.
+
+- **PR #258 (issue #233) merged** — the phase-01 raw-asset contract landed on
+  master as squash `d032fe6` after CI green (build-and-test + workspace-checks)
+  and the maintainer's merge instruction. QA verdict:
+  https://github.com/ultimateownsz/Duack/pull/258#issuecomment-7898169071.
+  The sandbox could not restore the full solution offline (no net8.0
+  targeting pack in the bundled SDK), so the local evidence was a standalone
+  nullable-strict csc compile of RawAssets.cs + BmFont.cs against the net10
+  ref pack — which caught a real parameter mismatch (root in TryLoad) before
+  the push. Decision D10 recorded: the font atlas resolves from the parsed
+  .fnt's PageFile next to the fnt, not as a candidate extension.

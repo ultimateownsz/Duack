@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Duack.Sample.Dungeon;
 
@@ -14,7 +15,7 @@ namespace Duack.Sample.Dungeon;
 public sealed class DungeonController
 {
     private readonly Random _random;
-    private readonly DungeonCamera _camera;
+    private DungeonCamera _camera = null!;
     private readonly List<DungeonEnemy> _enemies = new();
     private readonly List<ParticleInstance> _particles = new();
     private readonly List<DungeonParticle> _particleSnapshot = new();
@@ -33,6 +34,14 @@ public sealed class DungeonController
     private float _respawnCountdown;
     private float _freezeRemaining;
     private float _trailTimer;
+
+    // Survivors loop (#293): spendable points, the next level-up threshold, the run clock,
+    // and the upgrade levels that persist across runs.
+    private int _score;
+    private float _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
+    private float _runTimeSeconds;
+    private readonly Dictionary<string, int> _upgradeLevels = new();
+    private readonly List<DungeonUpgradeChoice> _pendingChoices = new();
 
     // Squash & stretch as deviations from scale 1 along the world axes, easing back to rest.
     private float _devX;
@@ -56,10 +65,39 @@ public sealed class DungeonController
     public bool PlayerDashing => _dashTimer > 0f;
     public bool PlayerInvulnerable => PlayerDashing || _iFrameTimer > 0f;
 
+    /// <summary>Whether a dash request would fire right now (cooldown paid, no burst running).</summary>
+    public bool DashReady => _dashCooldown <= 0f && _dashTimer <= 0f;
+
     public int PlayerHealth { get; private set; } = DungeonTuning.PlayerMaxHealth;
 
-    /// <summary>Enemies killed since the run started.</summary>
+    /// <summary>Enemies killed during the current run.</summary>
     public int Kills { get; private set; }
+
+    /// <summary>Where the run stands: playing, picking an upgrade, or over (#293).</summary>
+    public DungeonPhase Phase { get; private set; } = DungeonPhase.Running;
+
+    /// <summary>Spendable points; a level-up purchase subtracts its threshold (#293).</summary>
+    public int Score => _score;
+
+    /// <summary>The score the next level-up needs; rises by the authored step per purchase.</summary>
+    public float NextUpgradeThreshold => _nextUpgradeThreshold;
+
+    /// <summary>Seconds the current run has been live; frozen during pauses (#293).</summary>
+    public float RunTimeSeconds => _runTimeSeconds;
+
+    /// <summary>The upgrades chosen so far, by name; they carry across runs (#293).</summary>
+    public IReadOnlyDictionary<string, int> UpgradeLevels => _upgradeLevels;
+
+    /// <summary>The upgrade menu's current choices; non-empty only while choosing (#293).</summary>
+    public IReadOnlyList<DungeonUpgradeChoice> PendingChoices => _pendingChoices;
+
+    // The pool's per-level gains: effective stats are what the simulation moves by (#293).
+    public float EffectiveWalkSpeed => DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel * Level(DungeonUpgrades.SwiftBoots));
+    public float EffectiveDashCooldown => DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DashCooldownReductionPerLevel * Level(DungeonUpgrades.DeepLungs));
+    public float EffectiveDashReach => DungeonTuning.DashReach * (1f + DungeonTuning.DashReachGainPerLevel * Level(DungeonUpgrades.LongReach));
+    public int EffectiveMaxHealth => DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel * Level(DungeonUpgrades.IronSkin);
+
+    private int Level(string name) => _upgradeLevels.TryGetValue(name, out var level) ? level : 0;
 
     /// <summary>The chasers on the field.</summary>
     public IReadOnlyList<DungeonEnemy> Enemies => _enemies;
@@ -84,6 +122,17 @@ public sealed class DungeonController
     {
         var frame = new DungeonFrame();
 
+        if (Phase == DungeonPhase.RunOver)
+            return frame;
+
+        if (Phase == DungeonPhase.UpgradeChoice)
+        {
+            // The menu holds the world where it stands; only the camera keeps living,
+            // so the shake settles behind the choice (#293).
+            UpdateCamera(deltaSeconds);
+            return frame;
+        }
+
         if (_freezeRemaining > 0f)
         {
             // Hit-stop: the world holds its pose while the freeze burns off; only the
@@ -92,6 +141,9 @@ public sealed class DungeonController
             UpdateCamera(deltaSeconds);
             return frame;
         }
+
+        // Running: the run clock counts live seconds only (#293).
+        _runTimeSeconds += deltaSeconds;
 
         _dashCooldown = MathF.Max(0f, _dashCooldown - deltaSeconds);
         _iFrameTimer = MathF.Max(0f, _iFrameTimer - deltaSeconds);
@@ -106,10 +158,83 @@ public sealed class DungeonController
         MoveEnemies(deltaSeconds);
         frame = ResolveContacts(deltaSeconds, dashContact);
 
+        CheckLevelUp();
         DecaySquash(deltaSeconds);
         UpdateParticles(deltaSeconds);
         UpdateCamera(deltaSeconds);
         return frame;
+    }
+
+    /// <summary>
+    /// A points threshold reached with anything left to buy opens the menu; an exhausted
+    /// pool never fires again and the score simply keeps counting (#293).
+    /// </summary>
+    private void CheckLevelUp()
+    {
+        if (Phase != DungeonPhase.Running || _score < _nextUpgradeThreshold)
+            return;
+
+        var names = DungeonUpgrades.DrawChoices(_upgradeLevels, _random);
+        if (names.Count == 0)
+            return;
+
+        _pendingChoices.Clear();
+        foreach (var name in names)
+        {
+            var spec = DungeonUpgrades.Pool.First(u => u.Name == name);
+            _pendingChoices.Add(spec with { Level = Level(name) });
+        }
+        Phase = DungeonPhase.UpgradeChoice;
+    }
+
+    /// <summary>
+    /// Commits a menu choice: the upgrade's level rises, its effect is live immediately
+    /// (effective stats), and play resumes. Invalid slots and calls outside the menu are
+    /// ignored (#293).
+    /// </summary>
+    public void ChooseUpgrade(int slot)
+    {
+        if (Phase != DungeonPhase.UpgradeChoice || slot < 0 || slot >= _pendingChoices.Count)
+            return;
+
+        var choice = _pendingChoices[slot];
+        _upgradeLevels[choice.Name] = Level(choice.Name) + 1;
+        if (choice.Name == DungeonUpgrades.IronSkin)
+            PlayerHealth = Math.Min(PlayerHealth + DungeonTuning.IronSkinHealthPerLevel, EffectiveMaxHealth);
+        _score -= (int)_nextUpgradeThreshold;
+        _nextUpgradeThreshold += DungeonTuning.UpgradeThresholdStep;
+        _pendingChoices.Clear();
+        Phase = DungeonPhase.Running;
+    }
+
+    /// <summary>
+    /// Starts the next run after going down: the world, score, threshold, and run clock
+    /// reset, but the upgrade levels carry over — the meta-progression that makes each
+    /// short run build on the last (maintainer request, #293).
+    /// </summary>
+    public void StartRun()
+    {
+        _playerX = DungeonTuning.WorldWidth / 2f;
+        _playerY = DungeonTuning.WorldHeight / 2f;
+        _velX = 0f;
+        _velY = 0f;
+        _dashTimer = 0f;
+        _dashCooldown = 0f;
+        _iFrameTimer = 0f;
+        _freezeRemaining = 0f;
+        PlayerHealth = EffectiveMaxHealth;
+        Kills = 0;
+        _score = 0;
+        _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
+        _runTimeSeconds = 0f;
+        _enemies.Clear();
+        for (var i = 0; i < DungeonTuning.EnemyCount; i++)
+            SpawnEnemy();
+        _respawnCountdown = 0f;
+        _particles.Clear();
+        _pendingChoices.Clear();
+        _camera = new DungeonCamera(_random, _playerX, _playerY);
+        Phase = DungeonPhase.Running;
     }
 
     /// <summary>
@@ -122,7 +247,7 @@ public sealed class DungeonController
             return;
 
         _dashTimer = DungeonTuning.DashDurationSeconds;
-        _dashCooldown = DungeonTuning.DashCooldownSeconds;
+        _dashCooldown = EffectiveDashCooldown;
         _iFrameTimer = DungeonTuning.DashIFrameSeconds;
         // The burst direction is locked at start: holding a new direction mid-dash
         // only steers the walk that follows.
@@ -165,8 +290,8 @@ public sealed class DungeonController
         }
         else if (moveLength > 0.001f)
         {
-            _velX = Approach(_velX, moveX * DungeonTuning.WalkSpeed, DungeonTuning.WalkAccel * deltaSeconds);
-            _velY = Approach(_velY, moveY * DungeonTuning.WalkSpeed, DungeonTuning.WalkAccel * deltaSeconds);
+            _velX = Approach(_velX, moveX * EffectiveWalkSpeed, DungeonTuning.WalkAccel * deltaSeconds);
+            _velY = Approach(_velY, moveY * EffectiveWalkSpeed, DungeonTuning.WalkAccel * deltaSeconds);
         }
         else
         {
@@ -185,8 +310,8 @@ public sealed class DungeonController
         if (dashWasActive && _dashTimer <= 0f)
         {
             _dashTimer = 0f;
-            _velX = _dashDirX * DungeonTuning.WalkSpeed;
-            _velY = _dashDirY * DungeonTuning.WalkSpeed;
+            _velX = _dashDirX * EffectiveWalkSpeed;
+            _velY = _dashDirY * EffectiveWalkSpeed;
             // The burst ends in a squash along the dash axis: the body catches up.
             if (MathF.Abs(_dashDirX) >= MathF.Abs(_dashDirY))
             {
@@ -233,7 +358,7 @@ public sealed class DungeonController
             var enemy = _enemies[i];
             var dx = _playerX - enemy.X;
             var dy = _playerY - enemy.Y;
-            var reach = DungeonTuning.PlayerHalf + DungeonTuning.EnemyRadius + (dashContact ? DungeonTuning.DashReach : 0f);
+            var reach = DungeonTuning.PlayerHalf + DungeonTuning.EnemyRadius + (dashContact ? EffectiveDashReach : 0f);
             if (dx * dx + dy * dy > reach * reach)
                 continue;
 
@@ -241,6 +366,7 @@ public sealed class DungeonController
             {
                 _enemies.RemoveAt(i);
                 Kills++;
+                _score += DungeonTuning.PointsPerKill;
                 // The respawn delay starts at the kill, never before: a fresh chaser
                 // arrives EnemyRespawnDelaySeconds later (#286).
                 _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
@@ -271,13 +397,11 @@ public sealed class DungeonController
 
                 if (PlayerHealth <= 0)
                 {
-                    PlayerHealth = DungeonTuning.PlayerMaxHealth;
-                    _playerX = DungeonTuning.WorldWidth / 2f;
-                    _playerY = DungeonTuning.WorldHeight / 2f;
-                    _velX = 0f;
-                    _velY = 0f;
+                    // Going down ends the run: the survivors loop's StartRun picks up the
+                    // next one, carrying the upgrades (#293).
                     frame = frame with { PlayerDown = true };
                     _camera.AddShake(DungeonTuning.ShakeOnPlayerDown);
+                    Phase = DungeonPhase.RunOver;
                 }
             }
         }

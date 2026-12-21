@@ -77,4 +77,19 @@ public static class DungeonTuning
     public const float PlayerHitIFrameSeconds = 1f;
     public const float PlayerHitKnockback = 280f;
     public const float KnockbackDecayRate = 8f;
+
+    // --- Survivors loop (#293): points buy upgrades, and upgrade levels carry into the
+    //     next run; the menu pauses the world until the player commits. ---
+    public const int PointsPerKill = 10;
+    public const float FirstUpgradeThreshold = 50f;
+    public const float UpgradeThresholdStep = 50f;
+    public const int ChoicesOffered = 3;
+    public const float WalkSpeedGainPerLevel = 0.15f;
+    public const int WalkSpeedMaxLevel = 3;
+    public const float DashCooldownReductionPerLevel = 0.2f;
+    public const int DashCooldownMaxLevel = 3;
+    public const float DashReachGainPerLevel = 0.25f;
+    public const int DashReachMaxLevel = 3;
+    public const int IronSkinHealthPerLevel = 1;
+    public const int IronSkinMaxLevel = 2;
 }

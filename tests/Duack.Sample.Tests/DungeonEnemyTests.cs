@@ -92,13 +92,13 @@ public class DungeonEnemyTests
     }
 
     [Fact]
-    public void Going_down_resets_the_player()
+    public void Going_down_ends_the_run()
     {
         var game = NewGame();
 
         // One continuous play loop: walk into the nearest chaser whenever vulnerable, stand
-        // still through the i-frames. Three contact hits down the player, the third lands
-        // the PlayerDown frame, and the reset restores health and the spawn position.
+        // still through the i-frames. Three contact hits down the player and end the run
+        // (the survivors loop owns what happens next; #293).
         DungeonFrame frame = default;
         for (var guard = 0; guard < 5000 && !frame.PlayerDown; guard++)
         {
@@ -113,9 +113,8 @@ public class DungeonEnemyTests
         }
 
         Assert.True(frame.PlayerDown);
-        Assert.Equal(DungeonTuning.PlayerMaxHealth, game.PlayerHealth);
-        Assert.Equal(DungeonTuning.WorldWidth / 2f, game.PlayerX);
-        Assert.Equal(DungeonTuning.WorldHeight / 2f, game.PlayerY);
+        Assert.Equal(DungeonPhase.RunOver, game.Phase);
+        Assert.Equal(0, game.PlayerHealth);
     }
 
     private static float Distance(DungeonController game, DungeonEnemy enemy)

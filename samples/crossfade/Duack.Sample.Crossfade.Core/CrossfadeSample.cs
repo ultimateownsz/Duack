@@ -198,6 +198,12 @@ public sealed class CrossfadeSample
     /// own consumers, the caller table carries the sample's exact selection).</summary>
     public const string CrossfadePresetIndexKey = "crossfade_preset_index";
 
+    /// <summary>The CallerValues key the preset's exact seconds persists under. The audio
+    /// pair's crossfade_seconds is clamped [0.1, 10] on load, so a 12 s or 16 s preset would
+    /// read as a lie in devtools; this key carries the sample's truth (the maintainer's
+    /// devtools check caught the clamped 10 for a 12 s selection).</summary>
+    public const string CrossfadePresetSecondsKey = "crossfade_preset_seconds";
+
     /// <summary>
     /// Applies the stored settings. Returns true when a payload was restored, so the head can
     /// tell the player their settings persisted (the visible-persistence UX): volume, the
@@ -209,7 +215,8 @@ public sealed class CrossfadeSample
             return false;
 
         SetMasterVolume(settings.MasterVolume);
-        SelectCrossfadePreset(ReadPresetIndex(settings) ?? NearestPresetTo(settings.CrossfadeSeconds));
+        SelectCrossfadePreset(ReadPresetIndex(settings)
+            ?? NearestPresetTo(ReadPresetSeconds(settings) ?? settings.CrossfadeSeconds));
         SetCrossfadeEnabled(ReadCrossfadeToggle(settings));
         return true;
     }
@@ -225,6 +232,8 @@ public sealed class CrossfadeSample
         {
             [CrossfadeEnabledKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadeEnabled),
             [CrossfadePresetIndexKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadePresetIndex),
+            [CrossfadePresetSecondsKey] = System.Text.Json.JsonSerializer.SerializeToElement(
+                _crossfadePresets[_crossfadePresetIndex]),
         },
     });
 
@@ -248,6 +257,17 @@ public sealed class CrossfadeSample
         settings.CallerValues is not null
         && settings.CallerValues.TryGetValue(CrossfadeEnabledKey, out var value)
         && value.ValueKind == System.Text.Json.JsonValueKind.True;
+
+    /// <summary>The stored exact preset seconds, or null when absent (the caller table's
+    /// truth, unclamped by the audio pair).</summary>
+    private static float? ReadPresetSeconds(PlayerAudioSettings settings) =>
+        settings.CallerValues is not null
+        && settings.CallerValues.TryGetValue(CrossfadePresetSecondsKey, out var value)
+        && value.ValueKind == System.Text.Json.JsonValueKind.Number
+        && value.TryGetSingle(out var seconds)
+        && float.IsFinite(seconds)
+            ? seconds
+            : null;
 
     /// <summary>The stored preset index, or null when absent/out of range (a preset list that
     /// shrank between versions must fall back to nearest-seconds, not crash the load).</summary>

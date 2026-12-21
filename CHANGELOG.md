@@ -31,6 +31,18 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- Per-sample content ownership, the experiment-16 layout: each sample owns its audio,
+  its plumbing, and its code under `samples/<Sample>/Duack.Sample.<Sample>/`
+  (`samples/Story`, `samples/Crossfade`, `samples/Concurrency` - capitalized
+  directories, `.Core` suffix dropped after the Duack + Duack.MonoGame/.KNI naming).
+  The shared `Duack.Sample.Core` dissolves: BmFont and the raw-asset contract move
+  into the story core (their only consumer); a second sample needing the plumbing
+  copies it. No sample head authors audio - the committed wwwroot copies are gone
+  (gitignored build outputs), the crossfade web build reads the sample's own
+  `audio-manifest.json` and copies exactly its entries into wwwroot with a
+  stale-clean pass, and the crossfade-borrows-story coupling is gone (#268's
+  Adopted verdict; the crossfade web head's assembly name becomes
+  `Duack.Sample.Crossfade.Web` to clear the collision with the renamed core).
 - The player-settings store carries caller-defined values: a nullable `CallerValues`
   table beside the audio pair (`Dictionary<string, JsonElement>` - every JSON shape, no
   custom converter, the audio pair stays authoritative, old files a valid subset). The

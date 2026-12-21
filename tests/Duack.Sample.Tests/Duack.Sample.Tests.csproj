@@ -16,13 +16,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The shared, engine-free sample core (StoryController + SampleAudio): the scripted
-         storyline and demo wiring stay pinned without a graphics device or engine package.
-         The sample embeds playlists for the CLI bridge through the core JSON layer, and the
+    <!-- The engine-free sample cores (the story demo's StoryController + SampleAudio and the
+         BmFont stack; the crossfade demo's CrossfadeSample + focus model): the scripted
+         storylines and demo wiring stay pinned without a graphics device or engine package.
+         The samples embed playlists for the CLI bridge through the core JSON layer, and the
          tests assert the embedding round-trips. -->
-    <ProjectReference Include="..\..\samples\Duack.Sample.Core\Duack.Sample.Core.csproj" />
-    <ProjectReference Include="..\..\samples\story\Duack.Sample.Story.Core\Duack.Sample.Story.Core.csproj" />
-    <ProjectReference Include="..\..\samples\crossfade\Duack.Sample.Crossfade.Core\Duack.Sample.Crossfade.Core.csproj" />
+    <ProjectReference Include="..\..\samples\Story\Duack.Sample.Story\Duack.Sample.Story.csproj" />
+    <ProjectReference Include="..\..\samples\Crossfade\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
   </ItemGroup>
 
 </Project>

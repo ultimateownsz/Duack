@@ -1,5 +1,5 @@
 using System.IO;
-using Duack.Sample.Core;
+using Duack.Sample.Story;
 
 namespace Duack.Sample.Tests;
 
@@ -159,13 +159,13 @@ public class RawAssetsTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            var candidate = Path.Combine(dir.FullName, "samples", "story", "Duack.Sample.Story.Desktop");
+            var candidate = Path.Combine(dir.FullName, "samples", "Story", "Duack.Sample.Story.Desktop");
             if (Directory.Exists(candidate))
                 return candidate;
             dir = dir.Parent!;
         }
 
-        throw new DirectoryNotFoundException("samples/story/Duack.Sample.Story.Desktop not found above the test output");
+        throw new DirectoryNotFoundException("samples/Story/Duack.Sample.Story.Desktop not found above the test output");
     }
 
     private static BmFont Parse(string pageLine)

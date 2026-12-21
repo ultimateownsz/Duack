@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Duack.Sample.Concurrency</RootNamespace>
+    <AssemblyName>Duack.Sample.Concurrency</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.MonoGame\Duack.MonoGame.csproj" />
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+  </ItemGroup>
+  <!-- The sample's own audio (exp 16, #268): per-sample Content under the shared core, so no
+       sample borrows another's files. This sample's SFX lives at
+       samples/Concurrency/Duack.Sample.Concurrency/Content/Audio/SFX. -->
+  <ItemGroup>
+    <Content Include="Content\Audio\SFX\*.wav"
+             Link="Content\Audio\SFX\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -347,9 +347,18 @@ public class Game1 : Game
 
     private int DrawGlyphText(int x, int y, int scale, string text, Color color)
     {
-        foreach (var c in text)
-            x = DrawGlyph(x, y, scale, c, color);
-        return x;
+        var layout = BmFontText.Layout(_hudFont, text);
+        foreach (var p in layout.Glyphs)
+        {
+            var dest = new Rectangle(
+                x + (int)(p.X * scale), y + (int)(p.Y * scale),
+                (int)(p.Glyph.Width * scale), (int)(p.Glyph.Height * scale));
+            if (dest.Width > 0 && dest.Height > 0)
+                _spriteBatch.Draw(_hudFontAtlas, dest,
+                    new Rectangle(p.Glyph.AtlasX, p.Glyph.AtlasY, p.Glyph.Width, p.Glyph.Height),
+                    color);
+        }
+        return x + (int)(layout.Width * scale);
     }
 
     /// <summary>Non-negative integer readout in scaled digit glyphs, so no font asset is needed.</summary>

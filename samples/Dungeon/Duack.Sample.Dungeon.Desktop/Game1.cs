@@ -29,6 +29,8 @@ public class Game1 : Game
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
     private Texture2D _pixel = null!;
+    private BmFont _hudFont = null!;
+    private Texture2D _hudFontAtlas = null!;
 
     private readonly DungeonController _dungeon = new();
     private KeyboardState _previousKeyboard;
@@ -47,6 +49,8 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
+        
+        (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
     }
 
     protected override void Update(GameTime gameTime)
@@ -345,9 +349,18 @@ public class Game1 : Game
 
     private int DrawGlyphText(int x, int y, int scale, string text, Color color)
     {
-        foreach (var c in text)
-            x = DrawGlyph(x, y, scale, c, color);
-        return x;
+        var layout = BmFontText.Layout(_hudFont, text);
+        foreach (var p in layout.Glyphs)
+        {
+            var dest = new Rectangle(
+                x + (int)(p.X * scale), y + (int)(p.Y * scale),
+                (int)(p.Glyph.Width * scale), (int)(p.Glyph.Height * scale));
+            if (dest.Width > 0 && dest.Height > 0)
+                _spriteBatch.Draw(_hudFontAtlas, dest,
+                    new Rectangle(p.Glyph.X, p.Glyph.Y, p.Glyph.Width, p.Glyph.Height),
+                    color);
+        }
+        return x + (int)(layout.Width * scale);
     }
 
     /// <summary>Non-negative integer readout in scaled digit glyphs, so no font asset is needed.</summary>

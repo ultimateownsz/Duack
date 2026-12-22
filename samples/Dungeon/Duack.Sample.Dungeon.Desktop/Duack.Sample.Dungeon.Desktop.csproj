@@ -24,6 +24,9 @@
     <Content Include="..\Duack.Sample.Story\Content\Audio\**\*.*"
              Link="Content\Audio\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Duack.Sample.Dungeon\Content\Fonts\**\*.*"
+             Link="Content\Fonts\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
 
 </Project>

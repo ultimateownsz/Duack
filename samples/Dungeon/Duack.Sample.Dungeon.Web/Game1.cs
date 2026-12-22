@@ -25,6 +25,8 @@ public class Game1 : Game
     private readonly GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
     private Texture2D _pixel = null!;
+    private BmFont _hudFont = null!;
+    private Texture2D _hudFontAtlas = null!;
 
     private readonly DungeonController _dungeon = new();
     private KeyboardState _previousKeyboard;
@@ -43,6 +45,10 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
+        
+        // HUD text: the committed BMFont atlas (no content pipeline, no SpriteFont), loaded
+        // through the shared raw-asset contract — the only FromStream lives in the adapter.
+        (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
     }
 
     protected override void Update(GameTime gameTime)

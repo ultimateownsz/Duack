@@ -14,4 +14,16 @@
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
   </ItemGroup>
 
+<ItemGroup>
+    <Content Include="Content\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The sample's audio, owned per sample (exp 16, #268): each sample has its own Content
+         tree under the shared core's Content, so no sample borrows another's audio. This
+         sample's audio lives at samples/Story/Duack.Sample.Story/Content/Audio. Your own
+         audio: drop files into its SFX/ or Tracks/, tag with `duackcli tag`, then regenerate
+         the manifest with `dotnet run -project tools/DuackCli scan samples/Story/Duack.Sample.Story/Content/Audio`. -->
+    <Content Include="..\Duack.Sample.Story\Content\Audio\**\*.*"
+             Link="Content\Audio\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
+
 </Project>

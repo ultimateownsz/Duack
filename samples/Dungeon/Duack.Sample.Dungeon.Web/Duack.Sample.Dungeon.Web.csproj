@@ -31,4 +31,10 @@
     <ProjectReference Include="..\Duack.Sample.Dungeon\Duack.Sample.Dungeon.csproj" />
   </ItemGroup>
 
+</ItemGroup>
+    <!-- The HUD font is shared the same way: one committed atlas, both heads read it. -->
+    <SharedFontContent Include="..\Duack.Sample.Dungeon.Desktop\Content\Fonts\**\*.*" />
+</ItemGroup> 
+    
+
 </Project>

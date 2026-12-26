@@ -207,7 +207,7 @@ public class MusicManager
         _stoppingWithFade = false;
         _stopFadeElapsed = 0f;
         _stopFadeDuration = 0f;
-        _paused = false;
+        ClearPause();
 
         // A call-level fade is the consumer's runtime intent and outranks the track's authored
         // FadeInSeconds; assigning unconditionally also drops any stale call fade from an earlier
@@ -289,7 +289,7 @@ public class MusicManager
     /// <summary>Skips to the next track (honours the playlist's repeat mode).</summary>
     public void Next()
     {
-        _paused = false;
+        ClearPause();
         _playlist.Next();
     }
 
@@ -338,14 +338,24 @@ public class MusicManager
     /// <summary>Resumes a paused track; a frozen transition continues from the paused spot.</summary>
     public void Resume()
     {
-        if (!_paused)
-            return;
-        _backend.Resume();
-        _paused = false;
+        ClearPause();
     }
 
     /// <summary>True while playback is held by <see cref="Pause"/>; <see cref="Resume"/> continues the frozen state machine from the paused spot.</summary>
     public bool IsPaused => _paused;
+
+    /// <summary>
+    /// Releases a pause: clears the flag AND resumes the backend. Every path that clears
+    /// <see cref="_paused"/> with a new playback intent (Play, Next, Stop, Resume) goes
+    /// through this, so the flag is never cleared while the backend stays frozen (#299).
+    /// </summary>
+    private void ClearPause()
+    {
+        if (!_paused)
+            return;
+        _paused = false;
+        _backend.Resume();
+    }
 
     /// <summary>Current playback position of the active track (backend clock; zero if unsupported).</summary>
     public TimeSpan Position => _backend.Position;
@@ -384,7 +394,7 @@ public class MusicManager
             ?? 0f;
         if (duration > 0f && (_active != null || _outgoing != null || _backend.IsTrackPlaying))
         {
-            _paused = false;
+            ClearPause();
             _stoppingWithFade = true;
             _stopFadeDuration = duration;
             _stopFadeElapsed = 0f;

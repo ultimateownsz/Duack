@@ -166,6 +166,10 @@ One line per released preview; the detail follows below.
   backend - through `Game.Dispose(bool)`, with the web page disposing the game in its
   Blazor `IDisposable` teardown; the heads previously had no teardown path on exit (#313).
 
+- Concurrency sample: the head disposes the `MusicManager` and the SFX backend it
+  constructs through `Game.Dispose(bool)` and a `using` in the entry point; it
+  previously had no teardown path on exit (#313).
+
 ### Fixed
 
 - `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was

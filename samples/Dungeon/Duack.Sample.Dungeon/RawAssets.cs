@@ -46,10 +46,16 @@ public static class RawAssets
     /// resolved in the same directory as the <c>.fnt</c> itself.</summary>
     public static string FontAtlasPage(string fontUri, BmFont font)
     {
-        var directory = Path.GetDirectoryName(fontUri);
-        return string.IsNullOrEmpty(directory)
+        // URI composition, not filesystem math: Path.GetDirectoryName normalizes to
+        // backslashes on Windows, which leaked a mixed-separator URI (#314). The URI space
+        // here is forward-slash by contract — Candidates builds it that way, and
+        // case-sensitive web hosts 404 on a mismatch — so separators are normalized and the
+        // directory is split by hand.
+        var normalized = fontUri.Replace('\\', '/');
+        var lastSlash = normalized.LastIndexOf('/');
+        return lastSlash < 0
             ? font.PageFile
-            : $"{directory}/{font.PageFile}";
+            : $"{normalized[..(lastSlash + 1)]}{font.PageFile}";
     }
 }
 

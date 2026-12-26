@@ -9,7 +9,13 @@ namespace Duack.Sample.Concurrency;
 
 public static class Program
 {
-    public static void Main() => new Game1().Run();
+    public static void Main()
+    {
+        // The using disposes the game at exit, which tears down the audio objects the head
+        // owns (Game.Dispose routes through Dispose(bool), where they are disposed).
+        using var game = new Game1();
+        game.Run();
+    }
 }
 
 /// <summary>
@@ -30,6 +36,8 @@ public class Game1 : Game
     private SpriteBatch _spriteBatch = null!;
     private Texture2D _pixel = null!;
     private SfxManager _sfx = null!;
+    private MusicManager? _music;
+    private SoundEffectSfxBackend? _sfxBackend;
     private MarbleBag<string> _cues = null!;
     private KeyboardState _previousKeyboard;
     private MouseState _previousMouse;
@@ -70,14 +78,15 @@ public class Game1 : Game
         // Music is untouched by this example: an empty playlist and a real backend are enough for
         // SfxManager's duck pulse, which is a no-op without a configured duck source.
         var clips = new SoundEffectClipLibrary(library);
-        var music = new MusicManager(
+        var music = _music = new MusicManager(
             new SoundEffectMusicBackend(clips),
             new MusicPlaylistController(new PlaylistConfigBuilder().Build()),
             new MusicConfig());
 
+        var sfxBackend = _sfxBackend = new SoundEffectSfxBackend(clips);
         _sfx = new SfxManager(
             library,
-            new SoundEffectSfxBackend(clips),
+            sfxBackend,
             music,
             voiceLimits: new VoiceLimitConfig
             {
@@ -94,6 +103,18 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
+    }
+
+    /// <summary>Tears down the audio objects the head owns with the game.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            // The fields are set in Initialize, so a dispose before that must not throw.
+            _sfxBackend?.Dispose();
+            _music?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     protected override void Update(GameTime gameTime)

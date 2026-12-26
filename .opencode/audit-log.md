@@ -1412,3 +1412,9 @@ ame, description) and focused instructions/examples. No production code
   `samples/Duack.Sample.Desktop`, pre-#249) and the concurrency
   skill's "reuses the desktop sample's SFX" claim, false since the
   ownership move. The manifest-drift TODOS item is landed and removed.
+
+## 2026-12-26
+
+### Internal
+
+- Fed issue-queue run for issues 299-304 (orchestrated, sub-agent sessions per fix). qa verdicts posted as PR comments: #305/#306/#308 good, #307 good after re-review of two findings (startPosition+fadeIn seek loss, unpinned restart). Wave-1 worktrees were cut from the add-font-juick branch by mistake; every fix PR was rebuilt on origin/master before review, so the dungeon sample work (PR #295) did not ride any merge, per maintainer direction. Issues 299/300/301 closed on merge with evidence comments; 303 already triaged to exp 17.

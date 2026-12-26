@@ -20,8 +20,10 @@ namespace Duack;
 /// </summary>
 public sealed class BusMixer
 {
-    /// <summary>The fixed SFX bus cues land on when un-routed or after an unknown-bus fallback.</summary>
-    public const string SfxBusName = "sfx";
+    /// <summary>The fixed SFX bus cues land on when un-routed or after an unknown-bus fallback:
+    /// <see cref="BusNames.Sfx"/> is the single definition; this is the runtime-facing name for it,
+    /// never a second copy of the wire value.</summary>
+    public const string SfxBusName = BusNames.Sfx;
 
     private readonly Dictionary<string, BusState> _buses = new(StringComparer.Ordinal);
 

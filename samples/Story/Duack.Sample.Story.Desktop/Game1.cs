@@ -9,7 +9,13 @@ namespace Duack.Sample.Story.Desktop;
 
 public static class Program
 {
-    public static void Main() => new Game1().Run();
+    public static void Main()
+    {
+        // The using disposes the game at exit, which tears down the audio objects the head
+        // owns (Game.Dispose routes through Dispose(bool), where they are disposed).
+        using var game = new Game1();
+        game.Run();
+    }
 }
 
 /// <summary>
@@ -40,6 +46,7 @@ public class Game1 : Game
     private MusicPlaylistController _controller = null!;
     private MusicManager _manager = null!;
     private SfxManager _sfx = null!;
+    private SoundEffectSfxBackend? _sfxBackend;
     private MixStateController _states = null!;
     private readonly StoryController _story = new();
     private MarbleBag<string> _hitBag = null!;
@@ -94,7 +101,8 @@ public class Game1 : Game
         _clips = new SoundEffectClipLibrary(_library);
         _controller = new MusicPlaylistController(playlists);
         _manager = new MusicManager(new SoundEffectMusicBackend(_clips), _controller, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
-        _sfx = new SfxManager(_library, new SoundEffectSfxBackend(_clips), _manager, masterVolume: config.Buses[BusNames.Master].Volume, sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
+        _sfxBackend = new SoundEffectSfxBackend(_clips);
+        _sfx = new SfxManager(_library, _sfxBackend, _manager, masterVolume: config.Buses[BusNames.Master].Volume, sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
 
         // The mix-state scenario rides the story: the field holds "calm", the battle entry eases
         // into "combat" while the battle-track crossfade plays (#127).
@@ -116,6 +124,18 @@ public class Game1 : Game
         // HUD text: the committed BMFont atlas (no content pipeline, no SpriteFont), loaded
         // through the shared raw-asset contract — the only FromStream lives in the adapter.
         (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
+    }
+
+    /// <summary>Tears down the audio objects the head owns with the game.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            // The fields are set in Initialize, so a dispose before that must not throw.
+            _manager?.Dispose();
+            _sfxBackend?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     protected override void Update(GameTime gameTime)

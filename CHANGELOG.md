@@ -162,6 +162,10 @@ One line per released preview; the detail follows below.
   its owned `MusicManager` (idempotent), and both heads dispose the sample at game
   teardown, matching the manager lifetime the crossfade skill documents.
 
+- Story sample: both heads dispose the audio they own - the `MusicManager` and the SFX
+  backend - through `Game.Dispose(bool)`, with the web page disposing the game in its
+  Blazor `IDisposable` teardown; the heads previously had no teardown path on exit (#313).
+
 ### Fixed
 
 - `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was

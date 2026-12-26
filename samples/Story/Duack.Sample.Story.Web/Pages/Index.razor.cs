@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework;
 
 namespace Duack.Sample.Story.Web.Pages;
 
-public partial class Index
+public partial class Index : IDisposable
 {
     [Inject] public Func<Game> GameFactory { get; set; } = default!;
 
@@ -63,4 +63,8 @@ public partial class Index
         if (!_started) return;
         _game?.Tick();
     }
+
+    /// <summary>Blazor component teardown: disposing the game tears down the audio the head
+    /// owns, whatever type the framework holds the game as.</summary>
+    public void Dispose() => _game?.Dispose();
 }

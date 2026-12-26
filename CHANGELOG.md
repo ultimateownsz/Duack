@@ -31,6 +31,15 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- `BusMixer.SfxBusName` now references `BusNames.Sfx` instead of carrying a second
+  hand-typed "sfx" literal: both constants feed the same `StringComparer.Ordinal`
+  bus-table keys, so an edit to either alone would have compiled and failed silently
+  at runtime - un-routed and fallback cues landing on a full-volume bus while the
+  authored SFX volume sat on the other key. Zero behavior change (the wire value is
+  bit-identical); the same single-definition rule `AudioRoleTag` applies to the
+  role-tag vocabulary. Untested deliberately: the compiler now enforces the equality
+  a test would only restate.
+
 - CI gates every sample's audio (the #268 follow-up, landing the TODOS item): a strict
   `duackcli scan` per sample root fails the pipeline on misfiled audio, the story and
   crossfade manifests are regenerated in place and diffed so a manifest cannot drift
@@ -92,6 +101,13 @@ One line per released preview; the detail follows below.
   changelog is keyed by package preview, never a date), which would have failed every
   later PR's docs check. The live heading is retitled to `## 0.1.0-preview.9`,
   `promote_changelog.py --skills` now requires `--version`, and `release.yml` passes it.
+
+- The test suite's FsCheck pin names 3.0.0 instead of the phantom 2.16.7 - a version
+  never published (the last 2.x is 2.16.6) that every restore NU1603-resolved forward
+  to 3.0.0 anyway, so the suite has been running 3.0.0 the whole time. The pin now
+  says so: the restore is reproducible and warning-free. Test-only dependency, no
+  library surface touched; verified by the restore output itself rather than a test,
+  since the warning's absence is the assertion.
 
 ### Added
 

@@ -268,3 +268,23 @@ Format:
   both heads with clean per-layer fades and the maintainer's listening
   verdict is positive; the feature then moves out of this register into
   `plan/` as an initiative tracking #303.
+
+### MonoGame.Extended for sample game-feel layers
+- What: use MonoGame.Extended (KNI.Extended on the web heads) for
+  gameplay-flavored sample features - camera (shake/lookahead),
+  particles, tweening, screen transitions - instead of hand-rolling
+  them per sample.
+- Why not built: the existing samples are dual-purpose - they demo
+  Duack AND prove Duack's own contracts headlessly (raw-asset loading
+  without the pipeline, the BmFont HUD text, the two-directory
+  convention, all pinned by tests). Extended's loaders would replace
+  the very code those samples exist to exercise. The samples that
+  would benefit (dungeon game-feel: camera shake, particles,
+  squash-and-stretch) live on an unmerged branch.
+- Scope guard: never src/Duack (pure BCL) and never the adapter
+  packages (thin backend glue only); samples only, per feature, each
+  through the experiment protocol.
+- Reopens when: a gameplay sample needs a feature Extended already
+  ships. First experiment question: does KNI.Extended initialize,
+  render, and survive AOT/trimming inside the Blazor WASM head at
+  all? Adoption only on a positive experiment verdict.

@@ -29,6 +29,7 @@ public class Game1 : Game, IDisposable
     private MusicPlaylistController _controller = null!;
     private MusicManager _manager = null!;
     private SfxManager? _sfx = null!;
+    private WebAudioSfxBackend? _sfxBackend;
     private MixStateController _states = null!;
     private readonly StoryController _story = new();
     private MarbleBag<string> _hitBag = null!;
@@ -100,7 +101,7 @@ public class Game1 : Game, IDisposable
         // Cue URLs are relative to the app root; WAV files live in wwwroot/Content/Audio/SFX/.
         var sfxUrls = _library.Sfx.Select(cue => new KeyValuePair<string, string>(
             cue, $"Content/Audio/SFX/{cue}.wav"));
-        var sfxBackend = new WebAudioSfxBackend(new WebAudioNative(), sfxUrls);
+        var sfxBackend = _sfxBackend = new WebAudioSfxBackend(new WebAudioNative(), sfxUrls);
         // Voice limits on the web head too (#38): same cap as the desktop stress
         // example, so a heavy page burst cannot saturate WebAudio. DefaultVoiceSeconds is the
         // authored lifetime; aged by SfxManager.Update every frame below.
@@ -437,9 +438,17 @@ public class Game1 : Game, IDisposable
     private void DrawRect(Rectangle rect, Color color) =>
         _spriteBatch!.Draw(_pixel, rect, color);
 
-    /// <inheritdoc />
-    public new void Dispose()
+    /// <summary>Tears down the audio objects the head owns with the game.</summary>
+    protected override void Dispose(bool disposing)
     {
-        base.Dispose();
+        if (disposing)
+        {
+            // The fields are set in Initialize, so a dispose before that must not throw.
+            // The music backend is the platform MediaPlayer host, which is not IDisposable;
+            // the manager's Dispose unhooks it, the WebAudio backend releases its buffers.
+            _manager?.Dispose();
+            _sfxBackend?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 }

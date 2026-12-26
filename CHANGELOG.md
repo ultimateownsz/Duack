@@ -109,6 +109,18 @@ One line per released preview; the detail follows below.
   library surface touched; verified by the restore output itself rather than a test,
   since the warning's absence is the assertion.
 
+- The 2026-12-27 planning session's outcomes are recorded in the plan
+  workspace: the deferred register gains five entries (parallel music
+  groups with the per-voice disposal cost noted, per-bus player settings
+  against C6, a dynamic-mix intensity preference, a multi-voice web
+  music backend, a dedicated spatial-audio sample), and the
+  sample-portfolio overview records the maintainer's decision that the
+  dungeon game retires the story demos as the mix-state showcase once
+  #171's fight cycle lands and the story keepers migrate (C7's
+  salvage-before-delete discipline). #171 carries the matching
+  upgrade-preview refinement comment (preview tiers, post-commit
+  semantics, the no-leakage pin). Docs only - no code changed.
+
 ### Added
 
 - `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's

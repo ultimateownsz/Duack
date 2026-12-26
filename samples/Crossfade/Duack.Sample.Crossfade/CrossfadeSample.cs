@@ -11,7 +11,7 @@ namespace Duack.Sample.Crossfade;
 /// (KNI's MediaPlayer on web, SoundEffect on desktop) and an already-loaded manifest,
 /// then translates its input into the calls here. The public surface is what the UI reads.
 /// </summary>
-public sealed class CrossfadeSample
+public sealed class CrossfadeSample : IDisposable
 {
     private readonly MusicPlaylistController _controller;
     private readonly MusicManager _manager;
@@ -69,6 +69,9 @@ public sealed class CrossfadeSample
                 _repeatedBadgeSeconds = 3f;
         };
     }
+
+    /// <summary>Dispose disposes the owned manager (idempotent); afterwards the transport calls throw ObjectDisposedException.</summary>
+    public void Dispose() => _manager.Dispose();
 
     public IReadOnlyList<string> Tracks => _tracks;
     public int CurrentTrackIndex => _current;

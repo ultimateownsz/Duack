@@ -158,6 +158,10 @@ One line per released preview; the detail follows below.
   lives at `samples/crossfade/` with its own engine-free `Duack.Sample.Crossfade.Core` and
   the KNI web head beside it - behavior, controls, and the published demo are unchanged.
 
+- Crossfade sample: the sample core implements `IDisposable` whose `Dispose()` disposes
+  its owned `MusicManager` (idempotent), and both heads dispose the sample at game
+  teardown, matching the manager lifetime the crossfade skill documents.
+
 ### Fixed
 
 - `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was

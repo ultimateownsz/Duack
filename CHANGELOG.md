@@ -102,6 +102,13 @@ One line per released preview; the detail follows below.
   later PR's docs check. The live heading is retitled to `## 0.1.0-preview.9`,
   `promote_changelog.py --skills` now requires `--version`, and `release.yml` passes it.
 
+- The test suite's FsCheck pin names 3.0.0 instead of the phantom 2.16.7 - a version
+  never published (the last 2.x is 2.16.6) that every restore NU1603-resolved forward
+  to 3.0.0 anyway, so the suite has been running 3.0.0 the whole time. The pin now
+  says so: the restore is reproducible and warning-free. Test-only dependency, no
+  library surface touched; verified by the restore output itself rather than a test,
+  since the warning's absence is the assertion.
+
 ### Added
 
 - `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's

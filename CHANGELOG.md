@@ -172,6 +172,11 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- Font atlas resolution no longer produces a mixed-separator path on Windows: the atlas page
+  URI is composed as a forward-slash URI on every platform, matching the raw-asset URI
+  contract (a `Content\Fonts/hud.png` broke case-sensitive web loaders and failed the
+  Windows test run) (#314).
+
 - `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was
   already playing no longer snaps the playing volume toward zero on the next update
   against a stale duration: the track restarts at silence and fades in over the requested

@@ -433,19 +433,18 @@ public class MusicManager
         {
             _stopFadeElapsed += deltaSeconds;
             var progress = _stopFadeDuration <= 0f ? 1f : Math.Clamp(_stopFadeElapsed / _stopFadeDuration, 0f, 1f);
-            var fade = 1f - progress;
             var (fadeIn, fadeOutGain) = CrossfadeMath.EqualPower(progress);
             if (_backend.SupportsOverlap)
             {
                 if (_active != null)
-                    _backend.SetActiveVolume(Compose(1f - progress, _active.Context));
+                    _backend.SetActiveVolume(Compose(fadeIn, _active.Context));
                 if (_outgoing != null)
                     _backend.SetOutgoingVolume(Compose(fadeOutGain, _outgoing.Context));
             }
             else
             {
                 if (_active != null)
-                    _backend.SetActiveVolume(Compose(1f - progress, _active.Context));
+                    _backend.SetActiveVolume(Compose(fadeIn, _active.Context));
             }
 
             if (progress >= 1f)

@@ -24,7 +24,7 @@ namespace Duack;
 /// <see cref="MusicPlaylistController.NotifyTrackCompleted"/>.
 /// </para>
 /// </summary>
-public class MusicManager
+public class MusicManager : IDisposable
 {
     private readonly IMusicBackend _backend;
     private readonly MusicPlaylistController _playlist;
@@ -33,6 +33,7 @@ public class MusicManager
     private readonly DuckMixer _duck;
     private readonly BusMixer _buses;
     private readonly MusicTransitionSequencer _sequencer = new();
+    private readonly Action<PlaylistTrack> _forwardTrackCompleted;
 
     private PlaylistTrack? _active;
     private PlaylistTrack? _outgoing;
@@ -47,6 +48,7 @@ public class MusicManager
     /// playback intent (Play/Next/Stop): while set, <see cref="Update"/> holds the director's
     /// machinery - fades, the swap, duck easing - frozen at the pause intersection.</summary>
     private bool _paused;
+    private bool _disposed;
     private float _stopFadeElapsed;
     private float _stopFadeDuration;
     private float? _fadeInDurationOverride;
@@ -83,14 +85,19 @@ public class MusicManager
     /// <summary>Alias for <see cref="GainReduction"/>.</summary>
     public float Attenuation => GainReduction;
 
-    /// <summary>True while a track transition is being realized.</summary>
-    public bool IsTransitioning => _isCrossfading;
+    /// <summary>True while a track transition is being realized, a stop fade included: the
+    /// stop fade is an audible transition, so <see cref="TransitionElapsedSeconds"/> and
+    /// <see cref="TransitionDurationSeconds"/> cover it too.</summary>
+    public bool IsTransitioning => _isCrossfading || _stoppingWithFade;
 
-    /// <summary>Elapsed time in the current transition, including both web fade phases.</summary>
+    /// <summary>Elapsed time in the current transition (a stop fade included), including both web fade phases.</summary>
     public float TransitionElapsedSeconds
     {
         get
         {
+            if (_stoppingWithFade)
+                return _stopFadeElapsed;
+
             if (!_isCrossfading)
                 return 0f;
 
@@ -105,9 +112,11 @@ public class MusicManager
         }
     }
 
-    /// <summary>Total duration of the current transition.</summary>
+    /// <summary>Total duration of the current transition (a stop fade's fade-out duration included).</summary>
     public float TransitionDurationSeconds =>
-        !_isCrossfading ? 0f : _backend.SupportsOverlap ? _transitionDuration : _fadeOutDuration + _transitionDuration;
+        _stoppingWithFade ? _stopFadeDuration
+        : !_isCrossfading ? 0f
+        : _backend.SupportsOverlap ? _transitionDuration : _fadeOutDuration + _transitionDuration;
 
     /// <summary>Track being faded out, if a transition is active; null when the transition has
     /// no outgoing track (a fresh fade-in starts from silence, not from another track).</summary>
@@ -160,8 +169,35 @@ public class MusicManager
         _duck = new DuckMixer();
         foreach (var (name, source) in _music.DuckSources)
             _duck.SetSource(name, source);
-        _playlist.TrackCompleted += track => TrackCompleted?.Invoke(track);
+        _forwardTrackCompleted = track => TrackCompleted?.Invoke(track);
+        _playlist.TrackCompleted += _forwardTrackCompleted;
         _backend.TrackEnded += OnBackendTrackEnded;
+    }
+
+    /// <summary>
+    /// Detaches the manager from its collaborators: unsubscribes the backend's
+    /// <see cref="IMusicBackend.TrackEnded"/> and the playlist controller's completion
+    /// forwarding, so a backend that outlives its manager (a shared adapter, a reused
+    /// harness) cannot fire into a dead manager. Safe to call twice — a second call is a
+    /// no-op — and the manager is unusable afterwards: the playback-driving methods
+    /// (<see cref="Play"/>, <see cref="Next"/>, <see cref="Stop"/>, <see cref="Pause"/>,
+    /// <see cref="Resume"/>, <see cref="Update"/>, <see cref="Seek"/>) throw
+    /// <see cref="ObjectDisposedException"/>. The collaborators themselves (backend,
+    /// playlist controller) stay usable: disposing the manager stops nothing that outlives it.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+        _disposed = true;
+        _backend.TrackEnded -= OnBackendTrackEnded;
+        _playlist.TrackCompleted -= _forwardTrackCompleted;
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+            throw new ObjectDisposedException(nameof(MusicManager));
     }
 
     /// <summary>True while a playlist is running or the backend is still producing sound.</summary>
@@ -204,6 +240,7 @@ public class MusicManager
     /// fade applies and falls back to <see cref="AudioConfig.Music"/>.<c>CrossfadeSeconds</c>.</param>
     public void Play(string playlistName, int startIndex = 0, TimeSpan? startPosition = null, float? fadeInSeconds = null)
     {
+        ThrowIfDisposed();
         _stoppingWithFade = false;
         _stopFadeElapsed = 0f;
         _stopFadeDuration = 0f;
@@ -281,7 +318,7 @@ public class MusicManager
         // same-track restart above), so only the sequenced path needs this.
         if (!_backend.SupportsOverlap)
         {
-            if (_backend.IsTrackPlaying == false && _active != null)
+            if (!_backend.IsTrackPlaying && _active != null)
             {
                 // First track fade in
                 if (fadeInSeconds.HasValue && fadeInSeconds.Value > 0f)
@@ -296,11 +333,14 @@ public class MusicManager
         }
     }
 
-    /// <summary>Skips to the next track (honours the playlist's repeat mode).</summary>
+    /// <summary>Skips to the next track (honours the playlist's repeat mode). Like <see cref="Play"/>,
+    /// the skip's transition starts on the calling frame, not on the next <see cref="Update"/>.</summary>
     public void Next()
     {
+        ThrowIfDisposed();
         ClearPause();
         _playlist.Next();
+        Update(0f);
     }
 
     /// <summary>Ducks the named source for its configured hold (or <paramref name="holdSeconds"/>).</summary>
@@ -339,6 +379,7 @@ public class MusicManager
     /// </summary>
     public void Pause()
     {
+        ThrowIfDisposed();
         if (!_backend.IsTrackPlaying && !_isCrossfading)
             return;
         _backend.Pause();
@@ -348,6 +389,7 @@ public class MusicManager
     /// <summary>Resumes a paused track; a frozen transition continues from the paused spot.</summary>
     public void Resume()
     {
+        ThrowIfDisposed();
         ClearPause();
     }
 
@@ -383,6 +425,7 @@ public class MusicManager
     /// </summary>
     public bool Seek(TimeSpan position)
     {
+        ThrowIfDisposed();
         if (!_backend.SupportsSeek)
             return false;
 
@@ -397,6 +440,7 @@ public class MusicManager
     /// </summary>
     public void Stop(float? fadeOutSeconds = null)
     {
+        ThrowIfDisposed();
         var duration = fadeOutSeconds 
             ?? _fadeOutDurationOverride 
             ?? _active?.FadeOutSeconds 
@@ -439,6 +483,7 @@ public class MusicManager
     /// <summary>Advances playback by <paramref name="deltaSeconds"/>; call once per frame.</summary>
     public void Update(float deltaSeconds)
     {
+        ThrowIfDisposed();
         _backend.Update(deltaSeconds);
 
         // Paused: the backend keeps its own bookkeeping (clock is frozen, a paused seek verify

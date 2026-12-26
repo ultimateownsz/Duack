@@ -74,6 +74,14 @@ content; the dates cross-check against git history.
   the phase-02 boxes are unticked. The code stays recoverable from the
   squash commits.
 
+- **PR #291 reviewed (qa good), merge approved** — the dungeon game's game-feel
+  core, 07 phase-02 box 1 (#286): verdict at
+  https://github.com/ultimateownsz/Duack/pull/291#issuecomment-7929336876;
+  31 red-first headless pins, both heads silent by design; the changelog
+  line-contract miss (third recurrence this run) resolved in this commit's
+  docs pass; the author's exp-branch lane mix-up corrected to a shipping
+  branch before review (#290 closed, superseded by #291, same commits).
+
 ## 2026-12-20
 
 ### Internal

@@ -95,6 +95,11 @@ One line per released preview; the detail follows below.
 
 ### Added
 
+- `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's
+  `TrackEnded` and the playlist controller's completion forwarding, so a backend that
+  outlives its manager (a shared adapter across heads, a reused harness) cannot fire
+  into a dead manager and drive stale transitions or playlist advances. Idempotent;
+  afterwards the playback-driving methods throw `ObjectDisposedException` (#302).
 - A desktop head for the crossfade sample: the same engine-free core and the same controls
   as the web page, running on MonoGame DesktopGL with a Gum Forms UI that mirrors the web
   page's card (track buttons, transport, crossfade toggle, volume slider, duration presets,
@@ -161,6 +166,47 @@ One line per released preview; the detail follows below.
 - The crossfade sample moved to the per-sample layout (#240's adopted experiment): it now
   lives at `samples/crossfade/` with its own engine-free `Duack.Sample.Crossfade.Core` and
   the KNI web head beside it - behavior, controls, and the published demo are unchanged.
+
+- Crossfade sample: the sample core implements `IDisposable` whose `Dispose()` disposes
+  its owned `MusicManager` (idempotent), and both heads dispose the sample at game
+  teardown, matching the manager lifetime the crossfade skill documents.
+
+- Story sample: both heads dispose the audio they own - the `MusicManager` and the SFX
+  backend - through `Game.Dispose(bool)`, with the web page disposing the game in its
+  Blazor `IDisposable` teardown; the heads previously had no teardown path on exit (#313).
+
+- Concurrency sample: the head disposes the `MusicManager` and the SFX backend it
+  constructs through `Game.Dispose(bool)` and a `using` in the entry point; it
+  previously had no teardown path on exit (#313).
+
+### Fixed
+
+- `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was
+  already playing no longer snaps the playing volume toward zero on the next update
+  against a stale duration: the track restarts at silence and fades in over the requested
+  duration, and a resume position rides along the restart, so the call-level fade
+  semantics hold there too (#300).
+
+- `MusicManager.Next()` starts its transition on the calling frame: like `Play`, it kicks
+  `Update(0f)`, so a skip no longer waits a frame before the crossfade or fade-out begins.
+  The transition readbacks (`IsTransitioning`, `TransitionElapsedSeconds`,
+  `TransitionDurationSeconds`) now also cover a `Stop(fade)` stop fade, whose timeline was
+  previously reported as no transition at all (#302).
+
+- `Stop(fadeOutSeconds)` now fades both ramps on the equal-power curve: the active track
+  previously rode a linear ramp while the outgoing one rode `CrossfadeMath.EqualPower`,
+  dipping below the documented In² + Out² == 1 identity early in the fade (#301).
+
+- `MusicManager.Next()`, `Stop(fade)` and `Play` clear the pause flag without resuming the
+  backend (#299): skip while paused advanced the playlist with no sound while `IsPlaying`
+  still reported true, and a stop fade "ran" against a frozen backend, ending in a hard cut
+  instead of the requested fade. Every path that clears the pause flag now releases the
+  backend (`ClearPause`), so a paused mix answers any new playback intent audibly.
+
+- Music no longer leaks a still-fading outgoing track when a skip or a natural track end
+  lands mid-crossfade: both paths now stop the outgoing voice before reassigning or
+  dropping the outgoing slot, on every backend, instead of relying on the adapter's
+  PlayTrack to clean it up (#304).
 
 ## [0.1.0-preview.9] - 2026-12-20
 

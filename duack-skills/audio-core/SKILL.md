@@ -151,6 +151,8 @@ Every namespace → `Duack`.
 - `MusicManager` - owns playlist sequencing, crossfade realization, ducking, context scales
   - `Position`/`Duration` (TimeSpan) and `SupportsSeek`/`Seek` expose current-track playback position.
   - `Buses` (`BusMixer`) exposes the music-side bus table/readback; `MasterVolume` writes `BusNames.Master`.
+  - Implements `IDisposable`: `Dispose()` detaches the backend's `TrackEnded` and the playlist
+    forwarding (idempotent); afterwards the playback-driving methods throw `ObjectDisposedException`.
 - `MusicTransitionSequencer` - deferred fade-out -> swap -> fade-in for single-track players (web)
 
 ### Buses and mix states

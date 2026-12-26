@@ -153,6 +153,12 @@ One line per released preview; the detail follows below.
   lives at `samples/crossfade/` with its own engine-free `Duack.Sample.Crossfade.Core` and
   the KNI web head beside it - behavior, controls, and the published demo are unchanged.
 
+### Fixed
+
+- `Stop(fadeOutSeconds)` now fades both ramps on the equal-power curve: the active track
+  previously rode a linear ramp while the outgoing one rode `CrossfadeMath.EqualPower`,
+  dipping below the documented In² + Out² == 1 identity early in the fade (#301).
+
 ## [0.1.0-preview.9] - 2026-12-20
 
 ### Fixed

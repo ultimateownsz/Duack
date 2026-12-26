@@ -117,6 +117,63 @@ public class MusicManagerFadeTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void Stop_fade_ramps_the_active_track_equal_power_at_the_midpoint(bool supportsOverlap)
+    {
+        // The stop fade must follow the same equal-power curve as the crossfade
+        // (In^2 + Out^2 == 1), not a linear ramp (#301): at half progress the
+        // active gain sits at 1/sqrt(2) (~0.707), not 0.5.
+        var backend = new FakeMusicBackend(supportsOverlap);
+        var playlist = new MusicPlaylistController(OneTrack("solo"), new Random(1));
+        var manager = new MusicManager(backend, playlist, new MusicConfig { CrossfadeSeconds = 1f });
+
+        manager.Play("main");
+        manager.Update(0.016f);
+
+        manager.Stop(0.5f);
+        manager.Update(0.25f);          // exactly half of the 0.5s stop fade
+
+        Assert.Equal(0.7071f, backend.ActiveVolumes.Last(), 3);
+    }
+
+    [Fact]
+    public void Stop_fade_mid_crossfade_uses_equal_power_for_both_ramps()
+    {
+        // Stopping while a crossfade is in flight fades the active and outgoing
+        // tracks on the SAME curve (#301): at half of the stop fade both gains sit
+        // at 1/sqrt(2) (~0.707) and the total acoustic power stays constant.
+        var config = new PlaylistConfig
+        {
+            Playlists =
+            {
+                ["main"] = new PlaylistDefinition
+                {
+                    Tracks =
+                    {
+                        new PlaylistTrack { Name = "a", Context = "Overworld" },
+                        new PlaylistTrack { Name = "b", Context = "Overworld" },
+                    },
+                },
+            },
+        };
+        var backend = new FakeMusicBackend(supportsOverlap: true);
+        var manager = new MusicManager(backend, new MusicPlaylistController(config), new MusicConfig { CrossfadeSeconds = 4f });
+
+        manager.Play("main");
+        manager.Update(4.5f);           // the first fade-in settles
+
+        manager.Next();
+        manager.Update(2.0f);           // mid-crossfade
+
+        manager.Stop(1f);
+        manager.Update(0.5f);           // exactly half of the 1s stop fade
+
+        Assert.Equal(0.7071f, backend.ActiveVolumes.Last(), 3);
+        Assert.Equal(0.7071f, backend.OutgoingVolumes.Last(), 3);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void Play_with_fade_in_starts_the_first_track_at_silence_and_ramps_up(bool supportsOverlap)
     {
         var backend = new FakeMusicBackend(supportsOverlap);

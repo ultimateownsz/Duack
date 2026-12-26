@@ -253,3 +253,18 @@ Format:
   sample-quality redesign's game samples are the likely first consumer. The store, the
   persistence wiring pattern (snapshot-trio change-driven saves) and the tooltip UX are
   all shipped in the crossfade samples for reuse.
+
+### Multi-track stem layers (one track, several synchronized audio layers)
+- What: author a playlist track as N sample-aligned stem layers whose
+  volumes fade independently at runtime (vertical remixing) on both
+  heads - the feature requested in #303.
+- Why not built: the single-active-track model is the shipped
+  architecture and feasibility is unproven (aligned loops on the
+  single-instance web head, per-layer fade cleanliness, decoded-stem
+  memory), so an experiment gates any API shape:
+  `design/experiments/17-multitrack-stems.md`, code on
+  `exp/multitrack-stems`.
+- Reopens when: experiment 17 ends Adopted - the stems play aligned on
+  both heads with clean per-layer fades and the maintainer's listening
+  verdict is positive; the feature then moves out of this register into
+  `plan/` as an initiative tracking #303.

@@ -95,6 +95,11 @@ One line per released preview; the detail follows below.
 
 ### Added
 
+- `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's
+  `TrackEnded` and the playlist controller's completion forwarding, so a backend that
+  outlives its manager (a shared adapter across heads, a reused harness) cannot fire
+  into a dead manager and drive stale transitions or playlist advances. Idempotent;
+  afterwards the playback-driving methods throw `ObjectDisposedException` (#302).
 - A desktop head for the crossfade sample: the same engine-free core and the same controls
   as the web page, running on MonoGame DesktopGL with a Gum Forms UI that mirrors the web
   page's card (track buttons, transport, crossfade toggle, volume slider, duration presets,
@@ -160,6 +165,13 @@ One line per released preview; the detail follows below.
   against a stale duration: the track restarts at silence and fades in over the requested
   duration, and a resume position rides along the restart, so the call-level fade
   semantics hold there too (#300).
+
+- `MusicManager.Next()` starts its transition on the calling frame: like `Play`, it kicks
+  `Update(0f)`, so a skip no longer waits a frame before the crossfade or fade-out begins.
+  The transition readbacks (`IsTransitioning`, `TransitionElapsedSeconds`,
+  `TransitionDurationSeconds`) now also cover a `Stop(fade)` stop fade, whose timeline was
+  previously reported as no transition at all (#302).
+
 - `Stop(fadeOutSeconds)` now fades both ramps on the equal-power curve: the active track
   previously rode a linear ramp while the outgoing one rode `CrossfadeMath.EqualPower`,
   dipping below the documented In² + Out² == 1 identity early in the fade (#301).

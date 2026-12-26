@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework;
 
 namespace Duack.Sample.Crossfade.Pages;
 
-public partial class Index
+public partial class Index : IDisposable
 {
     [Inject] public Func<Game> GameFactory { get; set; } = default!;
 
@@ -163,4 +163,8 @@ public partial class Index
             CrossfadeGame?.SetMasterVolume(volume);
         }
     }
+
+    /// <summary>Blazor component teardown: disposing the game tears down the sample's
+    /// manager, whatever type the framework holds the game as.</summary>
+    public void Dispose() => _game?.Dispose();
 }

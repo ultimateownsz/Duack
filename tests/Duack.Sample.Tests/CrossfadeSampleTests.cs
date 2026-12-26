@@ -123,6 +123,34 @@ public class CrossfadeSampleTests
         Assert.True(backend.StopCalls >= 1, "Stop must tear the backend down immediately, not fade");
     }
 
+    [Fact]
+    public void Dispose_is_idempotent()
+    {
+        // The sample owns its manager privately; Dispose forwards to the manager's
+        // idempotent Dispose, so the heads may tear down more than once without harm.
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.Dispose();
+        sample.Dispose();
+    }
+
+    [Fact]
+    public void Transport_calls_after_dispose_throw()
+    {
+        // The transport calls flow through to the disposed manager, which throws
+        // ObjectDisposedException for every playback-driving method (skill 8a).
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => sample.Update(0.016f));
+        Assert.Throws<ObjectDisposedException>(() => sample.SelectTrack(0));
+        Assert.Throws<ObjectDisposedException>(() => sample.TogglePlayPause());
+        Assert.Throws<ObjectDisposedException>(() => sample.StopPlayback());
+    }
+
     /// <summary>An overlap backend that records the volume stream the manager commands.</summary>
     private sealed class FakeOverlapBackend : IMusicBackend
     {

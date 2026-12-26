@@ -249,4 +249,12 @@ public class Game1 : Game, IDisposable
 
     private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
         cur.IsButtonDown(button) && !prev.IsButtonDown(button);
+
+    /// <summary>Tears the sample (and its manager) down with the game.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _sample?.Dispose();
+        base.Dispose(disposing);
+    }
 }

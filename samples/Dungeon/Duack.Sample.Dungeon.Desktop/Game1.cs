@@ -31,6 +31,7 @@ public class Game1 : Game
     private Texture2D _pixel = null!;
     private BmFont _hudFont = null!;
     private Texture2D _hudFontAtlas = null!;
+    private const float HudTextScale = 0.8f; // relative to the 20px BMFont's native size
 
     private readonly DungeonController _dungeon = new();
     private KeyboardState _previousKeyboard;
@@ -163,13 +164,12 @@ public class Game1 : Game
             }
         }
 
-        var shoot = mouse.LeftButton == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Space) ||
-                    keyboard.IsKeyDown(Keys.J) ||
+        var shoot = mouse.LeftButton == ButtonState.Pressed ||
                     (pad.IsConnected && (pad.Buttons.A == ButtonState.Pressed || pad.Triggers.Right > 0.5f));
-        var dashHeld = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.K) ||
+        var dashHeld = keyboard.IsKeyDown(Keys.Space) ||
                        (pad.IsConnected && (pad.Buttons.B == ButtonState.Pressed || pad.Triggers.Left > 0.5f));
-        var dashHeldBefore = _previousKeyboard.IsKeyDown(Keys.LeftShift) || _previousKeyboard.IsKeyDown(Keys.K) ||
-                             (_previousPad.IsConnected && (_previousPad.Buttons.B == ButtonState.Pressed ||
+        var dashHeldBefore = _previousKeyboard.IsKeyDown(Keys.Space) ||
+                             (_previousPad.IsConnected && (_previousPad.Buttons.X == ButtonState.Pressed ||
                                                            _previousPad.Triggers.Left > 0.5f));
 
         return new DungeonInput(Math.Clamp(moveX, -1f, 1f), Math.Clamp(moveY, -1f, 1f), aimX, aimY, shoot, dashHeld && !dashHeldBefore);
@@ -333,34 +333,35 @@ public class Game1 : Game
     }
 
     /// <summary>Draws one 3x5 pixel glyph scaled; returns the next x. No font asset needed.</summary>
-    private int DrawGlyph(int x, int y, int scale, char c, Color color)
-    {
-        if (!Glyphs.TryGetValue(c, out var rows))
-            return x + (c == ' ' ? 2 * scale : 0);
-        for (var row = 0; row < rows.Length; row++)
-        for (var col = 0; col < 3; col++)
-        {
-            if ((rows[row] & (1 << (2 - col))) == 0)
-                continue;
-            DrawRect(new Rectangle(x + col * scale, y + row * scale, scale, scale), color);
-        }
-        return x + 4 * scale;
-    }
+    // private int DrawGlyph(int x, int y, int scale, char c, Color color)
+    // {
+    //     if (!Glyphs.TryGetValue(c, out var rows))
+    //         return x + (c == ' ' ? 2 * scale : 0);
+    //     for (var row = 0; row < rows.Length; row++)
+    //     for (var col = 0; col < 3; col++)
+    //     {
+    //         if ((rows[row] & (1 << (2 - col))) == 0)
+    //             continue;
+    //         DrawRect(new Rectangle(x + col * scale, y + row * scale, scale, scale), color);
+    //     }
+    //     return x + 4 * scale;
+    // }
 
     private int DrawGlyphText(int x, int y, int scale, string text, Color color)
     {
         var layout = BmFontText.Layout(_hudFont, text);
+        var scaleToHud = scale * HudTextScale;
         foreach (var p in layout.Glyphs)
         {
             var dest = new Rectangle(
-                x + (int)(p.X * scale), y + (int)(p.Y * scale),
-                (int)(p.Glyph.Width * scale), (int)(p.Glyph.Height * scale));
+                x + (int)(p.X * scaleToHud), y + (int)(p.Y * scaleToHud),
+                (int)(p.Glyph.Width * scaleToHud), (int)(p.Glyph.Height * scaleToHud));
             if (dest.Width > 0 && dest.Height > 0)
                 _spriteBatch.Draw(_hudFontAtlas, dest,
                     new Rectangle(p.Glyph.X, p.Glyph.Y, p.Glyph.Width, p.Glyph.Height),
                     color);
         }
-        return x + (int)(layout.Width * scale);
+        return x + (int)(layout.Width * scaleToHud);
     }
 
     /// <summary>Non-negative integer readout in scaled digit glyphs, so no font asset is needed.</summary>

@@ -155,6 +155,11 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was
+  already playing no longer snaps the playing volume toward zero on the next update
+  against a stale duration: the track restarts at silence and fades in over the requested
+  duration, and a resume position rides along the restart, so the call-level fade
+  semantics hold there too (#300).
 - `Stop(fadeOutSeconds)` now fades both ramps on the equal-power curve: the active track
   previously rode a linear ramp while the outgoing one rode `CrossfadeMath.EqualPower`,
   dipping below the documented In² + Out² == 1 identity early in the fade (#301).

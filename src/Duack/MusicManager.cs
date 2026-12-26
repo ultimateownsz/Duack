@@ -223,9 +223,34 @@ public class MusicManager
         // began, discarded otherwise, so it never leaks into a later transition.
         _fadeInDurationOverride = null;
 
+        // A same-track Play never reaches BeginTransition (the desired track already is the
+        // active one), so an explicit fade-in restarts the track here (#300): it starts at
+        // silence like BeginTransition's fresh-start shape and UpdateOverlapCrossfade fades it
+        // in over the requested duration. The demoted previous instance is stopped at once -
+        // it is the same track, so an overlapping copy would double the audio. This rides
+        // BEFORE the resume seek below so the seek lands on the restarted instance (the fade
+        // rises from the seeked spot, not from the track top). Without a requested fade the
+        // call changes nothing transition-wise.
+        if (_backend.SupportsOverlap)
+        {
+            if (_active != null && !_isCrossfading)
+            {
+                if (fadeInSeconds is { } fadeIn && fadeIn > 0f)
+                {
+                    _backend.PlayTrack(_active.Name, Compose(0f, _active.Context), NextCuePitch());
+                    _backend.StopOutgoing();
+                    _isCrossfading = true;
+                    _crossfadeElapsed = 0f;
+                    _transitionDuration = fadeIn;
+                    _fadeOutDuration = 0f;
+                }
+            }
+        }
+
         // A resume position needs the track to EXIST before it can be sought, so it rides after
         // the transition start. On an overlap backend the new track is already the active one
-        // (BeginTransition played it), so the seek lands on the right track here. On a
+        // (BeginTransition played it, or the same-track fade-in restart above re-played it), so
+        // the seek lands on the right track here. On a
         // non-overlap backend the transition is still fading the OLD track out - the new track
         // starts only when that fade completes - so the seek is DEFERRED to the swap: seeking
         // now would move the still-playing old track (audible glitch mid-fade-out) and the new
@@ -251,25 +276,10 @@ public class MusicManager
             }
         }
 
-        // If this is the first track (or starting fresh), force a fade-in from silence
-        if (_backend.SupportsOverlap)
-        {
-            if (_active != null && !_isCrossfading)
-            {
-                // Ensure it starts from silent if a fade-in is requested
-                if (fadeInSeconds.HasValue && fadeInSeconds.Value > 0f)
-                {
-                    _sequencer.BeginFadeIn();
-                    _isCrossfading = true;
-                    _crossfadeElapsed = 0f;
-                    // Override by controlling via sequencer state is not directly possible;
-                    // but for overlap backends we can simulate by starting volumes low and fading up
-                    // Easier: use sequencer for initial fade in even on overlap? Or just start at 0 and let normal crossfade logic handle
-                    // Actually better: reset and let BeginTransition with fade-in behavior
-                }
-            }
-        }
-        else
+        // If this is the first track (or starting fresh), force a fade-in from silence.
+        // On an overlap backend the fresh-start shape is BeginTransition itself (and the
+        // same-track restart above), so only the sequenced path needs this.
+        if (!_backend.SupportsOverlap)
         {
             if (_backend.IsTrackPlaying == false && _active != null)
             {

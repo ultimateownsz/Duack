@@ -24,6 +24,7 @@ public class MusicManagerFadeTests
         public void PlayTrack(string trackName, float initialVolume = 1f, float pitch = 0f)
         {
             Played.Add((trackName, initialVolume, pitch));
+            PlaySeekOrder.Add("play");
             IsTrackPlaying = true;
         }
 
@@ -36,8 +37,10 @@ public class MusicManagerFadeTests
     public bool IsPaused => false;
     public TimeSpan Position => TimeSpan.Zero;
     public TimeSpan Duration => TimeSpan.Zero;
-    public void Seek(TimeSpan position) { }
-    public bool SupportsSeek => false;
+    public List<TimeSpan> Seeks { get; } = new();
+    public List<string> PlaySeekOrder { get; } = new();
+    public void Seek(TimeSpan position) { Seeks.Add(position); PlaySeekOrder.Add("seek"); }
+    public bool SupportsSeek { get; set; }
         public void Update(float deltaSeconds) { }
 
         public void RaiseTrackEnded()
@@ -391,6 +394,87 @@ public class MusicManagerFadeTests
         // Web splits the 0.5s crossfade into 0.25s out + 0.25s in, so the total is 0.5s on
         // both backends; the stale 1.0f call fade would have reported 1.0s / 1.5s instead.
         Assert.Equal(0.5f, manager.TransitionDurationSeconds);
+    }
+
+    [Fact]
+    public void Same_track_play_with_fade_in_restarts_the_track_at_silence_for_the_requested_duration()
+    {
+        // Issue #300: a same-track Play on an overlap backend never reaches BeginTransition,
+        // and the trailing block used to flip crossfade state without a duration or a restart -
+        // the playing track then snapped from full volume toward zero on the next Update
+        // against a stale duration. The fade-in must instead restart the track at silence and
+        // fade it in over the requested duration.
+        var backend = new FakeMusicBackend(supportsOverlap: true);
+        var playlist = new MusicPlaylistController(OneTrack("solo"), new Random(1));
+        var manager = new MusicManager(backend, playlist, new MusicConfig { CrossfadeSeconds = 1f });
+
+        manager.Play("main");
+        manager.Update(3f);                            // steady at full volume
+        Assert.Equal(1f, backend.ActiveVolumes.Last(), 3);
+
+        var playsBefore = backend.Played.Count;
+        manager.Play("main", fadeInSeconds: 2f);       // same track: restart with a fade-in
+
+        // The restart itself: the same-track play re-plays the track instead of leaving the
+        // playing instance untouched (without this pin the assertions below pass on the
+        // pre-fix code against the initial play).
+        Assert.Equal(playsBefore + 1, backend.Played.Count);
+
+        // The fade lasts the requested duration, not the stale config crossfade.
+        Assert.True(manager.IsTransitioning);
+        Assert.Equal(2f, manager.TransitionDurationSeconds);
+
+        // The track restarts at silence; the old full-volume copy does not keep playing under it.
+        var restart = backend.Played.Last();
+        Assert.Equal("solo", restart.Name);
+        Assert.Equal(0f, restart.InitialVolume);
+        Assert.True(backend.StopOutgoingCalls > 0);
+
+        // The fade rises along the curve and settles at full volume after the requested duration.
+        manager.Update(0.016f);
+        Assert.True(backend.ActiveVolumes.Last() < 1f);
+        manager.Update(2f);
+        Assert.Equal(1f, backend.ActiveVolumes.Last(), 3);
+        Assert.False(manager.IsTransitioning);
+    }
+
+    [Fact]
+    public void Same_track_play_with_fade_in_seeks_the_restarted_track_to_the_resume_position()
+    {
+        // The restart must not discard the resume position: the fade rises from the seeked
+        // spot, so the seek has to land on the new instance after the restart PlayTrack.
+        var backend = new FakeMusicBackend(supportsOverlap: true) { SupportsSeek = true };
+        var playlist = new MusicPlaylistController(OneTrack("solo"), new Random(1));
+        var manager = new MusicManager(backend, playlist, new MusicConfig { CrossfadeSeconds = 1f });
+
+        manager.Play("main");
+        manager.Update(3f);                            // steady
+
+        manager.Play("main", startPosition: TimeSpan.FromSeconds(30), fadeInSeconds: 2f);
+
+        Assert.True(manager.IsTransitioning);
+        Assert.Equal(TimeSpan.FromSeconds(30), backend.Seeks.Last());
+        Assert.True(
+            backend.PlaySeekOrder.LastIndexOf("play") < backend.PlaySeekOrder.LastIndexOf("seek"),
+            "the resume seek must land after the restart PlayTrack, not before it");
+    }
+
+    [Fact]
+    public void Same_track_play_without_a_fade_is_a_no_op_transition_wise()
+    {
+        var backend = new FakeMusicBackend(supportsOverlap: true);
+        var playlist = new MusicPlaylistController(OneTrack("solo"), new Random(1));
+        var manager = new MusicManager(backend, playlist, new MusicConfig { CrossfadeSeconds = 1f });
+
+        manager.Play("main");
+        manager.Update(3f);
+        var playsBefore = backend.Played.Count;
+
+        manager.Play("main");
+
+        Assert.False(manager.IsTransitioning);
+        Assert.Equal(0f, manager.TransitionDurationSeconds);
+        Assert.Equal(playsBefore, backend.Played.Count);
     }
 
     [Fact]

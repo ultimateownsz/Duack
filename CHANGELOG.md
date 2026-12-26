@@ -159,6 +159,12 @@ One line per released preview; the detail follows below.
   previously rode a linear ramp while the outgoing one rode `CrossfadeMath.EqualPower`,
   dipping below the documented In² + Out² == 1 identity early in the fade (#301).
 
+- `MusicManager.Next()`, `Stop(fade)` and `Play` clear the pause flag without resuming the
+  backend (#299): skip while paused advanced the playlist with no sound while `IsPlaying`
+  still reported true, and a stop fade "ran" against a frozen backend, ending in a hard cut
+  instead of the requested fade. Every path that clears the pause flag now releases the
+  backend (`ClearPause`), so a paused mix answers any new playback intent audibly.
+
 ## [0.1.0-preview.9] - 2026-12-20
 
 ### Fixed

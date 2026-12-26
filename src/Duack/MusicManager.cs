@@ -598,6 +598,11 @@ public class MusicManager
     {
         if (_backend.SupportsOverlap)
         {
+            // A skip during an in-flight crossfade reassigns the outgoing slot while the old
+            // outgoing voice is still fading (#304): stop it first, or it keeps sounding at
+            // its last volume on any backend whose PlayTrack does not stop the outgoing.
+            if (_outgoing != null)
+                _backend.StopOutgoing();
             _outgoing = _active;
             _active = desired;
             _pending = null;
@@ -701,7 +706,10 @@ public class MusicManager
         {
             // Repeat=Track, a per-track Repeat flag, or a single-track loop: the playlist keeps
             // the same track, so no Update-driven transition will fire — the director restarts
-            // playback itself.
+            // playback itself. The outgoing slot may still hold a fading track from a crossfade
+            // in flight (#304): stop it before dropping the slot, or it keeps sounding.
+            if (_outgoing != null)
+                _backend.StopOutgoing();
             _outgoing = null;
             _active = after;
             _pending = null;

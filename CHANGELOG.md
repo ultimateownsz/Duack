@@ -165,6 +165,11 @@ One line per released preview; the detail follows below.
   instead of the requested fade. Every path that clears the pause flag now releases the
   backend (`ClearPause`), so a paused mix answers any new playback intent audibly.
 
+- Music no longer leaks a still-fading outgoing track when a skip or a natural track end
+  lands mid-crossfade: both paths now stop the outgoing voice before reassigning or
+  dropping the outgoing slot, on every backend, instead of relying on the adapter's
+  PlayTrack to clean it up (#304).
+
 ## [0.1.0-preview.9] - 2026-12-20
 
 ### Fixed

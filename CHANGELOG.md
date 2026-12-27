@@ -29,6 +29,8 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+- no duack-skills change: the exp 17 `Duack.MonoGame.Web` adapter package (exp/monogame-web-head) implements the contract whose skill text already landed on master via PR #325 - the framework-free web stack story and the JS asset contract (`duack-*.js`, `window.DuackAudio.<capability>`) are the adapter's shape; skill updates ship with the adapter's graduation PR, not with exp code (#297).
+
 ### Internal
 
 - `BusMixer.SfxBusName` now references `BusNames.Sfx` instead of carrying a second

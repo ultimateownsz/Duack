@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Duack.MonoGame.Web</RootNamespace>
+    <AssemblyName>Duack.MonoGame.Web</AssemblyName>
+    <PackageId>Duack.MonoGame.Web</PackageId>
+    <Description>MonoGame.Web/browser IMusicBackend adapter for Duack (audio-element music bridge, WebAudio SFX bridge, localStorage settings storage).</Description>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Required by [JSImport]: the synchronous JS bindings generate unsafe marshalling
+         stubs (the same rule Duack.KNI's csproj states). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Duack\Duack.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The JS bridges: served as _content/Duack.Web/duack-music.js and
+         _content/Duack.Web/duack-webaudio.js (the JS asset contract, adapters skill). -->
+    <Content Include="wwwroot\duack-music.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="wwwroot\duack-webaudio.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

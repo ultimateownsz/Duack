@@ -135,6 +135,13 @@ Single-track player (HTML `<audio>` / MediaPlayer). Transition is sequenced:
 
 Total wall-clock time is the same as desktop (`CrossfadeSeconds`).
 
+**This is a property of the web MODEL, not of KNI.** Any backend whose music rides one
+browser music resource — a single `<audio>` element or `MediaElementSource` — cannot
+overlap two tracks, so it reports `SupportsOverlap = false` and the sequencer drives the
+fades, whatever engine sits above it. MonoGame.Web's Song path (one media element behind
+the runtime's audio service) behaves the same as KNI's (exp 17, #297); a future
+MonoGame.Web adapter inherits this section, not a new behavior model.
+
 ### Transition telemetry (backend-agnostic)
 
 `MusicManager` exposes the same transition timeline on both back ends, computed

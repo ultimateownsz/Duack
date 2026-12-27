@@ -1,6 +1,6 @@
 ---
 name: adapters
-description: "Duack adapters — Duack (core: SoundEffectMusicBackend, SoundEffectSfxBackend, IAudioClip seams), Duack.MonoGame (SoundEffectClipLibrary, SoundEffectAudioClip), and Duack.KNI (MediaPlayerMusicBackend, WebAudioSfxBackend, localStorage store). Use when wiring Duack to MonoGame/KNI, implementing IMusicBackend/ISfxBackend, or handling web autoplay and completion races."
+description: "Duack adapters — Duack (core: SoundEffectMusicBackend, SoundEffectSfxBackend, IAudioClip seams), Duack.MonoGame (SoundEffectClipLibrary, SoundEffectAudioClip), Duack.KNI (MediaPlayerMusicBackend, WebAudioSfxBackend, localStorage store), plus the framework-free web stack that compile-links into any MonoGame-family host (MonoGame.Web included). Use when wiring Duack to MonoGame/KNI, implementing IMusicBackend/ISfxBackend, handling web autoplay and completion races, or building a non-KNI web head."
 metadata:
   duack: 0.1.0-preview.9
   packages:
@@ -93,7 +93,48 @@ Completion detection: `OnEnded` event from HTML audio element, with the known ra
 (ended may fire before fade-in of next track is applied; desktop hard-stop + fade-in
 semantics must not be assumed on web).
 
+## The framework-free web stack (any MonoGame-family host)
+
+The KNI web stack is framework-free except `KniMediaPlayerHost`: `IWebAudioNative`,
+`WebAudioSfxBackend`, `IMediaPlayerHost`, `MediaEndState`, `MediaPlayerMusicBackend` (and
+`LocalStorageKeyValueStorage`) compile-link into ANY MonoGame-family host unmodified —
+plain `Compile Include` of `src/Duack.KNI/*.cs`, no KNI package reference, no Blazor.
+Verified against MonoGame 3.8.7-preview.1's real Web packages (`MonoGame.Framework.Native` +
+`MonoGame.Runtime.Browser.WebGL2`, `Microsoft.NET.Sdk.WebAssembly`, `browser-wasm`,
+`BrowserGame.RunAsync`) by the exp 17 spike (`exp/monogame-web-head`, #297): a new head is
+an adapter, not a rework.
+
+What the host brings itself:
+
+- **SFX**: `WebAudioSfxBackend(new WebAudioNative(), cueUrls)` — the JS bridge
+  (`duack-webaudio.js`) serves it; see the JS asset contract below.
+- **Music**: the piece KNI gets free (its platform MediaPlayer rides an HTML `<audio>`
+  element). A non-KNI host implements `IMediaPlayerHost` over its own bridge — one
+  `<audio>` element with play/pause/stop/position/duration/seek and a retry-on-gesture so
+  a pre-gesture start goes audible mid-position (the `duack-music.js` prototype,
+  `window.DuackAudio.music` in the exp 17 spike). Wire it into the framework-free
+  `MediaPlayerMusicBackend`; end detection rides its poll path.
+- **Install-before-gesture**: the bridges create their `AudioContext`/element after the
+  user gesture that unlocks audio (a Start click), like the KNI head's boot screen —
+  not at script load.
+
 ## Web-specific concerns
+
+- **FAudio silent failure (MonoGame.Web's device is SDL2 + FAudio).** A MonoGame.Web/FAudio
+  device can play loaded clips with NO signal: clips fetched, decoded, instances created,
+  zero console errors, zero warnings — and no sound (SDL2's `AudioContext` sits suspended
+  until a user gesture; nothing resumes it, and the managed API offers no probe). Do NOT
+  ship the `SoundEffect` clip stack against FAudio without a probe; the WebAudio bridge
+  sidesteps the device entirely (exp 17 dogfood evidence, #297).
+- **The unlock contract.** Audio unlocks from a pointer/key gesture; a gamepad button is
+  NOT a user-activation gesture in Chromium, so "press any pad button to start" leaves
+  audio locked until a click or key. A track started before the unlock must go audible
+  mid-position at the first allowed gesture (the bridge's retry-on-gesture), matching
+  MonoGame's documented activation contract.
+- **Diagnosability.** Duack's loaders log through `Debug.WriteLine` — invisible in a
+  browser. A web head ships a page-visible failure surface (a status line fed by the
+  host's startup callbacks, and `DuackAudio.*.state()` for a console bisect probe):
+  the next silent failure must be answerable without a debugger.
 
 - Browser autoplay: `AudioContext`/`MediaPlayer` must resume from a real first gesture.
   Document in README; do not solve silently.
@@ -114,6 +155,27 @@ semantics must not be assumed on web).
   `Debugging hotkey: Shift+Alt+D` console line; verify timing work in Release.
   The per-frame UI consequences (render batches landing late, interacted inputs keeping
   their DOM value) are the crossfade skill's browser pitfalls section.
+
+## JS asset contract (web bridges)
+
+The C# seams are per-adapter; the JS asset contract is the stable part across frameworks -
+this is what lets a third framework adopt Duack without reading adapter source.
+
+- **Files**: `duack-webaudio.js` (sfx bridge; today shipped as `webaudio-sfx.js`) and
+  `duack-music.js` (the `<audio>`-element music bridge, prototyped on `exp/monogame-web-head`).
+  `duack-` prefix, kebab-case, **one file per capability**.
+- **Globals**: one namespace, **sub-object per capability** — `window.DuackAudio.sfx`,
+  `window.DuackAudio.music` — never a new top-level global per adapter (today's flat
+  `DuackWebAudio` predates the convention; new capabilities follow the namespace). Two
+  adapters can never collide; host code reads `DuackAudio.<capability>` uniformly regardless
+  of which engine sits above it. Every sub-object exposes `state()` (the console bisect probe).
+- **Serving**: from the adapter package's `wwwroot` (`_content/<Package>/duack-*.js`) when
+  packaged, or copied into the host's `wwwroot` by the same convention the samples use. The
+  MonoGame.Web runtime serves its own host scripts under `_monogame/` and refuses overrides
+  there — Duack's bridges live at the app root or under `_content/`, never under `_monogame/`.
+- **Gesture contract**: bridges create their audio surfaces only after the user gesture that
+  unlocks audio (install-before-gesture), and a refused start retries on the next allowed
+  gesture (see the unlock contract above).
 
 ## Wiring example
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.Versioning;
 using System.IO;
 using Duack;
 using Duack.Sample.Crossfade;
@@ -20,6 +21,7 @@ namespace Duack.Sample.Crossfade;
 /// of the spike's box. Variable time step, like the KNI web head: wall-clock fades on a
 /// slow host (#160/#179, and the dogfood's fixed-step fade-compression warning).
 /// </summary>
+[SupportedOSPlatform("browser")]
 public class Game1 : Game, IDisposable
 {
     private readonly GraphicsDeviceManager _graphics;
@@ -86,7 +88,6 @@ public class Game1 : Game, IDisposable
         HeadStatus.Report($"audio manifest loaded: {manifest.Tracks.Count} tracks, {manifest.Sfx.Count} sfx cues.");
 
         var host = new AudioElementMediaPlayerHost();
-        host.Initialize();
         var backend = new MediaPlayerMusicBackend(host, contentRoot: "Content/Audio/Tracks", extension: ".ogg");
         _sample = new CrossfadeSample(manifest, backend);
 

@@ -39,6 +39,12 @@
         };
     </script>
     <script type="module">
+        // The game's keys would scroll the page (Space = next track, arrows in embeds):
+        // the same prevention MonsterProjectWeb's frb-web.js installs (production-proven).
+        globalThis.addEventListener('keydown', (e) => {
+            if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
+        }, { passive: false });
+
         import { start } from './_monogame/monogame-web-host.js';
 
         const status = document.getElementById('host-status');

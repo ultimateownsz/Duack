@@ -1,149 +1,138 @@
-// duack-music.js — Duack's framework-free music bridge (exp 17, #297).
+// duack-music.js — Duack's framework-free music bridge (Duack.MonoGame.Web adapter; exp 17, #297).
 //
 // One HTML <audio> element behind window.DuackAudio.music: play/pause/stop/position/
-// duration/seek plus a wantPlaying retry-on-gesture, so a track started before the
+// duration/seek plus the wantPlaying retry-on-gesture, so a track started before the
 // browser allows audio goes audible mid-position at the first click/keypress (MonoGame's
-// documented activation contract). This is the music sibling of the sfx bridge; a new
-// adapter adds a sub-object to the DuackAudio namespace, never a new top-level global.
+// documented activation contract). Ported from MonsterProjectWeb's production
+// mpw-music.js (the dogfood probe vehicle, #297) under the JS asset contract's namespace:
+// window.DuackAudio.music, one sub-object per capability, never a new top-level global.
+//
+// Key behaviors carried from the production original:
+// - the element is created lazily on first play (new Audio(), not in the DOM) — no init
+//   step, so the C# host has no install-before-gesture ceremony;
+// - isStopped() is wantPlaying-aware: a pre-gesture start (element paused, wantPlaying
+//   armed) is NOT a stopped track, so the music backend's natural-end detection cannot
+//   read an autoplay-blocked track as "ended" and silently advance the playlist;
+// - isPlaying() requires readyState >= 2 (actually producing sound), and seek refuses
+//   while the duration is unknown (the backend's seek-verify loop retries).
+//
+// The gesture retry uses always-on document listeners: a retry only acts while wantPlaying
+// holds and the element is still paused, so the cost outside the blocked window is a
+// boolean check per click/keypress.
+
 (function () {
     'use strict';
 
-    var element = null;
-    var wantPlaying = false;
-    var gestureWired = false;
+    let element = null;
+    let wantPlaying = false;
 
-    var GESTURES = ['pointerdown', 'touchend', 'keydown'];
+    function ensureElement() {
+        if (element) return element;
+        element = new Audio();
+        element.preload = 'auto';
+        element.addEventListener('ended', function () { wantPlaying = false; });
+        return element;
+    }
 
     function isAudible() {
-        return element != null && !element.paused && !element.ended;
-    }
-
-    function armGestureRetry() {
-        if (gestureWired) return;
-        gestureWired = true;
-        for (var i = 0; i < GESTURES.length; i++) {
-            window.addEventListener(GESTURES[i], onGesture, { passive: true });
-        }
-    }
-
-    function disarmGestureRetry() {
-        if (!gestureWired) return;
-        gestureWired = false;
-        for (var i = 0; i < GESTURES.length; i++) {
-            window.removeEventListener(GESTURES[i], onGesture);
-        }
-    }
-
-    function onGesture() {
-        if (!wantPlaying || isAudible()) {
-            disarmGestureRetry();
-            return;
-        }
-        // Retry mid-position: the element kept its src and currentTime while the start
-        // was refused, so the first allowed gesture resumes exactly where it should be.
-        var attempt = element.play();
-        if (attempt) {
-            attempt.then(disarmGestureRetry).catch(function () { /* stay armed */ });
-        } else {
-            disarmGestureRetry();
-        }
+        return !!element && !element.paused && !element.ended && element.readyState >= 2;
     }
 
     function startPlayback(url) {
-        if (element == null) {
-            console.warn('[Duack] duack-music play before init; ignoring', url);
-            return;
-        }
-        var absolute = new URL(url, document.baseURI).href;
-        if (element.src !== absolute) {
-            element.src = absolute;
-            element.load();
-        }
+        const el = ensureElement();
         wantPlaying = true;
-        var attempt = element.play();
+        // One element for the bridge's lifetime: volume carries across src swaps, and the
+        // browser fetches/streams/timestamps the media itself.
+        if (el.src !== new URL(url, document.baseURI).href) {
+            el.src = url;
+            el.load();
+        }
+        const attempt = el.play();
         if (attempt) {
             attempt.catch(function (error) {
-                // NotAllowedError before the first user gesture: stay armed, retry on gesture.
+                // Autoplay-blocked (NotAllowedError before the first user gesture): the
+                // gesture retry below makes it audible mid-position at the first allowed
+                // gesture. A gamepad press is not a user-activation gesture in Chromium.
                 console.warn('[Duack] music start refused (' + error.name + '); retrying on the next user gesture');
-                armGestureRetry();
             });
         }
     }
 
+    function retryIfBlocked() {
+        if (!element || !wantPlaying || element.paused) return;
+        if (element.readyState < 2) return;
+        const attempt = element.play();
+        if (attempt) attempt.catch(function () { /* next gesture */ });
+    }
+
+    document.addEventListener('pointerdown', retryIfBlocked);
+    document.addEventListener('keydown', retryIfBlocked);
+
     window.DuackAudio = window.DuackAudio || {};
     window.DuackAudio.music = {
-        init: function () {
-            if (element != null) return;
-            element = document.createElement('audio');
-            element.id = 'duack-music';
-            element.preload = 'auto';
-            element.addEventListener('ended', function () { wantPlaying = false; });
-            document.body.appendChild(element);
-        },
-
         play: startPlayback,
+
+        stop: function () {
+            wantPlaying = false;
+            if (!element) return;
+            try { element.pause(); } catch (e) { /* already stopped */ }
+            try { element.currentTime = 0; } catch (e) { /* not seekable yet */ }
+        },
 
         pause: function () {
             wantPlaying = false;
-            disarmGestureRetry();
-            if (element != null) element.pause();
+            if (element) element.pause();
         },
 
         resume: function () {
             wantPlaying = true;
-            if (element != null) {
-                var attempt = element.play();
-                if (attempt) attempt.catch(function () { armGestureRetry(); });
-            }
+            if (!element) return;
+            const attempt = element.play();
+            if (attempt) attempt.catch(function () { /* gesture retry covers it */ });
         },
 
-        stop: function () {
-            wantPlaying = false;
-            disarmGestureRetry();
-            if (element == null) return;
-            element.pause();
-            try { element.currentTime = 0; } catch (e) { /* not seekable yet */ }
-        },
-
-        position: function () {
-            return element != null && isFinite(element.currentTime) ? element.currentTime : 0;
-        },
-
-        duration: function () {
-            return element != null && isFinite(element.duration) ? element.duration : 0;
-        },
-
-        seek: function (seconds) {
-            if (element == null) return false;
-            try { element.currentTime = seconds; return true; } catch (e) { return false; }
-        },
-
-        setVolume: function (volume) {
-            if (element != null) {
-                element.volume = Math.min(1, Math.max(0, volume));
-            }
+        setVolume: function (v) {
+            if (element) element.volume = Math.max(0, Math.min(1, v));
         },
 
         setLooping: function (loop) {
-            if (element != null) element.loop = !!loop;
+            if (element) element.loop = !!loop;
+        },
+
+        position: function () { return element ? element.currentTime : 0; },
+
+        duration: function () {
+            return (element && isFinite(element.duration)) ? element.duration : 0;
         },
 
         isPlaying: isAudible,
 
+        // wantPlaying-aware: a pre-gesture start is a track that wants to play, not a
+        // stopped one (the backend's natural-end detection reads this).
         isStopped: function () {
-            return element == null || element.paused || element.ended;
+            return !element || element.ended || (!wantPlaying && element.paused);
+        },
+
+        seek: function (seconds) {
+            if (!element || !isFinite(element.duration)) return false;
+            try {
+                element.currentTime = Math.max(0, Math.min(seconds, element.duration));
+                return true;
+            } catch (e) {
+                return false;
+            }
         },
 
         // Page-visible diagnostics: the answer to a silent failure without a debugger
-        // (the dogfood report's bisect probe, in one object). console.log(DuackAudio.music.state()).
+        // (the dogfood report's bisect probe, in one object).
         state: function () {
             return {
                 element: element != null,
                 src: element != null ? element.currentSrc : '',
                 readyState: element != null ? element.readyState : -1,
                 paused: element != null ? element.paused : true,
-                ended: element != null ? element.ended : true,
-                muted: element != null ? element.muted : true,
+                ended: element != null ? element.ended : false,
+                muted: element != null ? element.muted : false,
                 volume: element != null ? element.volume : 0,
                 position: this.position(),
                 duration: this.duration(),

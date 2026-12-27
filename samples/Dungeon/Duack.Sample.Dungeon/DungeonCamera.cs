@@ -42,8 +42,13 @@ public sealed class DungeonCamera
     public float ShakeX => _shakeX;
     public float ShakeY => _shakeY;
 
-    /// <summary>Adds to the shake magnitude; bursts stack instead of resetting.</summary>
-    public void AddShake(float magnitude) => _shakeMagnitude += magnitude;
+    /// <summary>
+    /// Adds to the shake magnitude; bursts stack instead of resetting, but never past the
+    /// authored ceiling — a dense pack's constant kills must settle between beats instead
+    /// of shaking the screen permanently.
+    /// </summary>
+    public void AddShake(float magnitude) =>
+        _shakeMagnitude = Math.Min(_shakeMagnitude + magnitude, DungeonTuning.ShakeMagnitudeCap);
 
     /// <summary>
     /// Advances one frame: the lookahead eases toward <paramref name="moveDirX"/>/

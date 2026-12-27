@@ -100,4 +100,18 @@ public class DungeonCameraTests
         camera.AddShake(DungeonTuning.ShakeOnKill);
         Assert.Equal(DungeonTuning.ShakeOnDash + DungeonTuning.ShakeOnKill, camera.ShakeMagnitude, 3f);
     }
+
+    [Fact]
+    public void Shake_bursts_capped_at_the_authored_ceiling()
+    {
+        var camera = NewCamera();
+
+        // A dense pack kills chasers every beat; the bursts stack but the magnitude never
+        // rides past the authored ceiling, so the screen settles between hits instead of
+        // shaking permanently.
+        for (var i = 0; i < 20; i++)
+            camera.AddShake(DungeonTuning.ShakeOnKill);
+
+        Assert.Equal(DungeonTuning.ShakeMagnitudeCap, camera.ShakeMagnitude, 3f);
+    }
 }

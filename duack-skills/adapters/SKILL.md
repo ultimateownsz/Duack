@@ -1,12 +1,13 @@
 ---
 name: adapters
-description: "Duack adapters — Duack (core: SoundEffectMusicBackend, SoundEffectSfxBackend, IAudioClip seams), Duack.MonoGame (SoundEffectClipLibrary, SoundEffectAudioClip), Duack.KNI (MediaPlayerMusicBackend, WebAudioSfxBackend, localStorage store), plus the framework-free web stack that compile-links into any MonoGame-family host (MonoGame.Web included). Use when wiring Duack to MonoGame/KNI, implementing IMusicBackend/ISfxBackend, handling web autoplay and completion races, or building a non-KNI web head."
+description: "Duack adapters — Duack (core: SoundEffectMusicBackend, SoundEffectSfxBackend, IAudioClip seams), Duack.MonoGame (desktop), Duack.KNI (KNI web: MediaPlayerMusicBackend, WebAudioSfxBackend, localStorage store), Duack.MonoGame.Web (MonoGame.Web: the duack-music.js bridge host). Use when wiring Duack to MonoGame/KNI, implementing IMusicBackend/ISfxBackend, handling web autoplay and completion races, or building a web head."
 metadata:
   duack: 0.1.0-preview.9
   packages:
     - Duack
     - Duack.MonoGame
     - Duack.KNI
+    - Duack.MonoGame.Web
 license: MIT
 ---
 
@@ -23,9 +24,17 @@ both adapters only if you ship both heads):
 
 ```sh
 dotnet add package Duack --prerelease
-dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
-dotnet add package Duack.KNI --prerelease        # browser/WASM
+dotnet add package Duack.MonoGame --prerelease      # desktop (MonoGame/KNI desktop)
+dotnet add package Duack.KNI --prerelease           # web, KNI host (Blazor)
+dotnet add package Duack.MonoGame.Web --prerelease  # web, MonoGame.Web host (browser-wasm + WebGL2)
 ```
+
+**Which web adapter**: the host framework decides. A KNI/Blazor web head uses
+`Duack.KNI`; a MonoGame 3.8.7-preview.1 browser-wasm head (the `.Web` samples) uses
+`Duack.MonoGame.Web` — its music rides the `duack-music.js` bridge
+(`window.DuackAudio.music`, one `<audio>` element) behind
+`AudioElementMediaPlayerHost`, and its sfx ride the same WebAudio bridge as KNI
+(`window.DuackAudio.sfx`). The JS asset contract below is shared by both.
 
 Adapters are thin: no mixing logic. If logic is needed in two adapters, it belongs in core.
 

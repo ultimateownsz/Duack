@@ -43,16 +43,21 @@ longer fades for deliberate mood shifts.
 
 ### Runnable reference: the crossfade sample
 
-`samples/Crossfade/Duack.Sample.Crossfade.Web` is a complete KNI / Blazor WASM project that wires
-crossfades, playlists, and the transition telemetry end to end: track selection,
-4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and a
-transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
-`TransitionDurationSeconds`. Read its source before hand-authoring web wiring —
-the backend construction (`MediaPlayerMusicBackend(new KniMediaPlayerHost(),
-contentRoot: "Content/Audio/Tracks", extension: ".ogg")`), the manifest-based
-library, and the manifest → playlist flow are all in that sample. Both heads and the
-sample's engine-free core (`Duack.Sample.Crossfade`) sit in `Duack.slnx`; `tests/Duack.Sample.Tests`
-pins that core, not the heads.
+The crossfade sample ships two web heads beside the engine-free core
+(`Duack.Sample.Crossfade`), both in `Duack.slnx` (`tests/Duack.Sample.Tests` pins the
+core, not the heads):
+
+- `samples/Crossfade/Duack.Sample.Crossfade.KNI` — the KNI / Blazor WASM head: track
+  selection, 4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and
+  a transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
+  `TransitionDurationSeconds`. Read its source before hand-authoring KNI web wiring —
+  the backend construction (`MediaPlayerMusicBackend(new KniMediaPlayerHost(),
+  contentRoot: "Content/Audio/Tracks", extension: ".ogg")`), the manifest-based
+  library, and the manifest → playlist flow are all there.
+- `samples/Crossfade/Duack.Sample.Crossfade.Web` — the MonoGame.Web head (browser-wasm +
+  WebGL2, `Duack.MonoGame.Web`): the same card as head-owned plain HTML, the music on
+  the `duack-music.js` bridge behind `AudioElementMediaPlayerHost`, and the same
+  manifest → playlist flow. Read it before hand-authoring MonoGame.Web wiring.
 
 A desktop head ships beside it — `samples/Crossfade/Duack.Sample.Crossfade.Desktop` —
 the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +

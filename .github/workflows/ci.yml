@@ -39,6 +39,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The MonoGame.Web head (.Web, browser-wasm + Emscripten native link) builds in the
+      # solution build, so the wasm-tools workload is part of CI's toolchain now.
+      - name: Install wasm-tools workload
+        run: dotnet workload install wasm-tools
+
       - name: Restore
         run: dotnet restore Duack.slnx
 
@@ -66,13 +71,15 @@ jobs:
       - name: Test (core + adapters + tools + sample, headless)
         run: dotnet test Duack.slnx --no-build -c Release
 
-      # The crossfade web head is the showcase; #229's ruling compiles exactly that head
-      # by name, so a drop out of the solution or a Blazor-only break still fails here.
-      # The story web head stays out of the step on the same ruling - it is a solution
-      # member, so the solution build still compiles it every run.
-      - name: Build the crossfade web head explicitly (#229)
+      # The crossfade web heads are the showcase; #229's ruling compiles exactly those
+      # heads by name, so a drop out of the solution or a browser-only break still fails
+      # here - .KNI (Blazor/KNI) and .Web (MonoGame.Web) alike. The story web head stays
+      # out of the step on the same ruling - it is a solution member, so the solution
+      # build still compiles it every run.
+      - name: Build the crossfade web heads explicitly (#229)
         run: |
           dotnet build samples/Crossfade/Duack.Sample.Crossfade.KNI/Duack.Sample.Crossfade.KNI.csproj -c Release
+          dotnet publish samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
 
       - name: Verify core is BCL-only (empty package cache)
         run: |
@@ -84,8 +91,9 @@ jobs:
           dotnet pack src/Duack/Duack.csproj --no-build -c Release -o artifacts-docs
           dotnet pack src/Duack.MonoGame/Duack.MonoGame.csproj --no-build -c Release -o artifacts-docs
           dotnet pack src/Duack.KNI/Duack.KNI.csproj --no-build -c Release -o artifacts-docs
+          dotnet pack src/Duack.MonoGame.Web/Duack.MonoGame.Web.csproj --no-build -c Release -o artifacts-docs
           dotnet pack tools/DuackCli/DuackCli.csproj --no-build -c Release -o artifacts-docs
-          for pkg in Duack Duack.MonoGame Duack.KNI; do
+          for pkg in Duack Duack.MonoGame Duack.KNI Duack.MonoGame.Web; do
             nupkg=$(ls artifacts-docs/${pkg}.*.nupkg | head -1)
             # Multi-TFM packages store the XML per target: lib/<tfm>/<pkg>.xml (or at the root for single-TFM).
             if ! unzip -p "$nupkg" "${pkg}.xml" "*/${pkg}.xml" 2>/dev/null | grep -q '<'; then

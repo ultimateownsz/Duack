@@ -115,6 +115,7 @@ public static class WebAudioUnlockHintTests
 
         var index = File.ReadAllText(Path.Combine(RepoRoot(), "samples", "Crossfade", "Duack.Sample.Crossfade.Web", "wwwroot", "index.html"));
         Assert.Contains("<script src=\"duack-music.js\"></script>", index);
+        Assert.Contains("<script src=\"duack-webaudio.js\"></script>", index);
         Assert.Contains("Duack.Sample.Crossfade.Web.dll", index);
     }
 }

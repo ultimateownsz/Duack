@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duack — Crossfade Demo (MonoGame.Web / browser-wasm)</title>
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: #000; overflow: hidden; }
+        #root { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #canvas { display: block; width: 100%; height: 100%; background: #000; }
+        #boot-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; cursor: pointer; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+        #boot-screen h1 { margin: 0 0 1rem 0; font-size: 2rem; color: #22c55e; }
+        #boot-screen p { margin: 0 0 2rem 0; font-size: 1.1rem; color: #ddd; }
+        #boot-screen .start-btn { background: #22c55e; color: #fff; border: none; border-radius: 6px; padding: 0.8rem 1.6rem; font-size: 1.1rem; cursor: pointer; }
+        #boot-screen .start-btn:hover { background: #16a34a; }
+        #host-status { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; font-size: 0.85rem; color: #9ca3af; white-space: pre-wrap; }
+        #host-status.error { color: #f87171; }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <canvas id="canvas"></canvas>
+    </div>
+    <div id="boot-screen">
+        <h1>Duack — Crossfade Demo</h1>
+        <p>MonoGame.Web head (exp 17) — click Start, then: 1-9 tracks, Space next, X crossfade, P play/pause, S stop.</p>
+        <button class="start-btn" id="start-btn">Start</button>
+        <div id="host-status"></div>
+    </div>
+    <script src="duack-music.js"></script>
+    <script type="module">
+        import { start } from './_monogame/monogame-web-host.js';
+
+        const status = document.getElementById('host-status');
+        const boot = document.getElementById('boot-screen');
+        function show(message, isError) {
+            status.textContent = message;
+            status.classList.toggle('error', !!isError);
+        }
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            try {
+                start({
+                    root: document.getElementById('root'),
+                    canvas: document.getElementById('canvas'),
+                    onStatus: (s) => show(s.stage + ': ' + s.message),
+                    onFirstFrame: () => { boot.style.display = 'none'; },
+                    onError: (e) => show('ERROR ' + e.stage + ': ' + e.code + ' — ' + e.message, true)
+                });
+            } catch (error) {
+                show('Host start failed: ' + error, true);
+            }
+        });
+    </script>
+</body>
+</html>

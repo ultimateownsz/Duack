@@ -1,0 +1,101 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <WasmBuildNative>true</WasmBuildNative>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Crossfade</RootNamespace>
+    <AssemblyName>Duack.Sample.Crossfade.MgWeb</AssemblyName>
+    <DefineConstants>$(DefineConstants);MGWEB</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.Native" Version="3.8.7-preview.1" />
+    <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="3.8.7-preview.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
+  </ItemGroup>
+
+  <!-- The framework-free web seams compile-link into this head unmodified (the exp 17
+       dogfood result): IWebAudioNative/WebAudioSfxBackend are not used by this
+       music-only sample, the music stack is the platform-free MediaPlayerMusicBackend
+       driven by the head's own AudioElementMediaPlayerHost over duack-music.js. -->
+  <ItemGroup>
+    <Compile Include="..\..\..\src\Duack.KNI\IMediaPlayerHost.cs" Link="Duack.KNI\IMediaPlayerHost.cs" />
+    <Compile Include="..\..\..\src\Duack.KNI\MediaEndState.cs" Link="Duack.KNI\MediaEndState.cs" />
+    <Compile Include="..\..\..\src\Duack.KNI\MediaPlayerMusicBackend.cs" Link="Duack.KNI\MediaPlayerMusicBackend.cs" />
+    <Compile Include="..\..\..\src\Duack.KNI\LocalStorageKeyValueStorage.cs" Link="Duack.KNI\LocalStorageKeyValueStorage.cs" />
+  </ItemGroup>
+
+  <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268), same shape as the KNI
+       web head: the sample's own audio-manifest.json names exactly the files a head
+       serves; this head authors no audio and changes no sample file. -->
+  <PropertyGroup>
+    <AudioPoolRoot>$(MSBuildProjectDirectory)\..\Duack.Sample.Crossfade\Content\Audio</AudioPoolRoot>
+    <AudioPoolManifest>$(AudioPoolRoot)\audio-manifest.json</AudioPoolManifest>
+    <WebAudioRoot>$(MSBuildProjectDirectory)\wwwroot\Content\Audio</WebAudioRoot>
+  </PropertyGroup>
+  <UsingTask TaskName="ReadAudioManifestEntries" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ManifestPath ParameterType="System.String" Required="true" />
+      <PoolRoot ParameterType="System.String" Required="true" />
+      <Entries ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        var entries = new List<TaskItem>();
+        foreach (Match match in Regex.Matches(File.ReadAllText(ManifestPath), @"""path""\s*:\s*""([\w .\-/]+)"""))
+        {
+            var relative = match.Groups[1].Value;
+            var full = Path.GetFullPath(Path.Combine(PoolRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
+            if (!File.Exists(full))
+            {
+                Log.LogError($"[pool] manifest entry '{relative}' does not exist in the pool");
+                continue;
+            }
+            var item = new TaskItem(full);
+            item.SetMetadata("RelativePath", relative.Replace('/', Path.DirectorySeparatorChar));
+            entries.Add(item);
+        }
+        Entries = entries.ToArray();
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CopyManifestAudioContent"
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
+          Inputs="$(AudioPoolManifest)"
+          Outputs="$(WebAudioRoot)\audio-manifest.json">
+    <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
+      <Output TaskParameter="Entries" ItemName="ManifestAudio" />
+    </ReadAudioManifestEntries>
+    <ItemGroup>
+      <ManifestAudio Include="$(AudioPoolManifest)">
+        <RelativePath>audio-manifest.json</RelativePath>
+      </ManifestAudio>
+    </ItemGroup>
+    <Copy SourceFiles="@(ManifestAudio)"
+          DestinationFiles="@(ManifestAudio -> '$(WebAudioRoot)\%(RelativePath)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ServedAudio Include="@(ManifestAudio -> '$(WebAudioRoot)\%(RelativePath)')" />
+      <StaleAudio Include="$(WebAudioRoot)\**\*.*" Exclude="@(ServedAudio)" />
+    </ItemGroup>
+    <Delete Files="@(StaleAudio)" />
+  </Target>
+
+</Project>

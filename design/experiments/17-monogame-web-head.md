@@ -107,7 +107,12 @@ itself is the maintainer's, per the exp 04 precedent):
   unlock model instead of relying on the runtime's canvas-gesture
   activation. Host `onStatus`/`onFirstFrame`/`onError` paint a
   page-visible status line - the dogfood's diagnosability ask, first
-  cut. `DuackAudio.music.state()` is the console bisect probe.
+  cut. `DuackAudio.music.state()` is the console bisect probe, and the
+  Start button pre-checks the bridge before boot: a missing
+  `duack-music.js` (stale or partially-served folder - the maintainer's
+  2026-12-27 run hit exactly this) is reported on the status line
+  instead of dying inside the JSImport resolver as a cryptic
+  `AggregateException: DuackAudio not found`.
 - Two preview findings for the record: (1) this preview's
   `browser-audio.js` already implements Song-path activation (muted
   start, resume on canvas gesture) - the "no resume API" gap the

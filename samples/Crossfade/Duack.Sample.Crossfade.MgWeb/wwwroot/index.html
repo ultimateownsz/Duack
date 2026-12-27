@@ -49,6 +49,17 @@
         }
 
         document.getElementById('start-btn').addEventListener('click', () => {
+            // Pre-boot bridge check: the adapter's JS must be in the served folder beside
+            // index.html. Without it the managed boot dies in the JSImport resolver with a
+            // cryptic AggregateException ("DuackAudio not found"); this surfaces the real
+            // cause on the status line instead.
+            if (!window.DuackAudio || !window.DuackAudio.music) {
+                show('duack-music.js did not load — window.DuackAudio.music is missing. ' +
+                     'Serve the PUBLISH OUTPUT (bin/Release/net10.0/publish/wwwroot), where ' +
+                     'duack-music.js sits beside index.html; a stale or partial folder is ' +
+                     'the usual cause.', true);
+                return;
+            }
             try {
                 start({
                     root: document.getElementById('root'),

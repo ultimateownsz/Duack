@@ -47,7 +47,7 @@ public static class DungeonTuning
     public const float LookaheadLerpRate = 6f;
     public const float ShakeDecayRate = 12f;
     public const float ShakeOnDash = 3f;
-    public const float ShakeOnKill = 6f;
+    public const float ShakeOnKill = 3f;
     public const float ShakeOnPlayerHit = 8f;
     public const float ShakeOnPlayerDown = 12f;
 
@@ -76,13 +76,58 @@ public static class DungeonTuning
     public const float PlayerHitParticleLifeSeconds = 0.35f;
     public const float ParticleDragRate = 4f;
 
-    // --- Enemies: simple chasers with enough presence to respond to ---
-    public const int EnemyCount = 5;
+    // --- Enemies: simple chasers with enough presence to respond to — the pack is the
+    //     pressure: many on screen, the wave target growing by the authored step and
+    //     capped high, so upgrades cannot outrun the difficulty ceiling. Fresh spawns land
+    //     just outside the camera view (past its half-diagonal) and carry the wave's
+    //     toughness, so they enter with threat instead of popping in and dying in the
+    //     open. ---
+    public const int EnemyCount = 24;
     public const int EnemyMaxHealth = 2;
     public const float EnemySpeed = 60f;
     public const float EnemyRespawnDelaySeconds = 1.5f;
     public const float EnemySpawnMargin = 30f;
-    public const float EnemySpawnMinPlayerDistance = 200f;
+    public const float EnemySpawnMinPlayerDistance = 380f;
+
+    // --- Wave difficulty: each wave's chasers close faster by the authored gain, capped —
+    //     the pressure that ends runs while the coins keep the upgrades coming. Fresh
+    //     spawns toughen by one hit point every authored wave count, capped. ---
+    public const float EnemySpeedGainPerWave = 0.1f;
+    public const float EnemySpeedMaxScale = 2.5f;
+    public const int WavesPerEnemyHealth = 2;
+    public const int EnemyMaxHealthMax = 10;
+
+    /// <summary>The closing speed of wave <paramref name="waveNumber"/>'s chasers (1-based).</summary>
+    public static float WaveEnemySpeed(int waveNumber) =>
+        EnemySpeed * Math.Min(EnemySpeedMaxScale, 1f + EnemySpeedGainPerWave * Math.Max(0, waveNumber - 1));
+
+    /// <summary>The health of wave <paramref name="waveNumber"/>'s fresh spawns (1-based).</summary>
+    public static int WaveEnemyHealth(int waveNumber) =>
+        Math.Min(EnemyMaxHealthMax, EnemyMaxHealth + Math.Max(0, waveNumber - 1) / WavesPerEnemyHealth);
+
+    // --- Screen shake: bursts stack, but never past the authored ceiling — a dense pack's
+    //     constant kills must settle between beats instead of shaking permanently. ---
+    public const float ShakeMagnitudeCap = 10f;
+
+    // --- Coins: a kill scatters between the authored counts; a coin always drifts toward
+    //     the player — slowly from afar, fast inside the magnet radius — and touching one
+    //     banks it. The purse is the between-wave shop's currency, and the fight should
+    //     not be interrupted by coin detours: the coins come to the player. ---
+    public const double CoinDropMin = 0.5;
+    public const double CoinDropMax = 2;
+    public const float CoinDriftSpeed = 30f;
+    public const float CoinMagnetRadius = 75f;
+    public const float CoinPickupRadius = 16f;
+    public const float CoinPullSpeed = 320f;
+
+    // --- The between-wave shop: a choice's cost rises steeply with its level, so the early
+    //     picks are the cheap ones and power growth needs several waves of earnings. ---
+    public const int UpgradeCoinBaseCost = 15;
+    public const int UpgradeCoinCostStep = 10;
+
+    /// <summary>The coin cost of taking an upgrade from <paramref name="level"/> to the next.</summary>
+    public static int UpgradeCoinCost(int level) =>
+        UpgradeCoinBaseCost + UpgradeCoinCostStep * Math.Max(0, level);
 
     // --- Player hurt: contact damage, i-frames, knockback, and going down ---
     public const int PlayerMaxHealth = 3;
@@ -95,8 +140,8 @@ public static class DungeonTuning
     //     capped), so long runs keep tightening without an unbounded pack. ---
     public const int WaveKillQuota = 15;
     public const int WaveKillQuotaStep = 5;
-    public const int WaveEnemyCountStep = 2;
-    public const int WaveMaxEnemies = 13;
+    public const int WaveEnemyCountStep = 4;
+    public const int WaveMaxEnemies = 40;
 
     /// <summary>The field size wave <paramref name="waveNumber"/> (1-based) drives the respawns toward.</summary>
     public static int WaveEnemyCount(int waveNumber)
@@ -111,16 +156,14 @@ public static class DungeonTuning
     public static int WaveQuota(int waveNumber) =>
         WaveKillQuota + WaveKillQuotaStep * Math.Max(0, waveNumber - 1);
 
-    // --- Survivors loop (#293): points buy upgrades, and upgrade levels carry into the
-    //     next run; the menu pauses the world until the player commits. Upgrades must read
-    //     as changes (#296): bigger magnitudes, weapon variety, dash itself for sale. ---
+    // --- Survivors loop (#293): kills award points (the run-over readout) and drops; the
+    //     between-wave shop spends the coins on upgrades. Upgrades must read as changes
+    //     (#296): bigger magnitudes, weapon variety, dash itself for sale. ---
     public const int PointsPerKill = 10;
-    public const float FirstUpgradeThreshold = 50f;
-    public const float UpgradeThresholdStep = 50f;
     public const int ChoicesOffered = 3;
-    public const float WalkSpeedGainPerLevel = 0.25f;
+    public const float WalkSpeedGainPerLevel = 0.20f;
     public const int WalkSpeedMaxLevel = 3;
-    public const float RapidFireReductionPerLevel = 0.25f;
+    public const float RapidFireReductionPerLevel = 0.15f;
     public const int RapidFireMaxLevel = 3;
     public const int TwinShotMaxLevel = 2;
     public const float TwinShotSpreadRadians = 0.15f;

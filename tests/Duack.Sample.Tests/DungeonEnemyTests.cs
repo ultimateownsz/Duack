@@ -48,14 +48,16 @@ public class DungeonEnemyTests
     {
         var game = NewGame();
         DungeonTestPlay.DashKillNearest(game);
-        Assert.True(game.Enemies.Count < DungeonTuning.EnemyCount, "the kills must thin the field");
+        Assert.True(game.Enemies.Count < game.WaveEnemyCount, "the kills must thin the field");
 
         // Past the respawn delays (kills land staggered, each restarting the countdown) the
-        // field is back at full strength.
-        for (var i = 0; i < 900 && game.Enemies.Count < DungeonTuning.EnemyCount; i++)
+        // field is back at the current wave's target strength. The gun stays quiet: auto-fire
+        // would reap the respawning pack while the pin waits.
+        game.AutoFire = false;
+        for (var i = 0; i < 900 && game.Enemies.Count < game.WaveEnemyCount; i++)
             game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));
 
-        Assert.Equal(DungeonTuning.EnemyCount, game.Enemies.Count);
+        Assert.Equal(game.WaveEnemyCount, game.Enemies.Count);
         // The newcomer spawned at least the authored distance away; the surviving chasers
         // have spent the delay converging on the player, so only the max distance pins it.
         var farthest = 0f;
@@ -98,10 +100,14 @@ public class DungeonEnemyTests
 
         // One continuous play loop: walk into the nearest chaser whenever vulnerable, stand
         // still through the i-frames. Three contact hits down the player and end the run
-        // (the survivors loop owns what happens next; #293).
+        // (the survivors loop owns what happens next; #293). The gun stays quiet: auto-fire
+        // would reap the pack before it can land the contact hits.
+        game.AutoFire = false;
         DungeonFrame frame = default;
         for (var guard = 0; guard < 5000 && !frame.PlayerDown; guard++)
         {
+            if (game.Enemies.Count == 0)
+                continue;
             var enemy = game.Enemies[0];
             var dx = enemy.X - game.PlayerX;
             var dy = enemy.Y - game.PlayerY;

@@ -138,12 +138,19 @@ public class DungeonWeaponTests
         DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.TwinShot);
         Assert.Equal(2, game.EffectiveBulletCount);
 
-        // The grind's last shot left the fire gate running: let it drain, then count the
-        // volley against the live bullets already in flight.
+        // The pin counts one clean volley: auto-fire off, the sky emptied of the grind's
+        // shots, and the player walked out of the pack's reach — in a dense pack a bullet
+        // can be spent mid-flight or spawned point-blank, so the count only reads the
+        // created bullets when nothing can spend them.
+        game.AutoFire = false;
         DungeonTestPlay.PlayIdle(game, 20);
+        for (var i = 0; i < 6000 && (game.Bullets.Count > 0 || DungeonTestPlay.NearestEnemyDistance(game) < 150f); i++)
+            game.Update(Dt, DungeonTestPlay.FleeOneFrame(game));
         var before = game.Bullets.Count;
+        Assert.Equal(0, before);
+
         game.Update(Dt, new DungeonInput(0f, 0f, AimX: 1f, AimY: 0f, Shoot: true));
-        Assert.Equal(before + 2, game.Bullets.Count);
+        Assert.Equal(2, game.Bullets.Count);
     }
 
     [Fact]

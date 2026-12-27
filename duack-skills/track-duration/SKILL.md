@@ -36,6 +36,12 @@ public bool SupportsSeek { get; }     // can Seek move the audible position on t
 public bool Seek(TimeSpan position);  // false = dropped, nothing changed
 ```
 
+Do not roll your own duration prober. `IAudioClip.DurationSeconds` and
+`IMusicBackend.Position`/`Duration` are the supported surfaces — a game that parses OGG/WAV
+headers itself to size a now-playing UI duplicates what these report (and drifts from the
+decoder's real numbers). A production game deleted its own OGG/WAV probers once these
+shipped (exp 17 dogfood, #297).
+
 ## Backend capabilities
 
 - **Web (KNI / `MediaPlayerMusicBackend`)**: `Position` reads the platform player (the element's

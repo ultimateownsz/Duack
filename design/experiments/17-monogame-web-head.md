@@ -39,9 +39,11 @@ afternoon for the audio probe, only if the first resolves yes.
 
 Result: (open - the verdict lands with the spike's evidence on #297)
 
-Spike (branch `exp/monogame-web-head`, never merged as-is): a new head,
-`samples/Crossfade/Duack.Sample.Crossfade.MgWeb` (the crossfade sample,
-whose .Desktop/.Web split is what the master-branch question is about).
+Spike (branch `exp/monogame-web-head`, never merged as-is): a new head
+(first pushed as `samples/Crossfade/Duack.Sample.Crossfade.MgWeb`; the
+naming ruling below renamed it `Duack.Sample.Crossfade.Web`) for the
+crossfade sample, whose .Desktop/.Web split is what the master-branch
+question was about.
 The dogfood report (#297 comment) banked the adapter path; this spike
 executes it against MonoGame 3.8.7-preview.1's actual packages.
 

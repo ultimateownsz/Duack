@@ -35,5 +35,5 @@ artifacts/
 samples/Crossfade/Duack.Sample.Crossfade.KNI/wwwroot/Content/Audio/
 samples/Crossfade/Duack.Sample.Crossfade.Web/wwwroot/Content/Audio/
 samples/Story/Duack.Sample.Story.Web/wwwroot/Content/Audio/
-samples/Crossfade/Duack.Sample.Crossfade.MgWeb/wwwroot/duack-music.js
-samples/Crossfade/Duack.Sample.Crossfade.MgWeb/wwwroot/duack-webaudio.js
+samples/Crossfade/Duack.Sample.Crossfade.Web/wwwroot/duack-music.js
+samples/Crossfade/Duack.Sample.Crossfade.Web/wwwroot/duack-webaudio.js

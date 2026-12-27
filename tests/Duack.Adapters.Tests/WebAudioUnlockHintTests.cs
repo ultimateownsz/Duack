@@ -77,13 +77,15 @@ public static class WebAudioUnlockHintTests
     public static void SampleWebHosts_ServeTheSharedScriptUnmodified()
     {
         var shared = File.ReadAllBytes(Path.Combine(RepoRoot(), "src", "Duack.KNI", "wwwroot", "webaudio-sfx.js"));
-        // The GitHub Pages deployment publishes the Crossfade sample, so it must
-        // serve the shared script too - an out-of-date copy there ships no unlock
-        // hint to the deployed site at all.
+        // The KNI web heads (the GitHub Pages deployment publishes the crossfade one) must
+        // serve the shared script too - an out-of-date copy there ships no unlock hint to
+        // the deployed site at all. The naming ruling (#297) renamed the KNI crossfade head
+        // .Web -> .KNI; the MonoGame.Web .Web head serves the adapter's DuackAudio bridges
+        // instead (pinned below).
         var samples = new[]
         {
             Path.Combine(RepoRoot(), "samples", "Story", "Duack.Sample.Story.Web", "wwwroot", "webaudio-sfx.js"),
-            Path.Combine(RepoRoot(), "samples", "Crossfade", "Duack.Sample.Crossfade.Web", "wwwroot", "webaudio-sfx.js"),
+            Path.Combine(RepoRoot(), "samples", "Crossfade", "Duack.Sample.Crossfade.KNI", "wwwroot", "webaudio-sfx.js"),
         };
         foreach (var sample in samples)
         {
@@ -92,5 +94,27 @@ public static class WebAudioUnlockHintTests
             for (var i = 0; i < shared.Length; i++)
                 Assert.True(shared[i] == copy[i], $"{sample} differs from the shared web host copy at byte {i}.");
         }
+    }
+
+    [Fact]
+    public static void MonoGameWebHost_ServesTheDuackAudioBridges()
+    {
+        // The MonoGame.Web head's music/sfx bridges live in the Duack.MonoGame.Web adapter
+        // and are build-copied into the head's wwwroot (gitignored, like the manifest-driven
+        // audio). The repo-tracked sources are the adapter's; the head's page must load the
+        // music bridge beside index.html and before the boot module, and the exported
+        // command surface must carry the head's assembly name after the rename.
+        var adapterMusic = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Duack.MonoGame.Web", "wwwroot", "duack-music.js"));
+        Assert.Contains("window.DuackAudio.music", adapterMusic);
+        Assert.Contains("retryIfBlocked", adapterMusic);
+        Assert.Contains("wantPlaying", adapterMusic);
+
+        var adapterSfx = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Duack.MonoGame.Web", "wwwroot", "duack-webaudio.js"));
+        Assert.Contains("window.DuackAudio.sfx", adapterSfx);
+        Assert.DoesNotContain("window.DuackWebAudio", adapterSfx);
+
+        var index = File.ReadAllText(Path.Combine(RepoRoot(), "samples", "Crossfade", "Duack.Sample.Crossfade.Web", "wwwroot", "index.html"));
+        Assert.Contains("<script src=\"duack-music.js\"></script>", index);
+        Assert.Contains("Duack.Sample.Crossfade.Web.dll", index);
     }
 }

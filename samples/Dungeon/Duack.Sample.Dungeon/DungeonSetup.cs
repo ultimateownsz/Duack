@@ -40,13 +40,15 @@ public sealed class DungeonSetup
     private float _aimX = 1f;
     private float _aimY;
 
-    // Survivors loop (#293): spendable points, the next level-up threshold, the run clock,
-    // and the current run's upgrade levels.
+    // Survivors loop (#293): the run score, the run clock, the current run's upgrade
+    // levels, and the coin purse the between-wave shop spends.
     private int _score;
-    private float _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
     private float _runTimeSeconds;
     private int _waveNumber = 1;
     private int _waveStartKills;
+    private int _coins;
+    private readonly List<CoinInstance> _coinsOnGround = new();
+    private readonly List<DungeonCoin> _coinSnapshot = new();
     private readonly Dictionary<string, int> _upgradeLevels = new();
     private readonly List<DungeonUpgradeChoice> _pendingChoices = new();
 
@@ -83,11 +85,21 @@ public sealed class DungeonSetup
     /// <summary>Where the run stands: playing, picking an upgrade, or over (#293).</summary>
     public DungeonPhase Phase { get; private set; } = DungeonPhase.Running;
 
-    /// <summary>Spendable points; a level-up purchase subtracts its threshold (#293).</summary>
+    /// <summary>Points from kills; the run-over readout.</summary>
     public int Score => _score;
 
-    /// <summary>The score the next level-up needs; rises by the authored step per purchase.</summary>
-    public float NextUpgradeThreshold => _nextUpgradeThreshold;
+    /// <summary>The coins banked this run; the between-wave shop's currency.</summary>
+    public int Coins => _coins;
+
+    /// <summary>The coins lying on the field, waiting to be picked up.</summary>
+    public IReadOnlyList<DungeonCoin> CoinsOnGround => _coinSnapshot;
+
+    /// <summary>
+    /// The automatic gun: on (the default), it aims itself at the nearest chaser and fires
+    /// on its authored interval without held fire; a fed aim overrides the auto-aim. Off,
+    /// only held fire shoots — the manual mode (#171's shoot-em-up loop).
+    /// </summary>
+    public bool AutoFire { get; set; } = true;
 
     /// <summary>Seconds the current run has been live; frozen during pauses (#293).</summary>
     public float RunTimeSeconds => _runTimeSeconds;
@@ -118,6 +130,9 @@ public sealed class DungeonSetup
     public int EffectiveBulletCount => 1 + Level(DungeonUpgrades.TwinShot);
     public bool DashUnlocked => Level(DungeonUpgrades.Dash) > 0;
     public int EffectiveMaxHealth => DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel * Level(DungeonUpgrades.IronSkin);
+
+    /// <summary>Chasers close faster with each wave — the pressure that makes runs end.</summary>
+    public float EffectiveEnemySpeed => DungeonTuning.WaveEnemySpeed(_waveNumber);
 
     private int Level(string name) => _upgradeLevels.TryGetValue(name, out var level) ? level : 0;
 
@@ -199,7 +214,7 @@ public sealed class DungeonSetup
         if (WaveKills >= WaveKillQuota)
             RollWaveOver();
 
-        CheckLevelUp();
+        UpdateCoins(deltaSeconds);
         DecaySquash(deltaSeconds);
         UpdateParticles(deltaSeconds);
         UpdateCamera(deltaSeconds);
@@ -207,9 +222,11 @@ public sealed class DungeonSetup
     }
 
     /// <summary>
-    /// The starting gun (#296): held fire releases one volley per authored interval toward
-    /// the aim direction (a zero aim keeps the last one); every upgrade level adds a bullet
-    /// at the authored spread. Each shot kicks the camera and sparks the muzzle.
+    /// The gun: a fed aim overrides the auto-aim; with no aim fed and auto-fire on, the gun
+    /// aims itself at the nearest chaser. Auto-fire releases one volley per authored
+    /// interval on its own; held fire still triggers the same volley (the heads keep their
+    /// manual triggers), and with auto-fire off only held fire shoots (#296, #171's loop).
+    /// Every shot kicks the camera and sparks the muzzle.
     /// </summary>
     private void HandleShooting(in DungeonInput input)
     {
@@ -219,8 +236,33 @@ public sealed class DungeonSetup
             _aimX = input.AimX / aimLength;
             _aimY = input.AimY / aimLength;
         }
+        else if (AutoFire && _enemies.Count > 0)
+        {
+            var nearest = _enemies[0];
+            var best = float.MaxValue;
+            foreach (var candidate in _enemies)
+            {
+                var cdx = candidate.X - _playerX;
+                var cdy = candidate.Y - _playerY;
+                var d = cdx * cdx + cdy * cdy;
+                if (d < best)
+                {
+                    best = d;
+                    nearest = candidate;
+                }
+            }
 
-        if (!input.Shoot || _fireCooldown > 0f)
+            var ndx = nearest.X - _playerX;
+            var ndy = nearest.Y - _playerY;
+            var length = MathF.Sqrt(best);
+            if (length > 0.001f)
+            {
+                _aimX = ndx / length;
+                _aimY = ndy / length;
+            }
+        }
+
+        if ((!input.Shoot && !AutoFire) || _fireCooldown > 0f)
             return;
         _fireCooldown = EffectiveFireInterval;
 
@@ -299,6 +341,7 @@ public sealed class DungeonSetup
                     _enemies.RemoveAt(enemyIndex);
                     Kills++;
                     _score += DungeonTuning.PointsPerKill;
+                    DropCoins(enemy.X, enemy.Y);
                     _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
                     frame = frame with { EnemyKilled = true };
                     _freezeRemaining = DungeonTuning.HitStopSeconds;
@@ -319,7 +362,9 @@ public sealed class DungeonSetup
     /// <summary>
     /// Wave rollover: the next wave's quota counts from here and the field's target size
     /// grows by the authored step, the newcomers spawned right away at the usual safe
-    /// distance.
+    /// distance. Then the between-wave shop opens — downing the quota is when the player
+    /// spends what the wave dropped; an exhausted pool rolls on without a pause (#171's
+    /// loop).
     /// </summary>
     private void RollWaveOver()
     {
@@ -327,37 +372,26 @@ public sealed class DungeonSetup
         _waveNumber++;
         while (_enemies.Count < WaveEnemyCount)
             SpawnEnemy();
-    }
 
-    /// <summary>
-    /// A points threshold reached with anything left to buy opens the menu; an exhausted
-    /// pool never fires again and the score simply keeps counting (#293).
-    /// </summary>
-    private void CheckLevelUp()
-    {
-        if (Phase != DungeonPhase.Running || _score < _nextUpgradeThreshold)
-            return;
-
-        var names = DungeonUpgrades.DrawChoices(_upgradeLevels, _random);
-        if (names.Count == 0)
-            return;
-
-        // The menu supersedes the hit-stop: the freeze already held the kill frame, and a
-        // frozen beat after choosing would swallow the player's first input (#293).
+        // The shop supersedes the hit-stop: the freeze already held the kill frame, and a
+        // frozen beat after the shop would swallow the player's first input.
         _freezeRemaining = 0f;
         _pendingChoices.Clear();
-        foreach (var name in names)
+        foreach (var name in DungeonUpgrades.DrawChoices(_upgradeLevels, _random))
         {
             var poolEntry = DungeonUpgrades.Pool.First(u => u.Spec.Name == name);
             _pendingChoices.Add(poolEntry.Spec with { Level = Level(name) });
         }
-        Phase = DungeonPhase.UpgradeChoice;
+        if (_pendingChoices.Count > 0)
+            Phase = DungeonPhase.UpgradeChoice;
     }
 
     /// <summary>
-    /// Commits a menu choice: the upgrade's level rises, its effect is live immediately
-    /// (effective stats), and play resumes. Invalid slots and calls outside the menu are
-    /// ignored (#293).
+    /// Buys the shop's choice at the slot: the coin cost of its next level comes off the
+    /// purse, the level rises, and its effect is live immediately (effective stats). A
+    /// card sells once per shop visit; the shop stays open for more buying until it is
+    /// closed. Unaffordable, maxed, already-bought, invalid-slot and outside-the-shop
+    /// calls are ignored (#293, #171's thread).
     /// </summary>
     public void ChooseUpgrade(int slot)
     {
@@ -365,17 +399,30 @@ public sealed class DungeonSetup
             return;
 
         var choice = _pendingChoices[slot];
+        if (choice.BoughtThisVisit || choice.Level >= choice.MaxLevel)
+            return;
+        var cost = DungeonTuning.UpgradeCoinCost(choice.Level);
+        if (_coins < cost)
+            return;
+
+        _coins -= cost;
         _upgradeLevels[choice.Name] = Level(choice.Name) + 1;
         if (choice.Name == DungeonUpgrades.IronSkin)
             PlayerHealth = Math.Min(PlayerHealth + DungeonTuning.IronSkinHealthPerLevel, EffectiveMaxHealth);
-        _score -= (int)_nextUpgradeThreshold;
-        _nextUpgradeThreshold += DungeonTuning.UpgradeThresholdStep;
+        _pendingChoices[slot] = choice with { Level = choice.Level + 1, BoughtThisVisit = true };
+    }
+
+    /// <summary>Closes the between-wave shop and resumes the run; outside the shop a no-op.</summary>
+    public void CloseUpgradeMenu()
+    {
+        if (Phase != DungeonPhase.UpgradeChoice)
+            return;
         _pendingChoices.Clear();
         Phase = DungeonPhase.Running;
     }
 
     /// <summary>
-    /// Starts the next run after going down: the world, score, threshold, run clock, and
+    /// Starts the next run after going down: the world, score, coin purse, run clock, and
     /// upgrade levels all reset — every run starts from the starting gun, and the upgrades
     /// must be re-earned.
     /// </summary>
@@ -401,16 +448,19 @@ public sealed class DungeonSetup
         PlayerHealth = EffectiveMaxHealth;
         Kills = 0;
         _score = 0;
-        _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
         _runTimeSeconds = 0f;
         _waveNumber = 1;
         _waveStartKills = 0;
+        _coins = 0;
+        _coinsOnGround.Clear();
+        _coinSnapshot.Clear();
         _upgradeLevels.Clear();
         _enemies.Clear();
         for (var i = 0; i < DungeonTuning.EnemyCount; i++)
             SpawnEnemy();
         _respawnCountdown = 0f;
         _particles.Clear();
+        _particleSnapshot.Clear();
         _pendingChoices.Clear();
         _camera = new DungeonCamera(_random, _playerX, _playerY);
         Phase = DungeonPhase.Running;
@@ -519,9 +569,61 @@ public sealed class DungeonSetup
             var distance = MathF.Sqrt(dx * dx + dy * dy);
             if (distance <= 0.001f)
                 continue;
-            var step = MathF.Min(DungeonTuning.EnemySpeed * deltaSeconds, distance);
+            var step = MathF.Min(EffectiveEnemySpeed * deltaSeconds, distance);
             _enemies[i] = enemy with { X = enemy.X + dx / distance * step, Y = enemy.Y + dy / distance * step };
         }
+    }
+
+    /// <summary>A kill scatters its coins at the body's position, in a small random spread.</summary>
+    private void DropCoins(float x, float y)
+    {
+        var count = _random.Next((int)DungeonTuning.CoinDropMin, (int)DungeonTuning.CoinDropMax + 1);
+        for (var i = 0; i < count; i++)
+        {
+            var angle = (float)(_random.NextDouble() * MathF.PI * 2f);
+            var distance = 4f + (float)_random.NextDouble() * 8f;
+            _coinsOnGround.Add(new CoinInstance
+            {
+                X = x + MathF.Cos(angle) * distance,
+                Y = y + MathF.Sin(angle) * distance,
+            });
+        }
+    }
+
+    /// <summary>
+    /// Coin pickup: a coin always drifts toward the player — the slow authored drift from
+    /// afar, the fast magnet pull inside the radius — and inside the pickup radius it
+    /// banks. The fight is never interrupted by a coin detour: the coins come to the
+    /// player.
+    /// </summary>
+    private void UpdateCoins(float deltaSeconds)
+    {
+        for (var i = _coinsOnGround.Count - 1; i >= 0; i--)
+        {
+            var coin = _coinsOnGround[i];
+            var dx = _playerX - coin.X;
+            var dy = _playerY - coin.Y;
+            var distance = MathF.Sqrt(dx * dx + dy * dy);
+            if (distance <= DungeonTuning.CoinPickupRadius)
+            {
+                _coinsOnGround.RemoveAt(i);
+                _coins++;
+                continue;
+            }
+            if (distance < 0.001f)
+                continue;
+            var speed = distance <= DungeonTuning.CoinMagnetRadius
+                ? DungeonTuning.CoinPullSpeed
+                : DungeonTuning.CoinDriftSpeed;
+            var step = Math.Min(speed * deltaSeconds, distance);
+            coin.X += dx / distance * step;
+            coin.Y += dy / distance * step;
+            _coinsOnGround[i] = coin;
+        }
+
+        _coinSnapshot.Clear();
+        foreach (var coin in _coinsOnGround)
+            _coinSnapshot.Add(new DungeonCoin(coin.X, coin.Y));
     }
 
     /// <summary>
@@ -546,6 +648,7 @@ public sealed class DungeonSetup
                 _enemies.RemoveAt(i);
                 Kills++;
                 _score += DungeonTuning.PointsPerKill;
+                DropCoins(enemy.X, enemy.Y);
                 // The respawn delay starts at the kill, never before: a fresh chaser
                 // arrives EnemyRespawnDelaySeconds later (#286).
                 _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
@@ -688,10 +791,15 @@ public sealed class DungeonSetup
         _camera.Update(deltaSeconds, _playerX, _playerY, dirX, dirY);
     }
 
-    /// <summary>Spawns a chaser at a random point kept well away from the player.</summary>
+    /// <summary>
+    /// Spawns a chaser at a random point kept well away from the player — past the camera
+    /// view's half-diagonal, so a fresh chaser enters from off-screen instead of popping in
+    /// and dying in the open — carrying the current wave's toughness.
+    /// </summary>
     private void SpawnEnemy()
     {
         var margin = DungeonTuning.EnemySpawnMargin;
+        var health = DungeonTuning.WaveEnemyHealth(_waveNumber);
         for (var attempt = 0; attempt < 20; attempt++)
         {
             var x = margin + (float)_random.NextDouble() * (DungeonTuning.WorldWidth - 2f * margin);
@@ -700,7 +808,7 @@ public sealed class DungeonSetup
             var dy = y - _playerY;
             if (dx * dx + dy * dy >= DungeonTuning.EnemySpawnMinPlayerDistance * DungeonTuning.EnemySpawnMinPlayerDistance)
             {
-                _enemies.Add(new DungeonEnemy(x, y, DungeonTuning.EnemyMaxHealth));
+                _enemies.Add(new DungeonEnemy(x, y, health));
                 return;
             }
         }
@@ -708,7 +816,7 @@ public sealed class DungeonSetup
         // All attempts landed too close: fall back to the farthest corner from the player.
         var cornerX = _playerX < DungeonTuning.WorldWidth / 2f ? DungeonTuning.WorldWidth - margin : margin;
         var cornerY = _playerY < DungeonTuning.WorldHeight / 2f ? DungeonTuning.WorldHeight - margin : margin;
-        _enemies.Add(new DungeonEnemy(cornerX, cornerY, DungeonTuning.EnemyMaxHealth));
+        _enemies.Add(new DungeonEnemy(cornerX, cornerY, health));
     }
 
     /// <summary>Mutable per-particle state; the public snapshot is built once per frame.</summary>
@@ -732,6 +840,13 @@ public sealed class DungeonSetup
         public float DirY;
         public int Damage;
     }
+
+    /// <summary>Mutable per-coin state; the public snapshot is built once per frame.</summary>
+    private sealed class CoinInstance
+    {
+        public float X;
+        public float Y;
+    }
 }
 
 /// <summary>One chaser on the field: its position and remaining health.</summary>
@@ -739,6 +854,9 @@ public sealed record DungeonEnemy(float X, float Y, int Health);
 
 /// <summary>One live bullet: position only; its flight and damage are internal.</summary>
 public sealed record DungeonBullet(float X, float Y);
+
+/// <summary>One coin lying on the field: position only; banking it is the pickup's effect.</summary>
+public sealed record DungeonCoin(float X, float Y);
 
 /// <summary>What one frame did to the world: the one-shot feel events heads react to (#286).</summary>
 public readonly record struct DungeonFrame(bool EnemyKilled, bool PlayerHit, bool PlayerDown);

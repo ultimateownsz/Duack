@@ -15,18 +15,182 @@
         #boot-screen .start-btn:hover { background: #16a34a; }
         #host-status { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; font-size: 0.85rem; color: #9ca3af; white-space: pre-wrap; }
         #host-status.error { color: #f87171; }
+
+        /* The card: the KNI head's Blazor card, as plain HTML (head-owned demo UI). */
+        .crossfade-overlay { position: fixed; inset: 0; z-index: 60; overflow: auto; padding: 2rem; pointer-events: none; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        .crossfade-card { max-width: 980px; margin: 0 auto; padding: 1.25rem; color: #1a1a1a; background: #fff; border: 1px solid #d0d3d9; border-radius: 12px; box-shadow: 0 2px 14px rgba(0, 0, 0, .35); pointer-events: auto; }
+        .crossfade-card h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+        .crossfade-card h2 { margin: 0 0 .5rem; font-size: 1rem; }
+        .crossfade-lead, .crossfade-audience, .crossfade-status, .crossfade-hint { color: #5f6368; }
+        .crossfade-lead { margin: 0 0 1rem; font-size: .9rem; }
+        .crossfade-audience { margin: -.5rem 0 1.25rem; font-size: .8rem; }
+        .crossfade-player { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .crossfade-playlist { list-style: none; padding: 0; margin: 0; }
+        .crossfade-playlist li { margin: .35rem 0; border: 1px solid #d0d3d9; border-radius: 8px; transition: border-color .15s, background .15s, transform .15s; }
+        .crossfade-playlist li:hover { border-color: #8a9099; transform: translateY(-1px); }
+        .crossfade-playlist li.active { border-color: #2e7d32; background: #e8f5e9; }
+        .crossfade-playlist button { display: flex; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: .6rem .75rem; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+        .track-number { color: #5f6368; font-size: .8rem; }
+        .transport-controls, .crossfade-controls, .duration-controls, .crossfade-legend { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .transport-controls { flex-wrap: nowrap; }
+        .transport-controls button, .duration-controls button { min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid #d0d3d9; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+        .transport-controls button { padding: .55rem .5rem; font-size: .85rem; }
+        .transport-controls button.primary, .duration-controls button.selected { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+        .transport-controls button.transport-main { min-width: 6.5rem; font-weight: 600; }
+        .transport-controls button:hover, .duration-controls button:hover { border-color: #2e7d32; }
+        .crossfade-controls { margin-top: .9rem; }
+        .crossfade-toggle { display: flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
+        .duration-controls { color: #5f6368; font-size: .9rem; }
+        .duration-label { flex-basis: 100%; }
+        .crossfade-status { min-height: 1.2em; margin: .75rem 0 .4rem; font-size: .9rem; }
+        .crossfade-legend { color: #5f6368; font-size: .85rem; }
+        .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: .3rem; border-radius: 50%; vertical-align: middle; }
+        .active-dot { background: #2e7d32; }
+        .transition-dot { background: #ef6c00; }
+        .crossfade-meter { margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
+        .meter-track { display: flex; height: 24px; overflow: hidden; border-radius: 4px; background: #c9cdd3; }
+        .meter-out { height: 100%; width: 0; background: #ef6c00; transition: width .3s linear; }
+        .meter-in { height: 100%; width: 0; margin-left: -1px; background: #2e7d32; transition: width .3s linear; }
+        .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
+        .repeated-badge { color: #b3541e; font-weight: 600; display: none; }
+        .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
+        .control-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: start; }
+        .control-table { margin: .55rem 0 0; border-collapse: collapse; color: #374151; font-size: .8rem; }
+        .control-table th { padding: .22rem .6rem .22rem 0; text-align: right; vertical-align: middle; color: #1a1a1a; font-weight: 700; white-space: nowrap; }
+        .control-table td { padding: .22rem .75rem .22rem 0; vertical-align: middle; }
+        .control-table td + td { color: #5f6368; }
+        .control-table kbd { display: inline-block; min-width: 1.5rem; padding: .18rem .5rem; text-align: center; border: 0; border-radius: 6px; background: #1f2937; color: #fff; box-shadow: 0 2px 0 #0f172a; font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .control-table kbd.pad-btn { min-width: 1.65rem; padding: .18rem .1rem; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+        .control-table kbd.wide { min-width: 2.2rem; padding: .18rem .45rem; border-radius: 6px; }
+        .cap-a { background: #2e7d32; }
+        .cap-b { background: #c62828; }
+        .cap-x { background: #1565c0; }
+        .cap-y { background: #b8860b; }
+        .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
+        .volume-control { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
+        .volume-glyph { font-size: .95rem; }
+        .volume-slider { writing-mode: vertical-lr; direction: rtl; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
+        .volume-value { min-width: 2.6rem; color: #5f6368; font-variant-numeric: tabular-nums; }
+        .pad-focus { box-shadow: 0 0 0 3px #90caf9 !important; border-radius: 8px; }
+        .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }
+        .crossfade-details summary { color: #2e7d32; cursor: pointer; font-weight: 600; }
+        .crossfade-details p { margin: .65rem 0 0; line-height: 1.45; }
+        button:focus-visible, summary:focus-visible { outline: 3px solid #90caf9; outline-offset: 2px; }
+        #duack-tip { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 90; padding: .5rem .9rem; border-radius: 8px; background: #1f2937; color: #fff; font-family: system-ui, sans-serif; font-size: .85rem; display: none; }
+
+        @media (max-width: 680px) {
+            .crossfade-overlay { padding: .75rem; }
+            .crossfade-player { grid-template-columns: 1fr; }
+            .control-tables { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
     <div id="root">
         <canvas id="canvas"></canvas>
     </div>
+
+    <div class="crossfade-overlay">
+        <div class="crossfade-card">
+            <h1>Duack — Crossfade Demo</h1>
+            <p class="crossfade-lead">Choose a track, then hear Duack blend from the current track into the next one.</p>
+            <p class="crossfade-audience">A focused demonstration of playlist control and configurable music transitions for game developers. This is the MonoGame.Web head: the same engine-free core over the Duack.MonoGame.Web adapter.</p>
+
+            <div class="crossfade-player">
+                <section>
+                    <h2>1. Choose a track</h2>
+                    <ul class="crossfade-playlist" id="duack-playlist"></ul>
+                </section>
+
+                <section>
+                    <h2>2. Play the transition</h2>
+                    <div class="transport-controls">
+                        <button data-action="PreviousTrack" title="Previous track" aria-label="Previous track">⏮ <span>Previous</span></button>
+                        <button data-action="TogglePlayPause" id="transport-main" class="primary transport-main" title="Play, pause or resume (pause preserves position)" aria-label="Play">▶ Play</button>
+                        <button data-action="StopPlayback" title="Stop (ends the current track)">⏹ <span>Stop</span></button>
+                        <button data-action="NextTrack" title="Next track" aria-label="Next track"><span>Next</span> ⏭</button>
+                    </div>
+                    <div class="crossfade-controls">
+                        <label class="crossfade-toggle">
+                            <input type="checkbox" id="xfade-toggle" data-action="ToggleCrossfade" />
+                            <span>Crossfade enabled</span>
+                        </label>
+                        <div class="volume-control">
+                            <span class="volume-glyph" aria-hidden="true">🔊</span>
+                            <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
+                                   value="1" aria-label="Master volume" />
+                            <span class="volume-value" id="volume-value">100%</span>
+                        </div>
+                        <div class="duration-controls">
+                            <span class="duration-label">Transition duration:</span>
+                            <span id="duack-presets"></span>
+                        </div>
+                    </div>
+                    <p class="crossfade-status" id="duack-status">Ready.</p>
+                    <div class="crossfade-legend">
+                        <span><i class="legend-dot active-dot"></i>active</span>
+                        <span><i class="legend-dot transition-dot"></i>Duack transition</span>
+                    </div>
+                </section>
+            </div>
+
+            <div class="crossfade-meter" aria-label="Duack transition progress">
+                <div class="meter-track">
+                    <div class="meter-out" id="meter-out"></div>
+                    <div class="meter-in" id="meter-in"></div>
+                </div>
+                <div class="meter-label">
+                    <span id="meter-from">stopped</span>
+                    <span class="repeated-badge" id="repeated-badge">↻ looped</span>
+                    <span id="meter-to">—</span>
+                </div>
+            </div>
+            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
+            <div class="control-tables">
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Mouse &amp; keyboard</th><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>track</td></tr>
+                        <tr><th></th><td><kbd>Space</kbd></td><td>next track</td></tr>
+                        <tr><th></th><td><kbd>X</kbd></td><td>crossfade on/off</td></tr>
+                        <tr><th></th><td><kbd>P</kbd></td><td>play / pause</td></tr>
+                        <tr><th></th><td><kbd>S</kbd></td><td>stop</td></tr>
+                    </tbody>
+                </table>
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Gamepad</th><td><span class="control-note">depends on the MonoGame.Web preview's input stack (SDL2); keyboard and card always work</span></td></tr>
+                        <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
+                        <tr><th><kbd class="pad-btn wide">L-Stick</kbd></th><td>move the highlight</td></tr>
+                        <tr><th><kbd class="pad-btn wide">R-Stick</kbd></th><td>adjust master volume</td></tr>
+                        <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
+                        <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
+                        <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LB</kbd></th><td>◄ shorter duration</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RB</kbd></th><td>next duration ►</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <details class="crossfade-details">
+                <summary>How Duack handles this transition</summary>
+                <p>The selected duration is applied by Duack's <code>MusicManager</code>. Desktop can overlap tracks for an equal-power crossfade; the web model (KNI and MonoGame.Web alike) uses fade-out, track swap, and fade-in because it has one active media element.</p>
+                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Every restart shows a brief <code>↻ looped</code> badge on the meter.</p>
+                <p>The sample UI only displays state and sends commands to C#. It does not create audio elements or implement fade timing in JavaScript — the music rides the Duack.MonoGame.Web adapter's <code>duack-music.js</code> bridge.</p>
+                <p>Further reading: <code>duack-skills/crossfade</code> and <code>duack-skills/playlists</code> document the full API and sequencing modes.</p>
+            </details>
+        </div>
+    </div>
+
     <div id="boot-screen">
         <h1>Duack — Crossfade Demo</h1>
         <p>MonoGame.Web head (exp 17) — click Start, then: 1-9 tracks, Space next, X crossfade, P play/pause, S stop.</p>
         <button class="start-btn" id="start-btn">Start</button>
         <div id="host-status"></div>
     </div>
+    <div id="duack-tip"></div>
+
     <script src="duack-music.js"></script>
     <script>
         // The head's page-visible status surface (exp 17 diagnosability): the boot
@@ -37,6 +201,100 @@
             el.textContent = message;
             el.classList.toggle('error', !!isError);
         };
+
+        // The card's DOM helpers, called from the game tick (HeadUi's [JSImport]s) — the
+        // KNI head's frb-host.js pattern: per-frame values never ride a render pipeline.
+        (function () {
+            var playlist = document.getElementById('duack-playlist');
+            var presets = document.getElementById('duack-presets');
+            var lastStatus = '';
+            var lastState = null;
+            var lastSliderVolume = 1;
+
+            window.duackInit = function (tracksJson, presetsJson) {
+                var tracks = JSON.parse(tracksJson);
+                playlist.innerHTML = '';
+                tracks.forEach(function (name, i) {
+                    var li = document.createElement('li');
+                    li.id = 'track-row-' + i;
+                    var b = document.createElement('button');
+                    b.setAttribute('data-action', 'SelectTrack');
+                    b.setAttribute('data-index', i);
+                    var s1 = document.createElement('span');
+                    s1.textContent = name;
+                    var s2 = document.createElement('span');
+                    s2.className = 'track-number';
+                    s2.textContent = (i + 1);
+                    b.appendChild(s1);
+                    b.appendChild(s2);
+                    li.appendChild(b);
+                    playlist.appendChild(li);
+                });
+                var names = JSON.parse(presetsJson);
+                presets.innerHTML = '';
+                names.forEach(function (secs, i) {
+                    var b = document.createElement('button');
+                    b.id = 'preset-' + i;
+                    b.setAttribute('data-action', 'SelectPreset');
+                    b.setAttribute('data-index', i);
+                    b.textContent = secs + 's';
+                    presets.appendChild(b);
+                });
+                lastState = null;
+            };
+
+            window.duackSetMeter = function (outPct, inPct) {
+                document.getElementById('meter-out').style.width = outPct + '%';
+                document.getElementById('meter-in').style.width = inPct + '%';
+            };
+
+            window.duackSetStatus = function (text) {
+                if (text === lastStatus) return;
+                lastStatus = text;
+                document.getElementById('duack-status').textContent = text;
+            };
+
+            window.duackSetState = function (json) {
+                if (json === lastState) return;
+                lastState = json;
+                var s = JSON.parse(json);
+
+                for (var i = 0; i < s.count; i++) {
+                    var row = document.getElementById('track-row-' + i);
+                    if (!row) continue;
+                    row.classList.toggle('active', s.hasActive && i === s.current);
+                    row.classList.toggle('pad-focus', i === s.selected);
+                }
+                var main = document.getElementById('transport-main');
+                main.textContent = s.paused ? '\u25B6 Resume' : s.playing ? '\u23F8 Pause' : '\u25B6 Play';
+                main.setAttribute('aria-label', s.paused ? 'Resume' : s.playing ? 'Pause' : 'Play');
+                document.getElementById('xfade-toggle').checked = s.xfade;
+                document.querySelectorAll('.duration-controls button[id^="preset-"]').forEach(function (b, i) {
+                    b.classList.toggle('selected', i === s.preset);
+                });
+                // An interacted range input keeps its own DOM value on Chromium: set it
+                // directly (the KNI head's slider-sync gotcha, verbatim).
+                var slider = document.getElementById('volume-slider');
+                if (Math.abs(s.vol - lastSliderVolume) > 0.0001) {
+                    lastSliderVolume = s.vol;
+                    slider.value = s.vol;
+                }
+                document.getElementById('volume-value').textContent = Math.round(s.vol * 100) + '%';
+                document.getElementById('repeated-badge').style.display = s.repeated ? 'inline' : 'none';
+                document.getElementById('meter-from').textContent =
+                    s.transitioning ? (s.from || '\u2014') : (s.playing || s.paused) ? (s.count ? s.from || '' : '') : 'stopped';
+                document.getElementById('meter-to').textContent =
+                    s.transitioning ? s.to : (s.playing || s.paused) ? 'steady' : '\u2014';
+            };
+
+            window.duackShowTip = function (text, milliseconds) {
+                var tip = document.getElementById('duack-tip');
+                tip.textContent = text;
+                tip.style.display = 'block';
+                clearTimeout(window.__duackTipTimer);
+                window.__duackTipTimer = setTimeout(function () { tip.style.display = 'none'; }, milliseconds);
+            };
+        })();
     </script>
     <script type="module">
         // The game's keys would scroll the page (Space = next track, arrows in embeds):
@@ -52,6 +310,39 @@
         function show(message, isError) {
             status.textContent = message;
             status.classList.toggle('error', !!isError);
+        }
+
+        // The card's buttons call the game through the head's [JSExport] methods, resolved
+        // from the host's assembly exports once the runtime is up (the host resolves
+        // BrowserGame's exports the same way).
+        async function wireCardCommands() {
+            for (let attempt = 0; attempt < 100; attempt++) {
+                try {
+                    const host = globalThis.MonoGameWebHost && globalThis.MonoGameWebHost.getActiveHost();
+                    if (host && host.runtime) {
+                        const exports = await host.runtime.getAssemblyExports('Duack.Sample.Crossfade.MgWeb.dll');
+                        const ui = exports && exports.Duack && exports.Duack.Sample && exports.Duack.Sample.Crossfade && exports.Duack.Sample.Crossfade.HeadUi;
+                        if (ui) {
+                            document.querySelector('.crossfade-card').addEventListener('click', (e) => {
+                                const el = e.target.closest('[data-action]');
+                                if (!el || el.tagName === 'INPUT') return;
+                                const action = el.getAttribute('data-action');
+                                const index = el.getAttribute('data-index');
+                                if (action === 'SelectTrack' || action === 'SelectPreset') ui[action](parseInt(index, 10));
+                                else if (typeof ui[action] === 'function') ui[action]();
+                            });
+                            document.getElementById('volume-slider').addEventListener('input', (e) => {
+                                ui.SetMasterVolume(parseFloat(e.target.value));
+                            });
+                            return;
+                        }
+                    }
+                } catch (error) {
+                    // The runtime is not up yet; poll until it is.
+                }
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+            show('Could not resolve the card command surface (assembly exports); the card buttons stay inert - the keyboard still drives the demo.', true);
         }
 
         document.getElementById('start-btn').addEventListener('click', () => {
@@ -74,6 +365,7 @@
                     onFirstFrame: () => { boot.style.display = 'none'; },
                     onError: (e) => show('ERROR ' + e.stage + ': ' + e.code + ' — ' + e.message, true)
                 });
+                wireCardCommands();
             } catch (error) {
                 show('Host start failed: ' + error, true);
             }

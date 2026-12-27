@@ -31,6 +31,15 @@ public class Game1 : Game, IDisposable
     private (float Master, bool Enabled, int Preset) _persistedState;
     private float _saveFlashSeconds;
     private KeyboardState _previousKeyboard;
+    private GamePadState _previousPad;
+    private float _previousStickY;
+    private float _previousStickX;
+    private float _stickAdjustDeadzone = 0.35f;
+    private float _stickMoveDeadzone = 0.5f;
+    private float _stickAdjustRate = 0.75f;
+
+    /// <summary>True for ~1.5 s after any save - the page's transient "Saved" pill.</summary>
+    public bool ShowSaveFlash => _saveFlashSeconds > 0f;
 
     public CrossfadeSample Sample => _sample;
 
@@ -48,11 +57,23 @@ public class Game1 : Game, IDisposable
     public bool IsTransitioning => _sample.IsTransitioning;
     public float TransitionProgress => _sample.TransitionProgress;
 
+    // The card's buttons land on the same command surface the input translation uses
+    // (the KNI head's shape, verbatim).
+    public void SelectTrack(int index) => _sample.SelectTrack(index);
+    public void NextTrack() => _sample.NextTrack();
+    public void PreviousTrack() => _sample.PreviousTrack();
+    public void TogglePlayPause() => _sample.TogglePlayPause();
+    public void StopPlayback() => _sample.StopPlayback();
+    public void ToggleCrossfade() => _sample.ToggleCrossfade();
+    public void SelectCrossfadePreset(int index) => _sample.SelectCrossfadePreset(index);
+    public void SetMasterVolume(float volume) => _sample.SetMasterVolume(volume);
+
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+        HeadUi.Attach(this);
     }
 
     protected override void Initialize()
@@ -90,8 +111,10 @@ public class Game1 : Game, IDisposable
         var host = new AudioElementMediaPlayerHost();
         var backend = new MediaPlayerMusicBackend(host, contentRoot: "Content/Audio/Tracks", extension: ".ogg");
         _sample = new CrossfadeSample(manifest, backend);
+        HeadUi.Init(this);
 
-        _sample.LoadPlayerSettings(_settingsStore);
+        if (_sample.LoadPlayerSettings(_settingsStore))
+            HeadUi.ReportRestored();
         _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
 
@@ -100,6 +123,7 @@ public class Game1 : Game, IDisposable
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         if (Keyboard.GetState().IsKeyDown(Keys.Escape)) Exit();
         _sample.Update(dt);
+        HeadUi.Push(this);
 
         var state = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
         if (state != _persistedState)
@@ -126,9 +150,67 @@ public class Game1 : Game, IDisposable
         if (WasKeyPressed(keyboard, _previousKeyboard, Keys.S))
             _sample.StopPlayback();
 
+        // Gamepad: the KNI head's focus model verbatim (ControlFocus is the sample's
+        // engine-free core). The MonoGame.Web preview ships no browser-gamepad module -
+        // SDL2 may still deliver pads through the native runtime; if GetState never
+        // connects, this block is inert and the card + keyboard carry the demo.
+        var pad = GamePad.GetState(PlayerIndex.One);
+        if (pad.IsConnected)
+        {
+            var stickY = pad.ThumbSticks.Left.Y;
+            var stickX = pad.ThumbSticks.Left.X;
+            if (StickCrossedDeadzone(stickY, _previousStickY, _stickMoveDeadzone))
+            {
+                _sample.MoveFocus(stickY > 0 ? -1 : 1);
+            }
+            else if (StickCrossedDeadzone(stickX, _previousStickX, _stickMoveDeadzone))
+            {
+                _sample.MoveFocus(stickX > 0 ? 1 : -1);
+            }
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadUp) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadLeft))
+                _sample.MoveFocus(-1);
+            if (WasButtonPressed(pad, _previousPad, Buttons.DPadDown) ||
+                WasButtonPressed(pad, _previousPad, Buttons.DPadRight))
+                _sample.MoveFocus(1);
+            if (WasButtonPressed(pad, _previousPad, Buttons.A))
+                _sample.RunFocusAction();
+            if (WasButtonPressed(pad, _previousPad, Buttons.B))
+                _sample.StopPlayback();
+            if (WasButtonPressed(pad, _previousPad, Buttons.X))
+                _sample.ToggleCrossfade();
+            if (WasButtonPressed(pad, _previousPad, Buttons.Y))
+                _sample.TogglePlayPause();
+            if (WasButtonPressed(pad, _previousPad, Buttons.LeftShoulder))
+                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, -1));
+            if (WasButtonPressed(pad, _previousPad, Buttons.RightShoulder))
+                _sample.SelectCrossfadePreset(ControlFocus.Cycle(_sample.CrossfadePresetIndex, _sample.CrossfadePresets.Count, 1));
+            if (pad.Triggers.Left > 0.5f && _previousPad.Triggers.Left <= 0.5f)
+                _sample.PreviousTrack();
+            if (pad.Triggers.Right > 0.5f && _previousPad.Triggers.Right <= 0.5f)
+                _sample.NextTrack();
+            _previousStickY = stickY;
+            _previousStickX = stickX;
+
+            // The right stick owns the volume from anywhere, so the left stick
+            // is free to move the focus and the volume is never a trap.
+            var rightStickY = pad.ThumbSticks.Right.Y;
+            if (Math.Abs(rightStickY) > _stickAdjustDeadzone)
+                _sample.SetMasterVolume(_sample.MasterVolume + Math.Sign(rightStickY) * _stickAdjustRate * dt);
+        }
+
         _previousKeyboard = keyboard;
+        _previousPad = pad;
         base.Update(gameTime);
     }
+
+    /// <summary>True on the frame the stick pushes past deadzone - one move per push,
+    /// not one per frame while held.</summary>
+    private static bool StickCrossedDeadzone(float current, float previous, float deadzone) =>
+        Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
+
+    private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
+        cur.IsButtonDown(button) && !prev.IsButtonDown(button);
 
     protected override void Draw(GameTime gameTime)
     {
@@ -143,7 +225,10 @@ public class Game1 : Game, IDisposable
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
             _sample?.Dispose();
+            HeadUi.Detach(this);
+        }
         base.Dispose(disposing);
     }
 }

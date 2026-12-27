@@ -79,4 +79,45 @@ public class DungeonWaveTests
         Assert.Equal(1, game.WaveNumber);
         Assert.Equal(0, game.WaveKills);
     }
+
+    [Fact]
+    public void Chasers_speed_up_with_each_wave_and_cap()
+    {
+        var game = DungeonTestPlay.NewGame();
+        Assert.Equal(DungeonTuning.EnemySpeed, game.EffectiveEnemySpeed, 2f);
+
+        Assert.Equal(DungeonTuning.EnemySpeed, DungeonTuning.WaveEnemySpeed(1), 2f);
+        Assert.Equal(DungeonTuning.EnemySpeed * 1.1f, DungeonTuning.WaveEnemySpeed(2), 2f);
+        Assert.True(DungeonTuning.WaveEnemySpeed(2) > DungeonTuning.WaveEnemySpeed(1),
+            "each wave's chasers must be faster");
+        Assert.Equal(DungeonTuning.EnemySpeed * DungeonTuning.EnemySpeedMaxScale,
+            DungeonTuning.WaveEnemySpeed(int.MaxValue), 2f);
+    }
+
+    [Fact]
+    public void Chasers_spawn_tougher_with_each_wave_and_cap()
+    {
+        // Each pair of waves adds a hit point to the fresh spawns, so the pack stops
+        // getting obliterated on arrival; the toughness caps.
+        Assert.Equal(DungeonTuning.EnemyMaxHealth, DungeonTuning.WaveEnemyHealth(1));
+        Assert.Equal(DungeonTuning.EnemyMaxHealth + 1, DungeonTuning.WaveEnemyHealth(3));
+        Assert.True(DungeonTuning.WaveEnemyHealth(5) > DungeonTuning.WaveEnemyHealth(3),
+            "later waves' fresh spawns must be tougher");
+        Assert.Equal(DungeonTuning.EnemyMaxHealthMax, DungeonTuning.WaveEnemyHealth(int.MaxValue));
+    }
+
+    [Fact]
+    public void Fresh_spawns_land_just_outside_the_camera_view()
+    {
+        // The view is a CameraViewWidth x CameraViewHeight rectangle centered on the
+        // player: anything closer than its half-diagonal would pop on-screen. The authored
+        // spawn distance clears it, so a fresh chaser enters from off-screen instead of
+        // popping in and dying in the open.
+        var halfDiagonal = MathF.Sqrt(
+            DungeonTuning.CameraViewWidth * DungeonTuning.CameraViewWidth / 4f +
+            DungeonTuning.CameraViewHeight * DungeonTuning.CameraViewHeight / 4f);
+
+        Assert.True(DungeonTuning.EnemySpawnMinPlayerDistance > halfDiagonal,
+            "the spawn distance must clear the view's half-diagonal");
+    }
 }

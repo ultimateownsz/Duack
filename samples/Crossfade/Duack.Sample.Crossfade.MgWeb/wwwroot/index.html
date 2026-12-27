@@ -28,6 +28,16 @@
         <div id="host-status"></div>
     </div>
     <script src="duack-music.js"></script>
+    <script>
+        // The head's page-visible status surface (exp 17 diagnosability): the boot
+        // screen's status div doubles as the runtime audio-status line.
+        window.duackHeadStatus = function (message, isError) {
+            var el = document.getElementById('host-status');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.toggle('error', !!isError);
+        };
+    </script>
     <script type="module">
         import { start } from './_monogame/monogame-web-host.js';
 

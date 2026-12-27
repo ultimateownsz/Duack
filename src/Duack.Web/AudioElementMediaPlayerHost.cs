@@ -1,11 +1,10 @@
 using System;
 using System.Runtime.InteropServices.JavaScript;
-using Duack.KNI;
 
-namespace Duack.Sample.Crossfade;
+namespace Duack.Web;
 
 /// <summary>
-/// <see cref="IMediaPlayerHost"/> over the head's <c>duack-music.js</c> bridge (one HTML
+/// <see cref="IMediaPlayerHost"/> over the adapter's <c>duack-music.js</c> bridge (one HTML
 /// <c>&lt;audio&gt;</c> element, the dogfood prototype hardened into the
 /// <c>window.DuackAudio.music</c> contract). This is the piece the dogfood report named
 /// as the missing framework-free music bridge: KNI's music rides the platform

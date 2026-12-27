@@ -19,18 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.Web\Duack.Web.csproj" />
     <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
-  </ItemGroup>
-
-  <!-- The framework-free web seams compile-link into this head unmodified (the exp 17
-       dogfood result): IWebAudioNative/WebAudioSfxBackend are not used by this
-       music-only sample, the music stack is the platform-free MediaPlayerMusicBackend
-       driven by the head's own AudioElementMediaPlayerHost over duack-music.js. -->
-  <ItemGroup>
-    <Compile Include="..\..\..\src\Duack.KNI\IMediaPlayerHost.cs" Link="Duack.KNI\IMediaPlayerHost.cs" />
-    <Compile Include="..\..\..\src\Duack.KNI\MediaEndState.cs" Link="Duack.KNI\MediaEndState.cs" />
-    <Compile Include="..\..\..\src\Duack.KNI\MediaPlayerMusicBackend.cs" Link="Duack.KNI\MediaPlayerMusicBackend.cs" />
-    <Compile Include="..\..\..\src\Duack.KNI\LocalStorageKeyValueStorage.cs" Link="Duack.KNI\LocalStorageKeyValueStorage.cs" />
   </ItemGroup>
 
   <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268), same shape as the KNI

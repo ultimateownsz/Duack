@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Duack;
-using Duack.KNI;
 using Duack.Sample.Crossfade;
+using Duack.Web;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -12,13 +12,13 @@ namespace Duack.Sample.Crossfade;
 /// <summary>
 /// The MonoGame.Web head of the crossfade sample (exp 17, #297): the sample core wired to
 /// MonoGame 3.8.7-preview.1's Web platform (browser-wasm + WebGL2 over the native runtime,
-/// no Blazor bootstrap). The music stack is the framework-free <see cref="MediaPlayerMusicBackend"/>
-/// driven by the head's <see cref="AudioElementMediaPlayerHost"/> over <c>duack-music.js</c> -
-/// the dogfood's finding that the KNI head's WebAudio seams compile-link into any MonoGame-family
-/// host, with the missing music bridge supplied by this head. Input is keyboard (1-9 tracks,
-/// Space next, X crossfade, P play/pause, S stop, Escape exit); the gamepad story is
-/// deliberately out of the spike's box. Variable time step, like the KNI web head: wall-clock
-/// fades on a slow host (#160/#179, and the dogfood's fixed-step fade-compression warning).
+/// no Blazor bootstrap). The music stack is the real <c>Duack.Web</c> adapter package —
+/// the framework-free web seams (copied per-adapter, the dogfood's per-adapter-package
+/// ruling) plus the <see cref="AudioElementMediaPlayerHost"/> over <c>duack-music.js</c>,
+/// the missing music bridge the dogfood named. Input is keyboard (1-9 tracks, Space next,
+/// X crossfade, P play/pause, S stop, Escape exit); the gamepad story is deliberately out
+/// of the spike's box. Variable time step, like the KNI web head: wall-clock fades on a
+/// slow host (#160/#179, and the dogfood's fixed-step fade-compression warning).
 /// </summary>
 public class Game1 : Game, IDisposable
 {
@@ -61,19 +61,29 @@ public class Game1 : Game, IDisposable
         try
         {
             Stream? stream = null;
+            var failures = new List<string>();
             foreach (var p in new[] { "Audio/audio-manifest.json", "Content/Audio/audio-manifest.json" })
             {
-                try { stream = TitleContainer.OpenStream(p); break; } catch { }
+                try { stream = TitleContainer.OpenStream(p); break; }
+                catch (Exception ex) { failures.Add($"{p}: {ex.Message}"); }
             }
-            if (stream == null) throw new FileNotFoundException("audio-manifest.json not found");
+            if (stream == null)
+            {
+                var detail = string.Join(" | ", failures);
+                HeadStatus.Report($"audio-manifest.json NOT FOUND — tried: {detail}", isError: true);
+                throw new FileNotFoundException("audio-manifest.json not found");
+            }
             using (stream)
             using (var reader = new StreamReader(stream))
                 manifest = AudioLibraryManifestJson.Deserialize(reader.ReadToEnd());
         }
-        catch
+        catch (FileNotFoundException)
         {
+            // Already reported page-visibly above; keep the sample alive with an empty
+            // library so the host paints and the failure stays diagnosable on the page.
             manifest = new AudioLibraryManifest { Sfx = new List<string>(), Tracks = new List<string>() };
         }
+        HeadStatus.Report($"audio manifest loaded: {manifest.Tracks.Count} tracks, {manifest.Sfx.Count} sfx cues.");
 
         var host = new AudioElementMediaPlayerHost();
         host.Initialize();

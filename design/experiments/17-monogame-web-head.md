@@ -45,6 +45,26 @@ whose .Desktop/.Web split is what the master-branch question is about).
 The dogfood report (#297 comment) banked the adapter path; this spike
 executes it against MonoGame 3.8.7-preview.1's actual packages.
 
+Maintainer direction (2026-12-27, after the first boot-probe push): the
+web seams are NOT to ride compile-includes out of `src/Duack.KNI` in the
+head — the adapter exists as a real package. The spike now carries
+`src/Duack.Web/`: the framework-free seams copied per-adapter (the
+dogfood's per-adapter-package ruling; `Duack.KNI` keeps its own), the
+`AudioElementMediaPlayerHost` music bridge moved in from the head, and
+the JS assets shipped the packaged way — `wwwroot/duack-music.js` and
+`wwwroot/duack-webaudio.js` (the sfx bridge under the contract's
+`window.DuackAudio.sfx` namespace, migrated from KNI's flat
+`DuackWebAudio`; `IWebAudioNative`'s [JSImport] paths updated to match).
+The head references `src/Duack.Web` like any other adapter; the JS
+serves from the app root in a project-reference publish (the files flow
+through the static web assets pipeline; `_content/<Package>/` is the
+RCL/nuget-packaged shape). The head keeps nothing but its page glue
+(`index.html`, a page-visible status helper, Game1 wiring) — and its
+manifest load no longer fails silently: the tried paths and the error
+land on the page status line and console, and the loaded counts
+(tracks/sfx) print on every boot, so the next "loads nothing" run says
+exactly which link broke.
+
 Boot-and-render probe evidence (agent run, 2026-12-27; the browser run
 itself is the maintainer's, per the exp 04 precedent):
 
@@ -60,19 +80,21 @@ itself is the maintainer's, per the exp 04 precedent):
   (the head's manifest-copied audio, the same ignore shape the KNI web
   head already has). The sample core, the desktop head and the KNI web
   head are untouched.
-- The compile-link story held exactly as the dogfood reported:
+- The compile-link story held exactly as the dogfood reported —
   `IMediaPlayerHost`, `MediaEndState`, `MediaPlayerMusicBackend` and
-  `LocalStorageKeyValueStorage` compile into the head unmodified (plain
-  `Compile Include` from `src/Duack.KNI`). `WebAudioSfxBackend`/
-  `IWebAudioNative` are NOT linked - the crossfade sample is music-only;
-  the sfx bridge's portability was already proven live by the dogfood.
-- The missing music bridge exists now: `wwwroot/duack-music.js` defines
-  `window.DuackAudio.music` (one `<audio>` element; play/pause/stop/
-  position/duration/seek; `wantPlaying` retry-on-gesture so a pre-gesture
-  start goes audible mid-position), and the head's
-  `AudioElementMediaPlayerHost` ([JSImport] only) implements
-  `IMediaPlayerHost` over it. This is the duack-music.js candidate from
-  the dogfood report, as JS on the head and a C# host beside it.
+  `LocalStorageKeyValueStorage` compiled into the head unmodified on the
+  first push — and the maintainer then ruled the seams belong in a real
+  per-adapter package, which is what `src/Duack.Web` now is (see above).
+  `WebAudioSfxBackend`/`IWebAudioNative` ship in the adapter but are not
+  exercised by this music-only sample; the sfx bridge's portability was
+  already proven live by the dogfood.
+- The missing music bridge exists as adapter-owned code now: the adapter
+  ships `wwwroot/duack-music.js` (`window.DuackAudio.music`: one
+  `<audio>` element; play/pause/stop/position/duration/seek;
+  `wantPlaying` retry-on-gesture so a pre-gesture start goes audible
+  mid-position) and the `AudioElementMediaPlayerHost` ([JSImport] only)
+  implements `IMediaPlayerHost` over it. This is the duack-music.js
+  candidate from the dogfood report, as adapter-shipped JS + a C# host.
 - `dotnet publish -c Release` succeeds end to end: Emscripten link
   (libSDL2/libFAudio/mgruntime into dotnet.native.wasm, 2.9 MB), the
   `_monogame/` host scripts + `content-manifest.txt`, and the

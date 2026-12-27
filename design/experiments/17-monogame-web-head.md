@@ -45,6 +45,15 @@ whose .Desktop/.Web split is what the master-branch question is about).
 The dogfood report (#297 comment) banked the adapter path; this spike
 executes it against MonoGame 3.8.7-preview.1's actual packages.
 
+Maintainer presentation ruling (2026-12-27, the master-branch question
+answered): the graduation ships BOTH web heads per sample — each sample
+gains a MonoGame.Web `.Web` head while the KNI head stays as `.KNI`, so
+a KNI user keeps the battle-tested stack and a MonoGame user gets the
+first-party preview; the adapters skill's package table and the samples'
+READMEs present the two engines side by side. This makes the graduation
+an initiative-sized landing (per-sample .Web heads, the Story head's
+rename, skills, CI's wasm-tools), not a single PR.
+
 Maintainer naming ruling (2026-12-27): samples that use MonoGame.Web
 carry the `.Web` suffix; the KNI web heads (today's `.Web`) become
 `.KNI`. Applied on this branch to the crossfade sample:

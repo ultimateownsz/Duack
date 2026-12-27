@@ -155,6 +155,8 @@ public static partial class HeadUi
     private static string Format(TimeSpan elapsed, TimeSpan duration) =>
         duration > TimeSpan.Zero ? $"{elapsed:mm\\:ss} - {duration:mm\\:ss}" : $"{elapsed:mm\\:ss}";
 
+    /// <summary>A JSON string literal WITH its quotes — JsonEncodedText alone escapes
+    /// the content but emits no delimiters, and an unquoted value fails JSON.parse.</summary>
     internal static string JsonString(string value) =>
-        System.Text.Json.JsonEncodedText.Encode(value).ToString();
+        "\"" + System.Text.Json.JsonEncodedText.Encode(value).ToString() + "\"";
 }

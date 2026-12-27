@@ -19,10 +19,12 @@ public static class Program
 /// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
 /// The game runs silent by design: the audio layer is a later phase.
 ///
-/// <para>Keyboard: WASD or arrows move, the mouse aims the gun, left-click/Space/J fires,
-/// LeftShift/K dashes, 1/2/3 pick upgrades, Enter starts the next run, Esc quits. Gamepad:
-/// left stick or D-pad moves, right stick aims, A/right-trigger fires, B/left-trigger
-/// dashes, A/B/X pick upgrades, Start starts the next run.</para>
+/// <para>Keyboard: WASD or arrows move, M toggles manual aiming (the gun auto-aims and
+/// auto-fires by default), left-click/Space/J fires, LeftShift/K dashes, 1/2/3 or the mouse
+/// pick shop cards, Enter closes the shop, Enter starts the next run, Esc quits. Gamepad:
+/// left stick or D-pad moves, right stick aims (and overrides the auto-aim while pushed),
+/// A/right-trigger fires, B/left-trigger dashes, stick/d-pad moves the shop selection with
+/// A buying and Start/B continuing.</para>
 /// </summary>
 public class Game1 : Game
 {
@@ -36,7 +38,17 @@ public class Game1 : Game
     private readonly DungeonSetup _dungeon = new();
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
+    private MouseState _previousMouse;
     private float _clock;
+    private bool _manualAim;
+
+    // The shop's input state: which card is selected (mouse hover, stick, or d-pad) and the
+    // card rects of the last Draw pass, so the mouse hit-tests one frame stale — no player
+    // can feel it (the aim path rides the same staleness).
+    private int _menuSelection;
+    private float _menuMoveCooldown;
+    private readonly List<Rectangle> _menuCards = new();
+    private Rectangle _menuContinue;
 
     public Game1()
     {
@@ -67,9 +79,9 @@ public class Game1 : Game
         switch (_dungeon.Phase)
         {
             case DungeonPhase.UpgradeChoice:
-                // The menu holds the world; the choice keys are explicit presses (#293).
+                // The shop holds the world; the selection is explicit presses, hover, or clicks.
                 _dungeon.Update(dt, default);
-                TryChooseUpgrade(keyboard, pad);
+                UpdateUpgradeMenu(dt, keyboard, pad, Mouse.GetState());
                 break;
             case DungeonPhase.RunOver:
                 _dungeon.Update(dt, default);
@@ -77,6 +89,10 @@ public class Game1 : Game
                     _dungeon.StartRun();
                 break;
             default:
+                // Manual aiming toggles with M (or pad Y): off, the gun aims itself; on, the
+                // mouse cursor takes the aim (the right stick overrides either way).
+                if (KeyPressed(keyboard, Keys.M) || PadPressed(pad, Buttons.Y))
+                    _manualAim = !_manualAim;
                 _dungeon.Update(dt, ReadInput(keyboard, pad, Mouse.GetState()));
                 break;
         }
@@ -86,14 +102,62 @@ public class Game1 : Game
         base.Update(gameTime);
     }
 
-    private void TryChooseUpgrade(KeyboardState keyboard, GamePadState pad)
+    /// <summary>
+    /// The shop's input: keys 1/2/3 buy a card, Enter/Space continues; the mouse hovers a
+    /// card — moving the selection — and clicks to buy it or continue; the pad's stick or
+    /// d-pad moves the selection on a small repeat, A buys it, Start/B continues. The core
+    /// refuses unaffordable and maxed buys itself, so the head can offer every input
+    /// recklessly (#171's loop).
+    /// </summary>
+    private void UpdateUpgradeMenu(float dt, KeyboardState keyboard, GamePadState pad, MouseState mouse)
     {
-        if (KeyPressed(keyboard, Keys.D1, Keys.NumPad1) || PadPressed(pad, Buttons.A))
+        var choices = _dungeon.PendingChoices;
+        if (choices.Count == 0)
+            return;
+        if (_menuSelection >= choices.Count)
+            _menuSelection = 0;
+
+        // Keyboard.
+        if (KeyPressed(keyboard, Keys.D1, Keys.NumPad1))
             _dungeon.ChooseUpgrade(0);
-        else if (KeyPressed(keyboard, Keys.D2, Keys.NumPad2) || PadPressed(pad, Buttons.B))
+        else if (KeyPressed(keyboard, Keys.D2, Keys.NumPad2))
             _dungeon.ChooseUpgrade(1);
-        else if (KeyPressed(keyboard, Keys.D3, Keys.NumPad3) || PadPressed(pad, Buttons.X))
+        else if (KeyPressed(keyboard, Keys.D3, Keys.NumPad3))
             _dungeon.ChooseUpgrade(2);
+        else if (KeyPressed(keyboard, Keys.Enter, Keys.Space))
+            _dungeon.CloseUpgradeMenu();
+
+        // Gamepad: stick or d-pad moves the selection on a small repeat, A buys, Start/B continues.
+        _menuMoveCooldown = MathF.Max(0f, _menuMoveCooldown - dt);
+        var move = 0;
+        if (pad.ThumbSticks.Left.X < -0.5f || pad.DPad.Left == ButtonState.Pressed)
+            move = -1;
+        else if (pad.ThumbSticks.Left.X > 0.5f || pad.DPad.Right == ButtonState.Pressed)
+            move = 1;
+        if (move != 0 && _menuMoveCooldown <= 0f)
+        {
+            _menuSelection = (_menuSelection + move + choices.Count) % choices.Count;
+            _menuMoveCooldown = 0.25f;
+        }
+        if (PadPressed(pad, Buttons.A))
+            _dungeon.ChooseUpgrade(_menuSelection);
+        else if (PadPressed(pad, Buttons.Start, Buttons.B))
+            _dungeon.CloseUpgradeMenu();
+
+        // Mouse: hovering a card moves the selection; the press-edge click buys it or continues.
+        for (var slot = 0; slot < _menuCards.Count; slot++)
+            if (_menuCards[slot].Contains(mouse.X, mouse.Y))
+                _menuSelection = slot;
+        var clicked = mouse.LeftButton == ButtonState.Pressed && _previousMouse.LeftButton == ButtonState.Released;
+        if (clicked)
+        {
+            if (_menuCards.Count > 0 && _menuCards[Math.Min(_menuSelection, _menuCards.Count - 1)].Contains(mouse.X, mouse.Y))
+                _dungeon.ChooseUpgrade(_menuSelection);
+            else if (_menuContinue.Contains(mouse.X, mouse.Y))
+                _dungeon.CloseUpgradeMenu();
+        }
+
+        _previousMouse = mouse;
     }
 
     private bool KeyPressed(KeyboardState keyboard, params Keys[] keys)
@@ -104,9 +168,15 @@ public class Game1 : Game
         return false;
     }
 
-    private bool PadPressed(GamePadState pad, Buttons button) =>
-        pad.IsConnected && _previousPad.IsConnected &&
-        pad.IsButtonDown(button) && !_previousPad.IsButtonDown(button);
+    private bool PadPressed(GamePadState pad, params Buttons[] buttons)
+    {
+        if (!pad.IsConnected || !_previousPad.IsConnected)
+            return false;
+        foreach (var button in buttons)
+            if (pad.IsButtonDown(button) && !_previousPad.IsButtonDown(button))
+                return true;
+        return false;
+    }
 
     /// <summary>
     /// Keyboard, mouse, and gamepad land on the same <see cref="DungeonInput"/>: WASD/arrows
@@ -138,19 +208,25 @@ public class Game1 : Game
             if (pad.DPad.Down == ButtonState.Pressed) moveY += 1f;
         }
 
-        // The gun aims where the cursor points, in world space: one frame stale (the
-        // transform comes from the last Draw), which no player can feel.
+        // The aim: off manual aiming the head feeds no aim at all — the core's gun aims
+        // itself at the nearest chaser and fires on its own. With manual aiming on (M or pad
+        // Y toggle), the cursor takes the aim; the right stick overrides either way while
+        // pushed. The cursor reads the last Draw pass's transform, one frame stale, which no
+        // player can feel.
         var aimX = 0f;
         var aimY = 0f;
-        var cursorX = _viewLeftX + (mouse.X - _originX) / _viewScale;
-        var cursorY = _viewTopY + (mouse.Y - _originY) / _viewScale;
-        var aimDx = cursorX - _dungeon.PlayerX;
-        var aimDy = cursorY - _dungeon.PlayerY;
-        var aimLength = MathF.Sqrt(aimDx * aimDx + aimDy * aimDy);
-        if (aimLength > 2f)
+        if (_manualAim)
         {
-            aimX = aimDx / aimLength;
-            aimY = aimDy / aimLength;
+            var cursorX = _viewLeftX + (mouse.X - _originX) / _viewScale;
+            var cursorY = _viewTopY + (mouse.Y - _originY) / _viewScale;
+            var aimDx = cursorX - _dungeon.PlayerX;
+            var aimDy = cursorY - _dungeon.PlayerY;
+            var aimLength = MathF.Sqrt(aimDx * aimDx + aimDy * aimDy);
+            if (aimLength > 2f)
+            {
+                aimX = aimDx / aimLength;
+                aimY = aimDy / aimLength;
+            }
         }
 
         if (pad.IsConnected)
@@ -200,6 +276,10 @@ public class Game1 : Game
         foreach (var particle in _dungeon.Particles)
             DrawWorldRect(originX, originY, scale, particle.X, particle.Y, particle.Size, particle.Size,
                 Color.Gold * particle.Life01);
+
+        // The dropped coins: small gold pips waiting to be walked over.
+        foreach (var coin in _dungeon.CoinsOnGround)
+            DrawWorldRect(originX, originY, scale, coin.X, coin.Y, 6f, 6f, Color.Gold);
 
         foreach (var bullet in _dungeon.Bullets)
             DrawWorldRect(originX, originY, scale, bullet.X, bullet.Y, 8f, 8f, Color.Yellow);
@@ -275,9 +355,10 @@ public class Game1 : Game
             DrawRect(new Rectangle(originX + (int)(12 * scale), originY + (int)(48 * scale),
                 (int)(12 * scale), (int)(6 * scale)), _dungeon.DashReady ? Color.Gold : Color.DimGray);
 
-        // Score / kills (top right column, under the strip).
+        // Score / kills / coins (top right column, under the strip).
         DrawReadout(originX, originY, scale, 30, "SCORE", _dungeon.Score);
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
+        DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
     }
 
     /// <summary>
@@ -331,18 +412,34 @@ public class Game1 : Game
         var boxH = (int)(120 * scale);
         var gap = (int)(20 * scale);
         var startX = originX + ((int)(DungeonTuning.CameraViewWidth * scale) - choices.Count * boxW - (choices.Count - 1) * gap) / 2;
+
+        _menuCards.Clear();
         for (var slot = 0; slot < choices.Count; slot++)
         {
             var choice = choices[slot];
             var boxX = startX + slot * (boxW + gap);
             var boxY = originY + (int)(120 * scale);
-            DrawRect(new Rectangle(boxX, boxY, boxW, boxH), new Color(30, 25, 38));
+            var card = new Rectangle(boxX, boxY, boxW, boxH);
+            _menuCards.Add(card);
+            DrawRect(card, new Color(30, 25, 38));
             DrawRect(new Rectangle(boxX, boxY, boxW, (int)(2 * scale)), Color.Gold);
 
+            // The selected card reads a gold edge.
+            if (slot == _menuSelection)
+            {
+                DrawRect(new Rectangle(boxX, boxY + boxH - (int)(2 * scale), boxW, (int)(2 * scale)), Color.Gold);
+                DrawRect(new Rectangle(boxX, boxY, (int)(2 * scale), boxH), Color.Gold);
+                DrawRect(new Rectangle(boxX + boxW - (int)(2 * scale), boxY, (int)(2 * scale), boxH), Color.Gold);
+            }
+
+            var maxed = choice.Level >= choice.MaxLevel;
+            var bought = choice.BoughtThisVisit;
+            var affordable = !maxed && !bought && _dungeon.Coins >= DungeonTuning.UpgradeCoinCost(choice.Level);
+            var ink = maxed || bought ? Color.DimGray : affordable ? Color.White : Color.Gray;
             var centerX = boxX + boxW / 2;
 
             // The name, centered and sized to the box (the old scale 2 overflowed it).
-            DrawCenteredText(centerX, boxY + (int)(10 * scale), 1, choice.Name, Color.White);
+            DrawCenteredText(centerX, boxY + (int)(10 * scale), 1, choice.Name, ink);
 
             // The level pips, centered as a row.
             var pipRow = choice.MaxLevel * (int)(14 * scale) - (int)(4 * scale);
@@ -353,11 +450,31 @@ public class Game1 : Game
 
             // The pitch, centered and word-wrapped into the box's width.
             DrawCenteredWrapped(centerX, boxY + (int)(58 * scale), 1, choice.Description,
-                boxW - (int)(20 * scale), Color.Gray);
+                boxW - (int)(20 * scale), ink);
 
-            // The slot number that buys this choice (keyboard 1/2/3, pad A/B/X).
-            DrawDigit(boxX + boxW - (int)(22 * scale), boxY + boxH - (int)(26 * scale), (int)(14 * scale), slot + 1, Color.CornflowerBlue);
+            // The coin cost of the next level, bottom left (MAX when sold out, BOUGHT when
+            // the card already sold this visit); the slot number that buys it (keyboard
+            // 1/2/3, pad A) sits bottom right.
+            var costY = boxY + boxH - (int)(24 * scale);
+            DrawRect(new Rectangle(boxX + (int)(10 * scale), costY + (int)(3 * scale),
+                (int)(8 * scale), (int)(8 * scale)), affordable ? Color.Gold : Color.DimGray);
+            DrawGlyphText(boxX + (int)(24 * scale), costY, 1,
+                maxed ? "MAX" : bought ? "BOUGHT" : DungeonTuning.UpgradeCoinCost(choice.Level).ToString(),
+                affordable ? Color.Gold : Color.DimGray);
+            DrawDigit(boxX + boxW - (int)(22 * scale), costY, (int)(14 * scale), slot + 1, Color.CornflowerBlue);
         }
+
+        // The continue strip: closing the shop resumes the run (Enter/Start/B, or a click).
+        var continueW = (int)(150 * scale);
+        var continueH = (int)(18 * scale);
+        var continueX = originX + ((int)(DungeonTuning.CameraViewWidth * scale) - continueW) / 2;
+        var continueY = originY + (int)(276 * scale);
+        _menuContinue = new Rectangle(continueX, continueY, continueW, continueH);
+        DrawRect(_menuContinue, new Color(30, 25, 38));
+        DrawRect(new Rectangle(continueX, continueY + continueH - (int)(2 * scale), continueW, (int)(2 * scale)),
+            _menuContinue.Contains(Mouse.GetState().X, Mouse.GetState().Y) ? Color.Gold : Color.CornflowerBlue);
+        DrawCenteredText(originX + (int)(DungeonTuning.CameraViewWidth * scale) / 2, continueY + (int)(2 * scale), 1,
+            "CONTINUE", Color.CornflowerBlue);
     }
 
     private void DrawRunOver(int originX, int originY, float scale)
@@ -369,26 +486,12 @@ public class Game1 : Game
         var centerX = originX + (int)(DungeonTuning.CameraViewWidth * scale) / 2;
 
         DrawCenteredText(centerX, originY + (int)(100 * scale), 3, "RUN OVER", Color.IndianRed);
-        DrawCenteredStat(centerX, originY + (int)(160 * scale), 2, "SCORE", _dungeon.Score);
-        DrawCenteredStat(centerX, originY + (int)(190 * scale), 2, "KILLS", _dungeon.Kills);
-        DrawCenteredStat(centerX, originY + (int)(220 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
-        DrawCenteredText(centerX, originY + (int)(270 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
+        DrawCenteredStat(centerX, originY + (int)(150 * scale), 2, "SCORE", _dungeon.Score);
+        DrawCenteredStat(centerX, originY + (int)(180 * scale), 2, "KILLS", _dungeon.Kills);
+        DrawCenteredStat(centerX, originY + (int)(210 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
+        DrawCenteredStat(centerX, originY + (int)(240 * scale), 2, "WAVES", _dungeon.WaveNumber);
+        DrawCenteredText(centerX, originY + (int)(280 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
     }
-
-    /// <summary>Draws one 3x5 pixel glyph scaled; returns the next x. No font asset needed.</summary>
-    // private int DrawGlyph(int x, int y, int scale, char c, Color color)
-    // {
-    //     if (!Glyphs.TryGetValue(c, out var rows))
-    //         return x + (c == ' ' ? 2 * scale : 0);
-    //     for (var row = 0; row < rows.Length; row++)
-    //     for (var col = 0; col < 3; col++)
-    //     {
-    //         if ((rows[row] & (1 << (2 - col))) == 0)
-    //             continue;
-    //         DrawRect(new Rectangle(x + col * scale, y + row * scale, scale, scale), color);
-    //     }
-    //     return x + 4 * scale;
-    // }
 
     /// <summary>The laid-out width of the text at the given scale, in screen pixels.</summary>
     private int MeasureGlyphText(string text, int scale) =>

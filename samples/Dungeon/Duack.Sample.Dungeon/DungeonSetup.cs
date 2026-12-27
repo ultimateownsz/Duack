@@ -12,7 +12,7 @@ namespace Duack.Sample.Dungeon;
 /// chaser enemies. Heads translate input into <see cref="DungeonInput"/> and draw the public
 /// state as placeholder rectangles; the audio layer rides the frame events later (#171).
 /// </summary>
-public sealed class DungeonController
+public sealed class DungeonSetup
 {
     private readonly Random _random;
     private DungeonCamera _camera = null!;
@@ -41,10 +41,12 @@ public sealed class DungeonController
     private float _aimY;
 
     // Survivors loop (#293): spendable points, the next level-up threshold, the run clock,
-    // and the upgrade levels that persist across runs.
+    // and the current run's upgrade levels.
     private int _score;
     private float _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
     private float _runTimeSeconds;
+    private int _waveNumber = 1;
+    private int _waveStartKills;
     private readonly Dictionary<string, int> _upgradeLevels = new();
     private readonly List<DungeonUpgradeChoice> _pendingChoices = new();
 
@@ -52,7 +54,7 @@ public sealed class DungeonController
     private float _devX;
     private float _devY;
 
-    public DungeonController(Random? random = null)
+    public DungeonSetup(Random? random = null)
     {
         _random = random ?? new Random();
         _camera = new DungeonCamera(_random, _playerX, _playerY);
@@ -90,7 +92,19 @@ public sealed class DungeonController
     /// <summary>Seconds the current run has been live; frozen during pauses (#293).</summary>
     public float RunTimeSeconds => _runTimeSeconds;
 
-    /// <summary>The upgrades chosen so far, by name; they carry across runs (#293).</summary>
+    /// <summary>The 1-based wave the run is in; rolls over when the wave's kill quota is downed.</summary>
+    public int WaveNumber => _waveNumber;
+
+    /// <summary>Enemies downed during the current wave, against <see cref="WaveKillQuota"/>.</summary>
+    public int WaveKills => Kills - _waveStartKills;
+
+    /// <summary>The kill quota the current wave must down before the rollover.</summary>
+    public int WaveKillQuota => DungeonTuning.WaveQuota(_waveNumber);
+
+    /// <summary>The field size the current wave's respawns drive toward.</summary>
+    public int WaveEnemyCount => DungeonTuning.WaveEnemyCount(_waveNumber);
+
+    /// <summary>The upgrades chosen so far in the current run, by name.</summary>
     public IReadOnlyDictionary<string, int> UpgradeLevels => _upgradeLevels;
 
     /// <summary>The upgrade menu's current choices; non-empty only while choosing (#293).</summary>
@@ -179,6 +193,11 @@ public sealed class DungeonController
         MoveEnemies(deltaSeconds);
         frame = ResolveBulletHits(frame);
         frame = ResolveContacts(deltaSeconds, dashContact);
+
+        // The wave rolls over once the quota is downed: kills are the only way the wave
+        // progresses, so the check rides the kill resolution.
+        if (WaveKills >= WaveKillQuota)
+            RollWaveOver();
 
         CheckLevelUp();
         DecaySquash(deltaSeconds);
@@ -298,6 +317,19 @@ public sealed class DungeonController
     }
 
     /// <summary>
+    /// Wave rollover: the next wave's quota counts from here and the field's target size
+    /// grows by the authored step, the newcomers spawned right away at the usual safe
+    /// distance.
+    /// </summary>
+    private void RollWaveOver()
+    {
+        _waveStartKills = Kills;
+        _waveNumber++;
+        while (_enemies.Count < WaveEnemyCount)
+            SpawnEnemy();
+    }
+
+    /// <summary>
     /// A points threshold reached with anything left to buy opens the menu; an exhausted
     /// pool never fires again and the score simply keeps counting (#293).
     /// </summary>
@@ -343,9 +375,9 @@ public sealed class DungeonController
     }
 
     /// <summary>
-    /// Starts the next run after going down: the world, score, threshold, and run clock
-    /// reset, but the upgrade levels carry over — the meta-progression that makes each
-    /// short run build on the last (maintainer request, #293).
+    /// Starts the next run after going down: the world, score, threshold, run clock, and
+    /// upgrade levels all reset — every run starts from the starting gun, and the upgrades
+    /// must be re-earned.
     /// </summary>
     public void StartRun()
     {
@@ -371,6 +403,9 @@ public sealed class DungeonController
         _score = 0;
         _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
         _runTimeSeconds = 0f;
+        _waveNumber = 1;
+        _waveStartKills = 0;
+        _upgradeLevels.Clear();
         _enemies.Clear();
         for (var i = 0; i < DungeonTuning.EnemyCount; i++)
             SpawnEnemy();
@@ -550,7 +585,7 @@ public sealed class DungeonController
             }
         }
 
-        if (_enemies.Count < DungeonTuning.EnemyCount)
+        if (_enemies.Count < WaveEnemyCount)
         {
             _respawnCountdown -= deltaSeconds;
             if (_respawnCountdown <= 0f)

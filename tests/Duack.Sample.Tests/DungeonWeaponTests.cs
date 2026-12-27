@@ -12,7 +12,7 @@ public class DungeonWeaponTests
 {
     private const float Dt = DungeonTestPlay.Dt;
 
-    private static DungeonController NewGame() => new(new Random(1234));
+    private static DungeonSetup NewGame() => new(new Random(1234));
 
     [Fact]
     public void Held_fire_spawns_one_bullet_per_cooldown_gate()

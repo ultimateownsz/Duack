@@ -14,7 +14,7 @@ namespace Duack.Sample.Tests;
 /// </summary>
 public class DungeonUpgradeTests
 {
-    private static DungeonController NewGame() => new(new Random(1234));
+    private static DungeonSetup NewGame() => new(new Random(1234));
 
     [Fact]
     public void A_kill_awards_the_authored_points()
@@ -256,55 +256,29 @@ public class DungeonUpgradeTests
     }
 
     [Fact]
-    public void The_next_run_resets_the_world_but_keeps_the_upgrades()
+    public void The_next_run_resets_the_world_and_the_upgrades()
     {
         var game = NewGame();
 
         // Earn one upgrade, then lose the run.
         DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
-        var chosen = game.PendingChoices[0].Name;
         game.ChooseUpgrade(0);
         DungeonTestPlay.FightUntilDown(game);
         Assert.Equal(DungeonPhase.RunOver, game.Phase);
 
-        var timeAtEnd = game.RunTimeSeconds;
         game.StartRun();
 
+        // The per-run reset: the world and the upgrade levels go back to zero together —
+        // every run starts from the starting gun.
         Assert.Equal(DungeonPhase.Running, game.Phase);
         Assert.Equal(DungeonTuning.WorldWidth / 2f, game.PlayerX);
         Assert.Equal(DungeonTuning.WorldHeight / 2f, game.PlayerY);
         Assert.Equal(0, game.Score);
         Assert.Equal(DungeonTuning.FirstUpgradeThreshold, game.NextUpgradeThreshold);
-        Assert.Equal(0f, game.RunTimeSeconds, 3f);
-        Assert.True(timeAtEnd > 0f, "the ended run must have survived some time");
+        Assert.Empty(game.UpgradeLevels);
+        Assert.Equal(DungeonTuning.WalkSpeed, game.EffectiveWalkSpeed, 2f);
+        Assert.Equal(DungeonTuning.FireIntervalSeconds, game.EffectiveFireInterval, 3f);
         Assert.Equal(DungeonTuning.EnemyCount, game.Enemies.Count);
-
-        // The meta-progression: the chosen upgrade carries into the next run (#293).
-        Assert.Equal(1, game.UpgradeLevels[chosen]);
-        switch (chosen)
-        {
-            case DungeonUpgrades.SwiftBoots:
-                Assert.Equal(DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel), game.EffectiveWalkSpeed, 2f);
-                break;
-            case DungeonUpgrades.RapidFire:
-                Assert.Equal(DungeonTuning.FireIntervalSeconds * (1f - DungeonTuning.RapidFireReductionPerLevel), game.EffectiveFireInterval, 3f);
-                break;
-            case DungeonUpgrades.TwinShot:
-                Assert.Equal(2, game.EffectiveBulletCount);
-                break;
-            case DungeonUpgrades.HeavyRounds:
-                Assert.Equal(DungeonTuning.BulletDamage + 1, game.EffectiveBulletDamage);
-                break;
-            case DungeonUpgrades.Dash:
-                Assert.True(game.DashUnlocked);
-                break;
-            case DungeonUpgrades.DeepLungs:
-                Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DeepLungsReductionPerLevel), game.EffectiveDashCooldown, 3f);
-                break;
-            case DungeonUpgrades.IronSkin:
-                Assert.Equal(DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel, game.EffectiveMaxHealth);
-                break;
-        }
     }
 
     [Fact]

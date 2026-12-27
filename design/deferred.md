@@ -253,3 +253,38 @@ Format:
   sample-quality redesign's game samples are the likely first consumer. The store, the
   persistence wiring pattern (snapshot-trio change-driven saves) and the tooltip UX are
   all shipped in the crossfade samples for reuse.
+
+### Multi-track stem layers (one track, several synchronized audio layers)
+- What: author a playlist track as N sample-aligned stem layers whose
+  volumes fade independently at runtime (vertical remixing) on both
+  heads - the feature requested in #303.
+- Why not built: the single-active-track model is the shipped
+  architecture and feasibility is unproven (aligned loops on the
+  single-instance web head, per-layer fade cleanliness, decoded-stem
+  memory), so an experiment gates any API shape:
+  `design/experiments/17-multitrack-stems.md`, code on
+  `exp/multitrack-stems`.
+- Reopens when: experiment 17 ends Adopted - the stems play aligned on
+  both heads with clean per-layer fades and the maintainer's listening
+  verdict is positive; the feature then moves out of this register into
+  `plan/` as an initiative tracking #303.
+
+### MonoGame.Extended for sample game-feel layers
+- What: use MonoGame.Extended (KNI.Extended on the web heads) for
+  gameplay-flavored sample features - camera (shake/lookahead),
+  particles, tweening, screen transitions - instead of hand-rolling
+  them per sample.
+- Why not built: the existing samples are dual-purpose - they demo
+  Duack AND prove Duack's own contracts headlessly (raw-asset loading
+  without the pipeline, the BmFont HUD text, the two-directory
+  convention, all pinned by tests). Extended's loaders would replace
+  the very code those samples exist to exercise. The samples that
+  would benefit (dungeon game-feel: camera shake, particles,
+  squash-and-stretch) live on an unmerged branch.
+- Scope guard: never src/Duack (pure BCL) and never the adapter
+  packages (thin backend glue only); samples only, per feature, each
+  through the experiment protocol.
+- Reopens when: a gameplay sample needs a feature Extended already
+  ships. First experiment question: does KNI.Extended initialize,
+  render, and survive AOT/trimming inside the Blazor WASM head at
+  all? Adoption only on a positive experiment verdict.

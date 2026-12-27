@@ -31,6 +31,15 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- `BusMixer.SfxBusName` now references `BusNames.Sfx` instead of carrying a second
+  hand-typed "sfx" literal: both constants feed the same `StringComparer.Ordinal`
+  bus-table keys, so an edit to either alone would have compiled and failed silently
+  at runtime - un-routed and fallback cues landing on a full-volume bus while the
+  authored SFX volume sat on the other key. Zero behavior change (the wire value is
+  bit-identical); the same single-definition rule `AudioRoleTag` applies to the
+  role-tag vocabulary. Untested deliberately: the compiler now enforces the equality
+  a test would only restate.
+
 - CI gates every sample's audio (the #268 follow-up, landing the TODOS item): a strict
   `duackcli scan` per sample root fails the pipeline on misfiled audio, the story and
   crossfade manifests are regenerated in place and diffed so a manifest cannot drift
@@ -93,8 +102,20 @@ One line per released preview; the detail follows below.
   later PR's docs check. The live heading is retitled to `## 0.1.0-preview.9`,
   `promote_changelog.py --skills` now requires `--version`, and `release.yml` passes it.
 
+- The test suite's FsCheck pin names 3.0.0 instead of the phantom 2.16.7 - a version
+  never published (the last 2.x is 2.16.6) that every restore NU1603-resolved forward
+  to 3.0.0 anyway, so the suite has been running 3.0.0 the whole time. The pin now
+  says so: the restore is reproducible and warning-free. Test-only dependency, no
+  library surface touched; verified by the restore output itself rather than a test,
+  since the warning's absence is the assertion.
+
 ### Added
 
+- `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's
+  `TrackEnded` and the playlist controller's completion forwarding, so a backend that
+  outlives its manager (a shared adapter across heads, a reused harness) cannot fire
+  into a dead manager and drive stale transitions or playlist advances. Idempotent;
+  afterwards the playback-driving methods throw `ObjectDisposedException` (#302).
 - A desktop head for the crossfade sample: the same engine-free core and the same controls
   as the web page, running on MonoGame DesktopGL with a Gum Forms UI that mirrors the web
   page's card (track buttons, transport, crossfade toggle, volume slider, duration presets,
@@ -120,8 +141,8 @@ One line per released preview; the detail follows below.
   camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder
   rectangles, playable on both heads (#286).
 - Samples: the dungeon game's survivors loop — kills award points, an authored threshold
-  pauses the run to choose one of three simple upgrades, going down ends the run, and
-  the next run keeps the chosen upgrades (#293).
+  pauses the run to choose one of three simple upgrades, going down ends the run, and the
+  next run resets the world and the upgrades together (#293).
 - Samples: the dungeon's starting gun and upgrade rework — mouse-aimed shooting replaces
   the free dash (now the pool's unlock upgrade), and every upgrade reads as a change:
   fire rate, bullet spread, one-shot damage, +25% walk speed (#296).
@@ -161,6 +182,52 @@ One line per released preview; the detail follows below.
 - The crossfade sample moved to the per-sample layout (#240's adopted experiment): it now
   lives at `samples/crossfade/` with its own engine-free `Duack.Sample.Crossfade.Core` and
   the KNI web head beside it - behavior, controls, and the published demo are unchanged.
+
+- Crossfade sample: the sample core implements `IDisposable` whose `Dispose()` disposes
+  its owned `MusicManager` (idempotent), and both heads dispose the sample at game
+  teardown, matching the manager lifetime the crossfade skill documents.
+
+- Story sample: both heads dispose the audio they own - the `MusicManager` and the SFX
+  backend - through `Game.Dispose(bool)`, with the web page disposing the game in its
+  Blazor `IDisposable` teardown; the heads previously had no teardown path on exit (#313).
+
+- Concurrency sample: the head disposes the `MusicManager` and the SFX backend it
+  constructs through `Game.Dispose(bool)` and a `using` in the entry point; it
+  previously had no teardown path on exit (#313).
+
+### Fixed
+
+- Font atlas resolution no longer produces a mixed-separator path on Windows: the atlas page
+  URI is composed as a forward-slash URI on every platform, matching the raw-asset URI
+  contract (a `Content\Fonts/hud.png` broke case-sensitive web loaders and failed the
+  Windows test run) (#314).
+
+- `MusicManager.Play` with `fadeInSeconds` on an overlap backend while the same track was
+  already playing no longer snaps the playing volume toward zero on the next update
+  against a stale duration: the track restarts at silence and fades in over the requested
+  duration, and a resume position rides along the restart, so the call-level fade
+  semantics hold there too (#300).
+
+- `MusicManager.Next()` starts its transition on the calling frame: like `Play`, it kicks
+  `Update(0f)`, so a skip no longer waits a frame before the crossfade or fade-out begins.
+  The transition readbacks (`IsTransitioning`, `TransitionElapsedSeconds`,
+  `TransitionDurationSeconds`) now also cover a `Stop(fade)` stop fade, whose timeline was
+  previously reported as no transition at all (#302).
+
+- `Stop(fadeOutSeconds)` now fades both ramps on the equal-power curve: the active track
+  previously rode a linear ramp while the outgoing one rode `CrossfadeMath.EqualPower`,
+  dipping below the documented In² + Out² == 1 identity early in the fade (#301).
+
+- `MusicManager.Next()`, `Stop(fade)` and `Play` clear the pause flag without resuming the
+  backend (#299): skip while paused advanced the playlist with no sound while `IsPlaying`
+  still reported true, and a stop fade "ran" against a frozen backend, ending in a hard cut
+  instead of the requested fade. Every path that clears the pause flag now releases the
+  backend (`ClearPause`), so a paused mix answers any new playback intent audibly.
+
+- Music no longer leaks a still-fading outgoing track when a skip or a natural track end
+  lands mid-crossfade: both paths now stop the outgoing voice before reassigning or
+  dropping the outgoing slot, on every backend, instead of relying on the adapter's
+  PlayTrack to clean it up (#304).
 
 ## [0.1.0-preview.9] - 2026-12-20
 

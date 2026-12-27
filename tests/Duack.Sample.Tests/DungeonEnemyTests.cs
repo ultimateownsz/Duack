@@ -10,7 +10,7 @@ namespace Duack.Sample.Tests;
 /// </summary>
 public class DungeonEnemyTests
 {
-    private static DungeonController NewGame() => new(new Random(1234));
+    private static DungeonSetup NewGame() => new(new Random(1234));
 
     [Fact]
     public void The_world_spawns_the_authored_chaser_count()
@@ -117,7 +117,7 @@ public class DungeonEnemyTests
         Assert.Equal(0, game.PlayerHealth);
     }
 
-    private static float Distance(DungeonController game, DungeonEnemy enemy)
+    private static float Distance(DungeonSetup game, DungeonEnemy enemy)
     {
         var dx = enemy.X - game.PlayerX;
         var dy = enemy.Y - game.PlayerY;

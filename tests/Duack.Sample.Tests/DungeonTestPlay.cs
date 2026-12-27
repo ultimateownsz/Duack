@@ -12,20 +12,56 @@ internal static class DungeonTestPlay
 {
     public const float Dt = 1f / 60f;
 
-    public static DungeonController NewGame(int seed = 1234) => new(new Random(seed));
+    public static DungeonSetup NewGame(int seed = 1234) => new(new Random(seed));
 
     /// <summary>Public wrapper for debug traces; the pins go through PlayOneFrame.</summary>
-    public static DungeonInput PlayOneFrameForTrace(DungeonController game) => PlayOneFrame(game);
+    public static DungeonInput PlayOneFrameForTrace(DungeonSetup game) => PlayOneFrame(game);
 
-    /// <summary>A game with dash bought through the real upgrade flow, then a fresh run:
-    /// the purchase grind leaves a combat-dirty field; StartRun keeps the upgrades and
-    /// hands the behavior pins a clean world (#296).</summary>
-    public static DungeonController NewDashingGame(int seed = 1234)
+    /// <summary>
+    /// A game with dash bought through the real upgrade flow, then a cleaned field: the
+    /// purchase grind leaves the pack converged on the player and combat particles live,
+    /// so the setup downs chasers until every survivor is back at the authored spawn
+    /// distance (each respawn lands there fresh), bounded by the next threshold so no
+    /// menu opens mid-cleanup, then settles the particles and faces +X — the state the
+    /// pins assume. With the per-run upgrade reset there is no clean-field shortcut
+    /// through <see cref="DungeonSetup.StartRun"/> left.
+    /// </summary>
+    public static DungeonSetup NewDashingGame(int seed = 1234)
     {
         var game = NewGame(seed);
         PurchaseUpgrade(game, DungeonUpgrades.Dash);
-        game.StartRun();
+
+        var guard = 0;
+        while (game.Phase == DungeonPhase.Running && guard++ < 20000)
+        {
+            if (game.Score >= game.NextUpgradeThreshold - DungeonTuning.PointsPerKill)
+                break; // within one kill of the menu: stop before it can open
+            if (NearestEnemyDistance(game) >= DungeonTuning.EnemySpawnMinPlayerDistance)
+                break; // every survivor is fresh: the field reads as it does at spawn
+            ShootKillNearest(game);
+        }
+        if (game.Phase == DungeonPhase.UpgradeChoice)
+            game.ChooseUpgrade(0);
+
+        // Settle the combat particles, then face +X and burn off leftover velocity: the
+        // dash pins burst right and expect the authored burst, not a grind's stale facing.
+        PlayIdle(game, 30);
+        var right = new DungeonInput(1f, 0f, Dash: false);
+        for (var i = 0; i < 20; i++)
+            game.Update(Dt, right);
         return game;
+    }
+
+    private static float NearestEnemyDistance(DungeonSetup game)
+    {
+        var nearest = float.MaxValue;
+        foreach (var enemy in game.Enemies)
+        {
+            var dx = enemy.X - game.PlayerX;
+            var dy = enemy.Y - game.PlayerY;
+            nearest = MathF.Min(nearest, MathF.Sqrt(dx * dx + dy * dy));
+        }
+        return nearest;
     }
 
     /// <summary>
@@ -33,7 +69,7 @@ internal static class DungeonTestPlay
     /// the pack, dash through when armed. Stops at the level-up pause (the menu is the
     /// caller's business).
     /// </summary>
-    public static void KillUntilScore(DungeonController game, float targetScore, int maxFrames = 20000)
+    public static void KillUntilScore(DungeonSetup game, float targetScore, int maxFrames = 20000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
@@ -47,7 +83,7 @@ internal static class DungeonTestPlay
     /// <summary>Plays until the run ends by walking into the chasers — deliberately no gun,
     /// no dash: contact damage is the only way to lose, and three hits end it. Buys through
     /// level-up pauses.</summary>
-    public static DungeonFrame FightUntilDown(DungeonController game, int maxFrames = 20000)
+    public static DungeonFrame FightUntilDown(DungeonSetup game, int maxFrames = 20000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
@@ -79,7 +115,7 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Keeps playing until the named upgrade has been bought (level-ups happen on the way).</summary>
-    public static void PurchaseUpgrade(DungeonController game, string name, int maxFrames = 60000)
+    public static void PurchaseUpgrade(DungeonSetup game, string name, int maxFrames = 60000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
@@ -104,7 +140,7 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Keeps shooting (kiting) until some chaser dies; returns how many died.</summary>
-    public static int ShootKillNearest(DungeonController game, int maxFrames = 6000)
+    public static int ShootKillNearest(DungeonSetup game, int maxFrames = 6000)
     {
         var before = game.Kills;
         for (var frame = 0; frame < maxFrames && game.Kills == before; frame++)
@@ -117,7 +153,7 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Shoots until one bullet lands, then returns: pins the two-tap damage model.</summary>
-    public static void ShootUntilHealthDrops(DungeonController game, int maxFrames = 3000)
+    public static void ShootUntilHealthDrops(DungeonSetup game, int maxFrames = 3000)
     {
         var startHealth = TotalHealth(game);
         for (var frame = 0; frame < maxFrames && TotalHealth(game) == startHealth; frame++)
@@ -133,7 +169,7 @@ internal static class DungeonTestPlay
     /// when the run has not yet unlocked it (#296); the stop condition is the kill count,
     /// not the field size — the field refills on its own respawn delay.
     /// </summary>
-    public static int DashKillNearest(DungeonController game, int maxFrames = 20000)
+    public static int DashKillNearest(DungeonSetup game, int maxFrames = 20000)
     {
         if (!game.DashUnlocked)
             PurchaseUpgrade(game, DungeonUpgrades.Dash);
@@ -148,7 +184,7 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Walks the player into the nearest chaser until it lands one contact hit.</summary>
-    public static DungeonFrame WalkIntoContactHit(DungeonController game, int maxFrames = 900)
+    public static DungeonFrame WalkIntoContactHit(DungeonSetup game, int maxFrames = 900)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
@@ -165,15 +201,38 @@ internal static class DungeonTestPlay
         return default;
     }
 
+    /// <summary>
+    /// Plays the survivor bot until the predicate holds, buying the first upgrade offered
+    /// whenever the menu opens; returns false when the run ended first. The long-horizon
+    /// loop the wave pins need (a wave outlives any single kill).
+    /// </summary>
+    public static bool PlayUntil(DungeonSetup game, Func<DungeonSetup, bool> done, int maxFrames = 30000)
+    {
+        for (var frame = 0; frame < maxFrames; frame++)
+        {
+            if (done(game))
+                return true;
+            if (game.Phase == DungeonPhase.RunOver)
+                return false;
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+            {
+                game.ChooseUpgrade(0);
+                continue;
+            }
+            game.Update(Dt, PlayOneFrame(game));
+        }
+        return done(game);
+    }
+
     /// <summary>Idle frames: neutral input, so dashes burn out and freezes drain.</summary>
-    public static void PlayIdle(DungeonController game, int frames)
+    public static void PlayIdle(DungeonSetup game, int frames)
     {
         for (var i = 0; i < frames; i++)
             game.Update(Dt, new DungeonInput(0f, 0f, Dash: false));
     }
 
     /// <summary>One frame of pure retreat: away from the pack's center of mass, sliding along walls.</summary>
-    public static DungeonInput FleeOneFrame(DungeonController game)
+    public static DungeonInput FleeOneFrame(DungeonSetup game)
     {
         if (game.Enemies.Count == 0)
             return new DungeonInput(0f, 0f, Dash: false);
@@ -197,7 +256,7 @@ internal static class DungeonTestPlay
         return new DungeonInput(rdx / length, rdy / length, Dash: false);
     }
 
-    private static float TotalHealth(DungeonController game)
+    private static float TotalHealth(DungeonSetup game)
     {
         var total = 0;
         foreach (var enemy in game.Enemies)
@@ -205,7 +264,7 @@ internal static class DungeonTestPlay
         return total;
     }
 
-    private static (float X, float Y) PackCenter(DungeonController game)
+    private static (float X, float Y) PackCenter(DungeonSetup game)
     {
         var centerX = 0f;
         var centerY = 0f;
@@ -223,7 +282,7 @@ internal static class DungeonTestPlay
     /// enough to land a hit, retreat from the pack's center of mass while shooting. When
     /// dash is owned and ready and the target is near, dash through it instead.
     /// </summary>
-    private static DungeonInput PlayOneFrame(DungeonController game)
+    private static DungeonInput PlayOneFrame(DungeonSetup game)
     {
         if (game.Enemies.Count == 0)
             return new DungeonInput(0f, 0f, Dash: false);

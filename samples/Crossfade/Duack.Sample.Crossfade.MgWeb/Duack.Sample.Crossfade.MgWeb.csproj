@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
-    <ProjectReference Include="..\..\..\src\Duack.Web\Duack.Web.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.MonoGame.Web\Duack.MonoGame.Web.csproj" />
     <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
   </ItemGroup>
 

@@ -3,7 +3,7 @@
 
   <Project Path="src/Duack.MonoGame/Duack.MonoGame.csproj" />
   <Project Path="src/Duack.KNI/Duack.KNI.csproj" />
-  <Project Path="src/Duack.Web/Duack.Web.csproj" />
+  <Project Path="src/Duack.MonoGame.Web/Duack.MonoGame.Web.csproj" />
   <Project Path="tools/DuackCli/DuackCli.csproj" />
   <Project Path="tests/Duack.Tests/Duack.Tests.csproj" />
   <Project Path="tests/Duack.Adapters.Tests/Duack.Adapters.Tests.csproj" />

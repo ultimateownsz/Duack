@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Duack;
 using Duack.Sample.Crossfade;
-using Duack.Web;
+using Duack.MonoGame.Web;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -12,7 +12,7 @@ namespace Duack.Sample.Crossfade;
 /// <summary>
 /// The MonoGame.Web head of the crossfade sample (exp 17, #297): the sample core wired to
 /// MonoGame 3.8.7-preview.1's Web platform (browser-wasm + WebGL2 over the native runtime,
-/// no Blazor bootstrap). The music stack is the real <c>Duack.Web</c> adapter package —
+/// no Blazor bootstrap). The music stack is the real <c>Duack.MonoGame.Web</c> adapter package —
 /// the framework-free web seams (copied per-adapter, the dogfood's per-adapter-package
 /// ruling) plus the <see cref="AudioElementMediaPlayerHost"/> over <c>duack-music.js</c>,
 /// the missing music bridge the dogfood named. Input is keyboard (1-9 tracks, Space next,

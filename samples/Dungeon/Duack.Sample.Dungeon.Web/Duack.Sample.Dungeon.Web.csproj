@@ -29,12 +29,16 @@
          Duack.KNI references arrive with that phase - nothing here precludes them. No audio
          content ships, so there is no manifest to read and nothing to copy into wwwroot. -->
     <ProjectReference Include="..\Duack.Sample.Dungeon\Duack.Sample.Dungeon.csproj" />
-  </ItemGroup>
-
-</ItemGroup>
     <!-- The HUD font is shared the same way: one committed atlas, both heads read it. -->
     <SharedFontContent Include="..\Duack.Sample.Dungeon.Desktop\Content\Fonts\**\*.*" />
-</ItemGroup> 
-    
+  </ItemGroup>
+  <Target Name="CopySharedFontContent"
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
+          Inputs="@(SharedFontContent)"
+          Outputs="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')">
+    <Copy SourceFiles="@(SharedFontContent)"
+          DestinationFiles="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

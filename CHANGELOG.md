@@ -29,24 +29,6 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
-### Added
-
-- `duack-skills` — the exp 17 web learnings banked into the skills (#324): the `adapters`
-  skill now carries the framework-free web stack story (which files compile-link into ANY
-  MonoGame-family host and what the host implements — verified against MonoGame
-  3.8.7-preview.1's Web packages by the `exp/monogame-web-head` spike), the FAudio
-  silent-failure warning (loaded clips, zero console signal, no sound — never ship the
-  `SoundEffect` clip stack against FAudio without a probe), the unlock contract (pointer/key
-  gesture; gamepad is not a user-activation gesture in Chromium; pre-gesture starts go audible
-  mid-position via retry-on-gesture), and the JS asset contract (`duack-webaudio.js` /
-  `duack-music.js`, one file per capability; `window.DuackAudio.sfx` / `.music`, one namespace
-  with a sub-object per capability, never a new top-level global; served from the adapter
-  package's `_content/<Package>/` or the host's `wwwroot`, never under `_monogame/`). The
-  `crossfade` skill states the single-element music property as a property of the web model
-  (no overlap on any web-model backend, KNI or MonoGame.Web alike), and the `track-duration`
-  skill says game-side OGG/WAV duration probers are obsolete — `IAudioClip.DurationSeconds`
-  and `IMusicBackend.Position`/`Duration` are the supported surfaces.
-
 ### Internal
 
 - `BusMixer.SfxBusName` now references `BusNames.Sfx` instead of carrying a second
@@ -128,6 +110,22 @@ One line per released preview; the detail follows below.
   since the warning's absence is the assertion.
 
 ### Added
+
+- The exp 17 web learnings banked into `duack-skills` (#324): the `adapters`
+  skill now carries the framework-free web stack story (which files compile-link into ANY
+  MonoGame-family host and what the host implements — verified against MonoGame
+  3.8.7-preview.1's Web packages by the `exp/monogame-web-head` spike), the FAudio
+  silent-failure warning (loaded clips, zero console signal, no sound — never ship the
+  `SoundEffect` clip stack against FAudio without a probe), the unlock contract (pointer/key
+  gesture; gamepad is not a user-activation gesture in Chromium; pre-gesture starts go audible
+  mid-position via retry-on-gesture), and the JS asset contract (`duack-webaudio.js` /
+  `duack-music.js`, one file per capability; `window.DuackAudio.sfx` / `.music`, one namespace
+  with a sub-object per capability, never a new top-level global; served from the adapter
+  package's `_content/<Package>/` or the host's `wwwroot`, never under `_monogame/`). The
+  `crossfade` skill states the single-element music property as a property of the web model
+  (no overlap on any web-model backend, KNI or MonoGame.Web alike), and the `track-duration`
+  skill says game-side OGG/WAV duration probers are obsolete — `IAudioClip.DurationSeconds`
+  and `IMusicBackend.Position`/`Duration` are the supported surfaces.
 
 - `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's
   `TrackEnded` and the playlist controller's completion forwarding, so a backend that

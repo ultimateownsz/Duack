@@ -23,6 +23,24 @@
     <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
   </ItemGroup>
 
+  <!-- The adapter's JS bridges, copied into the head's wwwroot at build time (the KNI
+       sample's convention: a head serves its own copy, so a stale incremental publish or
+       a half-flowing static-web-asset set cannot 404 the bridge out from under the page;
+       the file is authored once, in the adapter). Both copies reach publish under the
+       same relative path with identical bytes, so the duplicate-publish error is off. -->
+  <PropertyGroup>
+    <DuackWebBridgesRoot>$(MSBuildProjectDirectory)\..\..\..\src\Duack.MonoGame.Web\wwwroot</DuackWebBridgesRoot>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+  <Target Name="CopyDuackWebBridges"
+          BeforeTargets="AssignTargetPaths"
+          Inputs="$(DuackWebBridgesRoot)\duack-music.js;$(DuackWebBridgesRoot)\duack-webaudio.js"
+          Outputs="$(MSBuildProjectDirectory)\wwwroot\duack-music.js;$(MSBuildProjectDirectory)\wwwroot\duack-webaudio.js">
+    <Copy SourceFiles="$(DuackWebBridgesRoot)\duack-music.js;$(DuackWebBridgesRoot)\duack-webaudio.js"
+          DestinationFolder="$(MSBuildProjectDirectory)\wwwroot"
+          SkipUnchangedFiles="true" />
+  </Target>
+
   <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268), same shape as the KNI
        web head: the sample's own audio-manifest.json names exactly the files a head
        serves; this head authors no audio and changes no sample file. -->

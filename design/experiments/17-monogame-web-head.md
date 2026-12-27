@@ -45,6 +45,20 @@ whose .Desktop/.Web split is what the master-branch question is about).
 The dogfood report (#297 comment) banked the adapter path; this spike
 executes it against MonoGame 3.8.7-preview.1's actual packages.
 
+Maintainer naming ruling (2026-12-27): samples that use MonoGame.Web
+carry the `.Web` suffix; the KNI web heads (today's `.Web`) become
+`.KNI`. Applied on this branch to the crossfade sample:
+`Duack.Sample.Crossfade.Web` (KNI/Blazor) is now
+`Duack.Sample.Crossfade.KNI`, and the MonoGame.Web head
+(`Duack.Sample.Crossfade.MgWeb`) is now `Duack.Sample.Crossfade.Web`.
+The Story head (`Duack.Sample.Story.Web`, KNI) carries the same ruling
+at graduation — its rename rides the graduation PR, not this spike (its
+namespace, not just its folder, would change). The diff criterion
+amendment: the KNI head's CODE stays untouched; the folder rename is
+the maintainer's explicit naming ruling. The CI/pages workflow paths
+followed the rename; the duack-skills path mentions ship with the
+graduation PR.
+
 Maintainer direction (2026-12-27, after the first boot-probe push): the
 web seams are NOT to ride compile-includes out of `src/Duack.KNI` in the
 head — the adapter exists as a real package. The spike now carries
@@ -123,7 +137,14 @@ itself is the maintainer's, per the exp 04 precedent):
   warning (`SerializeToElement` at CrossfadeSample.cs:230,
   reflection-based) - pre-existing core work for whichever head ships.
 
-Audio probe (pending): needs the maintainer's Chromium run of
+The boot screen also starts from any gamepad button press (page-side
+polling + the connect event, the KNI head's boot behavior, #160's
+playability contract carried over); per the unlock contract a pad press
+is not a user-activation gesture in Chromium, so audio stays locked
+until the first click/keypress and the music bridge's wantPlaying retry
+goes audible mid-position then.
+
+Audio probe (pending): needs the maintainer's browser run of
 `dotnet publish` output + static server on `exp/monogame-web-head` -
 keys 1-9/Space/X/P/S drive the same crossfade demo through
 duack-music.js; `DuackAudio.music.state()` answers a silent failure

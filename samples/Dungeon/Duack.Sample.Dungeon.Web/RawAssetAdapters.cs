@@ -1,5 +1,5 @@
 using System.IO;
-using Duack.Sample.Story;
+using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 

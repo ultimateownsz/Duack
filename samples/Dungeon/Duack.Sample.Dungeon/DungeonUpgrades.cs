@@ -16,8 +16,12 @@ public enum DungeonPhase
     RunOver,
 }
 
-/// <summary>One offered upgrade: its identity, its pitch, and how far it already is.</summary>
-public sealed record DungeonUpgradeChoice(string Name, string Description, int Level, int MaxLevel);
+/// <summary>
+/// One offered upgrade: its identity, its pitch, and how far it already is. The offered
+/// card carries whether it already sold in this shop visit — a card sells once per visit,
+/// and the flag clears when the next shop draws fresh.
+/// </summary>
+public sealed record DungeonUpgradeChoice(string Name, string Description, int Level, int MaxLevel, bool BoughtThisVisit = false);
 
 /// <summary>
 /// The upgrade pool (#296): the starting kit is the gun alone, so every purchase must read

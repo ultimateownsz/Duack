@@ -6,11 +6,11 @@ using Duack.Sample.Dungeon;
 namespace Duack.Sample.Tests;
 
 /// <summary>
-/// Pins the survivors loop (#293): points from kills, a level-up pause with a choice of
-/// simple upgrades, the spend model advancing the next threshold, effective stats moving
-/// with upgrade levels, runs ending on going down, and the next run carrying the chosen
-/// upgrades while resetting everything else. The audio-preview upgrade screen (#171's
-/// thread) is a later-phase idea and is deliberately not here.
+/// Pins the upgrade pool and its effective stats (#296): points from kills, the shop's
+/// offered choices excluding maxed and prerequisite-locked upgrades, every upgrade moving
+/// its effective stat once bought, runs ending on going down, and the next run resetting
+/// the world and the upgrades together. The between-wave shop flow itself (#171's thread)
+/// is pinned in DungeonShopTests.
 /// </summary>
 public class DungeonUpgradeTests
 {
@@ -29,80 +29,48 @@ public class DungeonUpgradeTests
     }
 
     [Fact]
-    public void Crossing_the_threshold_pauses_the_world_with_three_choices()
+    public void Every_upgrade_moves_its_effective_stat_once_bought()
     {
-        var game = NewGame();
-        DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
-
-        Assert.Equal(DungeonPhase.UpgradeChoice, game.Phase);
-        Assert.Equal(DungeonTuning.ChoicesOffered, game.PendingChoices.Count);
-        Assert.True(game.PendingChoices.Select(c => c.Name).Distinct().Count() == game.PendingChoices.Count,
-            "the choices must be distinct upgrades");
-
-        // The pause is real: held input moves nothing while the menu is up.
-        var held = new DungeonInput(1f, 1f, Dash: true);
-        var (px, py) = (game.PlayerX, game.PlayerY);
-        game.Update(DungeonTestPlay.Dt, held);
-        game.Update(DungeonTestPlay.Dt, held);
-        Assert.Equal(px, game.PlayerX);
-        Assert.Equal(py, game.PlayerY);
-    }
-
-    [Fact]
-    public void Choosing_an_upgrade_resumes_play_and_applies_it()
-    {
-        var game = NewGame();
-        DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
-        var choice = game.PendingChoices[0];
-
-        game.ChooseUpgrade(0);
-
-        Assert.Equal(DungeonPhase.Running, game.Phase);
-        Assert.Equal(1, game.UpgradeLevels[choice.Name]);
-        switch (choice.Name)
+        foreach (var (spec, _) in DungeonUpgrades.Pool)
         {
-            case DungeonUpgrades.SwiftBoots:
-                Assert.Equal(DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel), game.EffectiveWalkSpeed, 2f);
-                break;
-            case DungeonUpgrades.RapidFire:
-                Assert.Equal(DungeonTuning.FireIntervalSeconds * (1f - DungeonTuning.RapidFireReductionPerLevel), game.EffectiveFireInterval, 3f);
-                break;
-            case DungeonUpgrades.TwinShot:
-                Assert.Equal(2, game.EffectiveBulletCount);
-                break;
-            case DungeonUpgrades.HeavyRounds:
-                Assert.Equal(DungeonTuning.BulletDamage + 1, game.EffectiveBulletDamage);
-                break;
-            case DungeonUpgrades.Dash:
-                Assert.True(game.DashUnlocked);
-                break;
-            case DungeonUpgrades.DeepLungs:
-                Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DeepLungsReductionPerLevel), game.EffectiveDashCooldown, 3f);
-                break;
-            case DungeonUpgrades.IronSkin:
-                Assert.Equal(DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel, game.EffectiveMaxHealth);
-                break;
+            var game = DungeonTestPlay.NewGame();
+            DungeonTestPlay.PurchaseUpgrade(game, spec.Name);
+            Assert.True(game.UpgradeLevels.TryGetValue(spec.Name, out var level) && level == 1,
+                $"{spec.Name} must be purchasable through the real flow");
+
+            switch (spec.Name)
+            {
+                case DungeonUpgrades.SwiftBoots:
+                    Assert.Equal(DungeonTuning.WalkSpeed * (1f + DungeonTuning.WalkSpeedGainPerLevel), game.EffectiveWalkSpeed, 2f);
+                    break;
+                case DungeonUpgrades.RapidFire:
+                    Assert.Equal(DungeonTuning.FireIntervalSeconds * (1f - DungeonTuning.RapidFireReductionPerLevel), game.EffectiveFireInterval, 3f);
+                    break;
+                case DungeonUpgrades.TwinShot:
+                    Assert.Equal(2, game.EffectiveBulletCount);
+                    break;
+                case DungeonUpgrades.HeavyRounds:
+                    Assert.Equal(DungeonTuning.BulletDamage + 1, game.EffectiveBulletDamage);
+                    break;
+                case DungeonUpgrades.Dash:
+                    Assert.True(game.DashUnlocked);
+                    break;
+                case DungeonUpgrades.DeepLungs:
+                    Assert.Equal(DungeonTuning.DashCooldownSeconds * (1f - DungeonTuning.DeepLungsReductionPerLevel), game.EffectiveDashCooldown, 3f);
+                    break;
+                case DungeonUpgrades.IronSkin:
+                    Assert.Equal(DungeonTuning.PlayerMaxHealth + DungeonTuning.IronSkinHealthPerLevel, game.EffectiveMaxHealth);
+                    break;
+            }
         }
-    }
-
-    [Fact]
-    public void The_purchase_spends_the_points_and_advances_the_threshold()
-    {
-        var game = NewGame();
-        DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
-        var scoreAtMenu = game.Score;
-
-        game.ChooseUpgrade(0);
-
-        Assert.Equal(scoreAtMenu - DungeonTuning.FirstUpgradeThreshold, game.Score);
-        Assert.Equal(DungeonTuning.FirstUpgradeThreshold + DungeonTuning.UpgradeThresholdStep, game.NextUpgradeThreshold);
     }
 
     [Fact]
     public void Invalid_choice_slots_are_ignored()
     {
-        var game = NewGame();
-        DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
+        var game = DungeonTestPlay.NewGame();
+        Assert.True(DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice),
+            "downing the first wave's quota must open the shop");
         var choices = game.PendingChoices.ToList();
 
         game.ChooseUpgrade(-1);
@@ -110,11 +78,11 @@ public class DungeonUpgradeTests
         Assert.Equal(DungeonPhase.UpgradeChoice, game.Phase);
         Assert.Equal(choices, game.PendingChoices.ToList());
 
-        // Choosing outside the menu is a no-op too.
-        game.ChooseUpgrade(0); // a real pick, back to Running
+        // Choosing outside the shop is a no-op too.
+        game.CloseUpgradeMenu();
         game.ChooseUpgrade(0);
         Assert.Equal(DungeonPhase.Running, game.Phase);
-        Assert.Equal(1, game.UpgradeLevels[choices[0].Name]);
+        Assert.Empty(game.UpgradeLevels);
     }
 
     [Fact]
@@ -215,6 +183,10 @@ public class DungeonUpgradeTests
     {
         var game = NewGame();
 
+        // The clock pins flee with the gun quiet: auto-fire would reap the pack and eat
+        // the clock in hit-stops.
+        game.AutoFire = false;
+
         // A few seconds of fleeing (the walk outruns the chase) accumulate live seconds —
         // long flee runs along walls get intercepted, which is the game punishing
         // cornering, not a clock defect; the semantics pin short and exact instead.
@@ -222,15 +194,16 @@ public class DungeonUpgradeTests
             game.Update(DungeonTestPlay.Dt, DungeonTestPlay.FleeOneFrame(game));
         Assert.InRange(game.RunTimeSeconds, 2.9f, 3.1f);
 
-        // The level-up pause stops the clock.
-        DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
+        // The shop's pause stops the clock.
+        Assert.True(DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice),
+            "downing the first wave's quota must open the shop");
         var paused = game.RunTimeSeconds;
         for (var i = 0; i < 60; i++)
             game.Update(DungeonTestPlay.Dt, new DungeonInput(1f, 1f, Dash: true));
         Assert.Equal(paused, game.RunTimeSeconds, 3f);
 
-        // Choosing resumes it.
-        game.ChooseUpgrade(0);
+        // Closing the shop resumes it.
+        game.CloseUpgradeMenu();
         for (var i = 0; i < 60; i++)
             game.Update(DungeonTestPlay.Dt, DungeonTestPlay.FleeOneFrame(game));
         Assert.True(game.RunTimeSeconds > paused);
@@ -261,8 +234,7 @@ public class DungeonUpgradeTests
         var game = NewGame();
 
         // Earn one upgrade, then lose the run.
-        DungeonTestPlay.KillUntilScore(game, DungeonTuning.FirstUpgradeThreshold);
-        game.ChooseUpgrade(0);
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.SwiftBoots);
         DungeonTestPlay.FightUntilDown(game);
         Assert.Equal(DungeonPhase.RunOver, game.Phase);
 
@@ -274,7 +246,7 @@ public class DungeonUpgradeTests
         Assert.Equal(DungeonTuning.WorldWidth / 2f, game.PlayerX);
         Assert.Equal(DungeonTuning.WorldHeight / 2f, game.PlayerY);
         Assert.Equal(0, game.Score);
-        Assert.Equal(DungeonTuning.FirstUpgradeThreshold, game.NextUpgradeThreshold);
+        Assert.Equal(0, game.Coins);
         Assert.Empty(game.UpgradeLevels);
         Assert.Equal(DungeonTuning.WalkSpeed, game.EffectiveWalkSpeed, 2f);
         Assert.Equal(DungeonTuning.FireIntervalSeconds, game.EffectiveFireInterval, 3f);
@@ -287,8 +259,8 @@ public class DungeonUpgradeTests
         var game = NewGame();
         DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.SwiftBoots);
 
-        // Settle whatever dash was mid-burst when the menu opened, then walk right and read
-        // the fastest full frame (wall-clamped and frozen frames read zero; the open floor
+        // Settle whatever the purchase grind left mid-burst, then walk right and read the
+        // fastest full frame (wall-clamped and frozen frames read zero; the open floor
         // reads the top speed).
         DungeonTestPlay.PlayIdle(game, 30);
         var maxSpeed = 0f;

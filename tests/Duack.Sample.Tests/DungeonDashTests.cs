@@ -12,10 +12,10 @@ public class DungeonDashTests
     private const float Dt = 1f / 60f;
 
     // Dash is not free anymore: every dash pin runs on a run that bought it (#296).
-    private static DungeonController NewGame() => DungeonTestPlay.NewDashingGame();
+    private static DungeonSetup NewGame() => DungeonTestPlay.NewDashingGame();
 
     /// <summary>Speed in world units per second, read from the position delta of one step.</summary>
-    private static float Speed(DungeonController game, in DungeonInput input)
+    private static float Speed(DungeonSetup game, in DungeonInput input)
     {
         var (x0, y0) = (game.PlayerX, game.PlayerY);
         game.Update(Dt, input);

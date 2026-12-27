@@ -12,7 +12,7 @@ namespace Duack.Sample.Dungeon;
 /// chaser enemies. Heads translate input into <see cref="DungeonInput"/> and draw the public
 /// state as placeholder rectangles; the audio layer rides the frame events later (#171).
 /// </summary>
-public sealed class DungeonController
+public sealed class DungeonSetup
 {
     private readonly Random _random;
     private DungeonCamera _camera = null!;
@@ -45,6 +45,8 @@ public sealed class DungeonController
     private int _score;
     private float _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
     private float _runTimeSeconds;
+    private int _waveNumber = 1;
+    private float _waveElapsedSeconds;
     private readonly Dictionary<string, int> _upgradeLevels = new();
     private readonly List<DungeonUpgradeChoice> _pendingChoices = new();
 
@@ -52,7 +54,7 @@ public sealed class DungeonController
     private float _devX;
     private float _devY;
 
-    public DungeonController(Random? random = null)
+    public DungeonSetup(Random? random = null)
     {
         _random = random ?? new Random();
         _camera = new DungeonCamera(_random, _playerX, _playerY);
@@ -89,6 +91,18 @@ public sealed class DungeonController
 
     /// <summary>Seconds the current run has been live; frozen during pauses (#293).</summary>
     public float RunTimeSeconds => _runTimeSeconds;
+
+    /// <summary>The 1-based wave the run is in; rolls over every authored wave length.</summary>
+    public int WaveNumber => _waveNumber;
+
+    /// <summary>Seconds the current wave has been live; holds with the run clock during pauses.</summary>
+    public float WaveElapsedSeconds => _waveElapsedSeconds;
+
+    /// <summary>The authored total length of each wave.</summary>
+    public float WaveLengthSeconds => DungeonTuning.WaveLengthSeconds;
+
+    /// <summary>The field size the current wave's respawns drive toward.</summary>
+    public int WaveEnemyCount => DungeonTuning.WaveEnemyCount(_waveNumber);
 
     /// <summary>The upgrades chosen so far, by name; they carry across runs (#293).</summary>
     public IReadOnlyDictionary<string, int> UpgradeLevels => _upgradeLevels;
@@ -162,6 +176,12 @@ public sealed class DungeonController
 
         // Running: the run clock counts live seconds only (#293).
         _runTimeSeconds += deltaSeconds;
+
+        // The wave clock rides the run clock: live seconds only, rolling over at the
+        // authored wave length.
+        _waveElapsedSeconds += deltaSeconds;
+        if (_waveElapsedSeconds >= DungeonTuning.WaveLengthSeconds)
+            RollWaveOver();
 
         _dashCooldown = MathF.Max(0f, _dashCooldown - deltaSeconds);
         _iFrameTimer = MathF.Max(0f, _iFrameTimer - deltaSeconds);
@@ -298,6 +318,19 @@ public sealed class DungeonController
     }
 
     /// <summary>
+    /// Wave rollover: the clock carries its overshoot into the next wave (subtracting, not
+    /// zeroing, so a long frame cannot lose time) and the field's target size grows by the
+    /// authored step, the newcomers spawned right away at the usual safe distance.
+    /// </summary>
+    private void RollWaveOver()
+    {
+        _waveElapsedSeconds -= DungeonTuning.WaveLengthSeconds;
+        _waveNumber++;
+        while (_enemies.Count < WaveEnemyCount)
+            SpawnEnemy();
+    }
+
+    /// <summary>
     /// A points threshold reached with anything left to buy opens the menu; an exhausted
     /// pool never fires again and the score simply keeps counting (#293).
     /// </summary>
@@ -371,6 +404,8 @@ public sealed class DungeonController
         _score = 0;
         _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
         _runTimeSeconds = 0f;
+        _waveNumber = 1;
+        _waveElapsedSeconds = 0f;
         _enemies.Clear();
         for (var i = 0; i < DungeonTuning.EnemyCount; i++)
             SpawnEnemy();
@@ -550,7 +585,7 @@ public sealed class DungeonController
             }
         }
 
-        if (_enemies.Count < DungeonTuning.EnemyCount)
+        if (_enemies.Count < WaveEnemyCount)
         {
             _respawnCountdown -= deltaSeconds;
             if (_respawnCountdown <= 0f)

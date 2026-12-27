@@ -9,9 +9,9 @@ namespace Duack.Sample.Tests;
 /// </summary>
 public class DungeonJuiceTests
 {
-    private static DungeonController NewGame() => new(new Random(1234));
+    private static DungeonSetup NewGame() => new(new Random(1234));
 
-    private static void Idle(DungeonController game, int frames)
+    private static void Idle(DungeonSetup game, int frames)
     {
         for (var i = 0; i < frames; i++)
             game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));

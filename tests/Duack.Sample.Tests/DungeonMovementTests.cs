@@ -11,10 +11,10 @@ public class DungeonMovementTests
 {
     private const float Dt = 1f / 60f;
 
-    private static DungeonController NewGame() => new(new Random(1234));
+    private static DungeonSetup NewGame() => new(new Random(1234));
 
     /// <summary>Speed in world units per second, read from the position delta of one step.</summary>
-    private static float Speed(DungeonController game, in DungeonInput input)
+    private static float Speed(DungeonSetup game, in DungeonInput input)
     {
         var (x0, y0) = (game.PlayerX, game.PlayerY);
         game.Update(Dt, input);

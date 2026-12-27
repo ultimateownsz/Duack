@@ -14,7 +14,7 @@ namespace Duack.Sample.Tests;
 /// </summary>
 public class DungeonUpgradeTests
 {
-    private static DungeonController NewGame() => new(new Random(1234));
+    private static DungeonSetup NewGame() => new(new Random(1234));
 
     [Fact]
     public void A_kill_awards_the_authored_points()

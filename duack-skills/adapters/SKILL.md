@@ -6,8 +6,8 @@ metadata:
   packages:
     - Duack
     - Duack.MonoGame
-    - Duack.KNI
     - Duack.MonoGame.Web
+    - Duack.KNI
 license: MIT
 ---
 

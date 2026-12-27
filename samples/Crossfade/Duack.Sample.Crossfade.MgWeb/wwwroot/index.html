@@ -224,6 +224,14 @@
                 else console.warn('[Duack] volume change dropped: the card command surface is not resolved yet');
             });
 
+            // The crossfade toggle rides the change event (the delegated click handler
+            // skips INPUT elements). A dropped toggle logs, and the next state push
+            // writes the checkbox back to the game's truth.
+            document.getElementById('xfade-toggle').addEventListener('change', function () {
+                if (window.__duackUi) window.__duackUi.ToggleCrossfade();
+                else console.warn('[Duack] crossfade toggle dropped: the card command surface is not resolved yet');
+            });
+
             window.duackInit = function (tracksJson, presetsJson) {
                 var tracks = JSON.parse(tracksJson);
                 playlist.innerHTML = '';

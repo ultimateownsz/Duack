@@ -17,15 +17,51 @@ internal static class DungeonTestPlay
     /// <summary>Public wrapper for debug traces; the pins go through PlayOneFrame.</summary>
     public static DungeonInput PlayOneFrameForTrace(DungeonSetup game) => PlayOneFrame(game);
 
-    /// <summary>A game with dash bought through the real upgrade flow, then a fresh run:
-    /// the purchase grind leaves a combat-dirty field; StartRun keeps the upgrades and
-    /// hands the behavior pins a clean world (#296).</summary>
+    /// <summary>
+    /// A game with dash bought through the real upgrade flow, then a cleaned field: the
+    /// purchase grind leaves the pack converged on the player and combat particles live,
+    /// so the setup downs chasers until every survivor is back at the authored spawn
+    /// distance (each respawn lands there fresh), bounded by the next threshold so no
+    /// menu opens mid-cleanup, then settles the particles and faces +X — the state the
+    /// pins assume. With the per-run upgrade reset there is no clean-field shortcut
+    /// through <see cref="DungeonSetup.StartRun"/> left.
+    /// </summary>
     public static DungeonSetup NewDashingGame(int seed = 1234)
     {
         var game = NewGame(seed);
         PurchaseUpgrade(game, DungeonUpgrades.Dash);
-        game.StartRun();
+
+        var guard = 0;
+        while (game.Phase == DungeonPhase.Running && guard++ < 20000)
+        {
+            if (game.Score >= game.NextUpgradeThreshold - DungeonTuning.PointsPerKill)
+                break; // within one kill of the menu: stop before it can open
+            if (NearestEnemyDistance(game) >= DungeonTuning.EnemySpawnMinPlayerDistance)
+                break; // every survivor is fresh: the field reads as it does at spawn
+            ShootKillNearest(game);
+        }
+        if (game.Phase == DungeonPhase.UpgradeChoice)
+            game.ChooseUpgrade(0);
+
+        // Settle the combat particles, then face +X and burn off leftover velocity: the
+        // dash pins burst right and expect the authored burst, not a grind's stale facing.
+        PlayIdle(game, 30);
+        var right = new DungeonInput(1f, 0f, Dash: false);
+        for (var i = 0; i < 20; i++)
+            game.Update(Dt, right);
         return game;
+    }
+
+    private static float NearestEnemyDistance(DungeonSetup game)
+    {
+        var nearest = float.MaxValue;
+        foreach (var enemy in game.Enemies)
+        {
+            var dx = enemy.X - game.PlayerX;
+            var dy = enemy.Y - game.PlayerY;
+            nearest = MathF.Min(nearest, MathF.Sqrt(dx * dx + dy * dy));
+        }
+        return nearest;
     }
 
     /// <summary>

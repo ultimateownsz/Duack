@@ -41,7 +41,7 @@ public sealed class DungeonSetup
     private float _aimY;
 
     // Survivors loop (#293): spendable points, the next level-up threshold, the run clock,
-    // and the upgrade levels that persist across runs.
+    // and the current run's upgrade levels.
     private int _score;
     private float _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
     private float _runTimeSeconds;
@@ -104,7 +104,7 @@ public sealed class DungeonSetup
     /// <summary>The field size the current wave's respawns drive toward.</summary>
     public int WaveEnemyCount => DungeonTuning.WaveEnemyCount(_waveNumber);
 
-    /// <summary>The upgrades chosen so far, by name; they carry across runs (#293).</summary>
+    /// <summary>The upgrades chosen so far in the current run, by name.</summary>
     public IReadOnlyDictionary<string, int> UpgradeLevels => _upgradeLevels;
 
     /// <summary>The upgrade menu's current choices; non-empty only while choosing (#293).</summary>
@@ -375,9 +375,9 @@ public sealed class DungeonSetup
     }
 
     /// <summary>
-    /// Starts the next run after going down: the world, score, threshold, and run clock
-    /// reset, but the upgrade levels carry over — the meta-progression that makes each
-    /// short run build on the last (maintainer request, #293).
+    /// Starts the next run after going down: the world, score, threshold, run clock, and
+    /// upgrade levels all reset — every run starts from the starting gun, and the upgrades
+    /// must be re-earned.
     /// </summary>
     public void StartRun()
     {
@@ -405,6 +405,7 @@ public sealed class DungeonSetup
         _runTimeSeconds = 0f;
         _waveNumber = 1;
         _waveStartKills = 0;
+        _upgradeLevels.Clear();
         _enemies.Clear();
         for (var i = 0; i < DungeonTuning.EnemyCount; i++)
             SpawnEnemy();

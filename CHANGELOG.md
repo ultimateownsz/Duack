@@ -29,7 +29,22 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
-- no duack-skills change: the exp 17 `Duack.MonoGame.Web` adapter package (exp/monogame-web-head) implements the contract whose skill text already landed on master via PR #325 - the framework-free web stack story and the JS asset contract (`duack-*.js`, `window.DuackAudio.<capability>`) are the adapter's shape; skill updates ship with the adapter's graduation PR, not with exp code (#297).
+- `Duack.MonoGame.Web` — the MonoGame.Web adapter package (#297, exp 17): browser-wasm +
+  WebGL2 heads (MonoGame 3.8.7-preview.1's `MonoGame.Framework.Native` +
+  `MonoGame.Runtime.Browser.WebGL2`) get music through the `duack-music.js` bridge
+  (`window.DuackAudio.music`, one `<audio>` element; the `wantPlaying` retry-on-gesture
+  makes a pre-gesture start audible mid-position, and its wantPlaying-aware `isStopped`
+  keeps the backend's natural-end detection honest during autoplay block) behind
+  `AudioElementMediaPlayerHost`; SFX ride the same WebAudio bridge as KNI
+  (`window.DuackAudio.sfx`, shipped as `duack-webaudio.js`). No KNI, no Blazor, no FAudio
+  dependency in the audio path - the SDL2/FAudio silent failure cannot reach it. Evidence:
+  the exp 17 boot probe + the maintainer's browser runs.
+- The crossfade sample ships the MonoGame.Web head (`Duack.Sample.Crossfade.Web`): the
+  same demo card as head-owned plain HTML, the same engine-free core, manifest-driven
+  audio, visible persistence UX, and gamepad-start on the boot screen. Per the naming
+  ruling, the KNI/Blazor head is renamed `Duack.Sample.Crossfade.KNI` — `.Web` now means
+  MonoGame.Web, `.KNI` means the KNI web head, and every sample ships both web heads so
+  consumers pick their engine (the Story head's rename rides its own changeover).
 
 ### Internal
 

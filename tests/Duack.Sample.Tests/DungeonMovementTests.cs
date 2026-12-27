@@ -11,7 +11,9 @@ public class DungeonMovementTests
 {
     private const float Dt = 1f / 60f;
 
-    private static DungeonSetup NewGame() => new(new Random(1234));
+    /// <summary>The movement layer's pins walk with the gun quiet: auto-fire would reap the
+    /// pack, roll a wave mid-walk, and pause the world under the pin's feet.</summary>
+    private static DungeonSetup NewGame() => new(new Random(1234)) { AutoFire = false };
 
     /// <summary>Speed in world units per second, read from the position delta of one step.</summary>
     private static float Speed(DungeonSetup game, in DungeonInput input)

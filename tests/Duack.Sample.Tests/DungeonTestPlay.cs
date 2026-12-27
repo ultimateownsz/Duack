@@ -21,10 +21,10 @@ internal static class DungeonTestPlay
     /// A game with dash bought through the real upgrade flow, then a cleaned field: the
     /// purchase grind leaves the pack converged on the player and combat particles live,
     /// so the setup downs chasers until every survivor is back at the authored spawn
-    /// distance (each respawn lands there fresh), bounded by the next threshold so no
-    /// menu opens mid-cleanup, then settles the particles and faces +X — the state the
-    /// pins assume. With the per-run upgrade reset there is no clean-field shortcut
-    /// through <see cref="DungeonSetup.StartRun"/> left.
+    /// distance (each respawn lands there fresh), closing the shop whenever a wave
+    /// rollover opens it, then settles the particles and faces +X — the state the pins
+    /// assume. With the per-run upgrade reset there is no clean-field shortcut through
+    /// <see cref="DungeonSetup.StartRun"/> left.
     /// </summary>
     public static DungeonSetup NewDashingGame(int seed = 1234)
     {
@@ -32,19 +32,24 @@ internal static class DungeonTestPlay
         PurchaseUpgrade(game, DungeonUpgrades.Dash);
 
         var guard = 0;
-        while (game.Phase == DungeonPhase.Running && guard++ < 20000)
+        while (guard++ < 20000)
         {
-            if (game.Score >= game.NextUpgradeThreshold - DungeonTuning.PointsPerKill)
-                break; // within one kill of the menu: stop before it can open
+            if (game.Phase == DungeonPhase.RunOver)
+                break;
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+            {
+                game.CloseUpgradeMenu();
+                continue;
+            }
             if (NearestEnemyDistance(game) >= DungeonTuning.EnemySpawnMinPlayerDistance)
                 break; // every survivor is fresh: the field reads as it does at spawn
             ShootKillNearest(game);
         }
-        if (game.Phase == DungeonPhase.UpgradeChoice)
-            game.ChooseUpgrade(0);
 
         // Settle the combat particles, then face +X and burn off leftover velocity: the
         // dash pins burst right and expect the authored burst, not a grind's stale facing.
+        // They also run quiet: auto-fire off, so no stray shot lands mid-pin.
+        game.AutoFire = false;
         PlayIdle(game, 30);
         var right = new DungeonInput(1f, 0f, Dash: false);
         for (var i = 0; i < 20; i++)
@@ -52,7 +57,7 @@ internal static class DungeonTestPlay
         return game;
     }
 
-    private static float NearestEnemyDistance(DungeonSetup game)
+    public static float NearestEnemyDistance(DungeonSetup game)
     {
         var nearest = float.MaxValue;
         foreach (var enemy in game.Enemies)
@@ -81,17 +86,19 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Plays until the run ends by walking into the chasers — deliberately no gun,
-    /// no dash: contact damage is the only way to lose, and three hits end it. Buys through
-    /// level-up pauses.</summary>
+    /// no dash: contact damage is the only way to lose, and three hits end it. Auto-fire is
+    /// off (the gun would otherwise reap the pack), and the shop closes unpaid when a wave
+    /// rollover opens it on the way down.</summary>
     public static DungeonFrame FightUntilDown(DungeonSetup game, int maxFrames = 20000)
     {
+        game.AutoFire = false;
         for (var frame = 0; frame < maxFrames; frame++)
         {
             if (game.Phase == DungeonPhase.RunOver)
                 return default;
             if (game.Phase == DungeonPhase.UpgradeChoice)
             {
-                game.ChooseUpgrade(0);
+                game.CloseUpgradeMenu();
                 continue;
             }
             DungeonInput input;
@@ -114,29 +121,100 @@ internal static class DungeonTestPlay
         return default;
     }
 
-    /// <summary>Keeps playing until the named upgrade has been bought (level-ups happen on the way).</summary>
+    /// <summary>Keeps playing until the named upgrade has been bought: shops open on wave
+    /// rollovers on the way, affordable choices are bought (the target first — its
+    /// prerequisite must be earnable), and the shop closes unpaid when nothing is
+    /// affordable. The shop is left closed and the run live on return.</summary>
     public static void PurchaseUpgrade(DungeonSetup game, string name, int maxFrames = 60000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
             if (game.Phase == DungeonPhase.RunOver)
                 return;
+            if (game.UpgradeLevels.TryGetValue(name, out var level) && level >= 1)
+            {
+                if (game.Phase == DungeonPhase.UpgradeChoice)
+                    game.CloseUpgradeMenu();
+                return;
+            }
             if (game.Phase == DungeonPhase.UpgradeChoice)
             {
-                var choices = game.PendingChoices;
-                for (var slot = 0; slot < choices.Count; slot++)
-                {
-                    if (choices[slot].Name == name)
-                    {
-                        game.ChooseUpgrade(slot);
-                        return;
-                    }
-                }
-                game.ChooseUpgrade(0);
+                if (!BuyAnyAffordable(game, name))
+                    game.CloseUpgradeMenu();
                 continue;
             }
             game.Update(Dt, PlayOneFrame(game));
         }
+    }
+
+    /// <summary>Buys an affordable choice in the open shop, preferring the named upgrade;
+    /// false when none is affordable. A purchase counts only when the purse pays: a maxed
+    /// card's next-level cost can read affordable, but the core refuses to sell past max —
+    /// trying it falls through to the other slots instead of claiming a buy.</summary>
+    public static bool BuyAnyAffordable(DungeonSetup game, string? prefer = null)
+    {
+        if (prefer is not null)
+        {
+            for (var slot = 0; slot < game.PendingChoices.Count; slot++)
+            {
+                if (game.PendingChoices[slot].Name != prefer)
+                    continue;
+                var before = game.Coins;
+                game.ChooseUpgrade(slot);
+                if (game.Coins < before)
+                    return true;
+            }
+        }
+
+        for (var slot = 0; slot < game.PendingChoices.Count; slot++)
+        {
+            var before = game.Coins;
+            game.ChooseUpgrade(slot);
+            if (game.Coins < before)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Plays until the shop opens with nothing affordable left: every offered
+    /// choice costs more than the purse. Returns false when the run ended first.</summary>
+    public static bool BuyUntilBroke(DungeonSetup game, int maxFrames = 60000)
+    {
+        for (var frame = 0; frame < maxFrames; frame++)
+        {
+            if (game.Phase == DungeonPhase.RunOver)
+                return false;
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+            {
+                if (!BuyAnyAffordable(game))
+                    return true;
+                continue; // bought one; the shop stays open for more
+            }
+            game.Update(Dt, PlayOneFrame(game));
+        }
+        return false;
+    }
+
+    /// <summary>Plays until the named upgrade reaches its max level, buying it in every
+    /// shop where it is offered and affordable. Returns false when the run ended first.</summary>
+    public static bool BuyToMax(DungeonSetup game, string name, int maxFrames = 60000)
+    {
+        var spec = DungeonUpgrades.Pool.First(p => p.Spec.Name == name).Spec;
+        for (var frame = 0; frame < maxFrames; frame++)
+        {
+            if (game.Phase == DungeonPhase.RunOver)
+                return false;
+            if (game.UpgradeLevels.TryGetValue(name, out var level) && level >= spec.MaxLevel)
+                return true;
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+            {
+                if (!BuyAnyAffordable(game, name))
+                    game.CloseUpgradeMenu();
+                continue;
+            }
+            game.Update(Dt, PlayOneFrame(game));
+        }
+        return false;
     }
 
     /// <summary>Keeps shooting (kiting) until some chaser dies; returns how many died.</summary>
@@ -202,9 +280,10 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>
-    /// Plays the survivor bot until the predicate holds, buying the first upgrade offered
-    /// whenever the menu opens; returns false when the run ended first. The long-horizon
-    /// loop the wave pins need (a wave outlives any single kill).
+    /// Plays the survivor bot until the predicate holds, buying an affordable choice when a
+    /// wave rollover opens the shop and closing it unpaid when nothing is affordable;
+    /// returns false when the run ended first. The long-horizon loop the wave pins need
+    /// (a wave outlives any single kill).
     /// </summary>
     public static bool PlayUntil(DungeonSetup game, Func<DungeonSetup, bool> done, int maxFrames = 30000)
     {
@@ -216,7 +295,8 @@ internal static class DungeonTestPlay
                 return false;
             if (game.Phase == DungeonPhase.UpgradeChoice)
             {
-                game.ChooseUpgrade(0);
+                if (!BuyAnyAffordable(game))
+                    game.CloseUpgradeMenu();
                 continue;
             }
             game.Update(Dt, PlayOneFrame(game));
@@ -322,6 +402,31 @@ internal static class DungeonTestPlay
         {
             (moveX, moveY) = aim;
         }
+
+        // Safe moments vacuum coins: the purse is the between-wave shop's currency, and
+        // the kills drop theirs behind the kiting. The wide margin keeps the detour from
+        // walking into a closing pack.
+        if (targetDist > 350f && game.CoinsOnGround.Count > 0)
+        {
+            DungeonCoin nearestCoin = game.CoinsOnGround[0];
+            var bestCoin = float.MaxValue;
+            foreach (var candidate in game.CoinsOnGround)
+            {
+                var cdx = candidate.X - game.PlayerX;
+                var cdy = candidate.Y - game.PlayerY;
+                var d = cdx * cdx + cdy * cdy;
+                if (d >= bestCoin)
+                    continue;
+                bestCoin = d;
+                nearestCoin = candidate;
+            }
+            var coinDist = MathF.Sqrt(bestCoin);
+            if (coinDist > 0.001f)
+                return new DungeonInput((nearestCoin.X - game.PlayerX) / coinDist,
+                    (nearestCoin.Y - game.PlayerY) / coinDist,
+                    AimX: aim.Item1, AimY: aim.Item2, Shoot: true, Dash: false);
+        }
+
         return new DungeonInput(moveX, moveY, AimX: aim.Item1, AimY: aim.Item2, Shoot: true, Dash: false);
     }
 }

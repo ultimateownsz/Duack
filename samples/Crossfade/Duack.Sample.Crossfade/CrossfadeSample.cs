@@ -233,10 +233,12 @@ public sealed class CrossfadeSample : IDisposable
         CrossfadeSeconds = _crossfadePresets[_crossfadePresetIndex],
         CallerValues = new Dictionary<string, System.Text.Json.JsonElement>
         {
-            [CrossfadeEnabledKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadeEnabled),
-            [CrossfadePresetIndexKey] = System.Text.Json.JsonSerializer.SerializeToElement(_crossfadePresetIndex),
+            [CrossfadeEnabledKey] = System.Text.Json.JsonSerializer.SerializeToElement(
+                _crossfadeEnabled, CallerValuesJsonContext.Default.Boolean),
+            [CrossfadePresetIndexKey] = System.Text.Json.JsonSerializer.SerializeToElement(
+                _crossfadePresetIndex, CallerValuesJsonContext.Default.Int32),
             [CrossfadePresetSecondsKey] = System.Text.Json.JsonSerializer.SerializeToElement(
-                _crossfadePresets[_crossfadePresetIndex]),
+                _crossfadePresets[_crossfadePresetIndex], CallerValuesJsonContext.Default.Single),
         },
     });
 

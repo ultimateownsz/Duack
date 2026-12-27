@@ -204,6 +204,14 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- The crossfade sample's caller-value persistence is trim-safe: `SavePlayerSettings` built
+  its three caller values with the reflection-based `JsonSerializer.SerializeToElement`,
+  which carries `RequiresUnreferencedCode` — harmless in the Blazor/KNI heads until
+  MonoGame.Web publish trims by default (found by the exp 17 spike, #297) and warned on
+  every publish. The values now serialize through a source-generated
+  `JsonSerializerContext` (bool/int/float) via the `JsonTypeInfo` overloads; the persisted
+  JSON and keys are unchanged (#326).
+
 - Font atlas resolution no longer produces a mixed-separator path on Windows: the atlas page
   URI is composed as a forward-slash URI on every platform, matching the raw-asset URI
   contract (a `Content\Fonts/hud.png` broke case-sensitive web loaders and failed the

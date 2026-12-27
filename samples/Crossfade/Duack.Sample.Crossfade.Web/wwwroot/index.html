@@ -218,6 +218,26 @@
             // only when the volume moved OUTSIDE the slider (pad stick, restore). Without
             // this, every tick writes slider.value mid-drag and Firefox aborts the drag —
             // the thumb snaps back to the lagging value while the change still saves.
+            // While the pointer is held on the slider the page NEVER writes slider.value:
+            // Firefox aborts an in-progress drag the moment the page writes the value (the
+            // write-back fires with the tick-lagged game volume and the thumb returns to
+            // it), while Chromium keeps the interacted value and shrugs writes off. The
+            // release handler sends the slider's final position once, so the drag's value
+            // lands even if Firefox skipped the input events mid-drag.
+            var sliderHeld = false;
+            slider.addEventListener('pointerdown', function () { sliderHeld = true; });
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+            function endDrag() {
+                if (!sliderHeld) return;
+                sliderHeld = false;
+                var v = parseFloat(slider.value);
+                if (!isNaN(v) && Math.abs(v - lastSliderVolume) > 0.0001) {
+                    lastSliderVolume = v;
+                    if (window.__duackUi) window.__duackUi.SetMasterVolume(v);
+                }
+            }
+
             slider.addEventListener('input', function (e) {
                 var v = parseFloat(e.target.value);
                 lastSliderVolume = v;
@@ -295,8 +315,9 @@
                     b.classList.toggle('selected', i === s.preset);
                 });
                 // An interacted range input keeps its own DOM value on Chromium: set it
-                // directly (the KNI head's slider-sync gotcha, verbatim).
-                if (Math.abs(s.vol - lastSliderVolume) > 0.0001) {
+                // directly (the KNI head's slider-sync gotcha, verbatim) — but never
+                // while the user holds the slider (see the pointerdown handler above).
+                if (!sliderHeld && Math.abs(s.vol - lastSliderVolume) > 0.0001) {
                     lastSliderVolume = s.vol;
                     slider.value = s.vol;
                 }

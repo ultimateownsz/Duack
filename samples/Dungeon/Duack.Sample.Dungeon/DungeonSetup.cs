@@ -46,7 +46,7 @@ public sealed class DungeonSetup
     private float _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
     private float _runTimeSeconds;
     private int _waveNumber = 1;
-    private float _waveElapsedSeconds;
+    private int _waveStartKills;
     private readonly Dictionary<string, int> _upgradeLevels = new();
     private readonly List<DungeonUpgradeChoice> _pendingChoices = new();
 
@@ -92,14 +92,14 @@ public sealed class DungeonSetup
     /// <summary>Seconds the current run has been live; frozen during pauses (#293).</summary>
     public float RunTimeSeconds => _runTimeSeconds;
 
-    /// <summary>The 1-based wave the run is in; rolls over every authored wave length.</summary>
+    /// <summary>The 1-based wave the run is in; rolls over when the wave's kill quota is downed.</summary>
     public int WaveNumber => _waveNumber;
 
-    /// <summary>Seconds the current wave has been live; holds with the run clock during pauses.</summary>
-    public float WaveElapsedSeconds => _waveElapsedSeconds;
+    /// <summary>Enemies downed during the current wave, against <see cref="WaveKillQuota"/>.</summary>
+    public int WaveKills => Kills - _waveStartKills;
 
-    /// <summary>The authored total length of each wave.</summary>
-    public float WaveLengthSeconds => DungeonTuning.WaveLengthSeconds;
+    /// <summary>The kill quota the current wave must down before the rollover.</summary>
+    public int WaveKillQuota => DungeonTuning.WaveQuota(_waveNumber);
 
     /// <summary>The field size the current wave's respawns drive toward.</summary>
     public int WaveEnemyCount => DungeonTuning.WaveEnemyCount(_waveNumber);
@@ -177,12 +177,6 @@ public sealed class DungeonSetup
         // Running: the run clock counts live seconds only (#293).
         _runTimeSeconds += deltaSeconds;
 
-        // The wave clock rides the run clock: live seconds only, rolling over at the
-        // authored wave length.
-        _waveElapsedSeconds += deltaSeconds;
-        if (_waveElapsedSeconds >= DungeonTuning.WaveLengthSeconds)
-            RollWaveOver();
-
         _dashCooldown = MathF.Max(0f, _dashCooldown - deltaSeconds);
         _iFrameTimer = MathF.Max(0f, _iFrameTimer - deltaSeconds);
         _fireCooldown = MathF.Max(0f, _fireCooldown - deltaSeconds);
@@ -199,6 +193,11 @@ public sealed class DungeonSetup
         MoveEnemies(deltaSeconds);
         frame = ResolveBulletHits(frame);
         frame = ResolveContacts(deltaSeconds, dashContact);
+
+        // The wave rolls over once the quota is downed: kills are the only way the wave
+        // progresses, so the check rides the kill resolution.
+        if (WaveKills >= WaveKillQuota)
+            RollWaveOver();
 
         CheckLevelUp();
         DecaySquash(deltaSeconds);
@@ -318,13 +317,13 @@ public sealed class DungeonSetup
     }
 
     /// <summary>
-    /// Wave rollover: the clock carries its overshoot into the next wave (subtracting, not
-    /// zeroing, so a long frame cannot lose time) and the field's target size grows by the
-    /// authored step, the newcomers spawned right away at the usual safe distance.
+    /// Wave rollover: the next wave's quota counts from here and the field's target size
+    /// grows by the authored step, the newcomers spawned right away at the usual safe
+    /// distance.
     /// </summary>
     private void RollWaveOver()
     {
-        _waveElapsedSeconds -= DungeonTuning.WaveLengthSeconds;
+        _waveStartKills = Kills;
         _waveNumber++;
         while (_enemies.Count < WaveEnemyCount)
             SpawnEnemy();
@@ -405,7 +404,7 @@ public sealed class DungeonSetup
         _nextUpgradeThreshold = DungeonTuning.FirstUpgradeThreshold;
         _runTimeSeconds = 0f;
         _waveNumber = 1;
-        _waveElapsedSeconds = 0f;
+        _waveStartKills = 0;
         _enemies.Clear();
         for (var i = 0; i < DungeonTuning.EnemyCount; i++)
             SpawnEnemy();

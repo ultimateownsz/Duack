@@ -10,7 +10,7 @@ namespace Duack.Sample.Dungeon.Web;
 
 /// <summary>
 /// KNI/BlazorGL web counterpart of the dungeon head: the same engine-free
-/// <see cref="DungeonController"/> — walk + dash over chasers, with the camera rig
+/// <see cref="DungeonSetup"/> — walk + dash over chasers, with the camera rig
 /// (lookahead, lerp, shake), hit-stop, squash &amp; stretch, and particles doing the
 /// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
 /// The game runs silent by design: the audio layer is a later phase.
@@ -27,8 +27,9 @@ public class Game1 : Game
     private Texture2D _pixel = null!;
     private BmFont _hudFont = null!;
     private Texture2D _hudFontAtlas = null!;
+    private const float HudTextScale = 0.8f; // relative to the 20px BMFont's native size
 
-    private readonly DungeonController _dungeon = new();
+    private readonly DungeonSetup _dungeon = new();
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private float _clock;
@@ -250,35 +251,72 @@ public class Game1 : Game
     private float _originX;
     private float _originY;
 
-    /// <summary>Health pips, the dash-ready pip, and the score/kill/time readouts as HUD rectangles.</summary>
+    /// <summary>
+    /// The wave strip across the top of the view (the story sample's duck-bar pattern), with
+    /// the health pips and the dash pip under it on the left and the score/kill readouts on
+    /// the right.
+    /// </summary>
     private void DrawHud(int originX, int originY, float scale)
     {
-        // Health pips (top left); empty pips read the lost hearts.
+        DrawWaveBar(originX, originY, scale);
+
+        // Below the strip: health pips (top left); empty pips read the lost hearts.
         for (var i = 0; i < _dungeon.EffectiveMaxHealth; i++)
         {
             var filled = i < _dungeon.PlayerHealth;
-            DrawRect(new Rectangle(originX + (int)(12 * scale) + i * (int)(18 * scale), originY + (int)(12 * scale),
+            DrawRect(new Rectangle(originX + (int)(12 * scale) + i * (int)(18 * scale), originY + (int)(30 * scale),
                 (int)(12 * scale), (int)(12 * scale)), filled ? Color.IndianRed : Color.DimGray);
         }
 
-        // The dash-ready pip right under the hearts: bright when a dash is available.
-        DrawRect(new Rectangle(originX + (int)(12 * scale), originY + (int)(30 * scale),
-            (int)(12 * scale), (int)(6 * scale)), _dungeon.DashReady ? Color.Gold : Color.DimGray);
+        // The dash-ready pip right under the hearts: bright when a dash is available. It
+        // reads only once dash is owned — before the upgrade there is no pip at all.
+        if (_dungeon.DashUnlocked)
+            DrawRect(new Rectangle(originX + (int)(12 * scale), originY + (int)(48 * scale),
+                (int)(12 * scale), (int)(6 * scale)), _dungeon.DashReady ? Color.Gold : Color.DimGray);
 
-        // Score / kills / time (top right column).
-        DrawReadout(originX, originY, scale, 12, "SCORE", _dungeon.Score);
-        DrawReadout(originX, originY, scale, 34, "KILLS", _dungeon.Kills);
-        DrawReadout(originX, originY, scale, 56, "TIME", (int)_dungeon.RunTimeSeconds);
+        // Score / kills (top right column, under the strip).
+        DrawReadout(originX, originY, scale, 30, "SCORE", _dungeon.Score);
+        DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
     }
 
+    /// <summary>
+    /// The wave strip across the top of the view, the story sample's duck-bar pattern adapted:
+    /// a title strip naming the wave, the fill rising with the wave's downed enemies toward
+    /// its quota, and the kills-against-quota count right-aligned inside it.
+    /// </summary>
+    private void DrawWaveBar(int originX, int originY, float scale)
+    {
+        var x = originX + (int)(8 * scale);
+        var y = originY + (int)(8 * scale);
+        var w = (int)(DungeonTuning.CameraViewWidth * scale) - (int)(16 * scale);
+        var h = (int)(18 * scale);
+
+        DrawRect(new Rectangle(x, y, w, h), Color.Black * 0.7f);
+
+        // The fill rises with the wave's kills; its full width is the wave's quota.
+        var progress = Math.Clamp((float)_dungeon.WaveKills / _dungeon.WaveKillQuota, 0f, 1f);
+        var fillWidth = (int)(w * progress);
+        if (fillWidth > 0)
+            DrawRect(new Rectangle(x, y, fillWidth, h),
+                progress > 0.8f ? Color.Gold : Color.LightGreen);
+
+        DrawGlyphText(x + (int)(6 * scale), y + (int)(2 * scale), 1, $"WAVE {_dungeon.WaveNumber}", Color.White);
+
+        var quotaText = $"{_dungeon.WaveKills}/{_dungeon.WaveKillQuota}";
+        var quotaWidth = MeasureGlyphText(quotaText, 1);
+        DrawGlyphText(x + w - (int)(6 * scale) - quotaWidth, y + (int)(2 * scale), 1, quotaText, Color.White);
+    }
+
+    /// <summary>Right-aligned label/value readout under the wave strip, measured off the real font.</summary>
     private void DrawReadout(int originX, int originY, float scale, int y, string label, int value)
     {
-        var digits = value.ToString();
-        var width = (label.Length * 4 + 2 + digits.Length * 7) * 1;
-        var x = originX + (int)(DungeonTuning.CameraViewWidth * scale) - (int)(12 * scale) - (int)(width * scale);
         var y0 = originY + (int)(y * scale);
+        var valueText = value.ToString();
+        var gap = (int)(6 * scale);
+        var totalWidth = MeasureGlyphText(label, 1) + gap + MeasureGlyphText(valueText, 1);
+        var x = originX + (int)((DungeonTuning.CameraViewWidth - 12f) * scale) - totalWidth;
         x = DrawGlyphText(x, y0, 1, label, Color.Gray);
-        DrawNumber(x + (int)(4 * scale), y0 - (int)(3 * scale), (int)(9 * scale), value, Color.White);
+        DrawGlyphText(x + gap, y0, 1, valueText, Color.White);
     }
 
     private void DrawUpgradeMenu(int originX, int originY, float scale)
@@ -300,11 +338,21 @@ public class Game1 : Game
             DrawRect(new Rectangle(boxX, boxY, boxW, boxH), new Color(30, 25, 38));
             DrawRect(new Rectangle(boxX, boxY, boxW, (int)(2 * scale)), Color.Gold);
 
-            DrawGlyphText(boxX + (int)(10 * scale), boxY + (int)(10 * scale), 2, choice.Name, Color.White);
+            var centerX = boxX + boxW / 2;
+
+            // The name, centered and sized to the box (the old scale 2 overflowed it).
+            DrawCenteredText(centerX, boxY + (int)(10 * scale), 1, choice.Name, Color.White);
+
+            // The level pips, centered as a row.
+            var pipRow = choice.MaxLevel * (int)(14 * scale) - (int)(4 * scale);
+            var pipX = boxX + (boxW - pipRow) / 2;
             for (var i = 0; i < choice.MaxLevel; i++)
-                DrawRect(new Rectangle(boxX + (int)(10 * scale) + i * (int)(14 * scale), boxY + (int)(36 * scale),
+                DrawRect(new Rectangle(pipX + i * (int)(14 * scale), boxY + (int)(36 * scale),
                     (int)(10 * scale), (int)(10 * scale)), i < choice.Level ? Color.Gold : Color.DimGray);
-            DrawGlyphText(boxX + (int)(10 * scale), boxY + (int)(58 * scale), 1, choice.Description, Color.Gray);
+
+            // The pitch, centered and word-wrapped into the box's width.
+            DrawCenteredWrapped(centerX, boxY + (int)(58 * scale), 1, choice.Description,
+                boxW - (int)(20 * scale), Color.Gray);
 
             // The slot number that buys this choice (keyboard 1/2/3, pad A/B/X).
             DrawDigit(boxX + boxW - (int)(22 * scale), boxY + boxH - (int)(26 * scale), (int)(14 * scale), slot + 1, Color.CornflowerBlue);
@@ -316,18 +364,14 @@ public class Game1 : Game
         DrawRect(new Rectangle(originX, originY, (int)(DungeonTuning.CameraViewWidth * scale), (int)(DungeonTuning.CameraViewHeight * scale)),
             new Color(8, 6, 12) * 0.8f);
 
-        var viewW = (int)(DungeonTuning.CameraViewWidth * scale);
-        var centerX = originX + viewW / 2;
-        DrawGlyphText(centerX - (int)(36 * scale), originY + (int)(100 * scale), 3, "RUN OVER", Color.IndianRed);
+        // Every line centers on the view's middle; the offsets below only space the rows.
+        var centerX = originX + (int)(DungeonTuning.CameraViewWidth * scale) / 2;
 
-        DrawGlyphText(centerX - (int)(60 * scale), originY + (int)(160 * scale), 2, "SCORE", Color.Gray);
-        DrawNumber(centerX + (int)(20 * scale), originY + (int)(155 * scale), (int)(12 * scale), _dungeon.Score, Color.White);
-        DrawGlyphText(centerX - (int)(60 * scale), originY + (int)(190 * scale), 2, "KILLS", Color.Gray);
-        DrawNumber(centerX + (int)(20 * scale), originY + (int)(185 * scale), (int)(12 * scale), _dungeon.Kills, Color.White);
-        DrawGlyphText(centerX - (int)(60 * scale), originY + (int)(220 * scale), 2, "TIME", Color.Gray);
-        DrawNumber(centerX + (int)(20 * scale), originY + (int)(215 * scale), (int)(12 * scale), (int)_dungeon.RunTimeSeconds, Color.White);
-
-        DrawGlyphText(centerX - (int)(66 * scale), originY + (int)(270 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
+        DrawCenteredText(centerX, originY + (int)(100 * scale), 3, "RUN OVER", Color.IndianRed);
+        DrawCenteredStat(centerX, originY + (int)(160 * scale), 2, "SCORE", _dungeon.Score);
+        DrawCenteredStat(centerX, originY + (int)(190 * scale), 2, "KILLS", _dungeon.Kills);
+        DrawCenteredStat(centerX, originY + (int)(220 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
+        DrawCenteredText(centerX, originY + (int)(270 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
     }
 
     /// <summary>Draws one 3x5 pixel glyph scaled; returns the next x. No font asset needed.</summary>
@@ -345,31 +389,73 @@ public class Game1 : Game
         return x + 4 * scale;
     }
 
+    /// <summary>The laid-out width of the text at the given scale, in screen pixels.</summary>
+    private int MeasureGlyphText(string text, int scale) =>
+        (int)(BmFontText.Layout(_hudFont, text).Width * scale * HudTextScale);
+
+    /// <summary>Draws the text centered on the given x; the run-over screen's alignment primitive.</summary>
+    private void DrawCenteredText(int centerX, int y, int scale, string text, Color color) =>
+        DrawGlyphText(centerX - MeasureGlyphText(text, scale) / 2, y, scale, text, color);
+
+    /// <summary>One centered label/value line, the label gray and the value white.</summary>
+    private void DrawCenteredStat(int centerX, int y, int scale, string label, int value)
+    {
+        var valueText = value.ToString();
+        var gap = (int)(6 * scale);
+        var totalWidth = MeasureGlyphText(label, scale) + gap + MeasureGlyphText(valueText, scale);
+        var x = DrawGlyphText(centerX - totalWidth / 2, y, scale, label, Color.Gray);
+        DrawGlyphText(x + gap, y, scale, valueText, Color.White);
+    }
+
+    /// <summary>Greedy word wrap measured through the HUD font, at the given screen width.</summary>
+    private List<string> WrapGlyphText(string text, int maxWidth, int scale)
+    {
+        var lines = new List<string>();
+        var current = "";
+        foreach (var word in text.Split(' '))
+        {
+            var candidate = current.Length == 0 ? word : current + " " + word;
+            if (current.Length > 0 && MeasureGlyphText(candidate, scale) > maxWidth)
+            {
+                lines.Add(current);
+                current = word;
+            }
+            else
+            {
+                current = candidate;
+            }
+        }
+        lines.Add(current);
+        return lines;
+    }
+
+    /// <summary>Draws the text centered and word-wrapped at the given width, each line centered.</summary>
+    private void DrawCenteredWrapped(int centerX, int y, int scale, string text, int maxWidth, Color color)
+    {
+        var lineAdvance = (int)(_hudFont.LineHeight * scale * HudTextScale);
+        var lineY = y;
+        foreach (var line in WrapGlyphText(text, maxWidth, scale))
+        {
+            DrawCenteredText(centerX, lineY, scale, line, color);
+            lineY += lineAdvance;
+        }
+    }
+
     private int DrawGlyphText(int x, int y, int scale, string text, Color color)
     {
         var layout = BmFontText.Layout(_hudFont, text);
+        var scaleToHud = scale * HudTextScale;
         foreach (var p in layout.Glyphs)
         {
             var dest = new Rectangle(
-                x + (int)(p.X * scale), y + (int)(p.Y * scale),
-                (int)(p.Glyph.Width * scale), (int)(p.Glyph.Height * scale));
+                x + (int)(p.X * scaleToHud), y + (int)(p.Y * scaleToHud),
+                (int)(p.Glyph.Width * scaleToHud), (int)(p.Glyph.Height * scaleToHud));
             if (dest.Width > 0 && dest.Height > 0)
-                _spriteBatch.Draw(_hudFontAtlas, dest,
-                    new Rectangle(p.Glyph.AtlasX, p.Glyph.AtlasY, p.Glyph.Width, p.Glyph.Height),
+                _spriteBatch!.Draw(_hudFontAtlas, dest,
+                    new Rectangle(p.Glyph.X, p.Glyph.Y, p.Glyph.Width, p.Glyph.Height),
                     color);
         }
-        return x + (int)(layout.Width * scale);
-    }
-
-    /// <summary>Non-negative integer readout in scaled digit glyphs, so no font asset is needed.</summary>
-    private void DrawNumber(int x, int y, int size, int value, Color color)
-    {
-        var digits = value.ToString();
-        foreach (var c in digits)
-        {
-            DrawDigit(x, y, size, c - '0', color);
-            x += size + 4;
-        }
+        return x + (int)(layout.Width * scaleToHud);
     }
 
     /// <summary>Seven-segment digit readout (the concurrency example's no-asset pattern).</summary>

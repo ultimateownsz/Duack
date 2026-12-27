@@ -90,6 +90,27 @@ public static class DungeonTuning
     public const float PlayerHitKnockback = 280f;
     public const float KnockbackDecayRate = 8f;
 
+    // --- Wave rounds: a wave lasts until its kill quota is downed, then rolls over; each
+    //     wave grows the quota and the field's target size by the authored steps (the field
+    //     capped), so long runs keep tightening without an unbounded pack. ---
+    public const int WaveKillQuota = 15;
+    public const int WaveKillQuotaStep = 5;
+    public const int WaveEnemyCountStep = 2;
+    public const int WaveMaxEnemies = 13;
+
+    /// <summary>The field size wave <paramref name="waveNumber"/> (1-based) drives the respawns toward.</summary>
+    public static int WaveEnemyCount(int waveNumber)
+    {
+        // The multiplication widens before the cap, so an absurd wave number clamps
+        // instead of overflowing negative past the minimum.
+        var gained = (long)WaveEnemyCountStep * Math.Max(0, waveNumber - 1);
+        return (int)Math.Min(WaveMaxEnemies, EnemyCount + gained);
+    }
+
+    /// <summary>The kill quota wave <paramref name="waveNumber"/> (1-based) must down before the rollover.</summary>
+    public static int WaveQuota(int waveNumber) =>
+        WaveKillQuota + WaveKillQuotaStep * Math.Max(0, waveNumber - 1);
+
     // --- Survivors loop (#293): points buy upgrades, and upgrade levels carry into the
     //     next run; the menu pauses the world until the player commits. Upgrades must read
     //     as changes (#296): bigger magnitudes, weapon variety, dash itself for sale. ---

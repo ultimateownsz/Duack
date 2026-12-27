@@ -221,6 +221,7 @@
                 var v = parseFloat(e.target.value);
                 lastSliderVolume = v;
                 if (window.__duackUi) window.__duackUi.SetMasterVolume(v);
+                else console.warn('[Duack] volume change dropped: the card command surface is not resolved yet');
             });
 
             window.duackInit = function (tracksJson, presetsJson) {
@@ -334,6 +335,7 @@
                         const exports = await host.runtime.getAssemblyExports('Duack.Sample.Crossfade.MgWeb.dll');
                         const ui = exports && exports.Duack && exports.Duack.Sample && exports.Duack.Sample.Crossfade && exports.Duack.Sample.Crossfade.HeadUi;
                         if (ui) {
+                            window.__duackUi = ui;
                             document.querySelector('.crossfade-card').addEventListener('click', (e) => {
                                 const el = e.target.closest('[data-action]');
                                 if (!el || el.tagName === 'INPUT') return;

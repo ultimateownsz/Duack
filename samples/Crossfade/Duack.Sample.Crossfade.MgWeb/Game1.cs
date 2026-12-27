@@ -114,7 +114,10 @@ public class Game1 : Game, IDisposable
         HeadUi.Init(this);
 
         if (_sample.LoadPlayerSettings(_settingsStore))
+        {
+            HeadStatus.Report("player settings restored from localStorage (key duack:playerAudioSettings).");
             HeadUi.ReportRestored();
+        }
         _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
     }
 
@@ -125,11 +128,15 @@ public class Game1 : Game, IDisposable
         _sample.Update(dt);
         HeadUi.Push(this);
 
+        // Visible persistence (exp 12, #237), the KNI head's block verbatim: any change
+        // to the persisted trio - volume, toggle, duration preset; card, keys or pad
+        // alike - saves immediately and shows the transient Saved pill.
         var state = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
         if (state != _persistedState)
         {
             _persistedState = state;
-            _sample.SavePlayerSettings(_settingsStore);
+            if (_sample.SavePlayerSettings(_settingsStore))
+                _saveFlashSeconds = 1.5f;
         }
         if (_saveFlashSeconds > 0f)
             _saveFlashSeconds -= dt;

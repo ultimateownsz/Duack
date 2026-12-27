@@ -1,6 +1,6 @@
 using System;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// Thin seam over the platform music player (static <c>Microsoft.Xna.Framework.Media.MediaPlayer</c>

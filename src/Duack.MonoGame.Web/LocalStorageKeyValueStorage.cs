@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices.JavaScript;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// <c>localStorage</c> adapter for the KNI/web head. This is the only place in the audio stack that

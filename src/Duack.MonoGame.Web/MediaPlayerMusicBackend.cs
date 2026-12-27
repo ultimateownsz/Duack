@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// Web (KNI) <see cref="IMusicBackend"/>: rides the platform's native music stack, which on BlazorGL

@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>Duack.Web</RootNamespace>
-    <AssemblyName>Duack.Web</AssemblyName>
-    <PackageId>Duack.Web</PackageId>
+    <RootNamespace>Duack.MonoGame.Web</RootNamespace>
+    <AssemblyName>Duack.MonoGame.Web</AssemblyName>
+    <PackageId>Duack.MonoGame.Web</PackageId>
     <Description>MonoGame.Web/browser IMusicBackend adapter for Duack (audio-element music bridge, WebAudio SFX bridge, localStorage settings storage).</Description>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

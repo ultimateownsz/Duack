@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// Web (KNI) <see cref="ISfxBackend"/>: plays one-shot cues through the browser WebAudio API

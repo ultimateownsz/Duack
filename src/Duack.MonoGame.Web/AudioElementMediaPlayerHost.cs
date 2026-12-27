@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices.JavaScript;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// <see cref="IMediaPlayerHost"/> over the adapter's <c>duack-music.js</c> bridge (one HTML

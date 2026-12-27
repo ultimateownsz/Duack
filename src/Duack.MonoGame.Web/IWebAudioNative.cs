@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices.JavaScript;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// Synchronous JS interop surface for the WebAudio SFX backend. Tests can substitute a fake

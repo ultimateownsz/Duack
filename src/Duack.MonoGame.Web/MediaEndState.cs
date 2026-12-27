@@ -1,6 +1,6 @@
 using System;
 
-namespace Duack.Web;
+namespace Duack.MonoGame.Web;
 
 /// <summary>
 /// Decides whether an observed platform "stopped" state is a NATURAL track end (the track played to

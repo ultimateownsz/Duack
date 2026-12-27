@@ -1,4 +1,4 @@
-// Duack WebAudio SFX bridge (Duack.Web — MonoGame.Web adapter): the sfx capability
+// Duack WebAudio SFX bridge (Duack.MonoGame.Web — MonoGame.Web adapter): the sfx capability
 // of the window.DuackAudio namespace — one-shot cues over the WebAudio API, independent of
 // MediaPlayer so SFX overlap the music track while the core dips the music volume.
 // Attached to globalThis for synchronous [JSImport] calls.

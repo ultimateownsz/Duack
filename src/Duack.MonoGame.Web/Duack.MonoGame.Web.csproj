@@ -21,8 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The JS bridges: served as _content/Duack.Web/duack-music.js and
-         _content/Duack.Web/duack-webaudio.js (the JS asset contract, adapters skill). -->
+    <!-- The JS bridges: served from the adapter package's wwwroot
+         (_content/<Package>/duack-*.js; the JS asset contract, adapters skill). -->
     <Content Include="wwwroot\duack-music.js">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

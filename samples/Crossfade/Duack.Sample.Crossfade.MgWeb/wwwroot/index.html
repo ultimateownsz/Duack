@@ -207,9 +207,21 @@
         (function () {
             var playlist = document.getElementById('duack-playlist');
             var presets = document.getElementById('duack-presets');
+            var slider = document.getElementById('volume-slider');
             var lastStatus = '';
             var lastState = null;
             var lastSliderVolume = 1;
+
+            // The slider owns its value while the user drags (the KNI page's rule): the
+            // input handler records the reported value, so the per-tick write-back fires
+            // only when the volume moved OUTSIDE the slider (pad stick, restore). Without
+            // this, every tick writes slider.value mid-drag and Firefox aborts the drag —
+            // the thumb snaps back to the lagging value while the change still saves.
+            slider.addEventListener('input', function (e) {
+                var v = parseFloat(e.target.value);
+                lastSliderVolume = v;
+                if (window.__duackUi) window.__duackUi.SetMasterVolume(v);
+            });
 
             window.duackInit = function (tracksJson, presetsJson) {
                 var tracks = JSON.parse(tracksJson);
@@ -274,7 +286,6 @@
                 });
                 // An interacted range input keeps its own DOM value on Chromium: set it
                 // directly (the KNI head's slider-sync gotcha, verbatim).
-                var slider = document.getElementById('volume-slider');
                 if (Math.abs(s.vol - lastSliderVolume) > 0.0001) {
                     lastSliderVolume = s.vol;
                     slider.value = s.vol;
@@ -330,9 +341,6 @@
                                 const index = el.getAttribute('data-index');
                                 if (action === 'SelectTrack' || action === 'SelectPreset') ui[action](parseInt(index, 10));
                                 else if (typeof ui[action] === 'function') ui[action]();
-                            });
-                            document.getElementById('volume-slider').addEventListener('input', (e) => {
-                                ui.SetMasterVolume(parseFloat(e.target.value));
                             });
                             return;
                         }

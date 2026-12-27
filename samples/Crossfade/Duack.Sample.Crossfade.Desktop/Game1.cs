@@ -14,7 +14,13 @@ namespace Duack.Sample.Crossfade.Desktop;
 
 public static class Program
 {
-    public static void Main() => new Game1().Run();
+    public static void Main()
+    {
+        // The using disposes the game at exit, which tears down the sample's manager
+        // (Game.Dispose routes through Dispose(bool), where the sample is disposed).
+        using var game = new Game1();
+        game.Run();
+    }
 }
 
 /// <summary>
@@ -719,6 +725,14 @@ public class Game1 : Game
     /// not one per frame while held.</summary>
     private static bool StickCrossedDeadzone(float current, float previous, float deadzone) =>
         Math.Abs(current) > deadzone && Math.Abs(previous) <= deadzone;
+
+    /// <summary>Tears the sample (and its manager) down with the game.</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            _sample?.Dispose();
+        base.Dispose(disposing);
+    }
 
     private static bool WasButtonPressed(GamePadState cur, GamePadState prev, Buttons button) =>
         cur.IsButtonDown(button) && !prev.IsButtonDown(button);

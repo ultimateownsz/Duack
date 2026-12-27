@@ -122,6 +122,19 @@ public class RawAssetsTests
     }
 
     [Fact]
+    public void FontAtlasPage_keeps_the_uri_forward_slash_canonical()
+    {
+        // Path.GetDirectoryName normalizes to backslashes on Windows, which leaked a
+        // mixed-separator URI (#314): the atlas URI is contractually forward-slash on every
+        // platform (Candidates builds them that way; case-sensitive web hosts 404 on a
+        // mismatch), so a Windows-style input must normalize to it too.
+        var font = Parse("page id=0 file=\"hud.png\"");
+
+        Assert.Equal("Content/Fonts/hud.png",
+            RawAssets.FontAtlasPage("Content\\Fonts\\hud.fnt", font));
+    }
+
+    [Fact]
     public void Load_rejects_an_empty_name_and_a_null_opener()
     {
         var loader = Loader(new Dictionary<string, string>());

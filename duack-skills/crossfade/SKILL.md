@@ -325,11 +325,23 @@ would call `Play` on every frame and restart the sequence from the top.
 `Play` with an unknown playlist name silently stops the running music;
 `manager.PlaylistFellBack` reports the requested name so the miss is findable.
 
-## 8. Key insight: Play() triggers transition immediately
+## 8. Key insight: Play() and Next() trigger the transition immediately
 
-`MusicManager.Play()` calls `Update(0f)` internally, so the crossfade starts on the same
-frame instead of waiting for the next `Update()` call. This ensures the audio track plays
-right after the last action in the previous scene.
+`MusicManager.Play()` and `MusicManager.Next()` both call `Update(0f)` internally, so the
+transition starts on the same frame instead of waiting for the next `Update()` call. This
+ensures the audio track plays right after the last action in the previous scene.
+
+While a `Stop(fadeOutSeconds)` fade is running, `IsTransitioning` is true and
+`TransitionElapsedSeconds`/`TransitionDurationSeconds` report the stop fade's timeline.
+
+## 8a. Manager lifetime
+
+`MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's
+`TrackEnded` and the playlist controller's completion forwarding, so a backend that
+outlives its manager (a shared adapter across heads, a reused harness) cannot fire into
+a dead manager. Dispose is safe to call twice; afterwards the playback-driving methods
+(`Play`, `Next`, `Stop`, `Pause`, `Resume`, `Update`, `Seek`) throw
+`ObjectDisposedException`. Disposing the manager does not stop the backend itself.
 
 ## 9. Limitations
 

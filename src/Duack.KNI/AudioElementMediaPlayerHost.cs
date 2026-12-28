@@ -6,7 +6,7 @@ namespace Duack.KNI;
 
 /// <summary>
 /// <see cref="IMediaPlayerHost"/> over the adapter's <c>duack-music.js</c> bridge (one HTML
-/// <c>&lt;audio&gt;</c> element, ported from MonsterProjectWeb's production
+/// <c>&lt;audio&gt;</c> element
 /// <c>JsMediaPlayerHost</c>/<c>mpw-music.js</c> into the <c>window.DuackAudio.music</c>
 /// contract). This is the piece the dogfood report named as the missing framework-free
 /// music bridge: the element host over the shared JS bridge, with no Blazor and no FAudio

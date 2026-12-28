@@ -1,4 +1,5 @@
-// Duack WebAudio SFX backend — one-shot cues over the WebAudio API, independent of
+// Duack WebAudio SFX bridge (Duack.KNI — KNI web adapter): the sfx capability
+// of the window.DuackAudio namespace — one-shot cues over the WebAudio API, independent of
 // MediaPlayer so SFX overlap the music track while the core dips the music volume.
 // Attached to globalThis for synchronous [JSImport] calls.
 //
@@ -270,7 +271,8 @@
             : { context: 'uninitialized', loaded: [] };
     }
 
-    window.DuackWebAudio = {
+    window.DuackAudio = window.DuackAudio || {};
+    window.DuackAudio.sfx = {
         initAudioContext,
         resumeAudioContext,
         state,

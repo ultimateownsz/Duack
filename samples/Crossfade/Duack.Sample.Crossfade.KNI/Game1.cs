@@ -128,7 +128,7 @@ public class Game1 : Game, IDisposable
             manifest = new AudioLibraryManifest { Sfx = new System.Collections.Generic.List<string>(), Tracks = new System.Collections.Generic.List<string>() };
         }
 
-        var backend = new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
+        var backend = new MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg");
         _sample = new CrossfadeSample(manifest, backend);
 
         // Restore before the first update paints, and tell the page so it can tell the

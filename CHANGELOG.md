@@ -29,6 +29,14 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+- The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same
+  bridges as `Duack.MonoGame.Web` (`duack-music.js`, `duack-webaudio.js` under
+  `window.DuackAudio`), gains `AudioElementMediaPlayerHost` beside `KniMediaPlayerHost`
+  (the nkast stack stays for hosts that want it), and the KNI-based sample heads ride the
+  element host — the crossfade demo behaves identically on `.KNI` and `.Web`, verified by
+  real-drag probes (drag holds, `%` follows, saves, reload restores) on both. The legacy
+  `webaudio-sfx.js` file and flat `window.DuackWebAudio` global are gone; see
+  `duack-skills/MIGRATION.md` for the rename pair.
 - `Duack.MonoGame.Web` — the MonoGame.Web adapter package (#297, exp 17): browser-wasm +
   WebGL2 heads (MonoGame 3.8.7-preview.1's `MonoGame.Framework.Native` +
   `MonoGame.Runtime.Browser.WebGL2`) get music through the `duack-music.js` bridge

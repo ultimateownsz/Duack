@@ -51,8 +51,9 @@ core, not the heads):
   selection, 4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and
   a transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
   `TransitionDurationSeconds`. Read its source before hand-authoring KNI web wiring —
-  the backend construction (`MediaPlayerMusicBackend(new KniMediaPlayerHost(),
-  contentRoot: "Content/Audio/Tracks", extension: ".ogg")`), the manifest-based
+  the backend construction (`MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(),
+  contentRoot: "Content/Audio/Tracks", extension: ".ogg")`, the shared `duack-music.js`
+  bridge), the manifest-based
   library, and the manifest → playlist flow are all there.
 - `samples/Crossfade/Duack.Sample.Crossfade.Web` — the MonoGame.Web head (browser-wasm +
   WebGL2, `Duack.MonoGame.Web`): the same card as head-owned plain HTML, the music on

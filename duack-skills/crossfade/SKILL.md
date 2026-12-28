@@ -59,6 +59,9 @@ core, not the heads):
   WebGL2, `Duack.MonoGame.Web`): the same card as head-owned plain HTML, the music on
   the `duack-music.js` bridge behind `AudioElementMediaPlayerHost`, and the same
   manifest → playlist flow. Read it before hand-authoring MonoGame.Web wiring.
+  Starting a real game from this sample: the staging gotcha in `adapters`
+  (fresh publishes stage nothing unless the build's copies register with
+  MonoGame's manifest) is the one that bites a fresh checkout.
 
 A desktop head ships beside it — `samples/Crossfade/Duack.Sample.Crossfade.Desktop` —
 the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +

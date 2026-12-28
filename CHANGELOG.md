@@ -63,6 +63,14 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- The MonoGame.Web head's fresh publish stages no audio (#297 follow-up): the
+  staging list (`_monogame/content-manifest.txt`) walks `@(StaticWebAsset)` items,
+  and the manifest-driven audio copies are raw `Copy` calls that never register
+  there - a CI checkout has no stale `obj` cache to paper over it, so the
+  deployed site staged nothing and the game fell back to 0 tracks. The copy
+  target now appends the copied set to the generated list (deduplicated by
+  identity); a fresh-clone publish stages the manifest + all three tracks,
+  verified booted under the Pages subpath.
 - The deployed Pages demo moves to the MonoGame.Web head (#297): `pages.yml` publishes
   `Duack.Sample.Crossfade.Web` instead of the `.KNI` head, so https://ultimateownsz.github.io/Duack/
   shows the first-party preview stack; the `.KNI` head stays in the repo and CI, and only the

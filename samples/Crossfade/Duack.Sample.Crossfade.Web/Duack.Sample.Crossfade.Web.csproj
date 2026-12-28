@@ -106,5 +106,27 @@
     </ItemGroup>
     <Delete Files="@(StaleAudio)" />
   </Target>
+  <Target Name="AppendAudioToMonoGameContentManifest"
+          AfterTargets="GenerateMonoGameAssetManifests">
+    <!-- MonoGame's staging list walks @(StaticWebAsset) items, and the manifest-driven
+         copies above are raw Copy calls that never register there — so a fresh publish
+         (a CI checkout, no stale obj cache) generated an EMPTY content-manifest.txt: the
+         deployed site staged no audio and the game fell back to 0 tracks. Append the
+         copied set to the generated list; Identities already present are removed, so
+         incremental builds don't double the lines. -->
+    <ReadLinesFromFile File="$(MonoGameAssetManifestPath)" Condition="Exists('$(MonoGameAssetManifestPath)')">
+      <Output TaskParameter="Lines" ItemName="_StagedAudioLines" />
+    </ReadLinesFromFile>
+    <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
+      <Output TaskParameter="Entries" ItemName="_ManifestAudioForStaging" />
+    </ReadAudioManifestEntries>
+    <ItemGroup>
+      <_AudioStagingLines Include="Content/Audio/audio-manifest.json" />
+      <_AudioStagingLines Include="Content/Audio/Tracks/%(_ManifestAudioForStaging.Filename)%(_ManifestAudioForStaging.Extension)" />
+      <_AudioStagingLines Remove="@(_StagedAudioLines)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(MonoGameAssetManifestPath)" Lines="@(_AudioStagingLines)"
+                      Overwrite="false" Condition="'@(_AudioStagingLines)' != ''" />
+  </Target>
 
 </Project>

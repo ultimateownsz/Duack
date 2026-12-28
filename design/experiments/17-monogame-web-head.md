@@ -164,6 +164,14 @@ probes, 2026-12-27/28, graduation PR #328):
   after reload; the maintainer's real Firefox runs (RTX 3070, localhost)
   repeat the cycle — drag to 0.85, reload, restored 0.85; drag to 0.47,
   reload, restored 0.47.
+- KNI-parity re-check after the command-path fix: the `.KNI` head,
+  booted and really-dragged in the same headless Chromium (Blazor WASM
+  boots under SwiftShader), shows the identical contract — drag to 0.26
+  holds, `%` follows, `master_volume` stores 0.26, reload restores 0.26.
+  The mechanism legitimately differs per host (Blazor's own `@oninput`
+  dispatch there, the tick-pulled pending slot on `.Web`); the
+  adapters-skill gotcha (no `[JSExport]` calls from DOM events) does not
+  bind Blazor's pipeline, and neither head regresses.
 - The real-Firefox drag exposed a command-path race the synthetic probes
   could not: an instrumented trace showed the drag's synchronous
   `[JSExport]` commands sent (0.57..0.75) but a delayed input event

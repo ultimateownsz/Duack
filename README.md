@@ -40,9 +40,9 @@ Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desk
 
 Each sample is a complete runnable demo built on the library — open the source to see real usage patterns.
 
-|                                                                                | Sample                                                                                                                                      | Play                                                         |
-|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
-| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade on MonoGame.Web](samples/Crossfade/Duack.Sample.Crossfade.Web)** <br>Identical crossfade behavior across Chromium and Firefox. | [▶ Open the live demo](https://ultimateownsz.github.io/Duack/) |
+|                                                                                | Sample                                                                                                                                      | Play                                                       |
+|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
+| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade on MonoGame.Web](samples/Crossfade/Duack.Sample.Crossfade.Web)** <br>Identical crossfade behavior across Chromium and Firefox. | [▶ Try in browser](https://ultimateownsz.github.io/Duack/) |
 
 > [!IMPORTANT]
 > The web demos need one gesture before sound plays — browsers suspend audio until a

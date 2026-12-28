@@ -82,9 +82,11 @@
     </Task>
   </UsingTask>
   <Target Name="CopyManifestAudioContent"
-          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
-          Inputs="$(AudioPoolManifest)"
-          Outputs="$(WebAudioRoot)\audio-manifest.json">
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths">
+    <!-- No Inputs/Outputs: the manifest-driven copy runs every build. The timestamp skip
+         left a stale manifest (or stale tracks) in place after a git operation reshuffled
+         mtimes - the same staleness family as the bridge 404, and the set is small. This
+         is the .Web head's shape; both heads run the copy unconditionally. -->
     <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
       <Output TaskParameter="Entries" ItemName="ManifestAudio" />
     </ReadAudioManifestEntries>

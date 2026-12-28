@@ -168,10 +168,21 @@ probes, 2026-12-27/28, graduation PR #328):
   booted and really-dragged in the same headless Chromium (Blazor WASM
   boots under SwiftShader), shows the identical contract — drag to 0.26
   holds, `%` follows, `master_volume` stores 0.26, reload restores 0.26.
-  The mechanism legitimately differs per host (Blazor's own `@oninput`
-  dispatch there, the tick-pulled pending slot on `.Web`); the
-  adapters-skill gotcha (no `[JSExport]` calls from DOM events) does not
-  bind Blazor's pipeline, and neither head regresses.
+  The card's command mechanism legitimately differs per host (Blazor's
+  own `@oninput` dispatch there, the tick-pulled pending slot on `.Web`);
+  the adapters-skill gotcha (no `[JSExport]` calls from DOM events) does
+  not bind Blazor's pipeline, and neither head regresses.
+- Bridge unification (maintainer ruling: the samples ride the shared JS
+  audio layer; Story/Concurrency give way to Dungeon later): `Duack.KNI`
+  ships `AudioElementMediaPlayerHost` + `duack-music.js` beside
+  `KniMediaPlayerHost`, `webaudio-sfx.js`/`window.DuackWebAudio` are
+  retired for `duack-webaudio.js`/`window.DuackAudio.sfx`, and the
+  crossfade `.KNI` head's music moved onto the element host. Re-verified
+  the same way: boot, real drag (0.26 holds, `%`, stored, restored after
+  reload), and the bridge reports the track's duration on play. Headless
+  media playback itself suspends under SwiftShader (the `.Web` head —
+  user-verified audible on real hardware — freezes identically), so the
+  audible crossfade stays the maintainer's verdict item.
 - The real-Firefox drag exposed a command-path race the synthetic probes
   could not: an instrumented trace showed the drag's synchronous
   `[JSExport]` commands sent (0.57..0.75) but a delayed input event

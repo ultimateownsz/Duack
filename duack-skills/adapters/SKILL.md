@@ -91,7 +91,10 @@ Any custom decoder must do the same.
 
 - `MediaPlayerMusicBackend(IMediaPlayerHost host)` — `SupportsOverlap = false`. Single-track
   player: fade-out → swap → fade-in (total = CrossfadeSeconds). `MusicTransitionSequencer`.
-- `KniMediaPlayerHost` — production host over static `MediaPlayer`.
+- `KniMediaPlayerHost` — production host over static `MediaPlayer` (the nkast stack, for
+  hosts that want it).
+- `AudioElementMediaPlayerHost` — the element host over the shared `duack-music.js` bridge
+  (the samples ride this one, so both web heads share one audio JS layer).
 - `WebAudioSfxBackend` — WebAudio one-shots (overlap music): implements `ISfxBackend`,
   `ISfxVoiceControlBackend`, and `ISfxPositionalBackend` (tracked/panned playback, live
   `SetVoiceMix`/steal), plus `SetBusVolume` and `WarmHttpCache`; disposable.
@@ -180,12 +183,13 @@ What the host brings itself:
 The C# seams are per-adapter; the JS asset contract is the stable part across frameworks -
 this is what lets a third framework adopt Duack without reading adapter source.
 
-- **Files**: `duack-webaudio.js` (sfx bridge; today shipped as `webaudio-sfx.js`) and
+- **Files**: `duack-webaudio.js` (sfx bridge) and
   `duack-music.js` (the `<audio>`-element music bridge, prototyped on `exp/monogame-web-head`).
   `duack-` prefix, kebab-case, **one file per capability**.
 - **Globals**: one namespace, **sub-object per capability** — `window.DuackAudio.sfx`,
-  `window.DuackAudio.music` — never a new top-level global per adapter (today's flat
-  `DuackWebAudio` predates the convention; new capabilities follow the namespace). Two
+  `window.DuackAudio.music` — never a new top-level global per adapter (the flat
+  `DuackWebAudio` was retired with the KNI head's bridge unification; MIGRATION.md carries
+  the rename). Two
   adapters can never collide; host code reads `DuackAudio.<capability>` uniformly regardless
   of which engine sits above it. Every sub-object exposes `state()` (the console bisect probe).
 - **Serving**: from the adapter package's `wwwroot` (`_content/<Package>/duack-*.js`) when
@@ -209,7 +213,7 @@ var sfx = new SfxManager(library, sfxBackend, manager, sfxConfig: config.Sfx);
 
 Web:
 ```csharp
-var host = new KniMediaPlayerHost();
+var host = new AudioElementMediaPlayerHost();   // or KniMediaPlayerHost (nkast stack)
 var musicBackend = new MediaPlayerMusicBackend(host, contentRoot: "Content/Audio/Tracks");
 var manager = new MusicManager(musicBackend, controller, config.Music);
 // one-shot SFX ride WebAudio: new WebAudioSfxBackend(new WebAudioNative(), sfxUrls),

@@ -37,7 +37,20 @@ as comments on #297.
 Time box: one afternoon for the boot-and-render probe; a second
 afternoon for the audio probe, only if the first resolves yes.
 
-Result: (open - the verdict lands with the spike's evidence on #297)
+Result: **Adopted** (2026-12-28). The maintainer's browser runs on real
+hardware (Firefox on an RTX 3070 + Chromium, localhost) exercised the
+graduation PR #328 end to end: audio loads and plays through the
+`duack-music.js` bridge, the player-settings persistence cycle holds
+(drag → save → reload → restored), and the real-Firefox drag race that
+the instrumented trace exposed is fixed by the tick-pulled command
+slot. The maintainer accepted with the merge instruction — that word is
+the audible-crossfade verdict the box waited on. The adapter graduated
+as `src/Duack.MonoGame.Web` (never merged from the exp branch as-is;
+the graduation PR carried the renames, the skills changeover and the
+CI updates); the web-adapter presentation ruling (both heads per
+sample) landed with the crossfade sample, and the Story/Concurrency
+samples give way to the Dungeon sample's own audio work (#274-#287), so
+no separate graduation initiative opens for them.
 
 Spike (branch `exp/monogame-web-head`, never merged as-is): a new head
 (first pushed as `samples/Crossfade/Duack.Sample.Crossfade.MgWeb`; the

@@ -34,9 +34,16 @@ One line per released preview; the detail follows below.
   `window.DuackAudio`), gains `AudioElementMediaPlayerHost` beside `KniMediaPlayerHost`
   (the nkast stack stays for hosts that want it), and the KNI-based sample heads ride the
   element host — the crossfade demo behaves identically on `.KNI` and `.Web`, verified by
-  real-drag probes (drag holds, `%` follows, saves, reload restores) on both. The legacy
-  `webaudio-sfx.js` file and flat `window.DuackWebAudio` global are gone; see
-  `duack-skills/MIGRATION.md` for the rename pair.
+  real-drag probes (drag holds, `%` follows, saves, reload restores) on both.
+
+  **What breaks for consumers:** the packaged `_content/Duack.KNI/webaudio-sfx.js` asset
+  and its flat `window.DuackWebAudio` global are removed — page script tags must load
+  `duack-webaudio.js`, and host JS reading `window.DuackWebAudio.<member>` reads
+  `window.DuackAudio.sfx.<member>` (members unchanged; C# API is unaffected — the
+  bindings are private to the adapters). Additive-first: keeping `DuackWebAudio` as an
+  alias of `DuackAudio.sfx` was rejected because it would preserve a second name for one
+  concept against the JS asset contract, and the repo's samples were its only consumers
+  (proven by grep). `duack-skills/MIGRATION.md` carries the rename pair.
 - `Duack.MonoGame.Web` — the MonoGame.Web adapter package (#297, exp 17): browser-wasm +
   WebGL2 heads (MonoGame 3.8.7-preview.1's `MonoGame.Framework.Native` +
   `MonoGame.Runtime.Browser.WebGL2`) get music through the `duack-music.js` bridge

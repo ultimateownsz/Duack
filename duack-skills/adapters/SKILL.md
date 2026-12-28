@@ -178,6 +178,17 @@ What the host brings itself:
   a stale replay), and never write an interacted range input's value while the pointer holds
   it — Firefox aborts the drag; Chromium keeps the value.
 
+- **Raw `Copy` calls never reach MonoGame's staging list.** The host stages startup
+  content from the generated `content-manifest.txt`, which walks `@(StaticWebAsset)`
+  items: files a head's build copies with a raw `Copy` task are invisible to it, so a
+  fresh checkout publishes a site whose `TitleContainer` reads all fail — and the
+  game boots on its empty fallback with no visible error (a stale local `obj` cache
+  masks it on the dev machine; the maintainer's phone run read 0 tracks, #297).
+  Register the copies where MonoGame's manifest generation reads them — the
+  crossfade `.Web` head's `AppendAudioToMonoGameContentManifest` append target is
+  the reference — and verify every new head on a **fresh clone's publish**, never
+  the dev machine's cache.
+
 ## JS asset contract (web bridges)
 
 The C# seams are per-adapter; the JS asset contract is the stable part across frameworks -

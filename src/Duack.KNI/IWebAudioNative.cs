@@ -6,7 +6,7 @@ namespace Duack.KNI;
 /// <summary>
 /// Synchronous JS interop surface for the WebAudio SFX backend. Tests can substitute a fake
 /// to exercise the backend headlessly; the production implementation uses
-/// <see cref="JSImportAttribute"/> to call <c>window.DuackWebAudio.*</c> directly.
+/// <see cref="JSImportAttribute"/> to call <c>window.DuackAudio.sfx.*</c> directly.
 /// </summary>
 public interface IWebAudioNative
 {
@@ -76,42 +76,42 @@ public interface IWebAudioNative
 /// <summary>Production <see cref="IWebAudioNative"/> using synchronous [JSImport] calls.</summary>
 public sealed partial class WebAudioNative : IWebAudioNative
 {
-    [JSImport("globalThis.DuackWebAudio.initAudioContext")]
+    [JSImport("globalThis.DuackAudio.sfx.initAudioContext")]
     private static partial void InitAudioContextImpl();
 
-    [JSImport("globalThis.DuackWebAudio.preloadBuffers")]
+    [JSImport("globalThis.DuackAudio.sfx.preloadBuffers")]
     private static partial void PreloadBuffersImpl(string[] urls);
 
-    [JSImport("globalThis.DuackWebAudio.hasBuffer")]
+    [JSImport("globalThis.DuackAudio.sfx.hasBuffer")]
     private static partial bool HasBufferImpl(string url);
 
-    [JSImport("globalThis.DuackWebAudio.playSource")]
+    [JSImport("globalThis.DuackAudio.sfx.playSource")]
     private static partial void PlaySourceImpl(string bufferUrl, float pitch, float volume);
 
-    [JSImport("globalThis.DuackWebAudio.playSourceTracked")]
+    [JSImport("globalThis.DuackAudio.sfx.playSourceTracked")]
     [return: JSMarshalAs<JSType.Number>]
     private static partial long PlaySourceTrackedImpl(string bufferUrl, float pitch, float volume);
 
-    [JSImport("globalThis.DuackWebAudio.playSourceTrackedAt")]
+    [JSImport("globalThis.DuackAudio.sfx.playSourceTrackedAt")]
     [return: JSMarshalAs<JSType.Number>]
     private static partial long PlaySourceTrackedAtImpl(string bufferUrl, float pan, float pitch, float volume);
 
-    [JSImport("globalThis.DuackWebAudio.setVoiceMix")]
+    [JSImport("globalThis.DuackAudio.sfx.setVoiceMix")]
     private static partial void SetVoiceMixImpl([JSMarshalAs<JSType.Number>] long id, float volume, float pan);
 
-    [JSImport("globalThis.DuackWebAudio.stopSource")]
+    [JSImport("globalThis.DuackAudio.sfx.stopSource")]
     private static partial void StopSourceImpl([JSMarshalAs<JSType.Number>] long id);
 
-    [JSImport("globalThis.DuackWebAudio.stopAll")]
+    [JSImport("globalThis.DuackAudio.sfx.stopAll")]
     private static partial void StopAllImpl();
 
-    [JSImport("globalThis.DuackWebAudio.setBusVolume")]
+    [JSImport("globalThis.DuackAudio.sfx.setBusVolume")]
     private static partial void SetBusVolumeImpl(string bus, float volume);
 
-    [JSImport("globalThis.DuackWebAudio.warmHttpCache")]
+    [JSImport("globalThis.DuackAudio.sfx.warmHttpCache")]
     private static partial void WarmHttpCacheImpl(string[] urls);
 
-    [JSImport("globalThis.DuackWebAudio.releaseAllBuffers")]
+    [JSImport("globalThis.DuackAudio.sfx.releaseAllBuffers")]
     private static partial void ReleaseAllBuffersImpl();
 
     /// <inheritdoc />

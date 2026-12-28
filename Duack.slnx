@@ -3,6 +3,7 @@
 
   <Project Path="src/Duack.MonoGame/Duack.MonoGame.csproj" />
   <Project Path="src/Duack.KNI/Duack.KNI.csproj" />
+  <Project Path="src/Duack.MonoGame.Web/Duack.MonoGame.Web.csproj" />
   <Project Path="tools/DuackCli/DuackCli.csproj" />
   <Project Path="tests/Duack.Tests/Duack.Tests.csproj" />
   <Project Path="tests/Duack.Adapters.Tests/Duack.Adapters.Tests.csproj" />
@@ -12,8 +13,9 @@
   <Project Path="samples/Story/Duack.Sample.Story.Desktop/Duack.Sample.Story.Desktop.csproj" />
   <Project Path="samples/Concurrency/Duack.Sample.Concurrency/Duack.Sample.Concurrency.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade/Duack.Sample.Crossfade.csproj" />
-  <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
+  <Project Path="samples/Crossfade/Duack.Sample.Crossfade.KNI/Duack.Sample.Crossfade.KNI.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Desktop/Duack.Sample.Crossfade.Desktop.csproj" />
+  <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
 </Solution>
 

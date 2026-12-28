@@ -7,6 +7,24 @@ The full story lives in the main `CHANGELOG.md` under the referenced issue.
 
 ## Unreleased
 
+### Renames (sample projects; update any path references)
+
+- **The web bridges are `duack-music.js` / `duack-webaudio.js` on every head;
+  `webaudio-sfx.js` and the flat `window.DuackWebAudio` global are retired.** (#297)
+  KNI-based heads that served `webaudio-sfx.js` now serve the shared `duack-webaudio.js`
+  (same file, same capability code) and KNI-based sample heads' music rides the
+  `duack-music.js` bridge through `Duack.KNI`'s `AudioElementMediaPlayerHost`.
+  Migrate page script tags and any host JS that touched the old global:
+  `window.DuackWebAudio.<member>` → `window.DuackAudio.sfx.<member>` (members unchanged);
+  `KniMediaPlayerHost` stays for hosts that want the nkast stack.
+
+- **`.Web` now means MonoGame.Web; KNI web heads are `.KNI`.** (#297) The crossfade
+  sample's KNI/Blazor head `samples/Crossfade/Duack.Sample.Crossfade.Web` is renamed
+  `samples/Crossfade/Duack.Sample.Crossfade.KNI` (assembly `Duack.Sample.Crossfade.KNI`),
+  and the MonoGame.Web head is `samples/Crossfade/Duack.Sample.Crossfade.Web`
+  (`Duack.MonoGame.Web` adapter). CI/pages paths and the skills' sample mentions follow;
+  the Story head's same-shape rename ships with its own changeover.
+
 ### Behavior/format changes (no API-shape migration)
 
 - **`audio-manifest.json` gains per-cue `entries`; schema_version is 2.** (#203) Each cue's

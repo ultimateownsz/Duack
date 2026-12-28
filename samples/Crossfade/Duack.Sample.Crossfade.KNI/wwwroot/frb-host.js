@@ -42,7 +42,10 @@ function tickJS() {
             dotnetHelper.invokeMethod('TickDotNet');
         }
     } catch (e) {
-        // instance not ready yet
+        // A swallowed tick exception freezes the card and the fades with no trace
+        // (the 2026-12-28 probe run hit exactly that), so every failure names itself.
+        // The not-ready window before the first successful tick logs repeatedly but briefly.
+        console.error('[Duack] tick failed:', e);
     }
     requestAnimationFrame(tickJS);
 }
@@ -74,7 +77,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // mouse/keyboard. The same press attempts the audio resume: Firefox counts a
     // gamepad press as a user-activation gesture, so a pad-started run is audible
     // without a click there; Chromium is not, and the amber hint stays until the
-    // first real click/keypress (the shared webaudio-sfx.js hint covers that).
+    // first real click/keypress (the shared duack-webaudio.js hint covers that).
     setInterval(function () {
         try {
             var bootEl = document.getElementById('boot-screen');
@@ -87,8 +90,8 @@ window.addEventListener('DOMContentLoaded', () => {
                     if (pad.buttons[b] && pad.buttons[b].pressed) {
                         console.log('[Duack] gamepad start: pad=' + i + ' button=' + b);
                         startGame();
-                        if (window.DuackWebAudio && DuackWebAudio.resumeAudioContext) {
-                            DuackWebAudio.resumeAudioContext();
+                        if (window.DuackAudio && DuackAudio.sfx && DuackAudio.sfx.resumeAudioContext) {
+                            DuackAudio.sfx.resumeAudioContext();
                         }
                         return;
                     }

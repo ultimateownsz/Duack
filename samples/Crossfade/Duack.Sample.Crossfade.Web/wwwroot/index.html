@@ -3,91 +3,468 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Duack — Crossfade Demo (KNI / Blazor WASM)</title>
-    <base href="./" />
+    <title>Duack.MonoGame.Web — Crossfade Demo (MonoGame.Web / browser-wasm)</title>
     <style>
         html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: #000; overflow: hidden; }
-        #app { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        #theCanvas { display: block; width: 100vw; height: 100vh; background: #000; }
+        #root { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #canvas { display: block; width: 100%; height: 100%; background: #000; }
         #boot-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; cursor: pointer; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-        #boot-screen h1 { margin: 0 0 1rem 0; font-size: 2rem; color: #3b82f6; }
+        #boot-screen h1 { margin: 0 0 1rem 0; font-size: 2rem; color: #22c55e; }
         #boot-screen p { margin: 0 0 2rem 0; font-size: 1.1rem; color: #ddd; }
-        #boot-screen .start-btn { background: #3b82f6; color: #fff; border: none; border-radius: 6px; padding: 0.8rem 1.6rem; font-size: 1.1rem; cursor: pointer; }
-        #boot-screen .start-btn:hover { background: #2563eb; }
-        #blazor-error-ui { display:none; position:fixed; bottom:0; left:0; width:100%; padding:0.6rem 1.25rem; background:lightyellow; z-index:1000; }
-        #blazor-error-ui .reload { color: inherit; }
-        #blazor-error-ui .dismiss { cursor:pointer; position:absolute; right:0.75rem; top:0.5rem; }
+        #boot-screen .start-btn { background: #22c55e; color: #fff; border: none; border-radius: 6px; padding: 0.8rem 1.6rem; font-size: 1.1rem; cursor: pointer; }
+        #boot-screen .start-btn:hover { background: #16a34a; }
+        #host-status { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; font-size: 0.85rem; color: #9ca3af; white-space: pre-wrap; }
+        #host-status.error { color: #f87171; }
+
+        /* The card: the KNI head's Blazor card, as plain HTML (head-owned demo UI). */
+        .crossfade-overlay { position: fixed; inset: 0; z-index: 60; overflow: auto; padding: 2rem; pointer-events: none; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        .crossfade-card { max-width: 980px; margin: 0 auto; padding: 1.25rem; color: #1a1a1a; background: #fff; border: 1px solid #d0d3d9; border-radius: 12px; box-shadow: 0 2px 14px rgba(0, 0, 0, .35); pointer-events: auto; }
+        .crossfade-card h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+        .crossfade-card h2 { margin: 0 0 .5rem; font-size: 1rem; }
+        .crossfade-lead, .crossfade-audience, .crossfade-status, .crossfade-hint { color: #5f6368; }
+        .crossfade-lead { margin: 0 0 1rem; font-size: .9rem; }
+        .crossfade-audience { margin: -.5rem 0 1.25rem; font-size: .8rem; }
+        .crossfade-player { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .crossfade-playlist { list-style: none; padding: 0; margin: 0; }
+        .crossfade-playlist li { margin: .35rem 0; border: 1px solid #d0d3d9; border-radius: 8px; transition: border-color .15s, background .15s, transform .15s; }
+        .crossfade-playlist li:hover { border-color: #8a9099; transform: translateY(-1px); }
+        .crossfade-playlist li.active { border-color: #2e7d32; background: #e8f5e9; }
+        .crossfade-playlist button { display: flex; justify-content: space-between; width: 100%; min-height: 2.75rem; padding: .6rem .75rem; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+        .track-number { color: #5f6368; font-size: .8rem; }
+        .transport-controls, .crossfade-controls, .duration-controls, .crossfade-legend { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .transport-controls { flex-wrap: nowrap; }
+        .transport-controls button, .duration-controls button { min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid #d0d3d9; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+        .transport-controls button { padding: .55rem .5rem; font-size: .85rem; }
+        .transport-controls button.primary, .duration-controls button.selected { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+        .transport-controls button.transport-main { min-width: 6.5rem; font-weight: 600; }
+        .transport-controls button:hover, .duration-controls button:hover { border-color: #2e7d32; }
+        .crossfade-controls { margin-top: .9rem; }
+        .crossfade-toggle { display: flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
+        .duration-controls { color: #5f6368; font-size: .9rem; }
+        .duration-label { flex-basis: 100%; }
+        .crossfade-status { min-height: 1.2em; margin: .75rem 0 .4rem; font-size: .9rem; }
+        .crossfade-legend { color: #5f6368; font-size: .85rem; }
+        .legend-dot { display: inline-block; width: 10px; height: 10px; margin-right: .3rem; border-radius: 50%; vertical-align: middle; }
+        .active-dot { background: #2e7d32; }
+        .transition-dot { background: #ef6c00; }
+        .crossfade-meter { margin-top: 1rem; padding: 1rem; overflow: hidden; border-radius: 8px; background: #e8eaed; }
+        .meter-track { display: flex; height: 24px; overflow: hidden; border-radius: 4px; background: #c9cdd3; }
+        .meter-out { height: 100%; width: 0; background: #ef6c00; transition: width .3s linear; }
+        .meter-in { height: 100%; width: 0; margin-left: -1px; background: #2e7d32; transition: width .3s linear; }
+        .meter-label { display: flex; justify-content: space-between; gap: .75rem; margin-top: .45rem; color: #5f6368; font-size: .8rem; }
+        .repeated-badge { color: #b3541e; font-weight: 600; display: none; }
+        .crossfade-hint { margin: .6rem 0 0; font-size: .8rem; }
+        .control-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: start; }
+        .control-table { margin: .55rem 0 0; border-collapse: collapse; color: #374151; font-size: .8rem; }
+        .control-table th { padding: .22rem .6rem .22rem 0; text-align: right; vertical-align: middle; color: #1a1a1a; font-weight: 700; white-space: nowrap; }
+        .control-table td { padding: .22rem .75rem .22rem 0; vertical-align: middle; }
+        .control-table td + td { color: #5f6368; }
+        .control-table kbd { display: inline-block; min-width: 1.5rem; padding: .18rem .5rem; text-align: center; border: 0; border-radius: 6px; background: #1f2937; color: #fff; box-shadow: 0 2px 0 #0f172a; font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .control-table kbd.pad-btn { min-width: 1.65rem; padding: .18rem .1rem; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+        .control-table kbd.wide { min-width: 2.2rem; padding: .18rem .45rem; border-radius: 6px; }
+        .cap-a { background: #2e7d32; }
+        .cap-b { background: #c62828; }
+        .cap-x { background: #1565c0; }
+        .cap-y { background: #b8860b; }
+        .control-note { color: #8a9099; font-size: .72rem; font-weight: 400; }
+        .volume-control { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .6rem; border: 1px solid #d0d3d9; border-radius: 8px; }
+        .volume-glyph { font-size: .95rem; }
+        .volume-slider { writing-mode: vertical-lr; direction: rtl; width: 1.25rem; height: 6.5rem; accent-color: #2e7d32; }
+        .volume-value { min-width: 2.6rem; color: #5f6368; font-variant-numeric: tabular-nums; }
+        .pad-focus { box-shadow: 0 0 0 3px #90caf9 !important; border-radius: 8px; }
+        .crossfade-details { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #d0d3d9; color: #5f6368; font-size: .85rem; }
+        .crossfade-details summary { color: #2e7d32; cursor: pointer; font-weight: 600; }
+        .crossfade-details p { margin: .65rem 0 0; line-height: 1.45; }
+        button:focus-visible, summary:focus-visible { outline: 3px solid #90caf9; outline-offset: 2px; }
+        #duack-tip { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 90; padding: .5rem .9rem; border-radius: 8px; background: #1f2937; color: #fff; font-family: system-ui, sans-serif; font-size: .85rem; display: none; }
+
+        @media (max-width: 680px) {
+            .crossfade-overlay { padding: .75rem; }
+            .crossfade-player { grid-template-columns: 1fr; }
+            .control-tables { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    <div id="app">Loading Duack Crossfade demo…</div>
-    <div id="boot-screen">
-        <h1>Duack — Crossfade Demo</h1>
-        <p>Click Start — or press any button on your controller.</p>
-        <button class="start-btn" id="start-btn">Start</button>
-    </div>
-    <div id="blazor-error-ui" style="display:none; position:fixed; bottom:0; left:0; width:100%; padding:0.6rem 1.25rem; background:lightyellow; z-index:1000;">
-        An unhandled error has occurred.
-        <a href="" class="reload">Reload</a>
-        <a class="dismiss" style="cursor:pointer; position:absolute; right:0.75rem; top:0.5rem;">x</a>
+    <div id="root">
+        <canvas id="canvas"></canvas>
     </div>
 
-    <script src="_framework/blazor.webassembly.js"></script>
+    <div class="crossfade-overlay">
+        <div class="crossfade-card">
+            <h1>Duack.MonoGame.Web — Crossfade Demo</h1>
+            <p class="crossfade-lead">Choose a track, then hear Duack blend from the current track into the next one.</p>
+            <p class="crossfade-audience">A focused demonstration of playlist control and configurable music transitions for game developers. This is the MonoGame.Web head: the same engine-free core over the Duack.MonoGame.Web adapter.</p>
+
+            <div class="crossfade-player">
+                <section>
+                    <h2>1. Choose a track</h2>
+                    <ul class="crossfade-playlist" id="duack-playlist"></ul>
+                </section>
+
+                <section>
+                    <h2>2. Play the transition</h2>
+                    <div class="transport-controls">
+                        <button data-action="PreviousTrack" title="Previous track" aria-label="Previous track">⏮ <span>Previous</span></button>
+                        <button data-action="TogglePlayPause" id="transport-main" class="primary transport-main" title="Play, pause or resume (pause preserves position)" aria-label="Play">▶ Play</button>
+                        <button data-action="StopPlayback" title="Stop (ends the current track)">⏹ <span>Stop</span></button>
+                        <button data-action="NextTrack" title="Next track" aria-label="Next track"><span>Next</span> ⏭</button>
+                    </div>
+                    <div class="crossfade-controls">
+                        <label class="crossfade-toggle">
+                            <input type="checkbox" id="xfade-toggle" data-action="ToggleCrossfade" />
+                            <span>Crossfade enabled</span>
+                        </label>
+                        <div class="volume-control">
+                            <span class="volume-glyph" aria-hidden="true">🔊</span>
+                            <input id="volume-slider" class="volume-slider" type="range" min="0" max="1" step="0.01"
+                                   value="1" aria-label="Master volume" />
+                            <span class="volume-value" id="volume-value">100%</span>
+                        </div>
+                        <div class="duration-controls">
+                            <span class="duration-label">Transition duration:</span>
+                            <span id="duack-presets"></span>
+                        </div>
+                    </div>
+                    <p class="crossfade-status" id="duack-status">Ready.</p>
+                    <div class="crossfade-legend">
+                        <span><i class="legend-dot active-dot"></i>active</span>
+                        <span><i class="legend-dot transition-dot"></i>Duack transition</span>
+                    </div>
+                </section>
+            </div>
+
+            <div class="crossfade-meter" aria-label="Duack transition progress">
+                <div class="meter-track">
+                    <div class="meter-out" id="meter-out"></div>
+                    <div class="meter-in" id="meter-in"></div>
+                </div>
+                <div class="meter-label">
+                    <span id="meter-from">stopped</span>
+                    <span class="repeated-badge" id="repeated-badge">↻ looped</span>
+                    <span id="meter-to">—</span>
+                </div>
+            </div>
+            <p class="crossfade-hint">Click a track to switch through Duack's C# crossfade.</p>
+            <div class="control-tables">
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Mouse &amp; keyboard</th><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>track</td></tr>
+                        <tr><th></th><td><kbd>Space</kbd></td><td>next track</td></tr>
+                        <tr><th></th><td><kbd>X</kbd></td><td>crossfade on/off</td></tr>
+                        <tr><th></th><td><kbd>P</kbd></td><td>play / pause</td></tr>
+                        <tr><th></th><td><kbd>S</kbd></td><td>stop</td></tr>
+                    </tbody>
+                </table>
+                <table class="control-table">
+                    <tbody>
+                        <tr><th>Gamepad</th><td><span class="control-note">depends on the MonoGame.Web preview's input stack (SDL2); keyboard and card always work</span></td></tr>
+                        <tr><th><kbd class="pad-btn cap-a">A</kbd></th><td>select the highlighted control</td></tr>
+                        <tr><th><kbd class="pad-btn wide">L-Stick</kbd></th><td>move the highlight</td></tr>
+                        <tr><th><kbd class="pad-btn wide">R-Stick</kbd></th><td>adjust master volume</td></tr>
+                        <tr><th><kbd class="pad-btn cap-b">B</kbd></th><td>stop</td></tr>
+                        <tr><th><kbd class="pad-btn cap-x">X</kbd></th><td>crossfade on/off</td></tr>
+                        <tr><th><kbd class="pad-btn cap-y">Y</kbd></th><td>play / pause</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LT</kbd></th><td>◄ previous track</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RT</kbd></th><td>next track ►</td></tr>
+                        <tr><th><kbd class="pad-btn wide">LB</kbd></th><td>◄ shorter duration</td></tr>
+                        <tr><th><kbd class="pad-btn wide">RB</kbd></th><td>next duration ►</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <details class="crossfade-details">
+                <summary>How Duack handles this transition</summary>
+                <p>The selected duration is applied by Duack's <code>MusicManager</code>. Desktop can overlap tracks for an equal-power crossfade; the web model (KNI and MonoGame.Web alike) uses fade-out, track swap, and fade-in because it has one active media element.</p>
+                <p>Each track is wrapped in its own single-track playlist with <code>Repeat = Track</code>, so the current track keeps looping instead of stopping abruptly. Every restart shows a brief <code>↻ looped</code> badge on the meter.</p>
+                <p>The sample UI only displays state and sends commands to C#. It does not create audio elements or implement fade timing in JavaScript — the music rides the Duack.MonoGame.Web adapter's <code>duack-music.js</code> bridge.</p>
+                <p>Further reading: <code>duack-skills/crossfade</code> and <code>duack-skills/playlists</code> document the full API and sequencing modes.</p>
+            </details>
+        </div>
+    </div>
+
+    <div id="boot-screen">
+        <h1>Duack.MonoGame.Web — Crossfade Demo</h1>
+        <p>Click Start or press any button on your controller.</p>
+        <button class="start-btn" id="start-btn">Start</button>
+        <div id="host-status"></div>
+    </div>
+    <div id="duack-tip"></div>
+
+    <script src="duack-music.js"></script>
+    <script src="duack-webaudio.js"></script>
     <script>
+        // The head's page-visible status surface (exp 17 diagnosability): the boot
+        // screen's status div doubles as the runtime audio-status line.
+        window.duackHeadStatus = function (message, isError) {
+            var el = document.getElementById('host-status');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.toggle('error', !!isError);
+        };
+
+        // The card's DOM helpers, called from the game tick (HeadUi's [JSImport]s) — the
+        // KNI head's frb-host.js pattern: per-frame values never ride a render pipeline.
         (function () {
-            var v = '10.0.3';
-            var shims = [
-                ['nkast.Wasm.JSInterop', 'JSObject'],
-                ['nkast.Wasm.Dom',       'Window'],
-                ['nkast.Wasm.Dom',       'Document'],
-                ['nkast.Wasm.Dom',       'Navigator'],
-                ['nkast.Wasm.Dom',       'Gamepad'],
-                ['nkast.Wasm.Dom',       'Media'],
-                ['nkast.Wasm.XHR',       'XHR'],
-                ['nkast.Wasm.Canvas',    'Canvas'],
-                ['nkast.Wasm.Canvas',    'CanvasGLContext'],
-                ['nkast.Wasm.Audio',     'Audio'],
-                ['nkast.Wasm.XR',        'XR']
-            ];
-            for (var i = 0; i < shims.length; i++) {
-                document.write('<script src="_content/' + shims[i][0] + '/js/' + shims[i][1] + '.' + v + '.js"></scr' + 'ipt>');
+            var playlist = document.getElementById('duack-playlist');
+            var presets = document.getElementById('duack-presets');
+            var slider = document.getElementById('volume-slider');
+            var lastStatus = '';
+            var lastState = null;
+            var lastSliderVolume = 1;
+
+            // The game pulls the queued volume through here each tick (HeadUi's [JSImport]);
+            // -1 means nothing queued. See the pending-slot comment at the slider handlers.
+            window.__duackPendingVolume = null;
+            window.__duackTakePendingVolume = function () {
+                var v = window.__duackPendingVolume;
+                window.__duackPendingVolume = null;
+                return v === null || v === undefined ? -1 : v;
+            };
+
+            // The slider owns its value while the user drags (the KNI page's rule): the
+            // input handler records the reported value, so the per-tick write-back fires
+            // only when the volume moved OUTSIDE the slider (pad stick, restore). Without
+            // this, every tick writes slider.value mid-drag and Firefox aborts the drag —
+            // the thumb snaps back to the lagging value while the change still saves.
+            // The volume command rides a PENDING SLOT the game pulls on its own tick, not a
+            // synchronous export call: on a real Firefox drag the synchronous calls reached
+            // the game unreliably, and a delayed event replayed the drag's START value
+            // seconds after release, regressing the thumb (the instrumented trace: commands
+            // 0.57..0.75 during the drag, then an input event at the pre-drag 0.53 six
+            // seconds after pointerup). The game pulling its input on the tick is the same
+            // authority pattern as the keyboard and pad paths. While the pointer is held
+            // the page also never writes slider.value — Firefox aborts an in-progress drag
+            // when the page writes the value; Chromium keeps the interacted value.
+            var sliderHeld = false;
+            var lastInteractionAt = 0;
+            function markLive() { lastInteractionAt = Date.now(); }
+            function endDrag() {
+                if (!sliderHeld) return;
+                sliderHeld = false;
+                markLive();
+                var v = parseFloat(slider.value);
+                if (!isNaN(v)) {
+                    lastSliderVolume = v;
+                    window.__duackPendingVolume = v;
+                }
             }
-        })();
-    </script>
-    <script src="webaudio-sfx.js"></script>
-    <script>
-        // KNI Blazor web gamepad registration workaround (#160 evidence): KNI's
-        // ConcreteGamePad constructor guards its startup enumeration with an internal
-        // all-null array, so a pad already visible at boot is never added, and its
-        // connect handler subscribes only at the first GamePad.GetState - so a
-        // gamepadconnected fired before that (like a press on the boot screen) is lost
-        // and the browser never refires it. Re-dispatching a synthetic gamepadconnected
-        // every 500 ms routes through KNI's working AddDevice path (idempotent via its
-        // index map) and registers the pad whenever KNI gets around to listening. This
-        // block is removable once the upstream KNI fix lands.
-        (function () {
-            var logged = {};
-            function fixup() {
-                try {
-                    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
-                    for (var i = 0; i < pads.length; i++) {
-                        var pad = pads[i];
-                        if (!pad || !pad.connected) continue;
-                        if (!logged[pad.index]) {
-                            logged[pad.index] = true;
-                            console.log('[Duack] gamepad fixup: re-dispatching synthetic gamepadconnected index='
-                                + pad.index + ' id=' + pad.id);
-                        } else {
-                            console.debug('[Duack] gamepad fixup re-dispatch index=' + pad.index);
-                        }
-                        window.dispatchEvent(new GamepadEvent('gamepadconnected', { gamepad: pad }));
+            slider.addEventListener('pointerdown', function () { sliderHeld = true; markLive(); });
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+            slider.addEventListener('keydown', markLive);
+
+            slider.addEventListener('input', function (e) {
+                var v = parseFloat(e.target.value);
+                // Only a live interaction may command the volume: an input event long
+                // after the pointer (or key) activity ended is the browser replaying
+                // stale state, and applying it would drag the thumb back to where the
+                // drag started. Dropping it lets the next state push re-sync the thumb
+                // to the game's truth.
+                if (!sliderHeld && Date.now() - lastInteractionAt > 300) {
+                    lastSliderVolume = null;
+                    return;
+                }
+                lastSliderVolume = v;
+                window.__duackPendingVolume = v;
+            });
+
+            // The crossfade toggle rides the change event (the delegated click handler
+            // skips INPUT elements). A dropped toggle logs, and the next state push
+            // writes the checkbox back to the game's truth.
+            document.getElementById('xfade-toggle').addEventListener('change', function () {
+                if (window.__duackUi) window.__duackUi.ToggleCrossfade();
+                else console.warn('[Duack] crossfade toggle dropped: the card command surface is not resolved yet');
+            });
+
+            window.duackInit = function (tracksJson, presetsJson) {
+                var tracks = JSON.parse(tracksJson);
+                playlist.innerHTML = '';
+                tracks.forEach(function (name, i) {
+                    var li = document.createElement('li');
+                    li.id = 'track-row-' + i;
+                    var b = document.createElement('button');
+                    b.setAttribute('data-action', 'SelectTrack');
+                    b.setAttribute('data-index', i);
+                    var s1 = document.createElement('span');
+                    s1.textContent = name;
+                    var s2 = document.createElement('span');
+                    s2.className = 'track-number';
+                    s2.textContent = (i + 1);
+                    b.appendChild(s1);
+                    b.appendChild(s2);
+                    li.appendChild(b);
+                    playlist.appendChild(li);
+                });
+                var names = JSON.parse(presetsJson);
+                presets.innerHTML = '';
+                names.forEach(function (secs, i) {
+                    var b = document.createElement('button');
+                    b.id = 'preset-' + i;
+                    b.setAttribute('data-action', 'SelectPreset');
+                    b.setAttribute('data-index', i);
+                    b.textContent = secs + 's';
+                    presets.appendChild(b);
+                });
+                lastState = null;
+            };
+
+            window.duackSetMeter = function (outPct, inPct) {
+                document.getElementById('meter-out').style.width = outPct + '%';
+                document.getElementById('meter-in').style.width = inPct + '%';
+            };
+
+            window.duackSetStatus = function (text) {
+                if (text === lastStatus) return;
+                lastStatus = text;
+                document.getElementById('duack-status').textContent = text;
+            };
+
+            window.duackSetState = function (json) {
+                if (json === lastState) return;
+                lastState = json;
+                var s = JSON.parse(json);
+
+                for (var i = 0; i < s.count; i++) {
+                    var row = document.getElementById('track-row-' + i);
+                    if (!row) continue;
+                    row.classList.toggle('active', s.hasActive && i === s.current);
+                    row.classList.toggle('pad-focus', i === s.selected);
+                }
+                var main = document.getElementById('transport-main');
+                main.textContent = s.paused ? '\u25B6 Resume' : s.playing ? '\u23F8 Pause' : '\u25B6 Play';
+                main.setAttribute('aria-label', s.paused ? 'Resume' : s.playing ? 'Pause' : 'Play');
+                document.getElementById('xfade-toggle').checked = s.xfade;
+                document.querySelectorAll('.duration-controls button[id^="preset-"]').forEach(function (b, i) {
+                    b.classList.toggle('selected', i === s.preset);
+                });
+                // An interacted range input keeps its own DOM value on Chromium: set it
+                // directly (the KNI head's slider-sync gotcha, verbatim) — never while
+                // the user holds the slider, and a null lastSliderVolume (a dropped
+                // stale event) re-syncs the thumb to the game's truth.
+                if (!sliderHeld) {
+                    if (lastSliderVolume === null || Math.abs(s.vol - lastSliderVolume) > 0.0001) {
+                        lastSliderVolume = s.vol;
+                        slider.value = s.vol;
                     }
-                } catch (e) { /* navigator not ready yet */ }
-            }
-            setInterval(fixup, 500);
-            fixup();
+                }
+                document.getElementById('volume-value').textContent = Math.round(s.vol * 100) + '%';
+                document.getElementById('repeated-badge').style.display = s.repeated ? 'inline' : 'none';
+                document.getElementById('meter-from').textContent =
+                    s.transitioning ? (s.from || '\u2014') : (s.playing || s.paused) ? (s.count ? s.from || '' : '') : 'stopped';
+                document.getElementById('meter-to').textContent =
+                    s.transitioning ? s.to : (s.playing || s.paused) ? 'steady' : '\u2014';
+            };
+
+            window.duackShowTip = function (text, milliseconds) {
+                var tip = document.getElementById('duack-tip');
+                tip.textContent = text;
+                tip.style.display = 'block';
+                clearTimeout(window.__duackTipTimer);
+                window.__duackTipTimer = setTimeout(function () { tip.style.display = 'none'; }, milliseconds);
+            };
         })();
     </script>
-    <script src="frb-host.js"></script>
+    <script type="module">
+        // The game's keys would scroll the page (Space = next track, arrows in embeds):
+        // the same prevention MonsterProjectWeb's frb-web.js installs (production-proven).
+        globalThis.addEventListener('keydown', (e) => {
+            if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
+        }, { passive: false });
+
+        import { start } from './_monogame/monogame-web-host.js';
+
+        const status = document.getElementById('host-status');
+        const boot = document.getElementById('boot-screen');
+        function show(message, isError) {
+            status.textContent = message;
+            status.classList.toggle('error', !!isError);
+        }
+
+        // The card's buttons call the game through the head's [JSExport] methods, resolved
+        // from the host's assembly exports once the runtime is up (the host resolves
+        // BrowserGame's exports the same way).
+        async function wireCardCommands() {
+            for (let attempt = 0; attempt < 100; attempt++) {
+                try {
+                    const host = globalThis.MonoGameWebHost && globalThis.MonoGameWebHost.getActiveHost();
+                    if (host && host.runtime) {
+                        const exports = await host.runtime.getAssemblyExports('Duack.Sample.Crossfade.Web.dll');
+                        const ui = exports && exports.Duack && exports.Duack.Sample && exports.Duack.Sample.Crossfade && exports.Duack.Sample.Crossfade.HeadUi;
+                        if (ui) {
+                            window.__duackUi = ui;
+                            document.querySelector('.crossfade-card').addEventListener('click', (e) => {
+                                const el = e.target.closest('[data-action]');
+                                if (!el || el.tagName === 'INPUT') return;
+                                const action = el.getAttribute('data-action');
+                                const index = el.getAttribute('data-index');
+                                if (action === 'SelectTrack' || action === 'SelectPreset') ui[action](parseInt(index, 10));
+                                else if (typeof ui[action] === 'function') ui[action]();
+                            });
+                            return;
+                        }
+                    }
+                } catch (error) {
+                    // The runtime is not up yet; poll until it is.
+                }
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+            show('Could not resolve the card command surface (assembly exports); the card buttons stay inert - the keyboard still drives the demo.', true);
+        }
+
+        // The boot gate: one start, from the Start button or any gamepad button press
+        // (the KNI head's boot behavior, page-side so it works whatever the MonoGame.Web
+        // preview's SDL2 pad support delivers). A pad press is NOT a user-activation
+        // gesture in Chromium, so audio stays locked until the first click/keypress —
+        // the documented unlock contract; duack-music's wantPlaying retry makes the first
+        // track audible mid-position then.
+        let started = false;
+        function begin() {
+            if (started) return;
+            started = true;
+
+            // Pre-boot bridge check: the adapter's JS must be in the served folder beside
+            // index.html. Without it the managed boot dies in the JSImport resolver with a
+            // cryptic AggregateException ("DuackAudio not found"); this surfaces the real
+            // cause on the status line instead.
+            if (!window.DuackAudio || !window.DuackAudio.music) {
+                started = false;
+                show('duack-music.js did not load — window.DuackAudio.music is missing. ' +
+                     'Serve the PUBLISH OUTPUT (bin/Release/net10.0/publish/wwwroot), where ' +
+                     'duack-music.js sits beside index.html; a stale or partial folder is ' +
+                     'the usual cause.', true);
+                return;
+            }
+            try {
+                start({
+                    root: document.getElementById('root'),
+                    canvas: document.getElementById('canvas'),
+                    onStatus: (s) => show(s.stage + ': ' + s.message),
+                    onFirstFrame: () => { boot.style.display = 'none'; },
+                    onError: (e) => show('ERROR ' + e.stage + ': ' + e.code + ' — ' + e.message, true)
+                });
+                wireCardCommands();
+            } catch (error) {
+                started = false;
+                show('Host start failed: ' + error, true);
+            }
+        }
+
+        document.getElementById('start-btn').addEventListener('click', begin);
+
+        // Any connected pad's pressed button starts the game (poll + the connect event).
+        function pollPadStart() {
+            if (started) return;
+            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (const pad of pads) {
+                if (!pad || !pad.connected) continue;
+                for (const button of pad.buttons) {
+                    if (button.pressed) { begin(); return; }
+                }
+            }
+        }
+        setInterval(pollPadStart, 100);
+        window.addEventListener('gamepadconnected', pollPadStart);
+    </script>
 </body>
 </html>

@@ -43,16 +43,22 @@ longer fades for deliberate mood shifts.
 
 ### Runnable reference: the crossfade sample
 
-`samples/Crossfade/Duack.Sample.Crossfade.Web` is a complete KNI / Blazor WASM project that wires
-crossfades, playlists, and the transition telemetry end to end: track selection,
-4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and a
-transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
-`TransitionDurationSeconds`. Read its source before hand-authoring web wiring —
-the backend construction (`MediaPlayerMusicBackend(new KniMediaPlayerHost(),
-contentRoot: "Content/Audio/Tracks", extension: ".ogg")`), the manifest-based
-library, and the manifest → playlist flow are all in that sample. Both heads and the
-sample's engine-free core (`Duack.Sample.Crossfade`) sit in `Duack.slnx`; `tests/Duack.Sample.Tests`
-pins that core, not the heads.
+The crossfade sample ships two web heads beside the engine-free core
+(`Duack.Sample.Crossfade`), both in `Duack.slnx` (`tests/Duack.Sample.Tests` pins the
+core, not the heads):
+
+- `samples/Crossfade/Duack.Sample.Crossfade.KNI` — the KNI / Blazor WASM head: track
+  selection, 4s/8s/12s/16s crossfade presets, a live toggle (crossfade vs hard cut), and
+  a transition meter driven by `IsTransitioning` / `TransitionElapsedSeconds` /
+  `TransitionDurationSeconds`. Read its source before hand-authoring KNI web wiring —
+  the backend construction (`MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(),
+  contentRoot: "Content/Audio/Tracks", extension: ".ogg")`, the shared `duack-music.js`
+  bridge), the manifest-based
+  library, and the manifest → playlist flow are all there.
+- `samples/Crossfade/Duack.Sample.Crossfade.Web` — the MonoGame.Web head (browser-wasm +
+  WebGL2, `Duack.MonoGame.Web`): the same card as head-owned plain HTML, the music on
+  the `duack-music.js` bridge behind `AudioElementMediaPlayerHost`, and the same
+  manifest → playlist flow. Read it before hand-authoring MonoGame.Web wiring.
 
 A desktop head ships beside it — `samples/Crossfade/Duack.Sample.Crossfade.Desktop` —
 the same core over MonoGame DesktopGL adapters (`SoundEffectClipLibrary` +
@@ -126,7 +132,7 @@ the toggle-off hard cut). The incoming fade is unaffected: it
 follows `CrossfadeSeconds` (or the track's authored `FadeInSeconds` / the call's
 `fadeInSeconds`) as usual.
 
-### Web (KNI) — `SupportsOverlap = false`
+### Web (KNI and MonoGame.Web) — `SupportsOverlap = false`
 
 Single-track player (HTML `<audio>` / MediaPlayer). Transition is sequenced:
 1. Current track fades out over `CrossfadeSeconds / 2`
@@ -138,9 +144,9 @@ Total wall-clock time is the same as desktop (`CrossfadeSeconds`).
 **This is a property of the web MODEL, not of KNI.** Any backend whose music rides one
 browser music resource — a single `<audio>` element or `MediaElementSource` — cannot
 overlap two tracks, so it reports `SupportsOverlap = false` and the sequencer drives the
-fades, whatever engine sits above it. MonoGame.Web's Song path (one media element behind
-the runtime's audio service) behaves the same as KNI's (exp 17, #297); a future
-MonoGame.Web adapter inherits this section, not a new behavior model.
+fades, whatever engine sits above it. The shipped MonoGame.Web adapter
+(`Duack.MonoGame.Web`, one `<audio>` element behind the `duack-music.js` bridge) behaves
+the same as KNI's (exp 17, #297) and inherits this section, not a new behavior model.
 
 ### Transition telemetry (backend-agnostic)
 

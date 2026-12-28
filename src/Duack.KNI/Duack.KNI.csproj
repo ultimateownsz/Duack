@@ -39,8 +39,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- WebAudio SFX JS module: served as _content/Duack.KNI/webaudio-sfx.js -->
-    <Content Include="wwwroot\webaudio-sfx.js">
+    <!-- The JS bridges: served as _content/Duack.KNI/duack-music.js and
+         _content/Duack.KNI/duack-webaudio.js (the JS asset contract, adapters skill). -->
+    <Content Include="wwwroot\duack-music.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="wwwroot\duack-webaudio.js">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

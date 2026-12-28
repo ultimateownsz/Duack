@@ -63,6 +63,11 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- The deployed Pages demo moves to the MonoGame.Web head (#297): `pages.yml` publishes
+  `Duack.Sample.Crossfade.Web` instead of the `.KNI` head, so https://ultimateownsz.github.io/Duack/
+  shows the first-party preview stack; the `.KNI` head stays in the repo and CI, and only the
+  deploy target moves. The subpath (`/Duack/`) serving is statically verified (no absolute-root
+  references in the head's page or boot config) and confirmed on the live site at deploy.
 - `BusMixer.SfxBusName` now references `BusNames.Sfx` instead of carrying a second
   hand-typed "sfx" literal: both constants feed the same `StringComparer.Ordinal`
   bus-table keys, so an edit to either alone would have compiled and failed silently

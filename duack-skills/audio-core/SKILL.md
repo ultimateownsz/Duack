@@ -7,6 +7,7 @@ metadata:
     - Duack
     - Duack.MonoGame
     - Duack.KNI
+    - Duack.MonoGame.Web
 license: MIT
 ---
 
@@ -32,7 +33,8 @@ adapter packages (below, in Getting started) put it on your platform.
 
 - `src/Duack` is **pure BCL** (`System.Text.Json` only). Zero engine/XNA/MonoGame/KNI references.
   Never add a package or project reference to it.
-- Backend glue lives in adapter packages: `Duack.MonoGame` (desktop) and `Duack.KNI` (web).
+- Backend glue lives in adapter packages: `Duack.MonoGame` (desktop), `Duack.KNI` (web),
+  and `Duack.MonoGame.Web` (MonoGame's browser-wasm preview).
 - **This preview is code-first.** The configuration surface is the C# API. The core carries
   `PlaylistJson` for the standalone playlist wire format (tooling/runtime). No authored
   config file ships with the library and none is required at runtime.
@@ -47,7 +49,8 @@ adapter packages (below, in Getting started) put it on your platform.
 ```sh
 dotnet add package Duack --prerelease
 dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
-dotnet add package Duack.KNI --prerelease        # browser/WASM
+dotnet add package Duack.KNI --prerelease        # browser/WASM (KNI/Blazor)
+dotnet add package Duack.MonoGame.Web --prerelease  # browser/WASM (MonoGame.Web preview)
 ```
 
 ### 2. Organize audio files
@@ -115,6 +118,13 @@ var sfx = new SfxManager(library, new WebAudioSfxBackend(new WebAudioNative(), s
 // music.Update(dt) once per frame, as on desktop.
 ```
 
+On the MonoGame.Web preview the same shape runs on the `Duack.MonoGame.Web` adapter:
+the music backend is `new MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(),
+contentRoot: "Content/Audio/Tracks")` (the host rides the adapter's `duack-music.js`
+bridge), SFX take the same `WebAudioSfxBackend` shape, and the adapter's
+`LocalStorageKeyValueStorage` backs `WebPlayerSettingsStore`. Which web adapter fits
+which project is the `adapters` skill's which-web-adapter decision.
+
 ### 5. Generate the web manifest
 ```sh
 duackcli scan Content/Audio
@@ -139,7 +149,8 @@ See `adapters`, `audio-library`, `crossfade`, `playlists` for deeper coverage.
 
 ## Namespace migration
 
-All types live in `Duack` (core), `Duack.MonoGame` (desktop adapter), `Duack.KNI` (web adapter).
+All types live in `Duack` (core), `Duack.MonoGame` (desktop adapter), `Duack.KNI` (web adapter),
+`Duack.MonoGame.Web` (MonoGame's web adapter).
 Every namespace → `Duack`.
 
 ## Core types quick reference

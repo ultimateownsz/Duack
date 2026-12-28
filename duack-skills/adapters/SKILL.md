@@ -165,6 +165,16 @@ What the host brings itself:
   The per-frame UI consequences (render batches landing late, interacted inputs keeping
   their DOM value) are the crossfade skill's browser pitfalls section.
 
+- **Page-to-game commands ride the tick, not the event.** A web head's settings UI must not
+  call `[JSExport]` methods synchronously from DOM input events: on a real Firefox drag the
+  synchronous calls raced the browser's event delivery — commands landed only intermittently,
+  and a delayed event replayed the drag's start value seconds after release, regressing the
+  slider (instrumented trace, #297). Queue the value into a slot the game pulls on its own
+  tick (the crossfade `.Web` head's `__duackPendingVolume` / `HeadUi.Push` is the reference),
+  gate forwarded events on live interaction (an `input` long after pointer activity ended is
+  a stale replay), and never write an interacted range input's value while the pointer holds
+  it — Firefox aborts the drag; Chromium keeps the value.
+
 ## JS asset contract (web bridges)
 
 The C# seams are per-adapter; the JS asset contract is the stable part across frameworks -

@@ -131,7 +131,7 @@ the toggle-off hard cut). The incoming fade is unaffected: it
 follows `CrossfadeSeconds` (or the track's authored `FadeInSeconds` / the call's
 `fadeInSeconds`) as usual.
 
-### Web (KNI) — `SupportsOverlap = false`
+### Web (KNI and MonoGame.Web) — `SupportsOverlap = false`
 
 Single-track player (HTML `<audio>` / MediaPlayer). Transition is sequenced:
 1. Current track fades out over `CrossfadeSeconds / 2`
@@ -143,9 +143,9 @@ Total wall-clock time is the same as desktop (`CrossfadeSeconds`).
 **This is a property of the web MODEL, not of KNI.** Any backend whose music rides one
 browser music resource — a single `<audio>` element or `MediaElementSource` — cannot
 overlap two tracks, so it reports `SupportsOverlap = false` and the sequencer drives the
-fades, whatever engine sits above it. MonoGame.Web's Song path (one media element behind
-the runtime's audio service) behaves the same as KNI's (exp 17, #297); a future
-MonoGame.Web adapter inherits this section, not a new behavior model.
+fades, whatever engine sits above it. The shipped MonoGame.Web adapter
+(`Duack.MonoGame.Web`, one `<audio>` element behind the `duack-music.js` bridge) behaves
+the same as KNI's (exp 17, #297) and inherits this section, not a new behavior model.
 
 ### Transition telemetry (backend-agnostic)
 

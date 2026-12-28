@@ -155,6 +155,26 @@ is not a user-activation gesture in Chromium, so audio stays locked
 until the first click/keypress and the music bridge's wantPlaying retry
 goes audible mid-position then.
 
+Maintenance-run evidence (maintainer browser runs + agent headless
+probes, 2026-12-27/28, graduation PR #328):
+
+- Player-settings persistence works end to end on the `.Web` head:
+  headless Chromium (playwright, loopback static serve of a fresh
+  publish) drags the slider, stores `master_volume`, and restores it
+  after reload; the maintainer's real Firefox runs (RTX 3070, localhost)
+  repeat the cycle — drag to 0.85, reload, restored 0.85; drag to 0.47,
+  reload, restored 0.47.
+- The real-Firefox drag exposed a command-path race the synthetic probes
+  could not: an instrumented trace showed the drag's synchronous
+  `[JSExport]` commands sent (0.57..0.75) but a delayed input event
+  replaying the drag's pre-drag value (0.53) six seconds after pointerup,
+  regressing the slider intermittently. Fix: the page queues the volume
+  into a pending slot the game pulls on its own tick (`HeadUi.Push`),
+  stale `input` events (>300 ms after pointer/key activity) are dropped,
+  and the thumb is never written while the pointer holds it (Firefox
+  aborts drags on page writes; Chromium keeps the interacted value).
+  The reusable form is the adapters skill's page-to-game gotcha.
+
 Audio probe (pending): needs the maintainer's browser run of
 `dotnet publish` output + static server on `exp/monogame-web-head` -
 keys 1-9/Space/X/P/S drive the same crossfade demo through

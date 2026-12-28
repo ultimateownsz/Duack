@@ -16,7 +16,7 @@ re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Player Settings
 
-**Where this works**: Desktop and browser/WASM - the settings overlay and `WebPlayerSettingsStore` run in the core; `Duack.KNI` supplies the `localStorage` `IKeyValueStorage` adapter, and desktop hosts pass their own storage.
+**Where this works**: Desktop and browser/WASM - the settings overlay and `WebPlayerSettingsStore` run in the core; `Duack.KNI` and `Duack.MonoGame.Web` supply the `localStorage` `IKeyValueStorage` adapter, and desktop hosts pass their own storage.
 
 Install the packages this feature needs (add the adapter for your target -
 both adapters only if you ship both heads):

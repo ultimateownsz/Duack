@@ -7,6 +7,7 @@ metadata:
     - Duack
     - Duack.MonoGame
     - Duack.KNI
+    - Duack.MonoGame.Web
 license: MIT
 ---
 
@@ -24,7 +25,8 @@ both adapters only if you ship both heads):
 ```sh
 dotnet add package Duack --prerelease
 dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
-dotnet add package Duack.KNI --prerelease        # browser/WASM
+dotnet add package Duack.KNI --prerelease        # browser/WASM (KNI/Blazor)
+dotnet add package Duack.MonoGame.Web --prerelease  # browser/WASM (MonoGame.Web preview)
 ```
 
 Duack positions **one-shot SFX cues in the world**. Music is untouched: the
@@ -147,6 +149,6 @@ One correctness rule that touches this feature: every per-frame `Update` (voice 
 fades, mix-state transitions) takes **unscaled** delta time, so positional mixes keep their
 timing while the game clock is paused or slowed.
 
-See also: `adapters` (the full Duack.KNI wiring, autoplay policy), `buses` (routing a
+See also: `adapters` (the web adapters' wiring, autoplay policy), `buses` (routing a
 positional cue to a user bus), `concurrency` (how a floor-muted play interacts with voice
 caps — it never takes a slot), `mix-states`.

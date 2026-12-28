@@ -1,4 +1,4 @@
-# exp: 17-multitrack-stems
+# exp: 18-multitrack-stems
 
 Question: can one playlist track be played as several sample-aligned
 stem layers whose volumes fade independently at runtime - on desktop

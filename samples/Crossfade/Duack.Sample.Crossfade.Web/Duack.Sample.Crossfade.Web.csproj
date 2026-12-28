@@ -1,42 +1,49 @@
-<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <WasmBuildNative>true</WasmBuildNative>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <RootNamespace>Duack.Sample.Crossfade</RootNamespace>
     <AssemblyName>Duack.Sample.Crossfade.Web</AssemblyName>
-    <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
-    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+    <DefineConstants>$(DefineConstants);MGWEB</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="nkast.Xna.Framework" Version="4.3.9001" />
-    <PackageReference Include="nkast.Xna.Framework.Content" Version="4.3.9001" />
-    <PackageReference Include="nkast.Xna.Framework.Graphics" Version="4.3.9001" />
-    <PackageReference Include="nkast.Xna.Framework.Audio" Version="4.3.9001" />
-    <PackageReference Include="nkast.Xna.Framework.Media" Version="4.3.9001" />
-    <PackageReference Include="nkast.Xna.Framework.Input" Version="4.3.9001" />
-    <PackageReference Include="nkast.Xna.Framework.Game" Version="4.3.9001" />
-    <PackageReference Include="nkast.Kni.Platform.Blazor.GL" Version="4.3.9001" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="MonoGame.Framework.Native" Version="3.8.7-preview.1" />
+    <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="3.8.7-preview.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
-    <!-- The web head reads the checked-in audio-manifest.json through the core JSON layer
-         (AudioLibraryManifestJson) and installs the music backend that plays through the browser. -->
-    <ProjectReference Include="..\..\..\src\Duack.KNI\Duack.KNI.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.MonoGame.Web\Duack.MonoGame.Web.csproj" />
     <ProjectReference Include="..\Duack.Sample.Crossfade\Duack.Sample.Crossfade.csproj" />
   </ItemGroup>
 
-  <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268): the sample's own
-       audio-manifest.json (duackcli scan samples/Crossfade/Duack.Sample.Crossfade/Content/Audio)
-       names exactly the files a head serves, so the build copies those entries - no glob, no
-       orphans. The copy is the serving mechanism (Blazor serves static files only from
-       wwwroot); this head authors no audio. After adding files, regenerate the manifest with
-       the scan command above. -->
+  <!-- The adapter's JS bridges, copied into the head's wwwroot at build time (the KNI
+       sample's convention: a head serves its own copy, so a stale incremental publish or
+       a half-flowing static-web-asset set cannot 404 the bridge out from under the page;
+       the file is authored once, in the adapter). Both copies reach publish under the
+       same relative path with identical bytes, so the duplicate-publish error is off. -->
+  <PropertyGroup>
+    <DuackWebBridgesRoot>$(MSBuildProjectDirectory)\..\..\..\src\Duack.MonoGame.Web\wwwroot</DuackWebBridgesRoot>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+  <Target Name="CopyDuackWebBridges"
+          BeforeTargets="AssignTargetPaths"
+          Inputs="$(DuackWebBridgesRoot)\duack-music.js;$(DuackWebBridgesRoot)\duack-webaudio.js"
+          Outputs="$(MSBuildProjectDirectory)\wwwroot\duack-music.js;$(MSBuildProjectDirectory)\wwwroot\duack-webaudio.js">
+    <Copy SourceFiles="$(DuackWebBridgesRoot)\duack-music.js;$(DuackWebBridgesRoot)\duack-webaudio.js"
+          DestinationFolder="$(MSBuildProjectDirectory)\wwwroot"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- This sample's audio, copied MANIFEST-DRIVEN (exp 16, #268), same shape as the KNI
+       web head: the sample's own audio-manifest.json names exactly the files a head
+       serves; this head authors no audio and changes no sample file. -->
   <PropertyGroup>
     <AudioPoolRoot>$(MSBuildProjectDirectory)\..\Duack.Sample.Crossfade\Content\Audio</AudioPoolRoot>
     <AudioPoolManifest>$(AudioPoolRoot)\audio-manifest.json</AudioPoolManifest>
@@ -58,10 +65,6 @@
       <Using Namespace="Microsoft.Build.Utilities" />
       <Code Type="Fragment" Language="cs">
         <![CDATA[
-        // Regex over the duackcli-generated manifest, not System.Text.Json: the task factory
-        // compiles against MSBuild's own assemblies, where System.Text.Json is not visible.
-        // The manifest is machine-written by `duackcli scan`, so the "path": "..." shape is
-        // stable; every hit is existence-checked against the pool below.
         var entries = new List<TaskItem>();
         foreach (Match match in Regex.Matches(File.ReadAllText(ManifestPath), @"""path""\s*:\s*""([\w .\-/]+)"""))
         {
@@ -82,9 +85,10 @@
     </Task>
   </UsingTask>
   <Target Name="CopyManifestAudioContent"
-          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
-          Inputs="$(AudioPoolManifest)"
-          Outputs="$(WebAudioRoot)\audio-manifest.json">
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths">
+    <!-- No Inputs/Outputs: the manifest-driven copy runs every build. The timestamp skip
+         left a stale manifest (or stale tracks) in place after a git operation reshuffled
+         mtimes - the same staleness family as the bridge 404, and the set is small. -->
     <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
       <Output TaskParameter="Entries" ItemName="ManifestAudio" />
     </ReadAudioManifestEntries>
@@ -102,6 +106,27 @@
     </ItemGroup>
     <Delete Files="@(StaleAudio)" />
   </Target>
+  <Target Name="AppendAudioToMonoGameContentManifest"
+          AfterTargets="GenerateMonoGameAssetManifests">
+    <!-- MonoGame's staging list walks @(StaticWebAsset) items, and the manifest-driven
+         copies above are raw Copy calls that never register there — so a fresh publish
+         (a CI checkout, no stale obj cache) generated an EMPTY content-manifest.txt: the
+         deployed site staged no audio and the game fell back to 0 tracks. Append the
+         copied set to the generated list; Identities already present are removed, so
+         incremental builds don't double the lines. -->
+    <ReadLinesFromFile File="$(MonoGameAssetManifestPath)" Condition="Exists('$(MonoGameAssetManifestPath)')">
+      <Output TaskParameter="Lines" ItemName="_StagedAudioLines" />
+    </ReadLinesFromFile>
+    <ReadAudioManifestEntries ManifestPath="$(AudioPoolManifest)" PoolRoot="$(AudioPoolRoot)">
+      <Output TaskParameter="Entries" ItemName="_ManifestAudioForStaging" />
+    </ReadAudioManifestEntries>
+    <ItemGroup>
+      <_AudioStagingLines Include="Content/Audio/audio-manifest.json" />
+      <_AudioStagingLines Include="Content/Audio/Tracks/%(_ManifestAudioForStaging.Filename)%(_ManifestAudioForStaging.Extension)" />
+      <_AudioStagingLines Remove="@(_StagedAudioLines)" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(MonoGameAssetManifestPath)" Lines="@(_AudioStagingLines)"
+                      Overwrite="false" Condition="'@(_AudioStagingLines)' != ''" />
+  </Target>
 
 </Project>
-

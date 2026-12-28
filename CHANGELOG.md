@@ -29,8 +29,53 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+- The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same
+  bridges as `Duack.MonoGame.Web` (`duack-music.js`, `duack-webaudio.js` under
+  `window.DuackAudio`), gains `AudioElementMediaPlayerHost` beside `KniMediaPlayerHost`
+  (the nkast stack stays for hosts that want it), and the KNI-based sample heads ride the
+  element host — the crossfade demo behaves identically on `.KNI` and `.Web`, verified by
+  real-drag probes (drag holds, `%` follows, saves, reload restores) on both.
+
+  **What breaks for consumers:** the packaged `_content/Duack.KNI/webaudio-sfx.js` asset
+  and its flat `window.DuackWebAudio` global are removed — page script tags must load
+  `duack-webaudio.js`, and host JS reading `window.DuackWebAudio.<member>` reads
+  `window.DuackAudio.sfx.<member>` (members unchanged; C# API is unaffected — the
+  bindings are private to the adapters). Additive-first: keeping `DuackWebAudio` as an
+  alias of `DuackAudio.sfx` was rejected because it would preserve a second name for one
+  concept against the JS asset contract, and the repo's samples were its only consumers
+  (proven by grep). `duack-skills/MIGRATION.md` carries the rename pair.
+- `Duack.MonoGame.Web` — the MonoGame.Web adapter package (#297, exp 17): browser-wasm +
+  WebGL2 heads (MonoGame 3.8.7-preview.1's `MonoGame.Framework.Native` +
+  `MonoGame.Runtime.Browser.WebGL2`) get music through the `duack-music.js` bridge
+  (`window.DuackAudio.music`, one `<audio>` element; the `wantPlaying` retry-on-gesture
+  makes a pre-gesture start audible mid-position, and its wantPlaying-aware `isStopped`
+  keeps the backend's natural-end detection honest during autoplay block) behind
+  `AudioElementMediaPlayerHost`; SFX ride the same WebAudio bridge as KNI
+  (`window.DuackAudio.sfx`, shipped as `duack-webaudio.js`). No KNI, no Blazor, no FAudio
+  dependency in the audio path - the SDL2/FAudio silent failure cannot reach it. Evidence:
+  the exp 17 boot probe + the maintainer's browser runs.
+- The crossfade sample ships the MonoGame.Web head (`Duack.Sample.Crossfade.Web`): the
+  same demo card as head-owned plain HTML, the same engine-free core, manifest-driven
+  audio, visible persistence UX, and gamepad-start on the boot screen. Per the naming
+  ruling, the KNI/Blazor head is renamed `Duack.Sample.Crossfade.KNI` — `.Web` now means
+  MonoGame.Web, `.KNI` means the KNI web head, and every sample ships both web heads so
+  consumers pick their engine (the Story head's rename rides its own changeover).
+
 ### Internal
 
+- The MonoGame.Web head's fresh publish stages no audio (#297 follow-up): the
+  staging list (`_monogame/content-manifest.txt`) walks `@(StaticWebAsset)` items,
+  and the manifest-driven audio copies are raw `Copy` calls that never register
+  there - a CI checkout has no stale `obj` cache to paper over it, so the
+  deployed site staged nothing and the game fell back to 0 tracks. The copy
+  target now appends the copied set to the generated list (deduplicated by
+  identity); a fresh-clone publish stages the manifest + all three tracks,
+  verified booted under the Pages subpath.
+- The deployed Pages demo moves to the MonoGame.Web head (#297): `pages.yml` publishes
+  `Duack.Sample.Crossfade.Web` instead of the `.KNI` head, so https://ultimateownsz.github.io/Duack/
+  shows the first-party preview stack; the `.KNI` head stays in the repo and CI, and only the
+  deploy target moves. The subpath (`/Duack/`) serving is statically verified (no absolute-root
+  references in the head's page or boot config) and confirmed on the live site at deploy.
 - `BusMixer.SfxBusName` now references `BusNames.Sfx` instead of carrying a second
   hand-typed "sfx" literal: both constants feed the same `StringComparer.Ordinal`
   bus-table keys, so an edit to either alone would have compiled and failed silently
@@ -110,6 +155,22 @@ One line per released preview; the detail follows below.
   since the warning's absence is the assertion.
 
 ### Added
+
+- The exp 17 web learnings banked into `duack-skills` (#324): the `adapters`
+  skill now carries the framework-free web stack story (which files compile-link into ANY
+  MonoGame-family host and what the host implements — verified against MonoGame
+  3.8.7-preview.1's Web packages by the `exp/monogame-web-head` spike), the FAudio
+  silent-failure warning (loaded clips, zero console signal, no sound — never ship the
+  `SoundEffect` clip stack against FAudio without a probe), the unlock contract (pointer/key
+  gesture; gamepad is not a user-activation gesture in Chromium; pre-gesture starts go audible
+  mid-position via retry-on-gesture), and the JS asset contract (`duack-webaudio.js` /
+  `duack-music.js`, one file per capability; `window.DuackAudio.sfx` / `.music`, one namespace
+  with a sub-object per capability, never a new top-level global; served from the adapter
+  package's `_content/<Package>/` or the host's `wwwroot`, never under `_monogame/`). The
+  `crossfade` skill states the single-element music property as a property of the web model
+  (no overlap on any web-model backend, KNI or MonoGame.Web alike), and the `track-duration`
+  skill says game-side OGG/WAV duration probers are obsolete — `IAudioClip.DurationSeconds`
+  and `IMusicBackend.Position`/`Duration` are the supported surfaces.
 
 - `MusicManager` implements `IDisposable`: `Dispose()` unsubscribes the backend's
   `TrackEnded` and the playlist controller's completion forwarding, so a backend that
@@ -196,6 +257,14 @@ One line per released preview; the detail follows below.
   previously had no teardown path on exit (#313).
 
 ### Fixed
+
+- The crossfade sample's caller-value persistence is trim-safe: `SavePlayerSettings` built
+  its three caller values with the reflection-based `JsonSerializer.SerializeToElement`,
+  which carries `RequiresUnreferencedCode` — harmless in the Blazor/KNI heads until
+  MonoGame.Web publish trims by default (found by the exp 17 spike, #297) and warned on
+  every publish. The values now serialize through a source-generated
+  `JsonSerializerContext` (bool/int/float) via the `JsonTypeInfo` overloads; the persisted
+  JSON and keys are unchanged (#326).
 
 - Font atlas resolution no longer produces a mixed-separator path on Windows: the atlas page
   URI is composed as a forward-slash URI on every platform, matching the raw-asset URI

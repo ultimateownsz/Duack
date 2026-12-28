@@ -7,6 +7,7 @@ metadata:
     - Duack
     - Duack.MonoGame
     - Duack.KNI
+    - Duack.MonoGame.Web
 license: MIT
 ---
 
@@ -24,7 +25,8 @@ for the target head you run:
 ```sh
 dotnet add package Duack --prerelease
 dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
-dotnet add package Duack.KNI --prerelease        # browser/WASM
+dotnet add package Duack.KNI --prerelease        # browser/WASM (KNI/Blazor)
+dotnet add package Duack.MonoGame.Web --prerelease  # browser/WASM (MonoGame.Web preview)
 ```
 
 Duack core exposes playback position and duration on `MusicManager`:
@@ -36,14 +38,22 @@ public bool SupportsSeek { get; }     // can Seek move the audible position on t
 public bool Seek(TimeSpan position);  // false = dropped, nothing changed
 ```
 
+Do not roll your own duration prober. `IAudioClip.DurationSeconds` and
+`IMusicBackend.Position`/`Duration` are the supported surfaces — a game that parses OGG/WAV
+headers itself to size a now-playing UI duplicates what these report (and drifts from the
+decoder's real numbers). A production game deleted its own OGG/WAV probers once these
+shipped (exp 17 dogfood, #297).
+
 ## Backend capabilities
 
-- **Web (KNI / `MediaPlayerMusicBackend`)**: `Position` reads the platform player (the element's
-  `currentTime`). `Duration` reads it too, but KNI never populates `Song.Duration` on BlazorGL
+- **Web (`MediaPlayerMusicBackend` — KNI and MonoGame.Web)**: `Position` reads the platform
+  player (the element's `currentTime`). `Duration` reads it too; on the
+  `AudioElementMediaPlayerHost` (both samples' host) the element's `duration` populates the
+  readback, while the nkast `KniMediaPlayerHost` never populates `Song.Duration` on BlazorGL
   (the element's `duration` is not surfaced anywhere in the chain - no `nkMedia.GetDuration`, no
-  wrapper property, no strategy mapping), so the readback is zero: a now-playing UI on web falls
-  back to elapsed-only. `SupportsSeek` is true — `Seek` rides the browser `<audio>` element
-  (`fastSeek`), so resume works.
+  wrapper property, no strategy mapping), so the readback there is zero: a now-playing UI on
+  web falls back to elapsed-only. `SupportsSeek` is true — `Seek` rides the browser `<audio>`
+  element (`fastSeek`), so resume works.
 - **Desktop (MonoGame / `SoundEffectMusicBackend`)**: a `SoundEffectInstance` cannot seek, but the
   clip's fully decoded buffer can — the desktop backend seeks by decode-from-offset: implement
   the `ISeekableAudioClip` capability in your clip library (`CreateInstance(TimeSpan)` decodes

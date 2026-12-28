@@ -6,7 +6,7 @@ namespace Duack.MonoGame.Web;
 /// <summary>
 /// Synchronous JS interop surface for the WebAudio SFX backend. Tests can substitute a fake
 /// to exercise the backend headlessly; the production implementation uses
-/// <see cref="JSImportAttribute"/> to call <c>window.DuackWebAudio.*</c> directly.
+/// <see cref="JSImportAttribute"/> to call <c>window.DuackAudio.sfx.*</c> directly.
 /// </summary>
 public interface IWebAudioNative
 {

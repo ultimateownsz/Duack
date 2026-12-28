@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.Versioning;
 using Duack;
 using Duack.KNI;
 using Duack.Sample.Crossfade;
@@ -24,6 +25,7 @@ namespace Duack.Sample.Crossfade;
 /// boot screen - KNI's web pad registration needs the workaround documented in
 /// index.html (#160 evidence).
 /// </summary>
+[SupportedOSPlatform("browser")]
 public class Game1 : Game, IDisposable
 {
     static Game1()

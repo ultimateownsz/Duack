@@ -10,6 +10,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Microsoft.Xna.Framework;
 
+// The head is a browser-wasm assembly end to end (Blazor WASM + the KNI web adapter):
+// one assembly-level annotation covers the razor-generated component classes that
+// cannot carry per-type attributes, and silences CA1416 at every Game1 call site.
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("browser")]
+
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<global::Duack.Sample.Crossfade.Pages.Index>("#app");
 

@@ -7,6 +7,7 @@ metadata:
     - Duack
     - Duack.MonoGame
     - Duack.KNI
+    - Duack.MonoGame.Web
 license: MIT
 ---
 
@@ -24,7 +25,8 @@ both adapters only if you ship both heads):
 ```sh
 dotnet add package Duack --prerelease
 dotnet add package Duack.MonoGame --prerelease   # desktop (MonoGame/KNI desktop)
-dotnet add package Duack.KNI --prerelease        # browser/WASM
+dotnet add package Duack.KNI --prerelease        # browser/WASM (KNI/Blazor)
+dotnet add package Duack.MonoGame.Web --prerelease  # browser/WASM (MonoGame.Web preview)
 ```
 
 Duack ducks music when SFX/dialogue play, using a `DuckMixer` of named sources. Each source

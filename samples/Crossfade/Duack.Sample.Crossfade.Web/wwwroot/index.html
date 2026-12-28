@@ -213,36 +213,60 @@
             var lastState = null;
             var lastSliderVolume = 1;
 
+            // The game pulls the queued volume through here each tick (HeadUi's [JSImport]);
+            // -1 means nothing queued. See the pending-slot comment at the slider handlers.
+            window.__duackPendingVolume = null;
+            window.__duackTakePendingVolume = function () {
+                var v = window.__duackPendingVolume;
+                window.__duackPendingVolume = null;
+                return v === null || v === undefined ? -1 : v;
+            };
+
             // The slider owns its value while the user drags (the KNI page's rule): the
             // input handler records the reported value, so the per-tick write-back fires
             // only when the volume moved OUTSIDE the slider (pad stick, restore). Without
             // this, every tick writes slider.value mid-drag and Firefox aborts the drag —
             // the thumb snaps back to the lagging value while the change still saves.
-            // While the pointer is held on the slider the page NEVER writes slider.value:
-            // Firefox aborts an in-progress drag the moment the page writes the value (the
-            // write-back fires with the tick-lagged game volume and the thumb returns to
-            // it), while Chromium keeps the interacted value and shrugs writes off. The
-            // release handler sends the slider's final position once, so the drag's value
-            // lands even if Firefox skipped the input events mid-drag.
+            // The volume command rides a PENDING SLOT the game pulls on its own tick, not a
+            // synchronous export call: on a real Firefox drag the synchronous calls reached
+            // the game unreliably, and a delayed event replayed the drag's START value
+            // seconds after release, regressing the thumb (the instrumented trace: commands
+            // 0.57..0.75 during the drag, then an input event at the pre-drag 0.53 six
+            // seconds after pointerup). The game pulling its input on the tick is the same
+            // authority pattern as the keyboard and pad paths. While the pointer is held
+            // the page also never writes slider.value — Firefox aborts an in-progress drag
+            // when the page writes the value; Chromium keeps the interacted value.
             var sliderHeld = false;
-            slider.addEventListener('pointerdown', function () { sliderHeld = true; });
-            window.addEventListener('pointerup', endDrag);
-            window.addEventListener('pointercancel', endDrag);
+            var lastInteractionAt = 0;
+            function markLive() { lastInteractionAt = Date.now(); }
             function endDrag() {
                 if (!sliderHeld) return;
                 sliderHeld = false;
+                markLive();
                 var v = parseFloat(slider.value);
-                if (!isNaN(v) && Math.abs(v - lastSliderVolume) > 0.0001) {
+                if (!isNaN(v)) {
                     lastSliderVolume = v;
-                    if (window.__duackUi) window.__duackUi.SetMasterVolume(v);
+                    window.__duackPendingVolume = v;
                 }
             }
+            slider.addEventListener('pointerdown', function () { sliderHeld = true; markLive(); });
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+            slider.addEventListener('keydown', markLive);
 
             slider.addEventListener('input', function (e) {
                 var v = parseFloat(e.target.value);
+                // Only a live interaction may command the volume: an input event long
+                // after the pointer (or key) activity ended is the browser replaying
+                // stale state, and applying it would drag the thumb back to where the
+                // drag started. Dropping it lets the next state push re-sync the thumb
+                // to the game's truth.
+                if (!sliderHeld && Date.now() - lastInteractionAt > 300) {
+                    lastSliderVolume = null;
+                    return;
+                }
                 lastSliderVolume = v;
-                if (window.__duackUi) window.__duackUi.SetMasterVolume(v);
-                else console.warn('[Duack] volume change dropped: the card command surface is not resolved yet');
+                window.__duackPendingVolume = v;
             });
 
             // The crossfade toggle rides the change event (the delegated click handler
@@ -315,11 +339,14 @@
                     b.classList.toggle('selected', i === s.preset);
                 });
                 // An interacted range input keeps its own DOM value on Chromium: set it
-                // directly (the KNI head's slider-sync gotcha, verbatim) — but never
-                // while the user holds the slider (see the pointerdown handler above).
-                if (!sliderHeld && Math.abs(s.vol - lastSliderVolume) > 0.0001) {
-                    lastSliderVolume = s.vol;
-                    slider.value = s.vol;
+                // directly (the KNI head's slider-sync gotcha, verbatim) — never while
+                // the user holds the slider, and a null lastSliderVolume (a dropped
+                // stale event) re-syncs the thumb to the game's truth.
+                if (!sliderHeld) {
+                    if (lastSliderVolume === null || Math.abs(s.vol - lastSliderVolume) > 0.0001) {
+                        lastSliderVolume = s.vol;
+                        slider.value = s.vol;
+                    }
                 }
                 document.getElementById('volume-value').textContent = Math.round(s.vol * 100) + '%';
                 document.getElementById('repeated-badge').style.display = s.repeated ? 'inline' : 'none';

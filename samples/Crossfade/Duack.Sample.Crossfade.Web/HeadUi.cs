@@ -26,7 +26,7 @@ public static partial class HeadUi
         if (_game == game) _game = null;
     }
 
-    // ---- page -> game commands (the card's buttons and slider) ----
+    // ---- page -> game commands (the card's buttons; the slider queues instead, below) ----
 
     [JSExport]
     internal static void SelectTrack(int index) => _game?.SelectTrack(index);
@@ -52,7 +52,15 @@ public static partial class HeadUi
     [JSExport]
     internal static void SetMasterVolume(float volume) => _game?.SetMasterVolume(volume);
 
+    /// <summary>Diagnostic readback of the game's master volume — the probe surface that
+    /// answers "did the command actually land" without touching the page.</summary>
+    [JSExport]
+    internal static float GetMasterVolume() => _game?.Sample.MasterVolume ?? 1f;
+
     // ---- game -> page pushes (per tick) ----
+
+    [JSImport("globalThis.__duackTakePendingVolume")]
+    private static partial double TakePendingVolumeImpl();
 
     [JSImport("globalThis.duackSetMeter")]
     private static partial void SetMeterImpl([JSMarshalAs<JSType.Number>] double outPct, [JSMarshalAs<JSType.Number>] double inPct);
@@ -80,11 +88,17 @@ public static partial class HeadUi
         InitImpl($"[{tracks}]", $"[{presets}]");
     }
 
-    /// <summary>The per-tick push: meter widths every tick (they ride the direct DOM
-    /// write, like the KNI meter's sync interop), the status line and the discrete state
-    /// only when their content changed.</summary>
+    /// <summary>The per-tick push: the page's queued volume lands first (the tick is the
+    /// single volume authority — the synchronous call path proved unreliable on real
+    /// Firefox drags), then meter widths every tick (they ride the direct DOM write, like
+    /// the KNI meter's sync interop), the status line and the discrete state only when
+    /// their content changed.</summary>
     internal static void Push(Game1 game)
     {
+        var pendingVolume = (float)TakePendingVolumeImpl();
+        if (pendingVolume >= 0f)
+            game.SetMasterVolume(pendingVolume);
+
         var sample = game.Sample;
         var outPct = sample.IsTransitioning ? (1f - sample.TransitionProgress) * 100f : 0f;
         var inPct = sample.IsTransitioning

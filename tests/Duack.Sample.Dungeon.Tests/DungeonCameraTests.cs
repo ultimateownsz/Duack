@@ -1,7 +1,7 @@
 using System;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the camera rig: lookahead in the movement direction, exponential-lerp follow (never a

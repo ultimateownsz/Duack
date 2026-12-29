@@ -6,7 +6,7 @@ namespace Duack.Sample.Story;
 /// The demo configuration both samples share — this wiring used to be copy-pasted into the
 /// desktop <c>Game1</c> and the web <c>Index.razor</c>. One definition here means the desktop
 /// (MonoGame) and web (KNI) heads provably play the same mix, pinned by
-/// <c>Duack.Sample.Tests</c> without any engine dependency.
+/// <c>Duack.Sample.Story.Tests</c> without any engine dependency.
 /// </summary>
 public static class SampleAudio
 {

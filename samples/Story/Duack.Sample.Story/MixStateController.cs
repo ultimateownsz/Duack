@@ -6,7 +6,7 @@ namespace Duack.Sample.Story;
 /// The shared mix-state scenario both story demos ride: a calm field vs a combat area, with the
 /// eased transition (<see cref="MixStateManager.TransitionTo"/>) running while the battle-track
 /// crossfade plays. Engine-free, so the desktop (MonoGame) and web (KNI) heads provably play the
-/// same mix, pinned by <c>Duack.Sample.Tests</c>. The story drives the states (the demos are
+/// same mix, pinned by <c>Duack.Sample.Story.Tests</c>. The story drives the states (the demos are
 /// non-interactive by maintainer ruling): the overworld scenes hold
 /// <see cref="SampleAudio"/>'s "calm" state, and the battle entry eases into "combat".
 /// </summary>

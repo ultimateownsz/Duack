@@ -39,7 +39,7 @@ Each scene switch also prints one bus readback line to the console (`master`, `m
   remains a core feature (see `MarbleBagTests`) and is still used by the bag-shuffled `music`
   playlist. The hit cadence, HP bars, and story beats are the pure, headless-pinned
   `StoryController` in the sample's own core `Duack.Sample.Story` (pinned by
-  `tests/Duack.Sample.Tests`) — the web sample runs the exact same storyline from that core.
+  `tests/Duack.Sample.Story.Tests`) — the web sample runs the exact same storyline from that core.
 - The top strip visualizes `MusicManager.DuckRatio` — ducking you can see.
 - `MusicPlaylistController` + `MusicManager` crossfade scene switches over the
   `Duack.MonoGame` `IMusicBackend` (overlapping `SoundEffectInstance`s).

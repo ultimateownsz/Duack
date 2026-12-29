@@ -1,7 +1,7 @@
 using Duack.Sample.Crossfade;
 using Xunit;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Crossfade.Tests;
 
 public class ControlFocusTests
 {

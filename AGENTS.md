@@ -132,8 +132,10 @@ A change that ships with no test needs a written reason in the changelog entry.
   storyline (`StoryController`) and the demo wiring (`SampleAudio`), pure BCL over `src/Duack`.
 - `samples/Duack.Sample.Desktop` — MonoGame storyline demo (walk → dialog → battle) over the
   two-directory convention; the storyline/wiring come from `Duack.Sample.Core`, pinned by…
-- `tests/Duack.Sample.Tests` — …the sample test project (references the core only; headless,
-  no graphics device).
+- `tests/Duack.Sample.Dungeon.Tests`, `tests/Duack.Sample.Story.Tests`,
+  `tests/Duack.Sample.Crossfade.Tests` — one test project per sample core (references that
+  core only; headless, no graphics device), so iterating on one sample's pins compiles just
+  that sample.
 - `samples/Duack.Sample.Concurrency` — standalone MonoGame example for SFX voice-limiting
   (50-cue burst, global cap 8, on-screen active-voice counter). Feature examples get their own
   project; the storyline samples stay unchanged.

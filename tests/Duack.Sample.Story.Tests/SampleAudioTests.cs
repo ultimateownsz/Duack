@@ -1,6 +1,6 @@
 using Duack.Sample.Story;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Story.Tests;
 
 /// <summary>
 /// Pins the demo wiring both samples share (it used to be copy-pasted in the desktop `Game1` and

@@ -1,7 +1,7 @@
 using System;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the dash: a fixed burst velocity for the authored duration, cooldown-gated re-dashes,

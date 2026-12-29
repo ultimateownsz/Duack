@@ -89,7 +89,7 @@ A runnable version of the full pattern — authored states over the unified bus
 table, an eased transition running while a music crossfade plays — rides the
 story demos (`samples/Story/Duack.Sample.Story.Desktop`, `samples/Story/Duack.Sample.Story.Web`): the
 engine-free `MixStateController` in the story sample's own core (`samples/Story/Duack.Sample.Story`) drives
-"calm"/"combat" from the storyline, pinned headlessly by `Duack.Sample.Tests`.
+"calm"/"combat" from the storyline, pinned headlessly by `Duack.Sample.Story.Tests`.
 
 ## Authoring states with a game enum
 

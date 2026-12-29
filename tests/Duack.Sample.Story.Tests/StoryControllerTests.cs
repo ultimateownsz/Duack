@@ -1,6 +1,6 @@
 ﻿using Duack.Sample.Story;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Story.Tests;
 
 /// <summary>
 /// Pins the scripted showcase storyline: the rectangle walks, the NPC notices (notice sfx), the

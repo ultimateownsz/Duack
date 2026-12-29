@@ -4,7 +4,7 @@ The portfolio's game-feel-first dungeon sample: a top-down crawler whose point i
 *feels* — walk acceleration/deceleration, a cooldown-gated dash with i-frames, a camera
 with lookahead + lerp follow + decayed screen shake, hit-stop on kills, squash & stretch
 poses, and particle trails and bursts — all on placeholder rectangles, all pinned
-headlessly in `tests/Duack.Sample.Tests` (#286). The deepnight GameFeelDemo is the
+headlessly in `tests/Duack.Sample.Dungeon.Tests` (#286). The deepnight GameFeelDemo is the
 technique reference.
 
 The game runs **silent** by design: the audio layer (mix states, voice limits, cue

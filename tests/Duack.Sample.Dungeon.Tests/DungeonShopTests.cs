@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the between-wave shop (#171's thread): downing a wave's quota pauses the world with

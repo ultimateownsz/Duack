@@ -8,7 +8,9 @@
   <Project Path="tests/Duack.Tests/Duack.Tests.csproj" />
   <Project Path="tests/Duack.Adapters.Tests/Duack.Adapters.Tests.csproj" />
   <Project Path="tests/Duack.Tools.Tests/Duack.Tools.Tests.csproj" />
-  <Project Path="tests/Duack.Sample.Tests/Duack.Sample.Tests.csproj" />
+  <Project Path="tests/Duack.Sample.Dungeon.Tests/Duack.Sample.Dungeon.Tests.csproj" />
+  <Project Path="tests/Duack.Sample.Story.Tests/Duack.Sample.Story.Tests.csproj" />
+  <Project Path="tests/Duack.Sample.Crossfade.Tests/Duack.Sample.Crossfade.Tests.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story/Duack.Sample.Story.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story.Desktop/Duack.Sample.Story.Desktop.csproj" />
   <Project Path="samples/Concurrency/Duack.Sample.Concurrency/Duack.Sample.Concurrency.csproj" />

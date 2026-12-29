@@ -1,7 +1,7 @@
 using System;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the juice layer: the hit-stop freeze on kills, the squash &amp; stretch poses on

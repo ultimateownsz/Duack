@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Duack;
 using Duack.Sample.Crossfade;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Crossfade.Tests;
 
 /// <summary>
 /// Pins the sample's crossfade wiring against a backend that overlaps (the desktop head's

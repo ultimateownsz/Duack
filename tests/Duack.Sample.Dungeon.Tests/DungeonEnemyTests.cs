@@ -1,7 +1,7 @@
 using System;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the chaser enemies: they close on the player, a dash through one kills it, contact

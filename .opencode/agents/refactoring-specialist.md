@@ -22,7 +22,8 @@ Never reflexively run the whole solution. Match suites to the diff:
 - tests/Duack.Adapters.Tests - for src/Duack.MonoGame or
   src/Duack.KNI changes.
 - tests/Duack.Tools.Tests - for tools/DuackCli changes.
-- tests/Duack.Sample.Tests - for sample core changes.
+- tests/Duack.Sample.Dungeon.Tests / tests/Duack.Sample.Story.Tests /
+  tests/Duack.Sample.Crossfade.Tests - for the matching sample core's changes.
 - samples/Duack.Sample.Web builds only when explicitly requested; it
   is outside the solution on purpose.
 

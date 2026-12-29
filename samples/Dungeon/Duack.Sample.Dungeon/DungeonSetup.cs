@@ -6,7 +6,7 @@ namespace Duack.Sample.Dungeon;
 
 /// <summary>
 /// The dungeon's game-feel core as a pure state machine — no engine types, fully headless and
-/// pinned by <c>Duack.Sample.Tests</c> (#286). One <see cref="Update"/> advances the whole
+/// pinned by <c>Duack.Sample.Dungeon.Tests</c> (#286). One <see cref="Update"/> advances the whole
 /// simulation: walk (accel/decel curves), dash (cooldown, i-frames), the camera rig
 /// (lookahead + lerp + shake), hit-stop on kills, squash &amp; stretch, particles, and the
 /// chaser enemies. Heads translate input into <see cref="DungeonInput"/> and draw the public

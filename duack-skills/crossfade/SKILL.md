@@ -44,7 +44,7 @@ longer fades for deliberate mood shifts.
 ### Runnable reference: the crossfade sample
 
 The crossfade sample ships two web heads beside the engine-free core
-(`Duack.Sample.Crossfade`), both in `Duack.slnx` (`tests/Duack.Sample.Tests` pins the
+(`Duack.Sample.Crossfade`), both in `Duack.slnx` (`tests/Duack.Sample.Crossfade.Tests` pins the
 core, not the heads):
 
 - `samples/Crossfade/Duack.Sample.Crossfade.KNI` — the KNI / Blazor WASM head: track
@@ -71,8 +71,8 @@ sample's own engine-free focus model (a highlight the stick/D-Pad moves and A
 activates, drawn as a ring around the focused control on desktop), with the master
 volume on the RIGHT stick and the keyboard shortcuts kept for parity (#250). Gum and
 KernSmith are sample-only dependencies - the library stays code-only: the reference
-for wiring the core on a desktop engine with a real UI. `tests/Duack.Sample.Tests`
-pins the story and crossfade samples' own cores, not the heads.
+for wiring the core on a desktop engine with a real UI. `tests/Duack.Sample.Story.Tests`
+and `tests/Duack.Sample.Crossfade.Tests` pin the story and crossfade samples' own cores, not the heads.
 
 The same demo runs in the browser (GitHub Pages): the crossfade demo listed in the README's samples table. Browsers suspend audio until a user gesture, so the demo starts on a click.
 

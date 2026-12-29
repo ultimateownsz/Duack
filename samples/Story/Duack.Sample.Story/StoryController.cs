@@ -47,7 +47,7 @@ public readonly record struct StoryFrame(
 
 /// <summary>
 /// The sample's scripted storyline as a pure state machine — no MonoGame types, fully headless and
-/// pinned by <c>Duack.Sample.Tests</c>. Timed scenes emit audio cues; the rectangle walks, gets
+/// pinned by <c>Duack.Sample.Story.Tests</c>. Timed scenes emit audio cues; the rectangle walks, gets
 /// noticed, chats, and then trades pitched hit cues (a marble bag of pitches over ONE sound, so the
 /// pitch variation is obvious) in a battle that loops back to the walk when a side faints.
 ///

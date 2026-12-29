@@ -1,7 +1,7 @@
 using System;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the starting gun (#296): held fire spawns aim-driven bullets behind a cooldown

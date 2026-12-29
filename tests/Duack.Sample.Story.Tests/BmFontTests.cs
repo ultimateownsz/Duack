@@ -1,7 +1,7 @@
 using System.Globalization;
 using Duack.Sample.Story;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Story.Tests;
 
 /// <summary>
 /// Pins the HUD text recipe's engine-free half: the BMFont text-format parser and the text

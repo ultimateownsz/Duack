@@ -1,7 +1,7 @@
 using System.IO;
 using Duack.Sample.Story;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Story.Tests;
 
 /// <summary>
 /// Pins the raw-asset contract headlessly: the per-kind candidate order, the first-openable

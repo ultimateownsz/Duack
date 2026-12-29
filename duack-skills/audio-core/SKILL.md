@@ -318,7 +318,7 @@ See the `crossfade` skill for detailed crossfade and scene transition patterns.
 - `tests/Duack.Tests/CodeOnly` — behavior, no serialization
 - `tests/Duack.Tests/JsonRoundTrip` — player-settings, playlist, and audio-manifest wire format pins
 - `tests/Duack.Adapters.Tests` — adapter behavior via headless seams
-- `tests/Duack.Sample.Tests` — sample StoryController + SampleAudio pins
+- `tests/Duack.Sample.Story.Tests` — sample StoryController + SampleAudio pins
 - `tests/Duack.Tools.Tests` — CLI end-to-end
 
 ### CLI tools (`tools/DuackCli`)

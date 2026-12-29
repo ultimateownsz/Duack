@@ -4,7 +4,7 @@ namespace Duack.Sample.Dungeon;
 
 /// <summary>
 /// The dungeon's authored game-feel constants: every number the feel layer moves by, in one
-/// place, pinned headlessly by <c>Duack.Sample.Tests</c> (#286). Values follow the deepnight
+/// place, pinned headlessly by <c>Duack.Sample.Dungeon.Tests</c> (#286). Values follow the deepnight
 /// GameFeelDemo's technique definitions (lookahead + lerp camera, decayed screen shake,
 /// hit-stop, squash &amp; stretch, particle bursts) tuned for a top-down crawler.
 /// </summary>

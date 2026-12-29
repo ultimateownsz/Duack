@@ -1,7 +1,7 @@
 using Duack;
 using Duack.Sample.Story;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Story.Tests;
 
 /// <summary>
 /// Pins the shared mix-state scenario both story demos ride (#127's acceptance shape): the demo

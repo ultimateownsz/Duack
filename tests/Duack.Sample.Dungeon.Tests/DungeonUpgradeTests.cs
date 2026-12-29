@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Duack.Sample.Dungeon;
 
-namespace Duack.Sample.Tests;
+namespace Duack.Sample.Dungeon.Tests;
 
 /// <summary>
 /// Pins the upgrade pool and its effective stats (#296): points from kills, the shop's

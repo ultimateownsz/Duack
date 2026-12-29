@@ -63,6 +63,11 @@ One line per released preview; the detail follows below.
 
 ### Internal
 
+- The sample pins split into one test project per sample core
+  (`tests/Duack.Sample.Dungeon.Tests`, `tests/Duack.Sample.Story.Tests`,
+  `tests/Duack.Sample.Crossfade.Tests`, replacing `tests/Duack.Sample.Tests`): iterating on
+  one sample's pins compiles only that sample's core instead of all three.
+
 - The MonoGame.Web head's fresh publish stages no audio (#297 follow-up): the
   staging list (`_monogame/content-manifest.txt`) walks `@(StaticWebAsset)` items,
   and the manifest-driven audio copies are raw `Copy` calls that never register

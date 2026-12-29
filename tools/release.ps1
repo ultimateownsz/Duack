@@ -1,6 +1,4 @@
 # Duack release helper. Run from the Duack repo root.
-# Usage:  .\tools\release.ps1 -Version 0.1.0-preview.4
-#         .\tools\release.ps1 -Version 0.1.0-preview.4 -DryRun
 #
 # What it does:
 #   1. Verifies the working tree is clean.

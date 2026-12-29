@@ -34,6 +34,8 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+## [0.2.0-preview.2] - 2026-12-29
+
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same
   bridges as `Duack.MonoGame.Web` (`duack-music.js`, `duack-webaudio.js` under
   `window.DuackAudio`), gains `AudioElementMediaPlayerHost` beside `KniMediaPlayerHost`

@@ -153,6 +153,9 @@ One line per released preview; the detail follows below.
   says so: the restore is reproducible and warning-free. Test-only dependency, no
   library surface touched; verified by the restore output itself rather than a test,
   since the warning's absence is the assertion.
+- Version numbers move per release (#331): fixes and additions bump the patch and
+  start at `preview.1` (`0.1.1-preview.1`), a breaking change bumps the minor, and the
+  preview counter is reserved for re-publishing the same version.
 
 ### Added
 

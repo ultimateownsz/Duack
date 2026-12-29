@@ -162,6 +162,13 @@ One line per released preview; the detail follows below.
   start at `preview.1` (`0.1.1-preview.1`), a breaking change bumps the minor, and the
   preview counter is reserved for re-publishing the same version.
 
+- The release workflow installs the wasm-tools workload and packs the fifth package (#334):
+  #297 put the browser-wasm MonoGame.Web head into the solution build, so the release run
+  failed at Restore with "workloads must be installed: wasm-tools" (ci.yml had the step;
+  release.yml did not), and the new `Duack.MonoGame.Web` adapter was missing from the
+  release Pack and verify lists - this release would have shipped without it. The failed
+  run published nothing, so `v0.2.0-preview.1` is re-cut from the fixed commit at the same
+  version; the preview counter stays reserved for a preview that actually shipped broken.
 ### Added
 
 - The exp 17 web learnings banked into `duack-skills` (#324): the `adapters`

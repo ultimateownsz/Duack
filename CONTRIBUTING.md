@@ -24,6 +24,8 @@ is still being decided by what real games need. While in preview:
   `0.1.1-preview.2` outranks `preview.1` in NuGet precedence, so it
   is the escape hatch when a shipped preview turns out broken; new
   work never increments it.
+- A release that ships none of those (docs, samples, tooling only) still
+  bumps the patch: every release moves the base version.
 - `1.0.0` happens only when real usage exists, the API has held
   unchanged across a couple of releases, and backward compatibility is
   a commitment worth making. That decision is made then, not promised

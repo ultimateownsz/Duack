@@ -574,10 +574,12 @@ public sealed class DungeonSetup
         }
     }
 
-    /// <summary>A kill scatters its coins at the body's position, in a small random spread.</summary>
+    /// <summary>A kill scatters its coins at the body's position, in a small random spread.
+    /// The drop count is an integer, so the fractional authored minimum rounds up: a kill
+    /// never drops nothing (a zero-drop halved the economy and stranded the first purchase).</summary>
     private void DropCoins(float x, float y)
     {
-        var count = _random.Next((int)DungeonTuning.CoinDropMin, (int)DungeonTuning.CoinDropMax + 1);
+        var count = _random.Next((int)Math.Ceiling(DungeonTuning.CoinDropMin), (int)DungeonTuning.CoinDropMax + 1);
         for (var i = 0; i < count; i++)
         {
             var angle = (float)(_random.NextDouble() * MathF.PI * 2f);

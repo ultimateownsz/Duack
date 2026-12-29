@@ -183,18 +183,18 @@ public class DungeonUpgradeTests
     {
         var game = NewGame();
 
-        // The clock pins flee with the gun quiet: auto-fire would reap the pack and eat
-        // the clock in hit-stops.
+        // The clock pins stand still with the gun quiet: auto-fire would reap the pack and
+        // eat the clock in hit-stops, and a blind flee pins the player against a wall
+        // inside the window. Standing at spawn accumulates the same live seconds with no
+        // interference — the pack needs over four seconds to reach the player.
         game.AutoFire = false;
+        for (var i = 0; i < 120; i++)
+            game.Update(DungeonTestPlay.Dt, new DungeonInput(0f, 0f, Dash: false));
+        Assert.InRange(game.RunTimeSeconds, 1.9f, 2.1f);
 
-        // A few seconds of fleeing (the walk outruns the chase) accumulate live seconds —
-        // long flee runs along walls get intercepted, which is the game punishing
-        // cornering, not a clock defect; the semantics pin short and exact instead.
-        for (var i = 0; i < 180; i++)
-            game.Update(DungeonTestPlay.Dt, DungeonTestPlay.FleeOneFrame(game));
-        Assert.InRange(game.RunTimeSeconds, 2.9f, 3.1f);
-
-        // The shop's pause stops the clock.
+        // The shop's pause stops the clock. The gun comes back on for the grind: downing
+        // the quota is the only way the shop opens.
+        game.AutoFire = true;
         Assert.True(DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice),
             "downing the first wave's quota must open the shop");
         var paused = game.RunTimeSeconds;

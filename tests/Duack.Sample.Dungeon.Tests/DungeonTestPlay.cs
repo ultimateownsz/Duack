@@ -18,43 +18,81 @@ internal static class DungeonTestPlay
     public static DungeonInput PlayOneFrameForTrace(DungeonSetup game) => PlayOneFrame(game);
 
     /// <summary>
-    /// A game with dash bought through the real upgrade flow, then a cleaned field: the
-    /// purchase grind leaves the pack converged on the player and combat particles live,
-    /// so the setup downs chasers until every survivor is back at the authored spawn
-    /// distance (each respawn lands there fresh), closing the shop whenever a wave
-    /// rollover opens it, then settles the particles and faces +X — the state the pins
-    /// assume. With the per-run upgrade reset there is no clean-field shortcut through
-    /// <see cref="DungeonSetup.StartRun"/> left.
+    /// A game with dash bought through the real upgrade flow, then given a quiet field: the
+    /// player sprints away from the pack until the nearest chaser is far enough that no
+    /// contact can land inside a pin's short window (a dash pin rides at most ~2s of sim),
+    /// then settles the particles and faces +X — the state the pins assume. With the
+    /// per-run upgrade reset there is no clean-field shortcut through
+    /// <see cref="DungeonSetup.StartRun"/> left, and by the time the random shop offer
+    /// includes the dash the wave escalation has parked the field target far past what any
+    /// bot can down faster than the respawn pump refills — a full "every survivor back at
+    /// the spawn distance" clean is unwinnable there, so the pins ask only for the quiet
+    /// window they actually need.
+    ///
+    /// <para>The grind is a real run, and attrition can end it before the dash is bought —
+    /// a dead run is discarded, not returned: the attempt restarts on the next seed.</para>
     /// </summary>
     public static DungeonSetup NewDashingGame(int seed = 1234)
     {
-        var game = NewGame(seed);
-        PurchaseUpgrade(game, DungeonUpgrades.Dash);
+        const float quietFieldDistance = 300f;
 
-        var guard = 0;
-        while (guard++ < 20000)
+        for (var attempt = 0; attempt < 8; attempt++)
         {
-            if (game.Phase == DungeonPhase.RunOver)
-                break;
-            if (game.Phase == DungeonPhase.UpgradeChoice)
-            {
-                game.CloseUpgradeMenu();
+            var game = NewGame(seed + attempt);
+            PurchaseUpgrade(game, DungeonUpgrades.Dash);
+            if (game.Phase != DungeonPhase.Running || !game.DashUnlocked)
                 continue;
-            }
-            if (NearestEnemyDistance(game) >= DungeonTuning.EnemySpawnMinPlayerDistance)
-                break; // every survivor is fresh: the field reads as it does at spawn
-            ShootKillNearest(game);
-        }
 
-        // Settle the combat particles, then face +X and burn off leftover velocity: the
-        // dash pins burst right and expect the authored burst, not a grind's stale facing.
-        // They also run quiet: auto-fire off, so no stray shot lands mid-pin.
-        game.AutoFire = false;
-        PlayIdle(game, 30);
-        var right = new DungeonInput(1f, 0f, Dash: false);
-        for (var i = 0; i < 20; i++)
-            game.Update(Dt, right);
-        return game;
+            // Sprint from the pack's center of mass (the bot's flee, on foot and by dash)
+            // until the nearest chaser cannot reach the player inside a pin's window.
+            var quiet = false;
+            var guard = 0;
+            while (guard++ < 20000)
+            {
+                if (game.Phase != DungeonPhase.Running)
+                    break;
+                if (NearestEnemyDistance(game) >= quietFieldDistance)
+                {
+                    quiet = true;
+                    break;
+                }
+                game.Update(Dt, PlayOneFrame(game));
+            }
+            if (!quiet || game.Phase != DungeonPhase.Running)
+                continue;
+
+            // The pins walk and burst on X (and dash up on Y), so the handover needs room:
+            // the sprint can end against a wall, where a rightward dash clamps mid-burst.
+            // Walk back toward the world center until every wall is a burst away.
+            guard = 0;
+            while (guard++ < 20000 && (game.PlayerX is < 250f or > 950f || game.PlayerY is < 250f or > 470f))
+            {
+                var dx = DungeonTuning.WorldWidth / 2f - game.PlayerX;
+                var dy = DungeonTuning.WorldHeight / 2f - game.PlayerY;
+                var length = MathF.Sqrt(dx * dx + dy * dy);
+                var input = length < 0.001f
+                    ? new DungeonInput(0f, 0f, Dash: false)
+                    : new DungeonInput(dx / length, dy / length, Dash: false);
+                if (game.Phase != DungeonPhase.Running)
+                    break;
+                game.Update(Dt, input);
+            }
+            if (game.Phase != DungeonPhase.Running)
+                continue;
+
+            // Settle the combat particles, then face +X and burn off leftover velocity: the
+            // dash pins burst right and expect the authored burst, not a grind's stale facing.
+            // They also run quiet: auto-fire off, so no stray shot lands mid-pin.
+            game.AutoFire = false;
+            PlayIdle(game, 30);
+            var right = new DungeonInput(1f, 0f, Dash: false);
+            for (var i = 0; i < 20; i++)
+                game.Update(Dt, right);
+            return game;
+        }
+        throw new InvalidOperationException(
+            "no live dashing run within 8 attempts — the bot's grind died every time; " +
+            "check the difficulty tuning or the survivor bot before trusting the dash pins");
     }
 
     public static float NearestEnemyDistance(DungeonSetup game)

@@ -139,13 +139,23 @@ public class DungeonWeaponTests
         Assert.Equal(2, game.EffectiveBulletCount);
 
         // The pin counts one clean volley: auto-fire off, the sky emptied of the grind's
-        // shots, and the player walked out of the pack's reach — in a dense pack a bullet
-        // can be spent mid-flight or spawned point-blank, so the count only reads the
-        // created bullets when nothing can spend them.
+        // shots, and the player clear of the pack — a bullet spent the same frame it spawns
+        // (point-blank contact is ~36 units) would break the count, so the flee only needs
+        // past-contact clearance, and it needs it while the run lives: an unarmed flee
+        // against a dense wave is a death march, not a setup.
         game.AutoFire = false;
         DungeonTestPlay.PlayIdle(game, 20);
-        for (var i = 0; i < 6000 && (game.Bullets.Count > 0 || DungeonTestPlay.NearestEnemyDistance(game) < 150f); i++)
-            game.Update(Dt, DungeonTestPlay.FleeOneFrame(game));
+        var cleared = false;
+        for (var i = 0; i < 900 && !cleared; i++)
+        {
+            if (game.Phase != DungeonPhase.Running)
+                break;
+            cleared = game.Bullets.Count == 0 && DungeonTestPlay.NearestEnemyDistance(game) >= 60f;
+            if (!cleared)
+                game.Update(Dt, DungeonTestPlay.FleeOneFrame(game));
+        }
+        Assert.True(cleared && game.Phase == DungeonPhase.Running,
+            $"the setup must reach a live, cleared field (phase {game.Phase}, nearest {DungeonTestPlay.NearestEnemyDistance(game):F0})");
         var before = game.Bullets.Count;
         Assert.Equal(0, before);
 

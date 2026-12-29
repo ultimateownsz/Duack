@@ -23,6 +23,31 @@ public class DungeonCoinTests
     }
 
     [Fact]
+    public void A_kill_never_drops_fewer_than_the_authored_minimum()
+    {
+        // The purse plus the field is conserved (banking moves a coin between them), so a
+        // kill's drop is the delta of that total across the kill. The authored minimum is
+        // fractional (0.5): as an integer drop that reads as a floor of one — a silent
+        // truncation to zero would halve the economy and strand the first purchase.
+        var minimum = (int)Math.Ceiling(DungeonTuning.CoinDropMin);
+        for (var seed = 0; seed < 8; seed++)
+        {
+            var game = DungeonTestPlay.NewGame(1234 + seed);
+            for (var kill = 0; kill < 5; kill++)
+            {
+                var totalBefore = game.Coins + game.CoinsOnGround.Count;
+                var killsBefore = game.Kills;
+                DungeonTestPlay.ShootKillNearest(game);
+                if (game.Kills == killsBefore)
+                    break; // the run ended; the seeds that played on covered the pin
+                var dropped = game.Coins + game.CoinsOnGround.Count - totalBefore;
+                Assert.True(dropped >= minimum,
+                    $"seed {seed}, kill {kill}: dropped {dropped}, below the authored minimum {minimum}");
+            }
+        }
+    }
+
+    [Fact]
     public void Coins_drift_toward_the_player_from_afar()
     {
         var game = DungeonTestPlay.NewGame();
@@ -31,16 +56,23 @@ public class DungeonCoinTests
 
         // Stand well away (past the magnet radius): the coin still closes, slowly — the
         // fight should not be interrupted by coin detours, so the coins come to the player.
+        // The flee reads the NEAREST coin each frame (fleeing one coin's spot can close on
+        // its neighbour), and stops at the magnet's edge.
         var walked = 0;
-        while (NearestCoinDistance(game) > DungeonTuning.CoinMagnetRadius * 2f && walked++ < 3000)
-            game.Update(DungeonTestPlay.Dt, FleeFromCoins(game));
+        while (game.CoinsOnGround.Count > 0 && NearestCoinDistance(game) <= DungeonTuning.CoinMagnetRadius * 2f && walked++ < 3000)
+            game.Update(DungeonTestPlay.Dt, FleeFromNearestCoin(game));
+        Assert.True(walked < 3000, "the player must get clear of the magnet radius");
 
         var start = NearestCoinDistance(game);
+        var banked = game.Coins;
         var idle = new DungeonInput(0f, 0f, Dash: false);
         for (var i = 0; i < 120; i++)
             game.Update(DungeonTestPlay.Dt, idle);
 
-        Assert.True(NearestCoinDistance(game) < start, "a far coin must drift toward the player");
+        // A banked coin is the drift carried all the way in (the pull pin's reading), so
+        // the pin accepts the field closing or the purse growing — never neither.
+        Assert.True(NearestCoinDistance(game) < start || game.Coins > banked,
+            "a far coin must drift toward the player");
     }
 
     [Fact]
@@ -137,12 +169,22 @@ public class DungeonCoinTests
             : new DungeonInput(dx / length, dy / length, Dash: false);
     }
 
-    private static DungeonInput FleeFromCoins(DungeonSetup game)
+    private static DungeonInput FleeFromNearestCoin(DungeonSetup game)
     {
-        if (game.CoinsOnGround.Count == 0)
-            return new DungeonInput(0f, 0f, Dash: false);
-        var coin = game.CoinsOnGround[0];
-        return Toward(game, 2f * game.PlayerX - coin.X, 2f * game.PlayerY - coin.Y);
+        var nearest = float.MaxValue;
+        var (cx, cy) = (0f, 0f);
+        foreach (var coin in game.CoinsOnGround)
+        {
+            var dx = coin.X - game.PlayerX;
+            var dy = coin.Y - game.PlayerY;
+            var d = dx * dx + dy * dy;
+            if (d >= nearest)
+                continue;
+            nearest = d;
+            cx = coin.X;
+            cy = coin.Y;
+        }
+        return Toward(game, 2f * game.PlayerX - cx, 2f * game.PlayerY - cy);
     }
 
     private static float NearestCoinDistance(DungeonSetup game)

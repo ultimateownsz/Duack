@@ -112,11 +112,13 @@ public static class DungeonTuning
 
     // --- Coins: a kill scatters between the authored counts; a coin always drifts toward
     //     the player — slowly from afar, fast inside the magnet radius — and touching one
-    //     banks it. The purse is the between-wave shop's currency, and the fight should
-    //     not be interrupted by coin detours: the coins come to the player. ---
+    //     banks it. The drift matches the chasers' closing speed: slower and a wave's
+    //     earnings are still in flight when the shop opens, and the first purchase strands.
+    //     The purse is the between-wave shop's currency, and the fight should not be
+    //     interrupted by coin detours: the coins come to the player. ---
     public const double CoinDropMin = 0.5;
     public const double CoinDropMax = 2;
-    public const float CoinDriftSpeed = 30f;
+    public const float CoinDriftSpeed = 60f;
     public const float CoinMagnetRadius = 75f;
     public const float CoinPickupRadius = 16f;
     public const float CoinPullSpeed = 320f;

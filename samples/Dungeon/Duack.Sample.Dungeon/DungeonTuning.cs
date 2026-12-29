@@ -78,14 +78,15 @@ public static class DungeonTuning
 
     // --- Enemies: simple chasers with enough presence to respond to — the pack is the
     //     pressure: many on screen, the wave target growing by the authored step and
-    //     capped high, so upgrades cannot outrun the difficulty ceiling. Fresh spawns land
-    //     just outside the camera view (past its half-diagonal) and carry the wave's
-    //     toughness, so they enter with threat instead of popping in and dying in the
-    //     open. ---
+    //     capped high (survivors-style density: the pack keeps swelling well past the
+    //     kill quota, so late waves stay a fight rather than a respawn-wait), so
+    //     upgrades cannot outrun the difficulty ceiling. Fresh spawns land just outside
+    //     the camera view (past its half-diagonal) and carry the wave's toughness, so
+    //     they enter with threat instead of popping in and dying in the open. ---
     public const int EnemyCount = 24;
     public const int EnemyMaxHealth = 2;
     public const float EnemySpeed = 60f;
-    public const float EnemyRespawnDelaySeconds = 1.5f;
+    public const float EnemyRespawnDelaySeconds = 1.0f;
     public const float EnemySpawnMargin = 30f;
     public const float EnemySpawnMinPlayerDistance = 380f;
 
@@ -140,8 +141,8 @@ public static class DungeonTuning
     //     capped), so long runs keep tightening without an unbounded pack. ---
     public const int WaveKillQuota = 15;
     public const int WaveKillQuotaStep = 5;
-    public const int WaveEnemyCountStep = 4;
-    public const int WaveMaxEnemies = 40;
+    public const int WaveEnemyCountStep = 8;
+    public const int WaveMaxEnemies = 120;
 
     /// <summary>The field size wave <paramref name="waveNumber"/> (1-based) drives the respawns toward.</summary>
     public static int WaveEnemyCount(int waveNumber)

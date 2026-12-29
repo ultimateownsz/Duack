@@ -11,6 +11,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 One line per released preview; the detail follows below.
 
+- **0.2.0-preview.1** - one JS audio layer for every web head: `window.DuackAudio`
+  (`duack-music.js` + `duack-webaudio.js` bridges) behind `AudioElementMediaPlayerHost`,
+  the `Duack.MonoGame.Web` adapter package ships on the same bridges, and the KNI
+  sample head is renamed `.KNI` - `.Web` now means MonoGame.Web.
+
 - **0.1.0-preview.9** - `duackcli normalize` keeps the DUCK role tag: gain-normalized WAVs
   carry their authored `track`/`sfx` classification, so tag -> normalize -> convert still
   makes the OGG a song (the tag was silently stripped before).

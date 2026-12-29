@@ -1,11 +1,7 @@
-# Migration notes
-
-Before/after examples for API changes in the 0.1.0-preview.6 and later lines. Duack
-is a preview: when a design improves, the API changes. This file records the moved
-shapes so an existing consumer can update; it is not a compatibility promise.
-The full story lives in the main `CHANGELOG.md` under the referenced issue.
-
 ## Unreleased
+
+## 0.2.0-preview.1
+
 
 ### Renames (sample projects; update any path references)
 
@@ -24,6 +20,8 @@ The full story lives in the main `CHANGELOG.md` under the referenced issue.
   and the MonoGame.Web head is `samples/Crossfade/Duack.Sample.Crossfade.Web`
   (`Duack.MonoGame.Web` adapter). CI/pages paths and the skills' sample mentions follow;
   the Story head's same-shape rename ships with its own changeover.
+
+## 0.1.0-preview.8
 
 ### Behavior/format changes (no API-shape migration)
 

@@ -2,7 +2,7 @@
 name: adapters
 description: "Duack adapters — Duack (core: SoundEffectMusicBackend, SoundEffectSfxBackend, IAudioClip seams), Duack.MonoGame (desktop), Duack.KNI (KNI web: MediaPlayerMusicBackend, WebAudioSfxBackend, localStorage store), Duack.MonoGame.Web (MonoGame.Web: the duack-music.js bridge host). Use when wiring Duack to MonoGame/KNI, implementing IMusicBackend/ISfxBackend, handling web autoplay and completion races, or building a web head."
 metadata:
-  duack: 0.2.0-preview.1
+  duack: 0.2.0-preview.2
   packages:
     - Duack
     - Duack.MonoGame
@@ -12,7 +12,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.2.0-preview.1). If your installed package is newer,
+samples were verified against (0.2.0-preview.2). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Adapters

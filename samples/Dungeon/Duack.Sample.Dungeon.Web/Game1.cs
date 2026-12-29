@@ -509,19 +509,22 @@ public class Game1 : Game
         DrawCenteredText(centerX, originY + (int)(280 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
     }
 
-    /// <summary>Draws one 3x5 pixel glyph scaled; returns the next x. No font asset needed.</summary>
-    private int DrawGlyph(int x, int y, int scale, char c, Color color)
+    /// <summary>Draws the text through the HUD font's BMFont atlas; returns the next x.</summary>
+    private int DrawGlyphText(int x, int y, int scale, string text, Color color)
     {
-        if (!Glyphs.TryGetValue(c, out var rows))
-            return x + (c == ' ' ? 2 * scale : 0);
-        for (var row = 0; row < rows.Length; row++)
-        for (var col = 0; col < 3; col++)
+        var layout = BmFontText.Layout(_hudFont, text);
+        var scaleToHud = scale * HudTextScale;
+        foreach (var p in layout.Glyphs)
         {
-            if ((rows[row] & (1 << (2 - col))) == 0)
-                continue;
-            DrawRect(new Rectangle(x + col * scale, y + row * scale, scale, scale), color);
+            var dest = new Rectangle(
+                x + (int)(p.X * scaleToHud), y + (int)(p.Y * scaleToHud),
+                (int)(p.Glyph.Width * scaleToHud), (int)(p.Glyph.Height * scaleToHud));
+            if (dest.Width > 0 && dest.Height > 0)
+                _spriteBatch.Draw(_hudFontAtlas, dest,
+                    new Rectangle(p.Glyph.X, p.Glyph.Y, p.Glyph.Width, p.Glyph.Height),
+                    color);
         }
-        return x + 4 * scale;
+        return x + (int)(layout.Width * scaleToHud);
     }
 
     /// <summary>The laid-out width of the text at the given scale, in screen pixels.</summary>

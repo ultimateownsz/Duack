@@ -42,6 +42,12 @@ public class Game1 : Game
     private float _clock;
     private bool _manualAim;
 
+    // The frame-rate readout: frames counted over a half-second window, so the number
+    // settles instead of flickering per frame.
+    private int _fpsFrames;
+    private float _fpsWindowSeconds;
+    private int _fps;
+
     // The shop's input state: which card is selected (mouse hover, stick, or d-pad) and the
     // card rects of the last Draw pass, so the mouse hit-tests one frame stale — no player
     // can feel it (the aim path rides the same staleness).
@@ -70,6 +76,15 @@ public class Game1 : Game
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _clock += dt;
+
+        _fpsFrames++;
+        _fpsWindowSeconds += dt;
+        if (_fpsWindowSeconds >= 0.5f)
+        {
+            _fps = (int)(_fpsFrames / _fpsWindowSeconds);
+            _fpsFrames = 0;
+            _fpsWindowSeconds = 0f;
+        }
 
         var keyboard = Keyboard.GetState();
         if (keyboard.IsKeyDown(Keys.Escape))
@@ -355,10 +370,12 @@ public class Game1 : Game
             DrawRect(new Rectangle(originX + (int)(12 * scale), originY + (int)(48 * scale),
                 (int)(12 * scale), (int)(6 * scale)), _dungeon.DashReady ? Color.Gold : Color.DimGray);
 
-        // Score / kills / coins (top right column, under the strip).
+        // Score / kills / coins (top right column, under the strip), the frame rate last —
+        // the playtest signal that the pack's density has outrun the head.
         DrawReadout(originX, originY, scale, 30, "SCORE", _dungeon.Score);
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
+        DrawReadout(originX, originY, scale, 90, "FPS", _fps);
     }
 
     /// <summary>

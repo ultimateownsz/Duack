@@ -25,3 +25,9 @@ phases) or design/deferred.md (it is a parked feature idea).
   `samples/<name>/`, not a restructure. The concurrency sample being
   desktop-only is fine until then (maintainer ruling, #249 review).
 
+- Dungeon gameplay ideas parked at the audio re-order (2026-12-30): a kill-streak
+  score multiplier and elite drops (guaranteed coin burst or a heart) - the streak's
+  payoff is audio-shaped, so it revisits with the audio phase's kill-cue bag; and the
+  single gated-variant probe (one fast, 1-HP sprinter from wave 4) to test whether a
+  threshold enemy forces a shop answer - runs when the playtest returns to gameplay
+  difficulty, after the audio layer lands.

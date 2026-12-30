@@ -70,6 +70,12 @@ as-is from squash commits `e4ba9f8`/`f43e37b`. The concurrency sample is
 replaced only when the game is fun with its audio features (#276's
 sequencing follows).
 
+Re-order, maintainer call 2026-12-30: the audio phase (03) starts before
+this phase's LDtk rooms box and before the play verdict — the verdict
+box stays open, and the rooms box (#287) moves to after the audio layer.
+The gate text above keeps its original shape; the index row carries the
+re-order.
+
 ## Shipped notes
 
 One line per ticked box, written in the same commit as the tick;

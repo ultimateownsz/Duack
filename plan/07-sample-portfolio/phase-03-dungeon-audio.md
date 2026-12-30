@@ -1,0 +1,98 @@
+# Phase 03: the dungeon's audio layer
+
+- Problem: the dungeon's loop now holds attention — the game-feel core,
+  the wave economy, and the separated pack give it pressure worth
+  listening to — but it runs silent, and silence is the sample's own
+  topic unowned: voice limits and cue variation appear nowhere in it,
+  and #171's gameplay-driven mix states still have no gameplay surface
+  (the story demos' rides are scripted, not driven by a fight).
+- Shape: the dungeon's own audio content under per-sample ownership;
+  kill cues through the marble bag under the global voice cap with the
+  on-screen active-voice counter (the reverted #275/#281 scope re-lands,
+  nearly as-is from squash commits `e4ba9f8`/`f43e37b` — the no-asset
+  glyph renderer is already dead code in the head, waiting to be wired);
+  gameplay-driven combat/calm mix states with the next wave's spawns
+  interrupting the calm fade mid-transition (#171); the upgrade menu's
+  audible choices (#173) with config hot-updated at runtime.
+- Caveats: C1, C2, C4, C8, C9.
+- Ordering note: the maintainer re-ordered on 2026-12-30 — this phase
+  starts before phase-02's LDtk rooms box (#287, stays open there) and
+  before the play verdict lands. #171's acceptance was written against
+  rooms ("combat while any enemy lives, calm on the room's last kill");
+  on the wave field the same case falls out of the wave structure —
+  combat while the pack presses, calm when it thins, the next wave's
+  fresh spawns interrupting the calm fade mid-transition. When this
+  phase's boxes get their issues, #171's text needs that adaptation
+  noted.
+- Done: the dungeon plays its own audio on both heads — kill cues
+  through the bag under the voice cap with the counter visible,
+  combat/calm riding the wave pressure with an audible mid-fade
+  interruption, and every shop card an audible change — pinned
+  headlessly where the logic allows, with the maintainer's listening
+  notes filed as issue evidence.
+
+## Context
+
+- Do not load: other phases' plan files, superseded history, or the
+  landed initiatives — this doc plus `../overview.md` is the contract;
+  pulling in more drags stale state into the work.
+- Check: `python tools/plan_check.py` printing `pass`, the `qa` verdict
+  on each PR diff, the headless pins green in CI, and human listening
+  on both heads (no agent listens: the interruption moment, the cap's
+  steal behavior, and the bag's no-repeat rule are listened verdicts) —
+  evidence as comments on the boxes' issues, never in this file.
+
+## Pinned metric
+
+Before: 0 of 5 portfolio samples (phase-02's record; the count moves
+only on the maintainer's fun verdict, which has not landed — the
+verdict box stays open on phase-02). Target for this phase: the
+dungeon audio-complete on both heads with headless pins for the
+accounting logic (voice ledger, bag draws, state transitions) — the
+features exist whether or not the verdict has landed. Record the
+actual effect here when the phase lands, including regressions on the
+way.
+
+## Work
+
+The checkbox list is the phase's truth. It is non-exhaustive: work
+discovered mid-phase becomes a new box or a new phase, never quiet
+widening of the ones that exist. Every tick lands in the same commit
+as the work it describes.
+
+Each box carries its issue number, created before the work starts:
+`- [ ] <step> (#N)`. The issue title follows Conventional Commits
+(`type(scope): <what it ships>`), never the phase name; the issue
+holds the problem, acceptance criteria and repro; this file holds
+status. End every implementing commit with a `Refs: #N` footer so
+`git log --grep '#N'` gives the exact set to review, document, or
+revert. Review verdicts and listening results go in issue comments as
+evidence, never as status.
+
+- [ ] the dungeon's audio content: its own cue and track files under
+  per-sample ownership, the `duackcli scan` manifest, the CI audio
+  gates green (issue pending — created just before this box starts)
+- [ ] kill cues through the marble bag and the global voice cap, with
+  the on-screen active-voice counter on both heads — the #275/#281
+  salvage re-lands (issue pending)
+- [ ] gameplay-driven combat/calm mix states riding the wave pressure,
+  the next wave's spawns interrupting the calm fade mid-transition —
+  #171 adapted from rooms to the wave field (issue pending)
+- [ ] the upgrade menu's audible choices: each shop card an audible
+  change on one owned topic, config hot-updated at runtime — #173
+  (issue pending)
+
+## Shipped notes
+
+One line per ticked box, written in the same commit as the tick;
+changelog voice or `internal (#N)` - see `_templates/phase.md`.
+
+- (none yet)
+
+## Decisions and gotchas
+
+Stable IDs from the range reserved for this phase in
+`../overview.md`, assigned in first-come order. The ID lands in both
+files in the same commit as the work the decision describes.
+
+- (none yet)

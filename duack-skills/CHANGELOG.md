@@ -15,6 +15,8 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
+- audio-core, crossfade, mix-states - the sample-pins path after the per-sample test split: `tests/Duack.Sample.Tests` is three projects, one per sample core (`tests/Duack.Sample.Dungeon.Tests`, `tests/Duack.Sample.Story.Tests`, `tests/Duack.Sample.Crossfade.Tests`), so the skills' pin-location references name the matching project
+
 ## 0.2.0-preview.2
 
 - adapters, crossfade - the fresh-publish staging gotcha (#297): a head's raw-`Copy` build outputs never register in MonoGame's content-manifest staging list, so a fresh checkout publishes a head whose `TitleContainer` reads fail silently into the empty fallback (the dev machine's stale `obj` cache masks it); register the copies (the crossfade `.Web` head's append target is the reference) and verify fresh-clone publishes, never the dev cache

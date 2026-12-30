@@ -66,6 +66,7 @@ reused.
 
 - phase-01: D10 to D19, G10 to G19
 - phase-02: D20 to D29, G20 to G29
+- phase-03: D30 to D39, G30 to G39
 
 ## Cross-cutting caveats
 

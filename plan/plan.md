@@ -80,7 +80,8 @@ How it is worked:
 | 05-zero-gain-outcome | 01 | plan/05-zero-gain-outcome/phase-01-ship-zero-gain-outcome.md | Landed |
 | 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |
 | 07-sample-portfolio | 01 | plan/07-sample-portfolio/phase-01-sprite-loading-spike.md | In progress |
-| 07-sample-portfolio | 02 | plan/07-sample-portfolio/phase-02-hoard-arena.md | In progress (re-specced to the game-feel-first dungeon game, #286/#287; audio layered once the maintainer calls it fun; #171 the reference) |
+| 07-sample-portfolio | 02 | plan/07-sample-portfolio/phase-02-hoard-arena.md | In progress (re-specced to the game-feel-first dungeon game, #286/#287; the maintainer re-ordered 2026-12-30: the audio phase starts before the rooms box and before the play verdict — #287 and the verdict box stay open here) |
+| 07-sample-portfolio | 03 | plan/07-sample-portfolio/phase-03-dungeon-audio.md | Not started (doc written; boxes' issues created just before each box starts; #171 the reference, adapted from rooms to the wave field) |
 | 08-embedded-track-marks | 01 | plan/08-embedded-track-marks/phase-01-duration-warnings.md | Landed |
 | 08-embedded-track-marks | 02 | plan/08-embedded-track-marks/phase-02-embedded-track-classification.md | Landed |
 | 08-embedded-track-marks | 03 | plan/08-embedded-track-marks/phase-03-tag-authoring.md | Landed |

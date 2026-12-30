@@ -15,7 +15,8 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
-- audio-core, crossfade, mix-states - the sample-pins path after the per-sample test split: `tests/Duack.Sample.Tests` is three projects, one per sample core (`tests/Duack.Sample.Dungeon.Tests`, `tests/Duack.Sample.Story.Tests`, `tests/Duack.Sample.Crossfade.Tests`), so the skills' pin-location references name the matching project
+## 0.2.0-preview.2
+
 - adapters, crossfade - the fresh-publish staging gotcha (#297): a head's raw-`Copy` build outputs never register in MonoGame's content-manifest staging list, so a fresh checkout publishes a head whose `TitleContainer` reads fail silently into the empty fallback (the dev machine's stale `obj` cache masks it); register the copies (the crossfade `.Web` head's append target is the reference) and verify fresh-clone publishes, never the dev cache
 - audio-library, buses, concurrency, ducking, mix-states, playlists, sfx-variation, spatial, track-duration - the package lists and install blocks name `Duack.MonoGame.Web` beside `Duack.KNI` (#297, exp 17); sfx-variation attributes `WebAudioSfxBackend` to both adapters, spatial's see-also says the web adapters' wiring, and track-duration's web capability note splits the element host (duration populates) from the nkast host (BlazorGL duration stays zero)
 - adapters, crossfade - the web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships `AudioElementMediaPlayerHost` + the same `duack-music.js`/`duack-webaudio.js` bridges as `Duack.MonoGame.Web` (the flat `window.DuackWebAudio` is retired - MIGRATION.md carries the rename pair), the adapters skill's KNI package story and wiring example name both hosts, and the crossfade skill's KNI head description shows the element-host construction

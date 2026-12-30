@@ -11,6 +11,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 One line per released preview; the detail follows below.
 
+- **0.2.0-preview.2** - one JS audio layer for every web head: `window.DuackAudio`
+  (`duack-music.js` + `duack-webaudio.js` bridges) behind `AudioElementMediaPlayerHost`,
+  the `Duack.MonoGame.Web` adapter package ships on the same bridges, and the KNI
+  sample head is renamed `.KNI` - `.Web` now means MonoGame.Web.
+
 - **0.1.0-preview.9** - `duackcli normalize` keeps the DUCK role tag: gain-normalized WAVs
   carry their authored `track`/`sfx` classification, so tag -> normalize -> convert still
   makes the OGG a song (the tag was silently stripped before).
@@ -28,6 +33,8 @@ One line per released preview; the detail follows below.
   surface (`audio-config.json` compatibility removed); the release process documented.
 
 ## [Unreleased]
+
+## [0.2.0-preview.2] - 2026-12-29
 
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same
   bridges as `Duack.MonoGame.Web` (`duack-music.js`, `duack-webaudio.js` under
@@ -158,7 +165,17 @@ One line per released preview; the detail follows below.
   says so: the restore is reproducible and warning-free. Test-only dependency, no
   library surface touched; verified by the restore output itself rather than a test,
   since the warning's absence is the assertion.
+- Version numbers move per release (#331): fixes and additions bump the patch and
+  start at `preview.1` (`0.1.1-preview.1`), a breaking change bumps the minor, and the
+  preview counter is reserved for re-publishing the same version.
 
+- The release workflow installs the wasm-tools workload and packs the fifth package (#334):
+  #297 put the browser-wasm MonoGame.Web head into the solution build, so the release run
+  failed at Restore with "workloads must be installed: wasm-tools" (ci.yml had the step;
+  release.yml did not), and the new `Duack.MonoGame.Web` adapter was missing from the
+  release Pack and verify lists - this release would have shipped without it. The failed
+  run published nothing, so `v0.2.0-preview.1` is re-cut from the fixed commit at the same
+  version; the preview counter stays reserved for a preview that actually shipped broken.
 ### Added
 
 - The exp 17 web learnings banked into `duack-skills` (#324): the `adapters`

@@ -11,7 +11,7 @@
   <ItemGroup>
     <!-- The game-feel core is engine-free: movement curves, dash, camera, hit-stop,
          squash & stretch, particles as pure BCL state, pinned headlessly by
-         tests/Duack.Sample.Tests. No project references at all this issue - the game
+         tests/Duack.Sample.Dungeon.Tests. No project references at all this issue - the game
          runs silent by design; the audio layer is a later phase (#286). -->
   </ItemGroup>
 

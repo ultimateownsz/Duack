@@ -288,3 +288,13 @@ Format:
   ships. First experiment question: does KNI.Extended initialize,
   render, and survive AOT/trimming inside the Blazor WASM head at
   all? Adoption only on a positive experiment verdict.
+
+### Dialog system in the dungeon sample
+- What: the story sample's dialog presentation (per-line dialog sfx, the
+  spoken-line UI) carried into the dungeon as story/narrative content.
+- Why not built: the dungeon is a wave-field crawler; no narrative layer
+  exists in its loop, and the maintainer ruled (2026-12-30) the dialog is
+  not carried over from the story sample's controller.
+- Reopens when: an actual user asks for dialog/narrative in a dungeon-like
+  sample (then it is either a new portfolio sample or a dungeon phase —
+  decided then), or the maintainer redirects.

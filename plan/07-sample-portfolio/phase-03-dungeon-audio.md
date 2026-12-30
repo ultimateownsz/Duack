@@ -14,6 +14,29 @@
   gameplay-driven combat/calm mix states with the next wave's spawns
   interrupting the calm fade mid-transition (#171); the upgrade menu's
   audible choices (#173) with config hot-updated at runtime.
+
+  The #336 mix-state design, agreed ahead of the work (2026-12-30): the
+  dungeon's driver is named `MixStateSetup` — the story sample's
+  `MixStateController` name is not carried over (the maintainer's
+  ruling; D30). State names author through the enum adapter pattern the
+  mix-states skill prescribes (`DungeonMix { Calm, Combat }`, mechanical
+  `Name()`, both-direction startup sync check), not raw strings (D31).
+  Combat reads the wave pressure: at least the authored enemy count
+  inside an authored pressure radius, or one chaser point-blank; the
+  calm fade begins only when the field thins past the release threshold
+  — the two thresholds give the hysteresis, and a driver that holds the
+  last state in between never flaps. The calm fade's duration is
+  authored long enough that the respawn trickle (one per the respawn
+  delay, crossing the pressure radius in the chasers' closing time)
+  interrupts it mid-fade — the library restarts the ease from the
+  current factors, so no snap. The heads wire the real managers over an
+  empty-or-scanned library (desktop scan guarded for the missing audio
+  root; web manifest likewise) and surface the transition readback in
+  the HUD, so #336's state machine is verifiable while playtesting
+  before any audio file lands. When this work lands, the mix-states
+  skill's enum example moves from the abstract `GameMix` sketch to the
+  dungeon's real adapter, and its runnable-example lines name the
+  dungeon beside the story demos (D31's obligation).
 - Caveats: C1, C2, C4, C8, C9.
 - Ordering note: the maintainer re-ordered on 2026-12-30 — this phase
   starts before phase-02's LDtk rooms box (#287, stays open there) and
@@ -77,7 +100,7 @@ evidence, never as status.
   salvage re-lands (issue pending)
 - [ ] gameplay-driven combat/calm mix states riding the wave pressure,
   the next wave's spawns interrupting the calm fade mid-transition —
-  #171 adapted from rooms to the wave field (issue pending)
+  #171 adapted from rooms to the wave field (#336)
 - [ ] the upgrade menu's audible choices: each shop card an audible
   change on one owned topic, config hot-updated at runtime — #173
   (issue pending)
@@ -95,4 +118,11 @@ Stable IDs from the range reserved for this phase in
 `../overview.md`, assigned in first-come order. The ID lands in both
 files in the same commit as the work the decision describes.
 
-- (none yet)
+- D30: the dungeon's mix-state driver is `MixStateSetup`; the story
+  sample's `MixStateController` name is story-side and not carried over
+  (maintainer ruling, 2026-12-30, before #336's work).
+- D31: state names author through the mix-states skill's enum adapter
+  pattern (`DungeonMix`, both-direction startup sync); when #336 lands,
+  the skill's enum example moves from the abstract `GameMix` sketch to
+  the dungeon's real adapter and its runnable-example lines name the
+  dungeon beside the story demos.

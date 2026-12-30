@@ -132,6 +132,22 @@ public class DungeonCoinTests
     }
 
     [Fact]
+    public void A_wave_rollover_banks_the_scattered_coins()
+    {
+        // Coins dropped far from the player cannot cross the field inside a wave's kill
+        // pace, and the shop's pause freezes them mid-flight — the wave's earnings would
+        // strand on the ground while the shop prices a purchase. The rollover is the
+        // payday: the wave's scattered coins bank as the shop opens.
+        var game = DungeonTestPlay.NewGame();
+        Assert.True(DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice),
+            "downing the first wave's quota must open the shop");
+
+        Assert.Empty(game.CoinsOnGround);
+        Assert.True(game.Coins >= DungeonTuning.UpgradeCoinBaseCost,
+            $"the wave's full earnings must afford the first purchase (purse {game.Coins})");
+    }
+
+    [Fact]
     public void The_purse_resets_with_the_run()
     {
         var game = DungeonTestPlay.NewGame();

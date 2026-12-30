@@ -18,72 +18,74 @@ internal static class DungeonTestPlay
     public static DungeonInput PlayOneFrameForTrace(DungeonSetup game) => PlayOneFrame(game);
 
     /// <summary>
-    /// A game with dash bought through the real upgrade flow, then given a quiet field: the
-    /// player sprints away from the pack until the nearest chaser is far enough that no
-    /// contact can land inside a pin's short window (a dash pin rides at most ~2s of sim),
-    /// then settles the particles and faces +X — the state the pins assume. With the
-    /// per-run upgrade reset there is no clean-field shortcut through
-    /// <see cref="DungeonSetup.StartRun"/> left, and by the time the random shop offer
-    /// includes the dash the wave escalation has parked the field target far past what any
-    /// bot can down faster than the respawn pump refills — a full "every survivor back at
-    /// the spawn distance" clean is unwinnable there, so the pins ask only for the quiet
-    /// window they actually need.
+    /// Sprints away from the pack — the gun live, auto-fire reaping while the player
+    /// retreats — until the nearest chaser is past the given distance (250: no chaser can
+    /// cross a pin's short window, and a denser field pins the player against walls before
+    /// any larger gap opens), then goes quiet: auto-fire off while the in-flight bullets
+    /// cull and the combat particles burn out, still retreating so the gap keeps opening.
+    /// False when the run ended on the way.
+    /// </summary>
+    public static bool QuietField(DungeonSetup game, float quietDistance = 250f, int maxFrames = 20000)
+    {
+        game.AutoFire = true;
+        for (var frame = 0; frame < maxFrames; frame++)
+        {
+            if (game.Phase != DungeonPhase.Running)
+                return false;
+            if (NearestEnemyDistance(game) >= quietDistance)
+                break;
+            game.Update(Dt, FleeOneFrame(game));
+        }
+        if (game.Phase != DungeonPhase.Running)
+            return false;
+
+        game.AutoFire = false;
+        for (var frame = 0; frame < 600; frame++)
+        {
+            if (game.Phase != DungeonPhase.Running)
+                return false;
+            if (game.Bullets.Count == 0 && game.Particles.Count == 0)
+                return true;
+            game.Update(Dt, FleeOneFrame(game));
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// A game with dash bought through the real upgrade flow, then a quiet field: the
+    /// player sprints clear of the pack (no chaser near enough to reach a pin's short
+    /// window), the sky drains, and the player faces +X with room to burst — the state the
+    /// dash pins assume. With the per-run upgrade reset there is no clean-field shortcut
+    /// through <see cref="DungeonSetup.StartRun"/> left, and by the time the random shop
+    /// offer includes the dash the wave escalation has parked the field target far past
+    /// what any bot can down faster than the respawn pump refills — a full "every survivor
+    /// back at the spawn distance" clean is unwinnable there, so the pins ask only for the
+    /// quiet window they actually need.
     ///
     /// <para>The grind is a real run, and attrition can end it before the dash is bought —
     /// a dead run is discarded, not returned: the attempt restarts on the next seed.</para>
     /// </summary>
     public static DungeonSetup NewDashingGame(int seed = 1234)
     {
-        const float quietFieldDistance = 300f;
-
         for (var attempt = 0; attempt < 8; attempt++)
         {
             var game = NewGame(seed + attempt);
             PurchaseUpgrade(game, DungeonUpgrades.Dash);
             if (game.Phase != DungeonPhase.Running || !game.DashUnlocked)
                 continue;
-
-            // Sprint from the pack's center of mass (the bot's flee, on foot and by dash)
-            // until the nearest chaser cannot reach the player inside a pin's window.
-            var quiet = false;
-            var guard = 0;
-            while (guard++ < 20000)
-            {
-                if (game.Phase != DungeonPhase.Running)
-                    break;
-                if (NearestEnemyDistance(game) >= quietFieldDistance)
-                {
-                    quiet = true;
-                    break;
-                }
-                game.Update(Dt, PlayOneFrame(game));
-            }
-            if (!quiet || game.Phase != DungeonPhase.Running)
+            if (!QuietField(game))
                 continue;
 
-            // The pins walk and burst on X (and dash up on Y), so the handover needs room:
-            // the sprint can end against a wall, where a rightward dash clamps mid-burst.
-            // Walk back toward the world center until every wall is a burst away.
-            guard = 0;
-            while (guard++ < 20000 && (game.PlayerX is < 250f or > 950f || game.PlayerY is < 250f or > 470f))
-            {
-                var dx = DungeonTuning.WorldWidth / 2f - game.PlayerX;
-                var dy = DungeonTuning.WorldHeight / 2f - game.PlayerY;
-                var length = MathF.Sqrt(dx * dx + dy * dy);
-                var input = length < 0.001f
-                    ? new DungeonInput(0f, 0f, Dash: false)
-                    : new DungeonInput(dx / length, dy / length, Dash: false);
-                if (game.Phase != DungeonPhase.Running)
-                    break;
-                game.Update(Dt, input);
-            }
+            // The sprint's wall clamp keeps the player off the walls, but the pins walk and
+            // burst on X: make sure a rightward dash has room before handing over.
+            var guard = 0;
+            while (game.PlayerX > 1000f && guard++ < 2000 && game.Phase == DungeonPhase.Running)
+                game.Update(Dt, new DungeonInput(-1f, 0f, Dash: false));
             if (game.Phase != DungeonPhase.Running)
                 continue;
 
-            // Settle the combat particles, then face +X and burn off leftover velocity: the
-            // dash pins burst right and expect the authored burst, not a grind's stale facing.
-            // They also run quiet: auto-fire off, so no stray shot lands mid-pin.
-            game.AutoFire = false;
+            // Burn the wall-walk's velocity, then face +X: the dash pins burst right and
+            // expect the authored burst, not a stale facing.
             PlayIdle(game, 30);
             var right = new DungeonInput(1f, 0f, Dash: false);
             for (var i = 0; i < 20; i++)
@@ -162,13 +164,18 @@ internal static class DungeonTestPlay
     /// <summary>Keeps playing until the named upgrade has been bought: shops open on wave
     /// rollovers on the way, affordable choices are bought (the target first — its
     /// prerequisite must be earnable), and the shop closes unpaid when nothing is
-    /// affordable. The shop is left closed and the run live on return.</summary>
+    /// affordable. A run-over is not the end of the grind: the offer lottery can outlive
+    /// one run, so the next run starts (the survivors loop's own contract) and the grind
+    /// continues on wave one. The shop is left closed and the run live on return.</summary>
     public static void PurchaseUpgrade(DungeonSetup game, string name, int maxFrames = 60000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
             if (game.Phase == DungeonPhase.RunOver)
-                return;
+            {
+                game.StartRun();
+                continue;
+            }
             if (game.UpgradeLevels.TryGetValue(name, out var level) && level >= 1)
             {
                 if (game.Phase == DungeonPhase.UpgradeChoice)
@@ -215,13 +222,17 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Plays until the shop opens with nothing affordable left: every offered
-    /// choice costs more than the purse. Returns false when the run ended first.</summary>
+    /// choice costs more than the purse. Run-overs restart the run (the grind outlives one
+    /// life); false means the frames ran out first.</summary>
     public static bool BuyUntilBroke(DungeonSetup game, int maxFrames = 60000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
             if (game.Phase == DungeonPhase.RunOver)
-                return false;
+            {
+                game.StartRun();
+                continue;
+            }
             if (game.Phase == DungeonPhase.UpgradeChoice)
             {
                 if (!BuyAnyAffordable(game))
@@ -234,14 +245,19 @@ internal static class DungeonTestPlay
     }
 
     /// <summary>Plays until the named upgrade reaches its max level, buying it in every
-    /// shop where it is offered and affordable. Returns false when the run ended first.</summary>
+    /// shop where it is offered and affordable. Run-overs restart the run (the offer
+    /// lottery outlives one life — the reset also resets the target's level, so the grind
+    /// re-buys it); false means the frames ran out first.</summary>
     public static bool BuyToMax(DungeonSetup game, string name, int maxFrames = 60000)
     {
         var spec = DungeonUpgrades.Pool.First(p => p.Spec.Name == name).Spec;
         for (var frame = 0; frame < maxFrames; frame++)
         {
             if (game.Phase == DungeonPhase.RunOver)
-                return false;
+            {
+                game.StartRun();
+                continue;
+            }
             if (game.UpgradeLevels.TryGetValue(name, out var level) && level >= spec.MaxLevel)
                 return true;
             if (game.Phase == DungeonPhase.UpgradeChoice)
@@ -349,15 +365,41 @@ internal static class DungeonTestPlay
             game.Update(Dt, new DungeonInput(0f, 0f, Dash: false));
     }
 
-    /// <summary>One frame of pure retreat: away from the pack's center of mass, sliding along walls.</summary>
+    /// <summary>
+    /// One frame of pure retreat: every close chaser contributes its own away-push,
+    /// weighted by closeness — a ring around the player sums to a real escape, where the
+    /// pack's center of mass would read a ring as "no threat this way" (the separated pack
+    /// surrounds instead of trailing). Slides along walls; the cornered fallback runs along
+    /// the wall with the more room, the only escape that does not walk back into the pack.
+    /// </summary>
     public static DungeonInput FleeOneFrame(DungeonSetup game)
     {
         if (game.Enemies.Count == 0)
             return new DungeonInput(0f, 0f, Dash: false);
 
-        var (centerX, centerY) = PackCenter(game);
-        var rdx = game.PlayerX - centerX;
-        var rdy = game.PlayerY - centerY;
+        var (rdx, rdy) = (0f, 0f);
+        var (centerX, centerY) = (0f, 0f);
+        foreach (var enemy in game.Enemies)
+        {
+            centerX += enemy.X;
+            centerY += enemy.Y;
+            var dx = game.PlayerX - enemy.X;
+            var dy = game.PlayerY - enemy.Y;
+            var d = MathF.Sqrt(dx * dx + dy * dy);
+            if (d > 250f || d < 0.001f)
+                continue;
+            var weight = (250f - d) / 250f;
+            rdx += dx / d * weight;
+            rdy += dy / d * weight;
+        }
+
+        if (rdx * rdx + rdy * rdy <= 0.001f)
+        {
+            // Nothing close enough to push: fall back to the pack's center of mass.
+            rdx = game.PlayerX - centerX / game.Enemies.Count;
+            rdy = game.PlayerY - centerY / game.Enemies.Count;
+        }
+
         if (game.PlayerX < 150f) rdx = MathF.Max(rdx, 0f);
         if (game.PlayerX > DungeonTuning.WorldWidth - 150f) rdx = MathF.Min(rdx, 0f);
         if (game.PlayerY < 150f) rdy = MathF.Max(rdy, 0f);
@@ -380,18 +422,6 @@ internal static class DungeonTestPlay
         foreach (var enemy in game.Enemies)
             total += enemy.Health;
         return total;
-    }
-
-    private static (float X, float Y) PackCenter(DungeonSetup game)
-    {
-        var centerX = 0f;
-        var centerY = 0f;
-        foreach (var candidate in game.Enemies)
-        {
-            centerX += candidate.X;
-            centerY += candidate.Y;
-        }
-        return (centerX / game.Enemies.Count, centerY / game.Enemies.Count);
     }
 
     /// <summary>

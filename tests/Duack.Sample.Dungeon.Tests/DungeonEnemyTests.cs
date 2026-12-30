@@ -33,6 +33,36 @@ public class DungeonEnemyTests
     }
 
     [Fact]
+    public void Chasers_never_collapse_into_each_other()
+    {
+        var game = NewGame();
+
+        // The collapse the pin answers: the chase walks each chaser to the player's exact
+        // position, so a standing player collects the whole pack on one point (two contact
+        // hits in, i-frames still re-arming). At that moment the un-separated field reads
+        // as one blob — the pin demands the chasers hold their own ground around it. The
+        // gun stays quiet: auto-fire would reap the pack before it ever piles up.
+        game.AutoFire = false;
+        var idle = new DungeonInput(0f, 0f, Dash: false);
+        var guard = 0;
+        while (game.PlayerHealth > 1 && game.Phase == DungeonPhase.Running && guard++ < 2000)
+            game.Update(DungeonTestPlay.Dt, idle);
+        Assert.True(game.PlayerHealth == 1, "the pack must have reached the player for the pin");
+        Assert.Equal(DungeonPhase.Running, game.Phase);
+
+        var minPair = float.MaxValue;
+        for (var i = 0; i < game.Enemies.Count; i++)
+            for (var j = i + 1; j < game.Enemies.Count; j++)
+            {
+                var dx = game.Enemies[j].X - game.Enemies[i].X;
+                var dy = game.Enemies[j].Y - game.Enemies[i].Y;
+                minPair = MathF.Min(minPair, MathF.Sqrt(dx * dx + dy * dy));
+            }
+        Assert.True(minPair >= DungeonTuning.EnemyRadius,
+            $"chasers must hold their own ground: the closest pair sits at {minPair}, inside one radius");
+    }
+
+    [Fact]
     public void A_dash_through_an_enemy_kills_it()
     {
         var game = NewGame();

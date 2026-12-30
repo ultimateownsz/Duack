@@ -90,6 +90,15 @@ public static class DungeonTuning
     public const float EnemySpawnMargin = 30f;
     public const float EnemySpawnMinPlayerDistance = 380f;
 
+    // --- Enemy separation: overlapping chasers push apart, exponentially — the pack reads
+    //     as a crowding ring around its target instead of a stack collapsing into one
+    //     point (the chase has no stop distance, so un-separated chasers park on the
+    //     player and on each other). The radius is two body radii, so neighbours kiss
+    //     rather than interpenetrate; the rate keeps the correction soft — under real
+    //     pressure the ring compresses, it never snaps apart. ---
+    public const float EnemySeparationRadius = 24f;
+    public const float EnemySeparationRate = 25f;
+
     // --- Wave difficulty: each wave's chasers close faster by the authored gain, capped —
     //     the pressure that ends runs while the coins keep the upgrades coming. Fresh
     //     spawns toughen by one hit point every authored wave count, capped. ---

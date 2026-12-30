@@ -370,6 +370,14 @@ public sealed class DungeonSetup
     {
         _waveStartKills = Kills;
         _waveNumber++;
+
+        // The rollover is the payday: coins dropped far from the player cannot cross the
+        // field inside a wave's kill pace, and the shop's pause would freeze them
+        // mid-flight — so the wave's scattered coins bank as the shop opens, and the
+        // between-wave shop always prices against the wave's full earnings.
+        _coins += _coinsOnGround.Count;
+        _coinsOnGround.Clear();
+
         while (_enemies.Count < WaveEnemyCount)
             SpawnEnemy();
 
@@ -572,6 +580,54 @@ public sealed class DungeonSetup
             var step = MathF.Min(EffectiveEnemySpeed * deltaSeconds, distance);
             _enemies[i] = enemy with { X = enemy.X + dx / distance * step, Y = enemy.Y + dy / distance * step };
         }
+
+        SeparateEnemies(deltaSeconds);
+    }
+
+    /// <summary>
+    /// Overlapping chasers push apart, exponentially — the pack reads as a crowding ring
+    /// around its target instead of a stack collapsing into one point. A soft correction
+    /// (the overlap's fraction, never the whole of it, per frame): under real pressure the
+    /// ring compresses, it never snaps apart.
+    /// </summary>
+    private void SeparateEnemies(float deltaSeconds)
+    {
+        var radius = DungeonTuning.EnemySeparationRadius;
+        var radiusSquared = radius * radius;
+        var factor = 1f - MathF.Exp(-DungeonTuning.EnemySeparationRate * deltaSeconds);
+
+        for (var i = 0; i < _enemies.Count; i++)
+            for (var j = i + 1; j < _enemies.Count; j++)
+            {
+                var a = _enemies[i];
+                var b = _enemies[j];
+                var dx = b.X - a.X;
+                var dy = b.Y - a.Y;
+                var distanceSquared = dx * dx + dy * dy;
+                if (distanceSquared >= radiusSquared)
+                    continue;
+
+                // Two chasers on the same spot have no delta to push along: a stable
+                // pseudo-angle from the pair's indices picks the direction instead.
+                float dirX, dirY;
+                var distance = MathF.Sqrt(distanceSquared);
+                if (distance <= 0.001f)
+                {
+                    var angle = i * 0.7f + j * 1.3f;
+                    dirX = MathF.Cos(angle);
+                    dirY = MathF.Sin(angle);
+                    distance = 1f;
+                }
+                else
+                {
+                    dirX = dx / distance;
+                    dirY = dy / distance;
+                }
+
+                var push = (radius - distance) * factor * 0.5f;
+                _enemies[i] = a with { X = a.X - dirX * push, Y = a.Y - dirY * push };
+                _enemies[j] = b with { X = b.X + dirX * push, Y = b.Y + dirY * push };
+            }
     }
 
     /// <summary>A kill scatters its coins at the body's position, in a small random spread.

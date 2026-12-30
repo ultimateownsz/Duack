@@ -55,18 +55,29 @@ public class DungeonMovementTests
     [Fact]
     public void Release_decelerates_back_to_rest()
     {
-        var game = NewGame();
-        var input = new DungeonInput(1f, 0f, Dash: false);
-        for (var i = 0; i < 120; i++)
-            game.Update(Dt, input);
+        // The pin is the player's decel, not the pack's reach: a chaser arriving inside
+        // the window injects a knockback that reads as speed, so an attempt that took a
+        // hit is discarded and the scenario replays on the next seed.
+        for (var seed = 1234; seed < 1242; seed++)
+        {
+            var game = new DungeonSetup(new Random(seed)) { AutoFire = false };
+            var input = new DungeonInput(1f, 0f, Dash: false);
+            for (var i = 0; i < 120; i++)
+                game.Update(Dt, input);
 
-        // Let go: the authored decel bleeds the speed off in well under a second.
-        var idle = new DungeonInput(0f, 0f, Dash: false);
-        for (var i = 0; i < 30; i++)
-            game.Update(Dt, idle);
+            // Let go: the authored decel bleeds the speed off in well under a second.
+            var idle = new DungeonInput(0f, 0f, Dash: false);
+            for (var i = 0; i < 30; i++)
+                game.Update(Dt, idle);
 
-        var rest = Speed(game, idle);
-        Assert.InRange(rest, 0f, 5f);
+            if (game.PlayerHealth < DungeonTuning.PlayerMaxHealth)
+                continue; // a contact hit polluted the window; replay untouched
+
+            var rest = Speed(game, idle);
+            Assert.InRange(rest, 0f, 5f);
+            return;
+        }
+        Assert.Fail("every attempt's window took a contact hit — the pack reaches a walking player too fast to pin the decel");
     }
 
     [Fact]

@@ -81,7 +81,7 @@ How it is worked:
 | 06-mix-state-sample | 01 | plan/06-mix-state-sample/phase-01-ride-the-story-demos.md | Landed |
 | 07-sample-portfolio | 01 | plan/07-sample-portfolio/phase-01-sprite-loading-spike.md | In progress |
 | 07-sample-portfolio | 02 | plan/07-sample-portfolio/phase-02-hoard-arena.md | In progress (re-specced to the game-feel-first dungeon game, #286/#287; the maintainer re-ordered 2026-12-30: the audio phase starts before the rooms box and before the play verdict — #287 and the verdict box stay open here) |
-| 07-sample-portfolio | 03 | plan/07-sample-portfolio/phase-03-dungeon-audio.md | Not started (doc written; boxes' issues created just before each box starts; #171 the reference, adapted from rooms to the wave field) |
+| 07-sample-portfolio | 03 | plan/07-sample-portfolio/phase-03-dungeon-audio.md | In progress (2026-12-30 scoping: the mix-states box #336 dispatched first, silent-first with the HUD readback; the two-web-heads box next — its issue is created just before it starts; the audio-content box rides the maintainer's files; #287 stays with phase-02/January 2027) |
 | 08-embedded-track-marks | 01 | plan/08-embedded-track-marks/phase-01-duration-warnings.md | Landed |
 | 08-embedded-track-marks | 02 | plan/08-embedded-track-marks/phase-02-embedded-track-classification.md | Landed |
 | 08-embedded-track-marks | 03 | plan/08-embedded-track-marks/phase-03-tag-authoring.md | Landed |

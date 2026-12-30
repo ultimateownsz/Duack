@@ -101,6 +101,12 @@ evidence, never as status.
 - [ ] gameplay-driven combat/calm mix states riding the wave pressure,
   the next wave's spawns interrupting the calm fade mid-transition —
   #171 adapted from rooms to the wave field (#336)
+- [ ] the dungeon sample gains both web heads per the exp 17 ruling:
+  the KNI/Blazor head renamed .Web → .KNI (naming ruling), a new
+  MonoGame.Web .Web head modeled on the crossfade sample's landed
+  shape (presentation ruling; the adapter is the real
+  `src/Duack.MonoGame.Web` package), CI and README lines following
+  (issue pending — created just before this box starts)
 - [ ] the upgrade menu's audible choices: each shop card an audible
   change on one owned topic, config hot-updated at runtime — #173
   (issue pending)

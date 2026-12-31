@@ -106,7 +106,7 @@ evidence, never as status.
   MonoGame.Web .Web head modeled on the crossfade sample's landed
   shape (presentation ruling; the adapter is the real
   `src/Duack.MonoGame.Web` package), CI and README lines following
-  (issue pending — created just before this box starts)
+  (#338)
 - [ ] the upgrade menu's audible choices: each shop card an audible
   change on one owned topic, config hot-updated at runtime — #173
   (issue pending)

@@ -94,11 +94,14 @@ and the fill's color ramps toward gold across the last stretch before it (#354).
 award points; at an
 authored threshold the world pauses and offers three upgrades — Swift Boots, Rapid Fire,
 Twin Shot, Heavy Rounds, the Dash unlock itself, Deep Lungs (once dash is owned), Iron
-Skin, and the Grenade — bought with 1/2/3 or A/B/X. The Grenade has no control row: once bought it lobs itself whenever its cooldown allows, flying at the
+Skin, and the Grenade — bought with 1/2/3 or A/B/X. The run's first shop always offers
+the Grenade first — the first upgrade the player can make (#358) — and later shops draw
+the pool at random. The Grenade has no control row: once bought it lobs itself whenever its cooldown allows, flying at the
 chaser nearest the player — the pack the kiting loop runs from, the last facing only as
 the empty-field fallback, the arrival clamped inside the map (#357) — the lob visible as
-a small quad in flight, a faint ring at the blast radius marking the
-burst's reach around its arrival point (#351, #354) — and its blast kills every chaser
+a bigger quad in flight that flashes as it closes on its arrival (#358), a faint ring at
+the blast radius marking the burst's reach around its arrival point (#351, #354) — and
+its blast kills every chaser
 inside the arrival point's radius at once (#345). On the third hit the run ends with a
 summary led by its headline — the score in the mix-state icon's combat magenta at 3x,
 kills/time/waves at 2x beneath it (#354); the next run (Enter or Start) resets the world

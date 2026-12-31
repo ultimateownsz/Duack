@@ -14,12 +14,15 @@ icon in the screen's bottom-right corner warms as combat engages and cools back 
 its color easing with the transition, an interrupted fade continuing from the color on screen —
 and the state's name (COMBAT / CALM, the target's name mid-fade) rides beside the square in the
 icon's own color, so the color's meaning is learnable in play (#351).
-The shop's Grenade upgrade rides the same core (#345): bought once, it lobs itself whenever
-its cooldown allows — no control row, there is no input for it — flying at the chaser
-nearest the player, the pack the kiting loop runs from; the last facing is only the
-empty-field fallback and the arrival clamps inside the map (#357). The lob draws as a
-small quad in flight, a faint ring at the blast radius marking the burst's reach around
-its arrival point (#351, #354) — and its blast kills every chaser inside the arrival
+The shop's Grenade upgrade rides the same core (#345): the run's first shop always offers
+it first — the first upgrade the player can make (#358) — and later shops draw the pool
+at random. Bought once, it lobs itself whenever its cooldown allows — no control row,
+there is no input for it — flying at the chaser nearest the player, the pack the kiting
+loop runs from; the last facing is only the empty-field fallback and the arrival clamps
+inside the map (#357). The lob draws as a bigger quad in flight that flashes as it
+closes on its arrival (#358), a faint ring at the blast radius marking the burst's reach
+around its arrival point (#351, #354) — and its blast kills every chaser inside the
+arrival
 point's radius at once, riding the existing kill juice, shake, and particles.
 
 ## Voice limits and cue variation

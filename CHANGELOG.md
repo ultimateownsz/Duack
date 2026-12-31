@@ -65,6 +65,12 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The dungeon sample's VOICES display reads the cap's headroom: the label carries the
+  active/cap ratio (`VOICES 0/8`) instead of the bare count, and the slot bars read
+  filled = live voices, empty = free headroom, their colors authored in `DungeonTuning`
+  beside the mix icon's — the cap visible before audio content lands. Head-side
+  presentation riding the pinned `ActiveVoiceCount` with the slot-fill mapping unchanged:
+  no new pin (#353).
 - The dungeon sample's mix-state signal reads as a compact state-colored icon, replacing the
   screen-edge vignette band: magenta on combat, teal on calm - the icon's own colors, kept
   distinct from the health/enemy palette - easing through the transition, an interrupted fade

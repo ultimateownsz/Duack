@@ -234,4 +234,17 @@ public static class DungeonTuning
     //     authored here. ---
     public const int MixIconLabelScale = 1;
     public const float MixIconLabelOffset = 6f;
+
+    // --- The VOICES display (#353): the voice cap's on-screen readout takes the mix icon's
+    //     clarity treatment. The label carries the active/cap ratio ("0/8") so the cap's
+    //     existence reads even while every draw is still a missing clip — honest while
+    //     silent, informative under fire; the slot row under it reads the cap's headroom,
+    //     a filled slot a live voice and an empty one free headroom. The colors are the
+    //     row's own authored constants (gold = live voices, the dim gray = free headroom,
+    //     the meter language the health pips established) so a capture review retunes them
+    //     here, not in three heads; the row rides the existing BMFont/rect paths, no
+    //     second glyph renderer. ---
+    public const uint VoicesSlotFillRgb = 0xFFD700u;
+    public const uint VoicesSlotEmptyRgb = 0x696969u;
+    public const int VoicesLabelScale = 1;
 }

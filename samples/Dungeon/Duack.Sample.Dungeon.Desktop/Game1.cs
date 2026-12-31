@@ -442,9 +442,10 @@ public class Game1 : Game
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
         DrawReadout(originX, originY, scale, 90, "FPS", _fps);
-        // The active-voice counter under it: one digit readout plus one slot bar per cap
-        // voice, so the voice limit is visible even without listening (#349).
-        DrawReadout(originX, originY, scale, 110, "VOICES", _sfx.ActiveVoiceCount);
+        // The active-voice counter under it: the label carries the active/cap ratio and one
+        // slot bar per cap voice sits below it — filled = live voices, empty = free
+        // headroom — so the cap reads even while every draw is a missing clip (#349, #353).
+        DrawReadout(originX, originY, scale, 110, "VOICES", VoicesRatioText(), DungeonTuning.VoicesLabelScale);
         DrawVoiceSlots(originX, originY, scale);
 
         // The mix-state readback (#336), bottom left under the pips: the state machine
@@ -484,21 +485,32 @@ public class Game1 : Game
     }
 
     /// <summary>Right-aligned label/value readout under the wave strip, measured off the real font.</summary>
-    private void DrawReadout(int originX, int originY, float scale, int y, string label, int value)
+    private void DrawReadout(int originX, int originY, float scale, int y, string label, int value) =>
+        DrawReadout(originX, originY, scale, y, label, value.ToString(), 1);
+
+    /// <summary>The string-value form, for readouts whose value is not a bare count (the VOICES ratio).</summary>
+    private void DrawReadout(int originX, int originY, float scale, int y, string label, string value, int textScale)
     {
         var y0 = originY + (int)(y * scale);
-        var valueText = value.ToString();
         var gap = (int)(6 * scale);
-        var totalWidth = MeasureGlyphText(label, 1) + gap + MeasureGlyphText(valueText, 1);
+        var totalWidth = MeasureGlyphText(label, textScale) + gap + MeasureGlyphText(value, textScale);
         var x = originX + (int)((DungeonTuning.CameraViewWidth - 12f) * scale) - totalWidth;
-        x = DrawGlyphText(x, y0, 1, label, Color.Gray);
-        DrawGlyphText(x + gap, y0, 1, valueText, Color.White);
+        x = DrawGlyphText(x, y0, textScale, label, Color.Gray);
+        DrawGlyphText(x + gap, y0, textScale, value, Color.White);
     }
 
     /// <summary>
+    /// The VOICES label's ratio text: active/cap — honest while silent (0/8 still names the
+    /// cap), informative under fire (#353). With no cap armed, the bare count.
+    /// </summary>
+    private string VoicesRatioText() =>
+        _voiceCap > 0 ? $"{_sfx.ActiveVoiceCount}/{_voiceCap}" : _sfx.ActiveVoiceCount.ToString();
+
+    /// <summary>
     /// One bar per capped voice slot under the VOICES readout: the filled bars read the
-    /// live voices, the dim ones the free headroom — the cap made visible even without
-    /// listening (#349). Rides the same rect path as every other HUD meter.
+    /// live voices, the empty ones the free headroom — the cap made visible even without
+    /// listening (#349); the colors are the authored tuning constants (#353). Rides the
+    /// same rect path as every other HUD meter.
     /// </summary>
     private void DrawVoiceSlots(int originX, int originY, float scale)
     {
@@ -511,9 +523,11 @@ public class Game1 : Game
         var x = originX + (int)((DungeonTuning.CameraViewWidth - 12f) * scale) - rowWidth;
         var y = originY + (int)(128 * scale);
         var active = _sfx.ActiveVoiceCount;
+        var fill = IconColor(IconLook.FromRgb(DungeonTuning.VoicesSlotFillRgb));
+        var empty = IconColor(IconLook.FromRgb(DungeonTuning.VoicesSlotEmptyRgb));
         for (var i = 0; i < _voiceCap; i++)
             DrawRect(new Rectangle(x + i * (barWidth + gap), y, barWidth, barHeight),
-                i < active ? Color.Gold : Color.DimGray);
+                i < active ? fill : empty);
     }
 
     private void DrawUpgradeMenu(int originX, int originY, float scale)

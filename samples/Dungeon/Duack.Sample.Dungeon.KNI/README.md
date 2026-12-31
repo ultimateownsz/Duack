@@ -22,8 +22,9 @@ radius at once, riding the existing kill juice, shake, and particles.
 ## Voice limits and cue variation
 
 The dungeon is the portfolio's voice-limit and cue-variation showcase: the on-screen
-**VOICES** counter — the active-voice count plus one slot bar per capped voice, riding the
-existing BMFont HUD — never passes the cap of 8, the limiter stealing the oldest voice
+**VOICES** counter — the active/cap ratio (e.g. `0/8`) plus one slot bar per capped voice,
+filled = live voices and empty = free headroom, riding the existing BMFont HUD — never
+passes the cap of 8, the limiter stealing the oldest voice
 rather than dropping a cue silently. Every kill — bullet, dash, or the grenade's burst —
 draws its cue from an authored marble bag (`hit-1` / `hit-2` / `hit-3`, no back-to-back
 repeats; a burst draws its pack's worth at once). The bag's composition and the cap ride the

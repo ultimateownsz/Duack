@@ -30,8 +30,9 @@ browsers require before audio can play (#175, #177), so nothing here precludes t
 
 This sample is the portfolio's voice-limit and cue-variation showcase, and the README leads
 with it because it is the point. Hold fire under wave pressure: the on-screen **VOICES**
-counter — the active-voice count plus one slot bar per capped voice, riding the existing
-BMFont HUD — never passes the cap of 8. The limiter steals the oldest voice rather than
+counter — the active/cap ratio (e.g. `0/8`) plus one slot bar per capped voice, filled =
+live voices and empty = free headroom, riding the existing BMFont HUD — never passes the
+cap of 8. The limiter steals the oldest voice rather than
 dropping a cue silently, and the counter's accounting is pinned headlessly: the fight's real
 pressure (cooldown-gated volleys plus the grenade's pack burst, each voice alive for its
 authored 3 s) demands far more than 8 overlapping voices, and `SfxManager.ActiveVoiceCount`

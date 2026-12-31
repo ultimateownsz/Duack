@@ -98,7 +98,9 @@ Skin, and the Grenade — bought with 1/2/3 or A/B/X. The Grenade has no control
 lob visible as a small quad in flight, a faint ring at the blast radius marking the
 burst's reach around its arrival point (#351, #354) — and its blast kills every chaser
 inside the arrival point's radius at once (#345). On the third hit the run ends with a
-summary; the next run (Enter or Start) resets the world but keeps every upgrade you
+summary led by its headline — the score in the mix-state icon's combat magenta at 3x,
+kills/time/waves at 2x beneath it (#354); the next run (Enter or Start) resets the world
+but keeps every upgrade you
 chose, so each short run builds on the last.
 
 ## Layout

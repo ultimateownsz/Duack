@@ -74,6 +74,9 @@ One line per released preview; the detail follows below.
   100%-of-quota edge marks the goal the fill's edge reaches, and the old two-frame 80% Gold
   flip becomes a ramp that eases the fill toward Gold across the last stretch before it -
   head-side presentation riding the already-pinned wave counters, no new pin (#354).
+- The dungeon sample's run-over screen ends the run with a hierarchy: the score is the
+  headline, drawn at 3x in the mix-state icon's combat magenta, with kills/time/waves at 2x
+  beneath it - head-side presentation only, no new pin (#354).
 - The dungeon sample's VOICES display reads the cap's headroom in the bottom-right
   cluster's own row: a square gauge one row above the mix-state icon fills with the voice
   pressure (empty at 0/8, full at 8/8), the `VOICES 0/8` label beside it cloning the mix

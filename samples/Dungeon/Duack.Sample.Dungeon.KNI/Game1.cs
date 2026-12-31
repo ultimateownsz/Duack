@@ -702,11 +702,16 @@ public class Game1 : Game
         var centerX = originX + (int)(DungeonTuning.CameraViewWidth * scale) / 2;
 
         DrawCenteredText(centerX, originY + (int)(100 * scale), 3, "RUN OVER", Color.IndianRed);
-        DrawCenteredStat(centerX, originY + (int)(150 * scale), 2, "SCORE", _dungeon.Score);
-        DrawCenteredStat(centerX, originY + (int)(180 * scale), 2, "KILLS", _dungeon.Kills);
-        DrawCenteredStat(centerX, originY + (int)(210 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
-        DrawCenteredStat(centerX, originY + (int)(240 * scale), 2, "WAVES", _dungeon.WaveNumber);
-        DrawCenteredText(centerX, originY + (int)(280 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
+
+        // The score is the headline (#354): the run's last impression carries a hierarchy —
+        // the score in the mix state's warm tint at 3x, the remaining stats at 2x beneath
+        // it (the Peak-End Rule: the run ends on its last impression).
+        var headline = IconColor(IconLook.FromRgb(DungeonTuning.MixIconCombatRgb));
+        DrawCenteredStat(centerX, originY + (int)(150 * scale), 3, "SCORE", _dungeon.Score, headline);
+        DrawCenteredStat(centerX, originY + (int)(205 * scale), 2, "KILLS", _dungeon.Kills);
+        DrawCenteredStat(centerX, originY + (int)(235 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
+        DrawCenteredStat(centerX, originY + (int)(265 * scale), 2, "WAVES", _dungeon.WaveNumber);
+        DrawCenteredText(centerX, originY + (int)(300 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
     }
 
     /// <summary>Draws the text through the HUD font's BMFont atlas; returns the next x.</summary>
@@ -735,14 +740,15 @@ public class Game1 : Game
     private void DrawCenteredText(int centerX, int y, int scale, string text, Color color) =>
         DrawGlyphText(centerX - MeasureGlyphText(text, scale) / 2, y, scale, text, color);
 
-    /// <summary>One centered label/value line, the label gray and the value white.</summary>
-    private void DrawCenteredStat(int centerX, int y, int scale, string label, int value)
+    /// <summary>One centered label/value line: the label gray and the value white, or both
+    /// in the given color when the line is a headline (the run-over screen's score).</summary>
+    private void DrawCenteredStat(int centerX, int y, int scale, string label, int value, Color? color = null)
     {
         var valueText = value.ToString();
         var gap = (int)(6 * scale);
         var totalWidth = MeasureGlyphText(label, scale) + gap + MeasureGlyphText(valueText, scale);
-        var x = DrawGlyphText(centerX - totalWidth / 2, y, scale, label, Color.Gray);
-        DrawGlyphText(x + gap, y, scale, valueText, Color.White);
+        var x = DrawGlyphText(centerX - totalWidth / 2, y, scale, label, color ?? Color.Gray);
+        DrawGlyphText(x + gap, y, scale, valueText, color ?? Color.White);
     }
 
     /// <summary>Greedy word wrap measured through the HUD font, at the given screen width.</summary>

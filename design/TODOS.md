@@ -37,5 +37,9 @@ phases) or design/deferred.md (it is a parked feature idea).
   (`VignetteCombatAlpha` 0.55 → ~0.30, `VignetteCalmAlpha` 0.1 → ~0.05), band
   thickness/steps (`VignetteBandThickness` 28, `VignetteBandSteps` 3) only if alpha
   alone is not enough. The pins read the constants, so a constants-only pass stays
-  green. Runs right after the #345 grenade PR merges - both touch `DungeonTuning`,
-  and implementers are serial.
+  green. Screenshot the tuned look from the headless `.KNI` capture and present both
+  shots to the maintainer: **their approval gates the merge** - the PR sits open
+  (ready, unmerged) until they approve the pictures or send new numbers. Runs right
+  after the #345 grenade PR merges - both touch `DungeonTuning`, and implementers
+  are serial. Baseline (pre-tuning, alpha 0.55) captured 2026-12-31 in the
+  orchestrator scratchpad: `research/kni-vignette-before-*.png`.

@@ -74,6 +74,11 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- The dungeon sample's mix-state readback line draws in the state's tint - warm on combat, cool
+  on calm, easing through the transition like the icon - on all three heads. The colored line was
+  #344's claimed scope but only the band draw ever shipped, so the line had stayed a fixed color
+  since; the model color is already pinned, and this change applies it to the draw (head-side
+  presentation, no new pin) (#351).
 - The dungeon's KNI web head booted to a purple window and never started its game: the page
   never loaded the JS audio bridges its web wiring imports, so Start threw `DuackAudio not
   found` (#341). No unit test — the page's script tags are not unit-testable; the headless

@@ -466,9 +466,10 @@ public class Game1 : Game
 
         // The mix-state readback (#336), bottom left under the pips: the state machine
         // verifiable while playtesting, before any audio file exists. The live wave
-        // pressure (in-radius + point-blank counts) rides the same line.
+        // pressure (in-radius + point-blank counts) rides the same line, and the line
+        // draws in the icon's displayed tint — state-colored, easing with the fade (#351).
         DrawGlyphText(originX + (int)(8 * scale), originY + (int)(110 * scale), 1,
-            _mixStates.Describe(), Color.CornflowerBlue);
+            _mixStates.Describe(), IconColor(_mixIcon.Displayed));
     }
 
     /// <summary>
@@ -725,6 +726,9 @@ public class Game1 : Game
         _spriteBatch!.Draw(_pixel, rect, color);
 
 
+    /// <summary>The icon look as a draw color — the icon square and the readback line share it.</summary>
+    private static Color IconColor(IconLook look) => new(look.R, look.G, look.B);
+
     /// <summary>
     /// The mix-state icon (#351): a compact square in the model's eased tint, top-right at
     /// the bottom of the stats stack — the state-colored signal the screen-edge band used
@@ -735,7 +739,7 @@ public class Game1 : Game
         var size = Math.Max(1, (int)(DungeonTuning.MixIconSize * scale));
         var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - size;
         var y = originY + (int)(DungeonTuning.MixIconTopOffset * scale);
-        DrawRect(new Rectangle(x, y, size, size), new Color(look.R, look.G, look.B));
+        DrawRect(new Rectangle(x, y, size, size), IconColor(look));
     }
 
     /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>

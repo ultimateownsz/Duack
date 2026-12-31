@@ -54,6 +54,11 @@ One line per released preview; the detail follows below.
   facing, and its blast kills every chaser inside the arrival point's radius at once, riding
   the existing kill juice, screen shake, and particles (#345).
 
+### Changed
+
+- The dungeon sample's mix-state vignette starts subtler: the combat/calm settled alphas drop from
+  0.55/0.1 to 0.3/0.05 after the maintainer's playtest (#343).
+
 ### Fixed
 
 - The dungeon's KNI web head booted to a purple window and never started its game: the page

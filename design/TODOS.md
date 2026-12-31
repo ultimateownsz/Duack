@@ -25,6 +25,11 @@ phases) or design/deferred.md (it is a parked feature idea).
   `samples/<name>/`, not a restructure. The concurrency sample being
   desktop-only is fine until then (maintainer ruling, #249 review).
 
+- The #355 gauge cluster's drift-proofing one-liners (qa follow-ups, value-identical):
+  `VoicesLabelScale = MixIconLabelScale` and `VoicesGaugeBottomOffset` as const arithmetic off
+  `MixIconBottomOffset + MixIconSize + 6f` in `DungeonTuning` — the rows cannot drift until
+  these land. Verdict proof on PR #355's verdict comment.
+
 - Dungeon gameplay ideas parked at the audio re-order (2026-12-30): a kill-streak
   score multiplier and elite drops (guaranteed coin burst or a heart) - the streak's
   payoff is audio-shaped, so it revisits with the audio phase's kill-cue bag; and the

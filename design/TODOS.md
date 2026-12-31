@@ -31,3 +31,15 @@ phases) or design/deferred.md (it is a parked feature idea).
   single gated-variant probe (one fast, 1-HP sprinter from wave 4) to test whether a
   threshold enemy forces a shop answer - runs when the playtest returns to gameplay
   difficulty, after the audio layer lands.
+
+- The #343 mix-state vignette reads too loud in the maintainer's playtest: a tuning
+  pass over its authored constants in `DungeonTuning` — alpha first
+  (`VignetteCombatAlpha` 0.55 → ~0.30, `VignetteCalmAlpha` 0.1 → ~0.05), band
+  thickness/steps (`VignetteBandThickness` 28, `VignetteBandSteps` 3) only if alpha
+  alone is not enough. The pins read the constants, so a constants-only pass stays
+  green. Screenshot the tuned look from the headless `.KNI` capture and present both
+  shots to the maintainer: **their approval gates the merge** - the PR sits open
+  (ready, unmerged) until they approve the pictures or send new numbers. Runs right
+  after the #345 grenade PR merges - both touch `DungeonTuning`, and implementers
+  are serial. Baseline (pre-tuning, alpha 0.55) captured 2026-12-31 in the
+  orchestrator scratchpad: `research/kni-vignette-before-*.png`.

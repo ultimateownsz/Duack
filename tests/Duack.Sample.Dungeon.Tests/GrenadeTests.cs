@@ -306,7 +306,7 @@ public class DungeonGrenadeTests
             Assert.Equal(DungeonTuning.GrenadeBlastRadius(level), blastRadius);
         }
 
-        Assert.Equal(0, game.Enemies.Count);
+        Assert.Empty(game.Enemies);
     }
 
     /// <summary>

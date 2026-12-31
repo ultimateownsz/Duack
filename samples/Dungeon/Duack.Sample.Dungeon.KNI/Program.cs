@@ -1,13 +1,13 @@
 using System;
 using System.Net.Http;
-using Duack.Sample.Dungeon.Web;
+using Duack.Sample.Dungeon;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xna.Framework;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.RootComponents.Add<global::Duack.Sample.Dungeon.Web.Pages.Index>("#app");
+builder.RootComponents.Add<global::Duack.Sample.Dungeon.Pages.Index>("#app");
 
 // KNI platform services
 builder.Services.AddScoped(sp => new HttpClient

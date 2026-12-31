@@ -9,7 +9,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Platform.Input;
 
-namespace Duack.Sample.Dungeon.Web;
+namespace Duack.Sample.Dungeon;
 
 /// <summary>
 /// KNI/BlazorGL web counterpart of the dungeon head: the same engine-free

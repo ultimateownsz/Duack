@@ -3,7 +3,7 @@ using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Duack.Sample.Dungeon.Web;
+namespace Duack.Sample.Dungeon;
 
 /// <summary>
 /// The web head's raw-asset adapter: the only place this sample touches

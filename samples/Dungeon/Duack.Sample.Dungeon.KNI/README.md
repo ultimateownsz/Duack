@@ -1,4 +1,4 @@
-# Duack Sample — Dungeon (web)
+# Duack Sample — Dungeon (KNI web)
 
 The KNI/Blazor WASM head of the dungeon sample: the same engine-free game-feel core as
 the desktop head — walk + dash, camera lookahead/lerp/shake, hit-stop, squash & stretch,
@@ -7,19 +7,19 @@ mix states** are wired over the KNI platform `MediaPlayer` and WebAudio (#336), 
 case the desktop head plays; the game still runs **silent** until audio content lands —
 no audio content ships with the sample, web heads cannot enumerate directories, and no
 manifest exists to read, so the guarded manifest read falls back to the empty library.
-When audio content lands it ships as the checked-in manifest plus files and this head
-moves to the MonoGame.Web adapter, the crossfade example's pattern.
+When audio content lands it ships as the checked-in manifest plus files, and both web
+heads read it (the crossfade example's pattern).
 
 ## Run
 
 Requires the .NET 10 SDK with the WASM build tools:
 
 ```
-dotnet run --project samples/Dungeon/Duack.Sample.Dungeon.Web -c Release
+dotnet run --project samples/Dungeon/Duack.Sample.Dungeon.KNI -c Release
 ```
 
-Then open the launched URL and press anywhere to play. (The web head is deliberately not
-a solution member; CI builds it by name.)
+Then open the launched URL and press anywhere to play. (Both web heads are solution
+members, following the crossfade precedent; CI also builds this head by name.)
 
 ## Controls
 

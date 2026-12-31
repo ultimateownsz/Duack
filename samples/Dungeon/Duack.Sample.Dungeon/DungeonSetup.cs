@@ -331,9 +331,9 @@ public sealed class DungeonSetup
     }
 
     /// <summary>
-    /// The grenade (#345): a throw press launches the lob from the player along the
-    /// facing while none is in the air and the cooldown has burned off; the card gates
-    /// the first throw, the cooldown gates every next one.
+    /// The grenade (#345): the throw is automatic — owning the card is the demand, the
+    /// cooldown the only gate, no throw input exists — so while the card is owned and the
+    /// cooldown has burned off, the lob launches itself from the player along the facing.
     /// </summary>
     private void HandleGrenadeThrow()
     {
@@ -346,22 +346,26 @@ public sealed class DungeonSetup
             Y = _playerY,
             DirX = _facingX,
             DirY = _facingY,
+            Remaining = DungeonTuning.GrenadeFlightSeconds,
         };
     }
 
     /// <summary>
     /// Advances the lobbed grenade one frame and detonates on arrival: every chaser
     /// whose center stands inside the blast radius of the arrival point dies at once,
-    /// each with the full authored kill juice (points, coins, particles, shake, freeze).
+    /// each with the full authored kill juice (points, coins, particles, shake).
     /// </summary>
     private DungeonFrame MoveGrenade(float deltaSeconds, DungeonFrame frame)
     {
+        // The lane's readback is rebuilt every frame from the live state, so it empties
+        // the moment the lob is gone; built only while a lob flew, it would keep the last
+        // arrival visible forever (#345).
+        _grenadeSnapshot.Clear();
         if (_grenade is null)
             return frame;
         var speed = DungeonTuning.GrenadeThrowDistance / DungeonTuning.GrenadeFlightSeconds;
         _grenade.X += _grenade.DirX * speed * deltaSeconds;
         _grenade.Y += _grenade.DirY * speed * deltaSeconds;
-        _grenadeSnapshot.Clear();
         _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y));
         _grenade.Remaining -= deltaSeconds;
         if (_grenade.Remaining > 0f)

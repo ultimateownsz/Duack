@@ -99,7 +99,7 @@ evidence, never as status.
 - [ ] the mix-state change is visible on screen: a screen-edge
   vignette whose alpha rides the transition ease (warm on combat,
   cool on calm) and the `Describe()` readback colored by state, on
-  both heads — D33 (issue pending)
+  both heads — D33 (#343)
 - [ ] the grenade upgrade: a cooldown-gated throw whose AoE burst
   kills a pack at once — the voice cap's on-demand showcase moment,
   riding the existing upgrade, shake, and particle systems — D34

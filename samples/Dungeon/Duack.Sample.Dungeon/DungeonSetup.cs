@@ -332,12 +332,14 @@ public sealed class DungeonSetup
 
     /// <summary>
     /// The grenade (#345): the throw is automatic — owning the card is the demand, the
-    /// cooldown the only gate, no throw input exists — so while the card is owned and the
-    /// cooldown has burned off, the lob launches itself from the player along the facing.
+    /// cooldown the only gate, no throw input exists — so while the card is owned, the
+    /// lane is clear, and the cooldown has burned off, the lob launches itself from the
+    /// player along the facing. The clear-lane check keeps one lob in the air at a time
+    /// structurally, not by the tuning accident that the cooldown outlasts the flight.
     /// </summary>
     private void HandleGrenadeThrow()
     {
-        if (_grenadeCooldownRemaining > 0f || Level(DungeonUpgrades.Grenade) <= 0)
+        if (_grenade is not null || _grenadeCooldownRemaining > 0f || Level(DungeonUpgrades.Grenade) <= 0)
             return;
         _grenadeCooldownRemaining = DungeonTuning.GrenadeCooldownSeconds;
         _grenade = new GrenadeFlightInstance
@@ -353,7 +355,8 @@ public sealed class DungeonSetup
     /// <summary>
     /// Advances the lobbed grenade one frame and detonates on arrival: every chaser
     /// whose center stands inside the blast radius of the arrival point dies at once,
-    /// each with the full authored kill juice (points, coins, particles, shake).
+    /// each with the full authored kill bundle (points, coins, the respawn delay,
+    /// hit-stop, particles, shake).
     /// </summary>
     private DungeonFrame MoveGrenade(float deltaSeconds, DungeonFrame frame)
     {
@@ -374,6 +377,10 @@ public sealed class DungeonSetup
         var x = _grenade.X;
         var y = _grenade.Y;
         _grenade = null;
+        // The lob is gone the frame it lands: the readback reflects live state, always,
+        // so no dead lob outlives its burst — through the freeze frames least of all
+        // (a hit-stop holds the world but not a corpse in the lane) (#345).
+        _grenadeSnapshot.Clear();
         for (var i = _enemies.Count - 1; i >= 0; i--)
         {
             var enemy = _enemies[i];
@@ -385,10 +392,16 @@ public sealed class DungeonSetup
             Kills++;
             _score += DungeonTuning.PointsPerKill;
             DropCoins(enemy.X, enemy.Y);
+            // The respawn delay starts at the kill, never before: a fresh chaser
+            // arrives EnemyRespawnDelaySeconds later (#286).
+            _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
+            frame = frame with { EnemyKilled = true };
+
+            // The kill juice: a small freeze, a shake, and the body bursting to particles.
+            _freezeRemaining = DungeonTuning.HitStopSeconds;
             _camera.AddShake(DungeonTuning.ShakeOnKill);
             Burst(enemy.X, enemy.Y, DungeonTuning.KillBurstCount, DungeonTuning.KillParticleLifeSeconds,
                 DungeonTuning.KillParticleSize, DungeonTuning.KillParticleMinSpeed, DungeonTuning.KillParticleMaxSpeed);
-            frame = frame with { EnemyKilled = true };
         }
         return frame;
     }

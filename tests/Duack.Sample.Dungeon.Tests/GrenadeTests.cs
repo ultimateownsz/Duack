@@ -44,8 +44,9 @@ public class DungeonGrenadeTests
             game.Update(Dt, new DungeonInput());
         Assert.NotEmpty(game.GrenadesInFlight);
 
-        // The lane sits empty once the lob has arrived: the readback clears the frame
-        // after the burst (the slack absorbs hit-stop pauses along the way).
+        // The lane sits empty the moment the lob has arrived: the readback empties as
+        // the burst resolves, never showing a dead lob through the kill freeze's
+        // pause (the slack absorbs hit-stop pauses along the way).
         for (var i = 0; i < 15; i++)
             game.Update(Dt, new DungeonInput());
         Assert.Empty(game.GrenadesInFlight);
@@ -93,6 +94,17 @@ public class DungeonGrenadeTests
     }
 
     [Fact]
+    public void The_burst_pays_the_kill_freeze()
+    {
+        var burst = MeasureBurst(insiders => insiders >= 1);
+
+        // The burst's kills pay the same hit-stop every other kill pays: the world holds
+        // its pose through the authored freeze after the burst (#345).
+        Assert.True(burst.Kills >= 1, "the staged burst must kill at least one chaser");
+        Assert.True(burst.FreezeAtKill > 0f, "the burst must leave the kill freeze running");
+    }
+
+    [Fact]
     public void The_grenade_card_is_offered_and_buys_once()
     {
         // The pool offers the grenade to everyone — no prerequisite — and its single
@@ -115,7 +127,8 @@ public class DungeonGrenadeTests
         int Kills,
         int ParticlesBefore,
         int ParticlesAfter,
-        float ShakeAfter);
+        float ShakeAfter,
+        float FreezeAtKill);
 
     /// <summary>
     /// Rides the automatic cadence until a lob detonates on a decidable pack: waits for
@@ -175,6 +188,7 @@ public class DungeonGrenadeTests
                 float prevGx = 0f, prevGy = 0f, dirX = 1f, dirY = 0f;
                 var havePrevGrenade = false;
                 var haveDir = false;
+                float? freezeAtKill = null;
                 var packBefore = new List<(float X, float Y)>();
                 var packAtKillTime = new List<(float X, float Y)>();
                 guard = 0;
@@ -199,6 +213,11 @@ public class DungeonGrenadeTests
                     packAtKillTime = packBefore;
                     packBefore = game.Enemies.Select(e => (e.X, e.Y)).ToList();
                     game.Update(Dt, new DungeonInput());
+                    // The kill frame's own readback: the freeze is armed during the
+                    // burst and only decays from the next frame on, so this is the one
+                    // place it is still readable at full value.
+                    if (game.Kills > killsBefore && freezeAtKill is null)
+                        freezeAtKill = game.FreezeRemaining;
                 }
 
                 if (game.GrenadesInFlight.Count > 0 || game.Phase != DungeonPhase.Running)
@@ -231,7 +250,8 @@ public class DungeonGrenadeTests
                 if (banded > 0 || !accept(insiders))
                     continue;
 
-                return new BurstMeasurement(insiders, kills, particlesBefore, game.Particles.Count, game.ShakeMagnitude);
+                return new BurstMeasurement(insiders, kills, particlesBefore, game.Particles.Count,
+                    game.ShakeMagnitude, freezeAtKill ?? 0f);
             }
         }
 

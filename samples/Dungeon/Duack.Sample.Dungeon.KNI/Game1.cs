@@ -7,7 +7,6 @@ using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Sample.Dungeon;
 

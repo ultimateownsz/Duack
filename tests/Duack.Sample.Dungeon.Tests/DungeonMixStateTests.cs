@@ -97,6 +97,33 @@ public class DungeonMixStateTests
     }
 
     [Fact]
+    public void The_last_point_blank_enemy_holds_combat_then_its_death_releases_calm()
+    {
+        var driver = NewDriver();
+
+        // Combat settles at the enter count, then the pack thins to one chaser
+        // standing point-blank: the survivor holds combat on its own - no new
+        // transition, the mix stays where the fight left it.
+        driver.Update(1f / 60f, 0f, 0f, Pack(DungeonTuning.MixCombatEnterCount));
+        for (var i = 0; i < 90; i++)
+            driver.Update(1f / 60f, 0f, 0f, Pack(DungeonTuning.MixCombatEnterCount));
+        Assert.False(driver.IsTransitioning);
+        Assert.Equal(DungeonMix.Combat.Name(), driver.CurrentState);
+
+        var last = new List<DungeonEnemy> { At(DungeonTuning.MixPointBlankRadius, 0f) };
+        for (var i = 0; i < 90; i++)
+            driver.Update(1f / 60f, 0f, 0f, last);
+        Assert.False(driver.IsTransitioning);
+        Assert.Equal(DungeonMix.Combat.Name(), driver.CurrentState);
+
+        // The survivor goes down: the pack has thinned past the release count and
+        // nothing is point-blank, so the calm fade begins.
+        driver.Update(1f / 60f, 0f, 0f, Array.Empty<DungeonEnemy>());
+        Assert.True(driver.IsTransitioning);
+        Assert.Equal(DungeonMix.Calm.Name(), driver.ToState);
+    }
+
+    [Fact]
     public void An_unknown_state_name_throws_at_startup()
     {
         var config = DungeonAudio.BuildConfig();

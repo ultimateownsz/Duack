@@ -95,16 +95,14 @@ public sealed class MixStateSetup
             if (d2 <= blankSq) pointBlank++;
         }
 
-        // The Schmitt trigger: from combat, the release reads the count alone (the mix
-        // eases back once the pack thins past the release threshold); from calm, combat
-        // engages at the enter count or the moment any chaser closes to point-blank.
-        // The Schmitt trigger: from combat, the release reads the count alone (the mix
-        // eases back once the pack thins past the release threshold); from calm, combat
-        // engages at the enter count or the moment any chaser closes to point-blank.
+        // The Schmitt trigger: from combat, the release requires the pack thinned
+        // past the release threshold AND nothing point-blank (D32: a point-blank
+        // survivor holds combat on its own, #171's consumer description); from
+        // calm, combat engages at the enter count or the moment any chaser
+        // closes to point-blank.
         var combat = _combat
             ? inRadius > DungeonTuning.MixCalmReleaseCount || pointBlank > 0
             : inRadius >= DungeonTuning.MixCombatEnterCount || pointBlank > 0;
-
         if (combat == _combat) return;
         _states.TransitionTo(
             combat ? DungeonMix.Combat.Name() : DungeonMix.Calm.Name(),

@@ -21,6 +21,7 @@ public sealed class DungeonSetup
     private readonly List<DungeonBullet> _bulletSnapshot = new();
     private readonly List<ParticleInstance> _particles = new();
     private readonly List<DungeonParticle> _particleSnapshot = new();
+    private readonly List<DungeonGrenade> _grenadeSnapshot = new();
 
     private float _playerX = DungeonTuning.WorldWidth / 2f;
     private float _playerY = DungeonTuning.WorldHeight / 2f;
@@ -51,6 +52,10 @@ public sealed class DungeonSetup
     private readonly List<DungeonCoin> _coinSnapshot = new();
     private readonly Dictionary<string, int> _upgradeLevels = new();
     private readonly List<DungeonUpgradeChoice> _pendingChoices = new();
+
+    // The grenade (#345): one lob in the air at a time; the cooldown is the gate, not ammo.
+    private GrenadeFlightInstance? _grenade;
+    private float _grenadeCooldownRemaining;
 
     // Squash & stretch as deviations from scale 1 along the world axes, easing back to rest.
     private float _devX;
@@ -148,6 +153,12 @@ public sealed class DungeonSetup
     /// <summary>Seconds of hit-stop freeze still running; 0 while the world is live.</summary>
     public float FreezeRemaining => _freezeRemaining;
 
+    /// <summary>Seconds until the grenade's next throw is allowed (#345).</summary>
+    public float GrenadeCooldownRemaining => _grenadeCooldownRemaining;
+
+    /// <summary>The lob in flight this frame, if any; empty once the lane is clear (#345).</summary>
+    public IReadOnlyList<DungeonGrenade> GrenadesInFlight => _grenadeSnapshot;
+
     /// <summary>The squash &amp; stretch pose as world-axis scales (1 is rest).</summary>
     public float PlayerScaleX => 1f + _devX;
     public float PlayerScaleY => 1f + _devY;
@@ -195,6 +206,7 @@ public sealed class DungeonSetup
         _dashCooldown = MathF.Max(0f, _dashCooldown - deltaSeconds);
         _iFrameTimer = MathF.Max(0f, _iFrameTimer - deltaSeconds);
         _fireCooldown = MathF.Max(0f, _fireCooldown - deltaSeconds);
+        _grenadeCooldownRemaining = MathF.Max(0f, _grenadeCooldownRemaining - deltaSeconds);
 
         // The dash counts for contact through its final frame: the timer expires during
         // movement, but the burst that reached the enemy is what resolves (#286).
@@ -203,8 +215,10 @@ public sealed class DungeonSetup
         dashContact |= _dashTimer > 0f;
         MovePlayer(deltaSeconds, input);
         HandleShooting(in input);
+        HandleGrenadeThrow();
         EmitTrail(deltaSeconds);
         MoveBullets(deltaSeconds);
+        frame = MoveGrenade(deltaSeconds, frame);
         MoveEnemies(deltaSeconds);
         frame = ResolveBulletHits(frame);
         frame = ResolveContacts(deltaSeconds, dashContact);
@@ -314,6 +328,92 @@ public sealed class DungeonSetup
         _bulletSnapshot.Clear();
         foreach (var bullet in _bullets)
             _bulletSnapshot.Add(new DungeonBullet(bullet.X, bullet.Y));
+    }
+
+    /// <summary>
+    /// The grenade (#345): the throw is automatic — owning the card is the demand, the
+    /// cooldown the only gate, no throw input exists — so while the card is owned, the
+    /// lane is clear, and the cooldown has burned off, the lob launches itself from the
+    /// player along the facing. The clear-lane check keeps one lob in the air at a time
+    /// structurally, not by the tuning accident that the cooldown outlasts the flight.
+    /// </summary>
+    private void HandleGrenadeThrow()
+    {
+        if (_grenade is not null || _grenadeCooldownRemaining > 0f || Level(DungeonUpgrades.Grenade) <= 0)
+            return;
+        _grenadeCooldownRemaining = DungeonTuning.GrenadeCooldownSeconds;
+        _grenade = new GrenadeFlightInstance
+        {
+            X = _playerX,
+            Y = _playerY,
+            DirX = _facingX,
+            DirY = _facingY,
+            Remaining = DungeonTuning.GrenadeFlightSeconds,
+        };
+    }
+
+    /// <summary>
+    /// Advances the lobbed grenade one frame and detonates on arrival: every chaser
+    /// whose center stands inside the blast radius of the arrival point dies at once,
+    /// each with the full authored kill bundle (points, coins, the respawn delay,
+    /// hit-stop, particles, shake).
+    /// </summary>
+    private DungeonFrame MoveGrenade(float deltaSeconds, DungeonFrame frame)
+    {
+        // The lane's readback is rebuilt every frame from the live state, so it empties
+        // the moment the lob is gone; built only while a lob flew, it would keep the last
+        // arrival visible forever (#345).
+        _grenadeSnapshot.Clear();
+        if (_grenade is null)
+            return frame;
+        var speed = DungeonTuning.GrenadeThrowDistance / DungeonTuning.GrenadeFlightSeconds;
+        _grenade.X += _grenade.DirX * speed * deltaSeconds;
+        _grenade.Y += _grenade.DirY * speed * deltaSeconds;
+        _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y));
+        _grenade.Remaining -= deltaSeconds;
+        if (_grenade.Remaining > 0f)
+            return frame;
+
+        var x = _grenade.X;
+        var y = _grenade.Y;
+        _grenade = null;
+        // The lob is gone the frame it lands: the readback reflects live state, always,
+        // so no dead lob outlives its burst — through the freeze frames least of all
+        // (a hit-stop holds the world but not a corpse in the lane) (#345).
+        _grenadeSnapshot.Clear();
+        for (var i = _enemies.Count - 1; i >= 0; i--)
+        {
+            var enemy = _enemies[i];
+            var dx = x - enemy.X;
+            var dy = y - enemy.Y;
+            if (dx * dx + dy * dy > DungeonTuning.GrenadeBlastRadius * DungeonTuning.GrenadeBlastRadius)
+                continue;
+            _enemies.RemoveAt(i);
+            Kills++;
+            _score += DungeonTuning.PointsPerKill;
+            DropCoins(enemy.X, enemy.Y);
+            // The respawn delay starts at the kill, never before: a fresh chaser
+            // arrives EnemyRespawnDelaySeconds later (#286).
+            _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
+            frame = frame with { EnemyKilled = true };
+
+            // The kill juice: a small freeze, a shake, and the body bursting to particles.
+            _freezeRemaining = DungeonTuning.HitStopSeconds;
+            _camera.AddShake(DungeonTuning.ShakeOnKill);
+            Burst(enemy.X, enemy.Y, DungeonTuning.KillBurstCount, DungeonTuning.KillParticleLifeSeconds,
+                DungeonTuning.KillParticleSize, DungeonTuning.KillParticleMinSpeed, DungeonTuning.KillParticleMaxSpeed);
+        }
+        return frame;
+    }
+
+    /// <summary>Mutable per-grenade state; the public snapshot is built once per frame.</summary>
+    private sealed class GrenadeFlightInstance
+    {
+        public float X;
+        public float Y;
+        public float DirX;
+        public float DirY;
+        public float Remaining;
     }
 
     /// <summary>
@@ -912,6 +1012,9 @@ public sealed record DungeonEnemy(float X, float Y, int Health);
 
 /// <summary>One live bullet: position only; its flight and damage are internal.</summary>
 public sealed record DungeonBullet(float X, float Y);
+
+/// <summary>One lobbed grenade in flight: position only; the burst is internal (#345).</summary>
+public sealed record DungeonGrenade(float X, float Y);
 
 /// <summary>One coin lying on the field: position only; banking it is the pickup's effect.</summary>
 public sealed record DungeonCoin(float X, float Y);

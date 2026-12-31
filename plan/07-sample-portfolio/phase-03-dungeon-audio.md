@@ -95,15 +95,16 @@ evidence, never as status.
 - [ ] the dungeon's audio content: its own cue and track files under
   per-sample ownership, the `duackcli scan` manifest, the CI audio
   gates green, and the run-boundary crossfades per D35 (issue
-  pending — created just before this box starts)
+  pending — created just before this box starts; the grenade's throw
+  cue and the lob's drawn visual land here too per D37)
 - [x] the mix-state change is visible on screen: a screen-edge
   vignette whose alpha rides the transition ease (warm on combat,
   cool on calm) and the `Describe()` readback colored by state, on
   both heads — D33 (#343)
-- [ ] the grenade upgrade: a cooldown-gated throw whose AoE burst
+- [x] the grenade upgrade: a cooldown-gated throw whose AoE burst
   kills a pack at once — the voice cap's on-demand showcase moment,
   riding the existing upgrade, shake, and particle systems — D34
-  (issue pending)
+  (#345)
 - [ ] kill cues through the marble bag and the global voice cap, with
   the on-screen active-voice counter on both heads — the #275/#281
   salvage re-lands (issue pending)
@@ -139,6 +140,10 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   adapter - the guarded manifest read, the managers over the element music host and
   WebAudio, `MixStateSetup` ticked every frame, the Describe readback in the HUD;
   silent until audio content lands (#338)
+- the grenade upgrade: a one-level shop card whose buy arms an automatic, cooldown-gated
+  lob that throws itself on the authored cadence from the player's facing and kills every
+  chaser inside the arrival point's blast radius at once, riding the existing kill juice,
+  camera shake, and particles (#345)
 
 ## Decisions and gotchas
 
@@ -176,3 +181,11 @@ files in the same commit as the work the decision describes.
   design); per-state combat/calm themes are parked in the deferred
   register with the listening-session reopen condition (maintainer
   ruling, 2026-12-31).
+- D36: the grenade's throw is automatic — owning the card is the
+  demand, the cooldown the only gate; no dedicated input is mapped and
+  `DungeonInput` stays untouched, amending the issue's original input
+  contract (maintainer ruling, 2026-12-31).
+- D37: the in-flight lob's drawn visual folds into the audio-content
+  box together with its throw cue — the cue needs the same launch
+  readback, and no contract line demands a drawn projectile
+  (maintainer ruling, 2026-12-31).

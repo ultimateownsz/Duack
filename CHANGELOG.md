@@ -49,6 +49,10 @@ One line per released preview; the detail follows below.
 - The dungeon sample's mix-state change is visible on screen: a screen-edge vignette tinted
   warm on combat and cool on calm, its alpha riding the transition ease, and the `Describe()`
   readback rendered in the settled state's tint (#343).
+- The dungeon sample's shop gains the Grenade: a one-level card whose buy arms an automatic,
+  cooldown-gated AoE lob - the grenade throws itself every two seconds along the player's
+  facing, and its blast kills every chaser inside the arrival point's radius at once, riding
+  the existing kill juice, screen shake, and particles (#345).
 
 ### Fixed
 
@@ -56,6 +60,12 @@ One line per released preview; the detail follows below.
   never loaded the JS audio bridges its web wiring imports, so Start threw `DuackAudio not
   found` (#341). No unit test — the page's script tags are not unit-testable; the headless
   boot capture is the test, and its red is the repro recorded on the issue.
+
+### Internal
+
+- The twin-shot pin's setup now retries seeds the way the dash pins' does: the grenade's
+  automatic cadence escalates the grind's waves faster, and the old single-seed setup died
+  on the bigger late-wave pack during its quiet-field sprint (#345).
 
 ## [0.2.0-preview.2] - 2026-12-29
 

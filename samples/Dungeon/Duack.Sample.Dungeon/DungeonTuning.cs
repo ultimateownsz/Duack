@@ -130,6 +130,14 @@ public static class DungeonTuning
     public const float GrenadeRingAlpha = 0.3f;
     public const float GrenadeRingThickness = 2f;
 
+    // --- The wave bar's quota tick (#354): a small vertical notch at the fill's
+    //     100%-of-quota edge — the strip's right end, the width the fill's full width
+    //     is — so the eye catches the fill's edge reaching the quota instead of reading
+    //     it off the count alone; the old 80% Gold flip becomes a ramp that eases the
+    //     fill toward Gold across the last stretch before the tick. ---
+    public const float WaveBarGoldRampStart = 0.8f;
+    public const float WaveBarQuotaTickWidth = 2f;
+
     /// <summary>The closing speed of wave <paramref name="waveNumber"/>'s chasers (1-based).</summary>
     public static float WaveEnemySpeed(int waveNumber) =>
         EnemySpeed * Math.Min(EnemySpeedMaxScale, 1f + EnemySpeedGainPerWave * Math.Max(0, waveNumber - 1));

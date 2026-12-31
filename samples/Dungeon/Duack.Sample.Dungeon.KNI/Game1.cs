@@ -512,12 +512,22 @@ public class Game1 : Game
 
         DrawRect(new Rectangle(x, y, w, h), Color.Black * 0.7f);
 
-        // The fill rises with the wave's kills; its full width is the wave's quota.
+        // The fill rises with the wave's kills; its full width is the wave's quota. Its
+        // heat ramps toward Gold across the last stretch before the quota (#354) — a
+        // gradient the eye rides up, not the two-frame swap it never visited.
         var progress = Math.Clamp((float)_dungeon.WaveKills / _dungeon.WaveKillQuota, 0f, 1f);
         var fillWidth = (int)(w * progress);
         if (fillWidth > 0)
-            DrawRect(new Rectangle(x, y, fillWidth, h),
-                progress > 0.8f ? Color.Gold : Color.LightGreen);
+        {
+            var ramp = Math.Clamp((progress - DungeonTuning.WaveBarGoldRampStart) / (1f - DungeonTuning.WaveBarGoldRampStart), 0f, 1f);
+            DrawRect(new Rectangle(x, y, fillWidth, h), Color.Lerp(Color.LightGreen, Color.Gold, ramp));
+        }
+
+        // The quota tick (#354): a small notch at the fill's 100%-of-quota edge — the
+        // strip's right end — so the eye catches the fill's edge reaching the quota
+        // instead of reading it off the count alone.
+        var tickWidth = Math.Max(1, (int)(DungeonTuning.WaveBarQuotaTickWidth * scale));
+        DrawRect(new Rectangle(x + w - tickWidth, y, tickWidth, h), Color.White);
 
         DrawGlyphText(x + (int)(6 * scale), y + (int)(2 * scale), 1, $"WAVE {_dungeon.WaveNumber}", Color.White);
 

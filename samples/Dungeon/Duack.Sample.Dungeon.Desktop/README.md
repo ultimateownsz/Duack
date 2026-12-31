@@ -88,7 +88,10 @@ dotnet run --project samples/Dungeon/Duack.Sample.Dungeon.Desktop
 
 The starting kit is the gun: hold fire and steer shots with the mouse (the deepnight
 GameFeelDemo's shooting feel — shot kick, muzzle sparks, hit-stop on kills). Chasers take
-two bullets; dash through them instead and they drop at once. Kills award points; at an
+two bullets; dash through them instead and they drop at once. The wave strip across the
+top fills toward the wave's kill quota — a notch at its 100%-of-quota edge marks the goal,
+and the fill's color ramps toward gold across the last stretch before it (#354). Kills
+award points; at an
 authored threshold the world pauses and offers three upgrades — Swift Boots, Rapid Fire,
 Twin Shot, Heavy Rounds, the Dash unlock itself, Deep Lungs (once dash is owned), Iron
 Skin, and the Grenade — bought with 1/2/3 or A/B/X. The Grenade has no control row: once bought it lobs itself whenever its cooldown allows — the

@@ -122,6 +122,14 @@ One line per released preview; the detail follows below.
   never loaded the JS audio bridges its web wiring imports, so Start threw `DuackAudio not
   found` (#341). No unit test — the page's script tags are not unit-testable; the headless
   boot capture is the test, and its red is the repro recorded on the issue.
+- The dungeon sample's KNI head's README matches what ships: the "Head wiring" paragraph
+  claimed an input-factory registration that the survivors-loop rewrite had silently removed —
+  the head routes input through the platform's own discovered concrete factory (no
+  registration in the head), and pads present at boot ride the page's synthetic
+  `gamepadconnected` re-dispatch — so the paragraph says that now and the dead
+  `using Microsoft.Xna.Platform.Input;` is gone with the claim. README and a dead using only:
+  no behavior change, no new pin - the input surface is the platform's, unchanged and
+  browser-playtested (#340).
 
 ### Internal
 

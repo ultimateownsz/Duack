@@ -107,9 +107,13 @@ public static class DungeonTuning
     public const int WavesPerEnemyHealth = 2;
     public const int EnemyMaxHealthMax = 10;
 
-    // --- The grenade (#345): a cooldown-gated lob — the projectile flies the authored
-    //     distance in the facing direction and its blast kills every chaser standing
-    //     inside the radius of the arrival point at once ---
+    // --- The grenade (#345): a cooldown-gated lob — the throw targets the chaser nearest
+    //     the player at throw time (#357; the pack the kiting loop runs from, not the
+    //     walk direction), the facing only as the empty-field fallback, and the arrival
+    //     point clamps into the map bounds so no lob detonates off-map; the flight holds
+    //     its authored airtime and the blast kills every chaser standing inside the
+    //     radius of the arrival point at once. GrenadeThrowDistance is the fallback
+    //     lob's authored reach along the facing. ---
     public const float GrenadeThrowDistance = 160f;
     public const float GrenadeFlightSeconds = 0.5f;
     public const float GrenadeBlastRadius = 110f;

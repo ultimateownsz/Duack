@@ -9,8 +9,9 @@ namespace Duack.Sample.Dungeon.Tests;
 /// Pins the grenade upgrade (#345): a one-level shop card whose buy arms an automatic,
 /// cooldown-gated lob — the grenade throws itself on the authored cadence once the card
 /// is owned (owning the card is the demand, the cooldown the only gate; no throw input
-/// exists), flying the authored distance along the player's facing and killing every
-/// chaser inside the blast radius of the arrival point at once.
+/// exists), flying at the chaser nearest the player at throw time — the facing only as
+/// the empty-field fallback, the arrival clamped inside the map (#357) — and killing
+/// every chaser inside the blast radius of the arrival point at once.
 /// </summary>
 public class DungeonGrenadeTests
 {
@@ -76,25 +77,19 @@ public class DungeonGrenadeTests
         game.AutoFire = false;
         DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
 
-        // Face +X and launch: the facing updates before the throw reads it, so the lob
-        // flies down +X from wherever the player stands. Closing the shop leaves the last
-        // kill's freeze armed, and the freeze holds the world a few frames before the
-        // launch — the player's whole drift before the throw is the one simulated frame
-        // that both moves and launches.
-        var playerXBefore = game.PlayerX;
-        var playerYBefore = game.PlayerY;
-        var guard = 0;
-        while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
-            game.Update(Dt, new DungeonInput(1f, 0f));
-        Assert.True(guard <= 30, "the lob never launched after the purchase");
+        // A staged pack gives the throw an unambiguous target (#357): the nearest chaser
+        // behind the facing. The staged scenario launches on the first live frame — no
+        // freeze left armed, no stray shots in the air.
+        game.StageScenario(640f, 360f, 1f, 0f,
+            new DungeonEnemy[] { new(500f, 360f, 2), new(900f, 200f, 2) });
+        game.Update(Dt, new DungeonInput());
 
         // Every airborne frame reports the same arrival point — the constant the heads'
-        // AoE ring hangs on (#354) — sitting the authored throw distance down the faced
-        // direction, and the lob's last airborne position is that arrival: the ring
-        // marks where the burst lands, never a moving target.
+        // AoE ring hangs on (#354) — and the lob's last airborne position is that
+        // arrival: the ring marks where the burst lands, never a moving target.
         var arrivals = new List<(float X, float Y)>();
         float lastX = 0f, lastY = 0f;
-        guard = 0;
+        var guard = 0;
         while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
         {
             var grenade = game.GrenadesInFlight[0];
@@ -113,11 +108,9 @@ public class DungeonGrenadeTests
 
         var arrivalX = arrivals[0].X;
         var arrivalY = arrivals[0].Y;
-        Assert.InRange(arrivalX - playerXBefore, DungeonTuning.GrenadeThrowDistance - 5f,
-            DungeonTuning.GrenadeThrowDistance + 5f);
-        Assert.InRange(Math.Abs(arrivalY - playerYBefore), 0f, 5f);
-
-        var step = DungeonTuning.GrenadeThrowDistance / DungeonTuning.GrenadeFlightSeconds * Dt;
+        var distance = MathF.Sqrt((640f - arrivalX) * (640f - arrivalX)
+            + (360f - arrivalY) * (360f - arrivalY));
+        var step = distance / DungeonTuning.GrenadeFlightSeconds * Dt;
         var closingDistance = MathF.Sqrt((arrivalX - lastX) * (arrivalX - lastX)
             + (arrivalY - lastY) * (arrivalY - lastY));
         Assert.InRange(closingDistance, 0f, step + 0.5f);
@@ -291,9 +284,10 @@ public class DungeonGrenadeTests
     /// <summary>
     /// Rides the automatic cadence until a lob detonates on a decidable pack: waits for
     /// each launch, reads the pack's positions on the frame the detonation resolves
-    /// against (the frame before the killing one), predicts the arrival point from the
-    /// launch origin and the flight's own direction, and requires nobody standing on the
-    /// blast boundary — a member there could flip either way on float dust, so the
+    /// against (the frame before the killing one), and takes the arrival point from the
+    /// flight's own committed readback (#354) — with the targeted throw (#357) that point
+    /// is the burst's real center, no extrapolation needed — and requires nobody standing
+    /// on the blast boundary — a member there could flip either way on float dust, so the
     /// staged moment must keep the boundary clear. Accepts the first burst whose
     /// inside-count satisfies <paramref name="accept"/>; fails honestly, with every
     /// measurement seen, when no lob stages one.
@@ -306,11 +300,6 @@ public class DungeonGrenadeTests
             var game = DungeonTestPlay.NewGame(seed);
             game.AutoFire = false;
             DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
-
-            // Face the pack's bulk: the lob flies at the converging column, so the disc
-            // lands on its middle instead of on empty field.
-            var (faceX, faceY) = PackDirection(game);
-            game.Update(Dt, new DungeonInput(faceX, faceY));
 
             // Let the grind's leftovers drain (in-flight bullets, burn-out particles) so
             // a measured burst's accounting is clean: no stray kill, a zero baseline.
@@ -338,14 +327,10 @@ public class DungeonGrenadeTests
                 }
 
                 var cleanField = game.Bullets.Count == 0;
-                var originX = game.PlayerX;
-                var originY = game.PlayerY;
                 var killsBefore = game.Kills;
                 var particlesBefore = game.Particles.Count;
 
-                float prevGx = 0f, prevGy = 0f, dirX = 1f, dirY = 0f;
-                var havePrevGrenade = false;
-                var haveDir = false;
+                float? arrivalX = null, arrivalY = null;
                 float? freezeAtKill = null;
                 var packBefore = new List<(float X, float Y)>();
                 var packAtKillTime = new List<(float X, float Y)>();
@@ -353,21 +338,8 @@ public class DungeonGrenadeTests
                 while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
                 {
                     var g = game.GrenadesInFlight[0];
-                    if (havePrevGrenade && !haveDir)
-                    {
-                        var ddx = g.X - prevGx;
-                        var ddy = g.Y - prevGy;
-                        var len = MathF.Sqrt(ddx * ddx + ddy * ddy);
-                        if (len > 0.001f)
-                        {
-                            dirX = ddx / len;
-                            dirY = ddy / len;
-                            haveDir = true;
-                        }
-                    }
-                    prevGx = g.X;
-                    prevGy = g.Y;
-                    havePrevGrenade = true;
+                    arrivalX ??= g.ArrivalX;
+                    arrivalY ??= g.ArrivalY;
                     packAtKillTime = packBefore;
                     packBefore = game.Enemies.Select(e => (e.X, e.Y)).ToList();
                     game.Update(Dt, new DungeonInput());
@@ -388,14 +360,14 @@ public class DungeonGrenadeTests
                     seen.Add($"seed {seed} lob {lob}: skipped, bullets airborne");
                     continue;
                 }
-                if (!haveDir || packAtKillTime.Count == 0)
+                if (arrivalX is null || arrivalY is null || packAtKillTime.Count == 0)
                 {
                     seen.Add($"seed {seed} lob {lob}: the flight gave no readable line");
                     break;
                 }
 
-                var detX = originX + DungeonTuning.GrenadeThrowDistance * dirX;
-                var detY = originY + DungeonTuning.GrenadeThrowDistance * dirY;
+                var detX = arrivalX.Value;
+                var detY = arrivalY.Value;
                 var distances = packAtKillTime
                     .Select(p => MathF.Sqrt((p.X - detX) * (p.X - detX) + (p.Y - detY) * (p.Y - detY)))
                     .OrderBy(d => d)
@@ -416,19 +388,5 @@ public class DungeonGrenadeTests
         Assert.Fail("no lob staged a decidable pack — the staging or the cadence drifted: "
                     + string.Join("; ", seen));
         return null!;
-    }
-
-    /// <summary>The unit direction from the player toward the pack's center of mass.</summary>
-    private static (float X, float Y) PackDirection(DungeonSetup game)
-    {
-        float sumX = 0f, sumY = 0f;
-        foreach (var enemy in game.Enemies)
-        {
-            sumX += enemy.X - game.PlayerX;
-            sumY += enemy.Y - game.PlayerY;
-        }
-
-        var length = MathF.Sqrt(sumX * sumX + sumY * sumY);
-        return length > 0.001f ? (sumX / length, sumY / length) : (1f, 0f);
     }
 }

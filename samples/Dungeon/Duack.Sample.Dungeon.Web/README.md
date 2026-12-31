@@ -17,7 +17,9 @@ its color easing with the transition, an interrupted fade continuing from the co
 and the state's name (COMBAT / CALM, the target's name mid-fade) rides beside the square in the
 icon's own color, so the color's meaning is learnable in play (#351).
 The shop's Grenade upgrade rides the same core (#345): bought once, it lobs itself whenever
-its cooldown allows — no control row, there is no input for it — the lob visible as a
+its cooldown allows — no control row, there is no input for it — flying at the chaser
+nearest the player, the pack the kiting loop runs from; the last facing is only the
+empty-field fallback and the arrival clamps inside the map (#357). The lob draws as a
 small quad in flight, a faint ring at the blast radius marking the burst's reach around
 its arrival point (#351, #354) — and its blast kills every chaser inside the arrival
 point's radius at once, riding the existing kill juice, shake, and particles.

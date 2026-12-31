@@ -96,6 +96,13 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- The dungeon sample's grenade lob landed where the pack was not: the throw rode the last
+  walk direction, so a kiting runner's lob flew ahead of the chase and burst on empty
+  ground, and past a map edge it detonated off the map. The throw now flies to the chaser
+  nearest the player at throw time - the pack the kiting loop runs from - with the facing
+  only as the empty-field fallback and the arrival point clamped inside the map bounds; the
+  throw stays automatic and input-free, and the AoE ring still marks the arrival the burst
+  reaches (#357).
 - The dungeon sample's mix-state readback line draws in the state's tint - warm on combat, cool
   on calm, easing through the transition like the icon - on all three heads. The colored line was
   #344's claimed scope but only the band draw ever shipped, so the line had stayed a fixed color

@@ -1052,7 +1052,6 @@ public sealed record DungeonEnemy(float X, float Y, int Health);
 /// <summary>One live bullet: position only; its flight and damage are internal.</summary>
 public sealed record DungeonBullet(float X, float Y);
 
-/// <summary>One lobbed grenade in flight: position only; the burst is internal (#345).</summary>
 /// <summary>One in-flight grenade's readback: the projectile's live position plus the
 /// arrival point its flight is committed to — the heads' AoE ring hangs off it (#354).</summary>
 public sealed record DungeonGrenade(float X, float Y, float ArrivalX, float ArrivalY);

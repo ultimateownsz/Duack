@@ -98,10 +98,10 @@ public sealed class MixStateSetup
         }
 
         // The Schmitt trigger: from combat, the release requires the pack thinned
-        // past the release threshold AND nothing point-blank (D32: a point-blank
-        // survivor holds combat on its own, #171's consumer description); from
-        // calm, combat engages at the enter count or the moment any chaser
-        // closes to point-blank.
+        // past the release threshold AND nothing point-blank — a point-blank
+        // survivor holds combat on its own (#171's consumer description,
+        // maintainer ruling); from calm, combat engages at the enter count or
+        // the moment any chaser closes to point-blank.
         var combat = _combat
             ? inRadius > DungeonTuning.MixCalmReleaseCount || pointBlank > 0
             : inRadius >= DungeonTuning.MixCombatEnterCount || pointBlank > 0;

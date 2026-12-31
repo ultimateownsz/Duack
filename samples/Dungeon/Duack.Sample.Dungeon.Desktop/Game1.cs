@@ -378,7 +378,8 @@ public class Game1 : Game
         _mixIcon.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
             _mixStates.ElapsedSeconds, _mixStates.DurationSeconds);
 
-        DrawMixStateIcon(originX, originY, scale, _mixIcon.Displayed);
+        DrawMixStateIcon(originX, originY, scale, _mixIcon.Displayed,
+            _mixStates.ToState ?? _mixStates.CurrentState);
         DrawHud(originX, originY, scale);
         if (_dungeon.Phase == DungeonPhase.UpgradeChoice)
             DrawUpgradeMenu(originX, originY, scale);
@@ -706,20 +707,33 @@ public class Game1 : Game
     private void DrawRect(Rectangle rect, Color color) =>
         _spriteBatch!.Draw(_pixel, rect, color);
 
-    /// <summary>The icon look as a draw color — the icon square and the readback line share it.</summary>
+    /// <summary>The icon look as a draw color — the icon square, its label, and the readback line share it.</summary>
     private static Color IconColor(IconLook look) => new(look.R, look.G, look.B);
 
     /// <summary>
     /// The mix-state icon (#351): a compact square in the model's eased tint, in the
     /// screen's bottom-right corner — the empty area under the field, the state-colored
-    /// signal the screen-edge band used to carry.
+    /// signal the screen-edge band used to carry. The state's name rides beside the
+    /// square in the icon's own color: the color+word pairing teaches what each color
+    /// means every second it is on screen, and mid-fade the word names the target — the
+    /// direction the color is easing toward.
     /// </summary>
-    private void DrawMixStateIcon(int originX, int originY, float scale, IconLook look)
+    private void DrawMixStateIcon(int originX, int originY, float scale, IconLook look, string? labelStateName)
     {
         var size = Math.Max(1, (int)(DungeonTuning.MixIconSize * scale));
         var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - size;
         var y = originY + (int)((DungeonTuning.CameraViewHeight - DungeonTuning.MixIconBottomOffset) * scale) - size;
         DrawRect(new Rectangle(x, y, size, size), IconColor(look));
+
+        var label = labelStateName?.ToUpperInvariant();
+        if (string.IsNullOrEmpty(label))
+            return;
+        var labelScale = DungeonTuning.MixIconLabelScale;
+        var labelWidth = MeasureGlyphText(label, labelScale);
+        var labelHeight = (int)(_hudFont.LineHeight * labelScale * HudTextScale);
+        var labelX = x - (int)(DungeonTuning.MixIconLabelOffset * scale) - labelWidth;
+        var labelY = y + (size - labelHeight) / 2;
+        DrawGlyphText(labelX, labelY, labelScale, label, IconColor(look));
     }
 
     /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>

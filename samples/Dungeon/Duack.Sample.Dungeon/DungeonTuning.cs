@@ -225,4 +225,13 @@ public static class DungeonTuning
     public const float MixIconSize = 24f;
     public const float MixIconRightOffset = 12f;
     public const float MixIconBottomOffset = 16f;
+
+    // --- The icon's micro-label (#351): the state's name drawn beside the square in the
+    //     icon's own color, so the color's meaning is learnable in play without reading
+    //     any docs (nobody reads the README first); mid-fade the word names the target —
+    //     the direction the color is easing toward. The label rides the existing BMFont
+    //     path: the font-scale multiplier and the gap from the square's left edge are
+    //     authored here. ---
+    public const int MixIconLabelScale = 1;
+    public const float MixIconLabelOffset = 6f;
 }

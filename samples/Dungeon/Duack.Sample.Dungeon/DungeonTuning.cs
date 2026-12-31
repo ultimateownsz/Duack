@@ -107,6 +107,15 @@ public static class DungeonTuning
     public const int WavesPerEnemyHealth = 2;
     public const int EnemyMaxHealthMax = 10;
 
+    // --- The grenade (#345): a cooldown-gated lob — the projectile flies the authored
+    //     distance in the facing direction and its blast kills every chaser standing
+    //     inside the radius of the arrival point at once ---
+    public const float GrenadeThrowDistance = 160f;
+    public const float GrenadeFlightSeconds = 0.5f;
+    public const float GrenadeBlastRadius = 110f;
+    public const float GrenadeCooldownSeconds = 2f;
+    public const int GrenadeMaxLevel = 1;
+
     /// <summary>The closing speed of wave <paramref name="waveNumber"/>'s chasers (1-based).</summary>
     public static float WaveEnemySpeed(int waveNumber) =>
         EnemySpeed * Math.Min(EnemySpeedMaxScale, 1f + EnemySpeedGainPerWave * Math.Max(0, waveNumber - 1));

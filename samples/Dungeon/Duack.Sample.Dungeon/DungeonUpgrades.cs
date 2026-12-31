@@ -39,6 +39,7 @@ public static class DungeonUpgrades
     public const string Dash = "Dash";
     public const string DeepLungs = "Deep Lungs";
     public const string IronSkin = "Iron Skin";
+    public const string Grenade = "Grenade";
 
     /// <summary>The whole pool with its per-upgrade pitch, max level, and prerequisite upgrade, in HUD order.</summary>
     public static readonly IReadOnlyList<(DungeonUpgradeChoice Spec, string? Requires)> Pool = new[]
@@ -50,6 +51,7 @@ public static class DungeonUpgrades
         (new DungeonUpgradeChoice(Dash, "Burst through", 0, DungeonTuning.DashMaxLevel), (string?)null),
         (new DungeonUpgradeChoice(DeepLungs, "Dash again sooner", 0, DungeonTuning.DeepLungsMaxLevel), Dash),
         (new DungeonUpgradeChoice(IronSkin, "One more heart", 0, DungeonTuning.IronSkinMaxLevel), (string?)null),
+        (new DungeonUpgradeChoice(Grenade, "Lob a pack-clearing blast", 0, DungeonTuning.GrenadeMaxLevel), (string?)null),
     };
 
     /// <summary>

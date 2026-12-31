@@ -97,6 +97,7 @@ public class DungeonUpgradeTests
             [DungeonUpgrades.Dash] = DungeonTuning.DashMaxLevel,
             [DungeonUpgrades.DeepLungs] = 1,
             [DungeonUpgrades.IronSkin] = DungeonTuning.IronSkinMaxLevel,
+            [DungeonUpgrades.Grenade] = DungeonTuning.GrenadeMaxLevel,
         };
 
         var choices = DungeonUpgrades.DrawChoices(all, new Random(5));
@@ -128,6 +129,7 @@ public class DungeonUpgradeTests
             [DungeonUpgrades.Dash] = 0,
             [DungeonUpgrades.DeepLungs] = 0,
             [DungeonUpgrades.IronSkin] = DungeonTuning.IronSkinMaxLevel,
+            [DungeonUpgrades.Grenade] = DungeonTuning.GrenadeMaxLevel,
         };
 
         var choices = DungeonUpgrades.DrawChoices(all, new Random(5));
@@ -153,6 +155,7 @@ public class DungeonUpgradeTests
             [DungeonUpgrades.Dash] = DungeonTuning.DashMaxLevel,
             [DungeonUpgrades.DeepLungs] = DungeonTuning.DeepLungsMaxLevel,
             [DungeonUpgrades.IronSkin] = 1,
+            [DungeonUpgrades.Grenade] = DungeonTuning.GrenadeMaxLevel,
         };
 
         var choices = DungeonUpgrades.DrawChoices(all, new Random(5));
@@ -173,6 +176,7 @@ public class DungeonUpgradeTests
             [DungeonUpgrades.Dash] = DungeonTuning.DashMaxLevel,
             [DungeonUpgrades.DeepLungs] = DungeonTuning.DeepLungsMaxLevel,
             [DungeonUpgrades.IronSkin] = DungeonTuning.IronSkinMaxLevel,
+            [DungeonUpgrades.Grenade] = DungeonTuning.GrenadeMaxLevel,
         };
 
         Assert.Empty(DungeonUpgrades.DrawChoices(all, new Random(5)));

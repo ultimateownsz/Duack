@@ -13,7 +13,8 @@ dungeon's driver reads the wave pressure around the player every frame (combat w
 presses, calm once it thins, the calm fade interrupted mid-fade by the next wave's respawns).
 The motivation is a reddit request relayed in #171: "the last enemy from wave one keeps the
 fight mix going; when it dies, the mix starts fading," and a new wave starting halfway into
-that fade must come back from its current volume — no snap, no restart from zero. The game
+that fade must come back from its current volume — no snap, no restart from zero.
+While the states ride the audio config, the change itself reads on screen: a mix-state vignette tints the screen edge warm as combat engages and cools back on the release, its alpha easing with the transition (#343). The game
 still runs **silent** until audio content lands (the maintainer authors audio; no audio files
 ship with the sample), but the state machine is real and readable in the HUD while
 playtesting. The web head plays the same states over the KNI platform `MediaPlayer` and

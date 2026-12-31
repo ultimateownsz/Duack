@@ -46,6 +46,9 @@ One line per released preview; the detail follows below.
   the `Duack.MonoGame.Web` adapter - the same core and #336 mix-state wiring, silent until
   audio content lands (#338). No new test pins: structural web-head work, the behavior is the
   core's (pinned in `tests/Duack.Sample.Dungeon.Tests`); build + publish verified in CI.
+- The dungeon sample's mix-state change is visible on screen: a screen-edge vignette tinted
+  warm on combat and cool on calm, its alpha riding the transition ease, and the `Describe()`
+  readback rendered in the settled state's tint (#343).
 
 ### Fixed
 

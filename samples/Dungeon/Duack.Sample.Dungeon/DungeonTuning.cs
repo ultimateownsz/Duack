@@ -211,8 +211,8 @@ public static class DungeonTuning
     // --- The mix-state vignette (#343): the screen-edge signal's authored endpoints, warm
     //     on combat and cool on calm, tinted and alpha'd from the model's interpolated
     //     look; the band geometry (thickness, ring steps) stays feel-tunable beside them ---
-    public const float VignetteCombatAlpha = 0.55f;
-    public const float VignetteCalmAlpha = 0.1f;
+    public const float VignetteCombatAlpha = 0.30f;
+    public const float VignetteCalmAlpha = 0.05f;
     public const uint VignetteWarmTintRgb = 0xFF783Cu;
     public const uint VignetteCoolTintRgb = 0x5A8CFFu;
     public const float VignetteBandThickness = 28f;

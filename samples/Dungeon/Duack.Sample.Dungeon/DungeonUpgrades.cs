@@ -58,9 +58,12 @@ public static class DungeonUpgrades
     /// Draws the menu's choices: only non-maxed upgrades whose prerequisite is owned are
     /// eligible, at most <see cref="DungeonTuning.ChoicesOffered"/> of them, distinct, in
     /// random order from the injected random. A short pool offers what remains; an
-    /// exhausted pool offers nothing, and level-ups stop firing.
+    /// exhausted pool offers nothing, and level-ups stop firing. A non-null
+    /// <paramref name="firstOffer"/> leads the draw when it is eligible — the run's first
+    /// shop's grenade (#358) — with the rest of the draw random behind it; the default
+    /// draw passes none, and every later shop keeps the unchanged random pool.
     /// </summary>
-    public static List<string> DrawChoices(IReadOnlyDictionary<string, int> levels, Random random)
+    public static List<string> DrawChoices(IReadOnlyDictionary<string, int> levels, Random random, string? firstOffer = null)
     {
         var available = new List<string>();
         foreach (var (spec, requires) in Pool)
@@ -74,12 +77,18 @@ public static class DungeonUpgrades
         }
 
         var count = Math.Min(DungeonTuning.ChoicesOffered, available.Count);
-        // Partial Fisher-Yates: the first `count` entries are the draw.
-        for (var i = 0; i < count; i++)
+        var forced = firstOffer is not null && available.Remove(firstOffer);
+        var drawCount = forced ? count - 1 : count;
+        // Partial Fisher-Yates: the first `drawCount` entries are the draw.
+        for (var i = 0; i < drawCount; i++)
         {
             var swap = i + random.Next(available.Count - i);
             (available[i], available[swap]) = (available[swap], available[i]);
         }
-        return available.GetRange(0, count);
+        if (!forced)
+            return available.GetRange(0, count);
+        var draw = available.GetRange(0, drawCount);
+        draw.Insert(0, firstOffer!);
+        return draw;
     }
 }

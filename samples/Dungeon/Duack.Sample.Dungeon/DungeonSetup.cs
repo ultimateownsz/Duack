@@ -543,6 +543,10 @@ public sealed class DungeonSetup
     /// </summary>
     private void RollWaveOver()
     {
+        // The run's first shop opens at the first wave's rollover: the grenade leads its
+        // offer (#358) — the first upgrade the player can make — and every later shop
+        // draws the unchanged random pool.
+        var firstShop = _waveNumber == 1;
         _waveStartKills = Kills;
         _waveNumber++;
 
@@ -560,7 +564,8 @@ public sealed class DungeonSetup
         // frozen beat after the shop would swallow the player's first input.
         _freezeRemaining = 0f;
         _pendingChoices.Clear();
-        foreach (var name in DungeonUpgrades.DrawChoices(_upgradeLevels, _random))
+        foreach (var name in DungeonUpgrades.DrawChoices(_upgradeLevels, _random,
+                     firstShop ? DungeonUpgrades.Grenade : null))
         {
             var poolEntry = DungeonUpgrades.Pool.First(u => u.Spec.Name == name);
             _pendingChoices.Add(poolEntry.Spec with { Level = Level(name) });

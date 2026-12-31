@@ -38,11 +38,23 @@ public class DungeonGrenadeTests
         Assert.NotEmpty(game.GrenadesInFlight);
         Assert.True(game.GrenadeCooldownRemaining > 0f, "the throw must start the cooldown gate");
 
-        // The lob rides its authored airtime: one frame before the nominal arrival it is
-        // still airborne (a hit-stop pause can only delay the arrival, never shorten it).
+        // The lob rides its authored airtime: one live tick before the nominal arrival it
+        // is still airborne. The launch update itself was the flight's first tick; kills
+        // may pause the world (hit-stop) and a burst that downs the wave's quota opens
+        // the shop — neither shortens the flight, so the pin counts live ticks and
+        // closes any shop on the way, keeping the cadence asserts on a live world.
         var flightFrames = (int)MathF.Ceiling(DungeonTuning.GrenadeFlightSeconds / Dt);
-        for (var i = 1; i < flightFrames; i++)
+        var ticks = 1;
+        var guard = 0;
+        while (ticks < flightFrames - 1 && guard++ < 400)
+        {
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+                game.CloseUpgradeMenu();
+            if (game.Phase == DungeonPhase.Running && game.FreezeRemaining <= 0f)
+                ticks++;
             game.Update(Dt, new DungeonInput());
+        }
+        Assert.True(guard <= 400, "the flight never reached its second-to-last tick");
         Assert.NotEmpty(game.GrenadesInFlight);
 
         // The lane sits empty the moment the lob has arrived: the readback empties as
@@ -62,10 +74,14 @@ public class DungeonGrenadeTests
         // The frame the gate elapses, the cadence throws again on its own and rearms
         // at the full authored value: the decrement and the relaunch share the frame,
         // so the readable signal is the lane refilling while the gate reads full.
-        var guard = 0;
-        while (game.GrenadesInFlight.Count == 0 && game.GrenadeCooldownRemaining > 0f && guard++ < 400)
+        var guard2 = 0;
+        while (game.GrenadesInFlight.Count == 0 && game.GrenadeCooldownRemaining > 0f && guard2++ < 400)
+        {
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+                game.CloseUpgradeMenu();
             game.Update(Dt, new DungeonInput());
-        Assert.True(guard <= 400, "the cooldown never elapsed");
+        }
+        Assert.True(guard2 <= 400, "the cooldown never elapsed");
         Assert.NotEmpty(game.GrenadesInFlight);
         Assert.Equal(DungeonTuning.GrenadeCooldownSeconds, game.GrenadeCooldownRemaining, 0.001f);
     }

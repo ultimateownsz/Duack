@@ -98,7 +98,7 @@ evidence, never as status.
 - [ ] kill cues through the marble bag and the global voice cap, with
   the on-screen active-voice counter on both heads — the #275/#281
   salvage re-lands (issue pending)
-- [ ] gameplay-driven combat/calm mix states riding the wave pressure,
+- [x] gameplay-driven combat/calm mix states riding the wave pressure,
   the next wave's spawns interrupting the calm fade mid-transition —
   #171 adapted from rooms to the wave field (#336)
 - [ ] the dungeon sample gains both web heads per the exp 17 ruling:
@@ -116,7 +116,11 @@ evidence, never as status.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- gameplay-driven combat/calm mix states on both dungeon heads: the `MixStateSetup`
+  driver reads the wave pressure every frame (hysteresis on the enter/release
+  thresholds, a point-blank survivor holding combat), the next wave's respawns
+  interrupt the calm fade mid-transition, both HUDs read the transition back, and
+  the mix-states skill's enum example rides the real `DungeonMix` adapter (#336)
 
 ## Decisions and gotchas
 

@@ -132,3 +132,9 @@ files in the same commit as the work the decision describes.
   the skill's enum example moves from the abstract `GameMix` sketch to
   the dungeon's real adapter and its runnable-example lines name the
   dungeon beside the story demos.
+- D32: the release condition requires the pack thinned past
+  `MixCalmReleaseCount` AND no chaser point-blank; a point-blank
+  survivor holds combat on its own (#171's consumer description;
+  maintainer ruling, 2026-12-30). The thinning-release pin stages its
+  survivors inside the pressure radius but outside the point-blank
+  radius, so "thinned" reads the count, not point-blank presence.

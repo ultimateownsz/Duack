@@ -54,8 +54,10 @@ public class DungeonMixStateTests
         Assert.False(driver.IsTransitioning);
         Assert.Equal(DungeonMix.Combat.Name(), driver.CurrentState);
 
-        // Thinning past the release threshold begins the calm transition.
-        driver.Update(1f / 60f, 0f, 0f, Pack(DungeonTuning.MixCalmReleaseCount));
+        // Thinning past the release threshold begins the calm transition: the two
+        // survivors stand inside the pressure radius but out of point-blank range,
+        // so "thinned" means the count dropped, not that point-blank pressure left.
+        driver.Update(1f / 60f, 0f, 0f, Pack(DungeonTuning.MixCalmReleaseCount, x: 150f));
         Assert.True(driver.IsTransitioning);
         Assert.Equal(DungeonMix.Calm.Name(), driver.ToState);
     }

@@ -15,6 +15,7 @@ does for `## [Unreleased]`.
 
 ## Unreleased
 
+- mix-states - the enum-adapter example moves from the abstract `GameMix` sketch to the dungeon sample's real `DungeonMix { Calm, Combat }` adapter with its driver-constructor startup sync check (`samples/Dungeon/Duack.Sample.Dungeon/MixStateSetup.cs`), and the runnable-example lines name the dungeon's gameplay-driven driver beside the story demos' scripted rides (#336)
 - audio-core, crossfade, mix-states - the sample-pins path after the per-sample test split: `tests/Duack.Sample.Tests` is three projects, one per sample core (`tests/Duack.Sample.Dungeon.Tests`, `tests/Duack.Sample.Story.Tests`, `tests/Duack.Sample.Crossfade.Tests`), so the skills' pin-location references name the matching project
 
 ## 0.2.0-preview.2

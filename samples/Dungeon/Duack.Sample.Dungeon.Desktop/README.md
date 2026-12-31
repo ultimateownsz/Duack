@@ -22,6 +22,43 @@ WebAudio today; when content lands it moves to the MonoGame.Web adapter, the cro
 example's pattern. The web head already starts from the press-anywhere gesture that
 browsers require before audio can play (#175, #177), so nothing here precludes that layer.
 
+## Voice limits and cue variation
+
+This sample is the portfolio's voice-limit and cue-variation showcase, and the README leads
+with it because it is the point. Hold fire under wave pressure: the on-screen **VOICES**
+counter — the active-voice count plus one slot bar per capped voice, riding the existing
+BMFont HUD — never passes the cap of 8. The limiter steals the oldest voice rather than
+dropping a cue silently, and the counter's accounting is pinned headlessly: the fight's real
+pressure (cooldown-gated volleys plus the grenade's pack burst, each voice alive for its
+authored 3 s) demands far more than 8 overlapping voices, and `SfxManager.ActiveVoiceCount`
+reaches the cap and never exceeds it. After the pressure stops, the authored lifetimes age
+every voice out and the bars drain to empty (#349).
+
+Every kill — bullet, dash, or the grenade's burst — draws its cue from an authored marble
+bag (`hit-1` / `hit-2` / `hit-3`, no back-to-back repeats; a burst draws its pack's worth at
+once), so consecutive kills never sound the same even under an identical shot cadence. The
+bag's composition is authored config in `DungeonAudio` (`DungeonAudio.KillCues`), and the
+draws are pinned headlessly: two full cycles cover every authored cue exactly twice, never
+repeating the previous draw. Until the audio-content box lands the files, every draw is a
+missing clip — an audible no-op.
+
+The dungeon follows the portfolio's shared bus vocabulary, the same snippet every sample
+README repeats:
+
+```csharp
+var config = new AudioConfigBuilder()
+    .WithBus("ambience", 0.8f)   // world audio: region loops, weather
+    .WithBus("ui", 0.9f)         // interface cues: menus, clicks
+    .Build();
+// A play routed to "ambience" is world audio, one routed to "ui" is interface;
+// an un-routed play — every kill cue in this dungeon — lands on sfx.
+```
+
+The voice cap rides the same authored config
+(`DungeonAudio.BuildConfig()` → `config.Sfx.VoiceLimits`, global cap 8, oldest-voice
+stealing), which the head passes to `SfxManager` and ages with `SfxManager.Update` on
+unscaled time.
+
 ## Run
 
 ```

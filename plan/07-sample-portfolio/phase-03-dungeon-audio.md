@@ -228,3 +228,15 @@ files in the same commit as the work the decision describes.
   fixed-distance-along-facing shape D34's ruling landed; the card, the
   cadence, and the burst are unchanged (#357; maintainer playtest,
   2026-12-31).
+- D40: the grenade's blast radius grows through the shop levels — a
+  three-level card (level 1 starts meaningfully smaller than the
+  one-size 110 D34's ruling landed: 60/85/110, authored per level in
+  the tuning, retunable after a playtest), the burst and the #354 ring
+  resolving at the owner's current level's radius; the ring hangs off
+  the readback's committed radius (the sim-owned-geometry pattern of
+  ArrivalX/ArrivalY), so it can never drift from the burst. The shop
+  re-offers the card while below max and the first shop still leads
+  with it (level 1); targeting (D39) and the automatic input-free
+  throw (D36) are unchanged. This supersedes D34's one-level shape;
+  the targeting and the cadence are unchanged (#361; maintainer
+  playtest, 2026-12-31).

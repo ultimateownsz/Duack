@@ -400,6 +400,7 @@ public sealed class DungeonSetup
             DirX = dirX,
             DirY = dirY,
             Speed = distance / DungeonTuning.GrenadeFlightSeconds,
+            BlastRadius = DungeonTuning.GrenadeBlastRadius(Level(DungeonUpgrades.Grenade)),
             Remaining = DungeonTuning.GrenadeFlightSeconds,
         };
     }
@@ -429,12 +430,16 @@ public sealed class DungeonSetup
         var arrivalX = _grenade.X + _grenade.DirX * speed * MathF.Max(0f, _grenade.Remaining);
         var arrivalY = _grenade.Y + _grenade.DirY * speed * MathF.Max(0f, _grenade.Remaining);
         _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y, arrivalX, arrivalY,
-            Math.Clamp(_grenade.Remaining / DungeonTuning.GrenadeFlightSeconds, 0f, 1f)));
+            Math.Clamp(_grenade.Remaining / DungeonTuning.GrenadeFlightSeconds, 0f, 1f),
+            _grenade.BlastRadius));
         if (_grenade.Remaining > 0f)
             return frame;
 
         var x = _grenade.X;
         var y = _grenade.Y;
+        // The blast radius rides the flight too (#361): the owner's level's value,
+        // committed at throw - captured before the lane clears, the loop reads it.
+        var blastRadius = _grenade.BlastRadius;
         _grenade = null;
         // The lob is gone the frame it lands: the readback reflects live state, always,
         // so no dead lob outlives its burst — through the freeze frames least of all
@@ -446,7 +451,7 @@ public sealed class DungeonSetup
             var enemy = _enemies[i];
             var dx = x - enemy.X;
             var dy = y - enemy.Y;
-            if (dx * dx + dy * dy > DungeonTuning.GrenadeBlastRadius * DungeonTuning.GrenadeBlastRadius)
+            if (dx * dx + dy * dy > blastRadius * blastRadius)
                 continue;
             _enemies.RemoveAt(i);
             Kills++;
@@ -481,6 +486,7 @@ public sealed class DungeonSetup
         public float DirX;
         public float DirY;
         public float Speed;
+        public float BlastRadius;
         public float Remaining;
     }
 
@@ -613,13 +619,14 @@ public sealed class DungeonSetup
     /// <summary>
     /// Headless-pin seam: parks the player, sets the facing, and replaces the field, so
     /// the pins can stage the exact geometries a real grind cannot stage deterministically —
-    /// a pack trailing a kiting runner, an empty field at a map edge (#357). The staging
-    /// also clears the flight lane, the stray shots, and the respawn pump's countdown, so
-    /// a staged scenario plays out on its own; when the grenade card is owned, the next
-    /// live frame throws. Test infrastructure: the heads never call it.
+    /// a pack trailing a kiting runner, an empty field at a map edge, an owner at a chosen
+    /// grenade level (#357, #361). The staging also clears the flight lane, the stray
+    /// shots, and the respawn pump's countdown, so a staged scenario plays out on its
+    /// own; when the grenade card is owned, the next live frame throws. Test
+    /// infrastructure: the heads never call it.
     /// </summary>
     public void StageScenario(float playerX, float playerY, float facingX, float facingY,
-        IReadOnlyList<DungeonEnemy> enemies)
+        IReadOnlyList<DungeonEnemy> enemies, int? grenadeLevel = null)
     {
         _playerX = Math.Clamp(playerX, DungeonTuning.PlayerHalf, DungeonTuning.WorldWidth - DungeonTuning.PlayerHalf);
         _playerY = Math.Clamp(playerY, DungeonTuning.PlayerHalf, DungeonTuning.WorldHeight - DungeonTuning.PlayerHalf);
@@ -647,6 +654,8 @@ public sealed class DungeonSetup
         _enemies.Clear();
         foreach (var enemy in enemies)
             _enemies.Add(enemy);
+        if (grenadeLevel.HasValue)
+            _upgradeLevels[DungeonUpgrades.Grenade] = Math.Clamp(grenadeLevel.Value, 0, DungeonTuning.GrenadeMaxLevel);
     }
 
     /// <summary>
@@ -1142,10 +1151,12 @@ public sealed record DungeonEnemy(float X, float Y, int Health);
 public sealed record DungeonBullet(float X, float Y);
 
 /// <summary>One in-flight grenade's readback: the projectile's live position, the arrival
-/// point its flight is committed to — the heads' AoE ring hangs off it (#354) — and the
+/// point its flight is committed to — the heads' AoE ring hangs off it (#354) — the
 /// flight's remaining fraction, from the launch toward 0 at the arrival: the deterministic
-/// phase the heads' approach flash pulses on, no wall clock involved (#358).</summary>
-public sealed record DungeonGrenade(float X, float Y, float ArrivalX, float ArrivalY, float RemainingFraction);
+/// phase the heads' approach flash pulses on, no wall clock involved (#358) — and the
+/// flight's blast radius, the owner's level's value committed at throw: the ring can
+/// never drift from the burst the sim resolves (#361).</summary>
+public sealed record DungeonGrenade(float X, float Y, float ArrivalX, float ArrivalY, float RemainingFraction, float BlastRadius);
 
 /// <summary>One coin lying on the field: position only; banking it is the pickup's effect.</summary>
 public sealed record DungeonCoin(float X, float Y);

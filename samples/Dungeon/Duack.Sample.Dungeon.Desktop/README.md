@@ -96,11 +96,13 @@ authored threshold the world pauses and offers three upgrades — Swift Boots, R
 Twin Shot, Heavy Rounds, the Dash unlock itself, Deep Lungs (once dash is owned), Iron
 Skin, and the Grenade — bought with 1/2/3 or A/B/X. The run's first shop always offers
 the Grenade first — the first upgrade the player can make (#358) — and later shops draw
-the pool at random. The Grenade has no control row: once bought it lobs itself whenever its cooldown allows, flying at the
+the pool at random, re-offering the Grenade while it sits below its three-level max (the
+blast widening path, #361). The Grenade has no control row: it lobs itself whenever its cooldown allows, flying at the
 chaser nearest the player — the pack the kiting loop runs from, the last facing only as
 the empty-field fallback, the arrival clamped inside the map (#357) — the lob visible as
 a bigger quad in flight that flashes as it closes on its arrival (#358), a faint ring at
-the blast radius marking the burst's reach around its arrival point (#351, #354) — and
+the blast radius — the owner's level's radius, 60/85/110 through the shop levels
+(#361) — marking the burst's reach around its arrival point (#351, #354) — and
 its blast kills every chaser
 inside the arrival point's radius at once (#345). On the third hit the run ends with a
 summary led by its headline — the score in the mix-state icon's combat magenta at 3x,

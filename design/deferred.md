@@ -298,3 +298,8 @@ Format:
 - Reopens when: an actual user asks for dialog/narrative in a dungeon-like
   sample (then it is either a new portfolio sample or a dungeon phase —
   decided then), or the maintainer redirects.
+
+### Per-state combat/calm themes in the dungeon
+- What: two authored tracks (a calm theme, a combat theme) crossfaded by the mix-state driver on every state change, on top of the bus eases.
+- Why not built: D35 keeps one looping gameplay track with the run-boundary crossfades (menu → gameplay → run-over); the #171 case is the mix answering the fight, not the playlist; two full tracks are a bigger maintainer content ask.
+- Reopens when: the maintainer's listening session with the dungeon's audio content finds the single-track duck feels flat at the combat/calm edges.

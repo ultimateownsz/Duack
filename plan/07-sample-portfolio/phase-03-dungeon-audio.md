@@ -94,7 +94,16 @@ evidence, never as status.
 
 - [ ] the dungeon's audio content: its own cue and track files under
   per-sample ownership, the `duackcli scan` manifest, the CI audio
-  gates green (issue pending — created just before this box starts)
+  gates green, and the run-boundary crossfades per D35 (issue
+  pending — created just before this box starts)
+- [ ] the mix-state change is visible on screen: a screen-edge
+  vignette whose alpha rides the transition ease (warm on combat,
+  cool on calm) and the `Describe()` readback colored by state, on
+  both heads — D33 (issue pending)
+- [ ] the grenade upgrade: a cooldown-gated throw whose AoE burst
+  kills a pack at once — the voice cap's on-demand showcase moment,
+  riding the existing upgrade, shake, and particle systems — D34
+  (issue pending)
 - [ ] kill cues through the marble bag and the global voice cap, with
   the on-screen active-voice counter on both heads — the #275/#281
   salvage re-lands (issue pending)
@@ -148,3 +157,19 @@ files in the same commit as the work the decision describes.
   maintainer ruling, 2026-12-30). The thinning-release pin stages its
   survivors inside the pressure radius but outside the point-blank
   radius, so "thinned" reads the count, not point-blank presence.
+- D33: the mix-state change signals on screen through a screen-edge
+  vignette whose alpha rides the transition ease (warm on combat,
+  cool on calm) plus the `Describe()` readback colored by state; the
+  chip-with-progress-bar alternative was rejected as less game-feel
+  (maintainer ruling, 2026-12-31).
+- D34: the voice cap's showcase moment is the grenade shop upgrade —
+  a cooldown-gated throw whose AoE burst kills a pack at once, firing
+  the bag's cues simultaneously on demand; the barrel-prop and
+  no-mechanic alternatives were rejected (maintainer ruling,
+  2026-12-31).
+- D35: the dungeon's track-level crossfades live at the run
+  boundaries (menu → gameplay → run-over) over one looping gameplay
+  track; the mix states keep easing the buses unchanged (the #171
+  design); per-state combat/calm themes are parked in the deferred
+  register with the listening-session reopen condition (maintainer
+  ruling, 2026-12-31).

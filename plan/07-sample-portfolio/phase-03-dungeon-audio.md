@@ -95,7 +95,8 @@ evidence, never as status.
 - [ ] the dungeon's audio content: its own cue and track files under
   per-sample ownership, the `duackcli scan` manifest, the CI audio
   gates green, and the run-boundary crossfades per D35 (issue
-  pending — created just before this box starts)
+  pending — created just before this box starts; the grenade's throw
+  cue and the lob's drawn visual land here too per D37)
 - [x] the mix-state change is visible on screen: a screen-edge
   vignette whose alpha rides the transition ease (warm on combat,
   cool on calm) and the `Describe()` readback colored by state, on
@@ -174,13 +175,17 @@ files in the same commit as the work the decision describes.
   the bag's cues simultaneously on demand; the barrel-prop and
   no-mechanic alternatives were rejected (maintainer ruling,
   2026-12-31).
-- D36: the grenade's throw is automatic — owning the card is the
-  demand, the cooldown the only gate; no dedicated input is mapped and
-  `DungeonInput` stays untouched, amending the issue's original input
-  contract (maintainer ruling, 2026-12-31).
 - D35: the dungeon's track-level crossfades live at the run
   boundaries (menu → gameplay → run-over) over one looping gameplay
   track; the mix states keep easing the buses unchanged (the #171
   design); per-state combat/calm themes are parked in the deferred
   register with the listening-session reopen condition (maintainer
   ruling, 2026-12-31).
+- D36: the grenade's throw is automatic — owning the card is the
+  demand, the cooldown the only gate; no dedicated input is mapped and
+  `DungeonInput` stays untouched, amending the issue's original input
+  contract (maintainer ruling, 2026-12-31).
+- D37: the in-flight lob's drawn visual folds into the audio-content
+  box together with its throw cue — the cue needs the same launch
+  readback, and no contract line demands a drawn projectile
+  (maintainer ruling, 2026-12-31).

@@ -16,11 +16,13 @@ and the state's name (COMBAT / CALM, the target's name mid-fade) rides beside th
 icon's own color, so the color's meaning is learnable in play (#351).
 The shop's Grenade upgrade rides the same core (#345): the run's first shop always offers
 it first — the first upgrade the player can make (#358) — and later shops draw the pool
-at random. Bought once, it lobs itself whenever its cooldown allows — no control row,
+at random but re-offer it while it's below its three-level max (the blast widening path,
+#361). Bought, it lobs itself whenever its cooldown allows — no control row,
 there is no input for it — flying at the chaser nearest the player, the pack the kiting
 loop runs from; the last facing is only the empty-field fallback and the arrival clamps
 inside the map (#357). The lob draws as a bigger quad in flight that flashes as it
-closes on its arrival (#358), a faint ring at the blast radius marking the burst's reach
+closes on its arrival (#358), a faint ring at the blast radius — the owner's level's
+radius, 60/85/110 through the shop levels (#361) — marking the burst's reach
 around its arrival point (#351, #354) — and its blast kills every chaser inside the
 arrival
 point's radius at once, riding the existing kill juice, shake, and particles.

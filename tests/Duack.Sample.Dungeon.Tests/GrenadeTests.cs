@@ -103,14 +103,14 @@ public class DungeonGrenadeTests
         // Every airborne frame reports the same arrival point — the constant the heads'
         // AoE ring hangs on (#354) — and the lob's last airborne position is that
         // arrival: the ring marks where the burst lands, never a moving target.
-        var arrivals = new List<(float X, float Y)>();
+        var arrivals = new List<(float X, float Y, float Radius)>();
         var fractions = new List<float>();
         float lastX = 0f, lastY = 0f;
         var guard = 0;
         while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
         {
             var grenade = game.GrenadesInFlight[0];
-            arrivals.Add((grenade.ArrivalX, grenade.ArrivalY));
+            arrivals.Add((grenade.ArrivalX, grenade.ArrivalY, grenade.BlastRadius));
             fractions.Add(grenade.RemainingFraction);
             lastX = grenade.X;
             lastY = grenade.Y;
@@ -122,6 +122,7 @@ public class DungeonGrenadeTests
         {
             Assert.Equal(arrivals[0].X, a.X, 0.5f);
             Assert.Equal(arrivals[0].Y, a.Y, 0.5f);
+            Assert.Equal(arrivals[0].Radius, a.Radius);
         });
 
         // The readback also carries the flight's remaining fraction (#358): it rides the
@@ -134,6 +135,12 @@ public class DungeonGrenadeTests
         for (var i = 1; i < fractions.Count; i++)
             Assert.True(fractions[i] < fractions[i - 1],
                 $"the remaining fraction must strictly decrease through the flight, {fractions[i - 1]} then {fractions[i]}");
+
+        // The readback also carries the flight's blast radius (#361): the
+        // owner's level's authored value, committed at throw - the constant the
+        // heads' ring hangs on now, never driftable from the burst the sim
+        // resolves. A level-1 owner's flight carries the level-1 radius.
+        Assert.Equal(DungeonTuning.GrenadeBlastRadius(1), arrivals[0].Radius);
 
         var arrivalX = arrivals[0].X;
         var arrivalY = arrivals[0].Y;
@@ -265,7 +272,7 @@ public class DungeonGrenadeTests
         {
             new(600f, 360f, 2), new(705f, 360f, 2), new(738f, 360f, 2),
         };
-        var killsBefore = BurstTheStagedPack(game, staged, out var guardOk);
+        var (killsBefore, _) = BurstTheStagedPack(game, staged, grenadeLevel: 1, out var guardOk);
         Assert.True(guardOk, "the staged lob never resolved");
 
         Assert.Equal(1, killsBefore);
@@ -277,17 +284,11 @@ public class DungeonGrenadeTests
     {
         var game = DungeonTestPlay.NewGame();
         game.AutoFire = false;
-        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade, buyOnlyPreferred: true, maxFrames: 3600);
-        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade, buyOnlyPreferred: true, maxFrames: 3600);
-        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade, buyOnlyPreferred: true, maxFrames: 3600);
-        // The card must reach level 3 first: the capped strict grinds are the
-        // re-offer proof (a one-level card can't re-offer), the widening below
-        // is the level-scoped burst they stage (#361).
-        Assert.Equal(DungeonTuning.GrenadeMaxLevel, game.UpgradeLevels[DungeonUpgrades.Grenade]);
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
 
-        // The same staged pack, re-staged per level: the level-2 (85) burst
-        // takes the second chaser (kill-time 75) too, the level-3 (110) burst
-        // takes the third (kill-time 108) - the widening is the owner's
+        // The same staged pack, re-staged per owner level: the level-2 (85)
+        // burst takes the second chaser (kill-time 75) too, the level-3 (110)
+        // burst takes the third (kill-time 108) - the widening is the owner's
         // level's authored radius, nothing else (#361).
         var staged = new DungeonEnemy[]
         {
@@ -296,37 +297,37 @@ public class DungeonGrenadeTests
         var expected = new[] { 1, 2, 3 };
         for (var level = 1; level <= expected.Length; level++)
         {
-            game.StageScenario(640f, 360f, 1f, 0f, staged);
-            var killsBefore = game.Kills;
-            var guard = 0;
-            while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
-                game.Update(Dt, new DungeonInput());
-            Assert.True(guard <= 30, "the lob never launched");
-            while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
-                game.Update(Dt, new DungeonInput());
+            var (killsDelta, blastRadius) = BurstTheStagedPack(game, staged, grenadeLevel: level, out var guardOk);
+            Assert.True(guardOk, "the staged lob never resolved");
 
-            Assert.Equal(expected[level - 1], game.Kills - killsBefore);
+            Assert.Equal(expected[level - 1], killsDelta);
+            // The flight's readback names this level's radius too: the value
+            // the heads' ring draws is the burst the sim resolves (#361).
+            Assert.Equal(DungeonTuning.GrenadeBlastRadius(level), blastRadius);
         }
 
         Assert.Equal(0, game.Enemies.Count);
     }
 
     /// <summary>
-    /// Stages the pack, rides the automatic cadence to the launch and the burst,
-    /// and returns the burst's kill delta; <paramref name="guardOk"/> is false
-    /// when the lob never resolved.
+    /// Stages the pack at the owner's given grenade level, rides the automatic
+    /// cadence to the launch and the burst, and returns the burst's kill delta
+    /// plus the flight's committed blast radius, read off the airborne readback;
+    /// <paramref name="guardOk"/> is false when the lob never resolved.
     /// </summary>
-    private static int BurstTheStagedPack(DungeonSetup game, DungeonEnemy[] staged, out bool guardOk)
+    private static (int Kills, float BlastRadius) BurstTheStagedPack(DungeonSetup game, DungeonEnemy[] staged,
+        int grenadeLevel, out bool guardOk)
     {
-        game.StageScenario(640f, 360f, 1f, 0f, staged);
+        game.StageScenario(640f, 360f, 1f, 0f, staged, grenadeLevel);
         var killsBefore = game.Kills;
         var guard = 0;
         while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
             game.Update(Dt, new DungeonInput());
+        var blastRadius = game.GrenadesInFlight.Count > 0 ? game.GrenadesInFlight[0].BlastRadius : 0f;
         while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
             game.Update(Dt, new DungeonInput());
         guardOk = guard <= 120;
-        return game.Kills - killsBefore;
+        return (game.Kills - killsBefore, blastRadius);
     }
 
     [Fact]
@@ -365,19 +366,43 @@ public class DungeonGrenadeTests
     }
 
     [Fact]
-    public void The_grenade_card_is_offered_and_buys_once()
+    public void The_grenade_card_reoffers_until_max()
     {
-        // The pool offers the grenade to everyone — no prerequisite — and its single
-        // level is the whole weapon: owning the card is the demand (#345).
+        // The pool offers the grenade to everyone — no prerequisite — and the card
+        // grows through three levels (#361): the shop re-offers it while below max
+        // (the widening path), and a maxed card stops being offered.
         var entry = DungeonUpgrades.Pool.First(u => u.Spec.Name == DungeonUpgrades.Grenade);
         Assert.Null(entry.Requires);
-        Assert.Equal(1, entry.Spec.MaxLevel);
+        Assert.Equal(3, entry.Spec.MaxLevel);
 
-        // The real flow buys it exactly once: the grind lands the card, and a maxed card
-        // stops being offered — the draw excludes it afterwards.
         var game = DungeonTestPlay.NewGame();
         DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
         Assert.Equal(1, game.UpgradeLevels[DungeonUpgrades.Grenade]);
+
+        // Below max the grenade is ELIGIBLE - it can appear in the random draw
+        // (the re-offer is the widening path); a maxed card can never. Pinned as
+        // a seed sweep: the draw is random, so per-seed appearance varies, but
+        // some seed's draw must carry it below max and no seed's may at max.
+        var offeredBelowMax = 0;
+        var offeredAtMax = 0;
+        for (var seed = 0; seed < 24; seed++)
+        {
+            var belowMax = new Dictionary<string, int> { [DungeonUpgrades.Grenade] = 1 };
+            if (DungeonUpgrades.DrawChoices(belowMax, new Random(seed)).Contains(DungeonUpgrades.Grenade))
+                offeredBelowMax++;
+            var maxed = new Dictionary<string, int> { [DungeonUpgrades.Grenade] = DungeonTuning.GrenadeMaxLevel };
+            if (DungeonUpgrades.DrawChoices(maxed, new Random(seed)).Contains(DungeonUpgrades.Grenade))
+                offeredAtMax++;
+        }
+
+        Assert.True(offeredBelowMax > 0,
+            "the grenade must be eligible below max - the re-offer is the widening path");
+        Assert.True(offeredAtMax == 0, $"a maxed grenade card must never be offered ({offeredAtMax} draws carried it)");
+
+        // The real flow buys it to max through the re-offers: the grind lands
+        // levels 2 and 3, and the maxed card's draw excludes it afterwards.
+        DungeonTestPlay.BuyToMax(game, DungeonUpgrades.Grenade);
+        Assert.Equal(3, game.UpgradeLevels[DungeonUpgrades.Grenade]);
         Assert.DoesNotContain(DungeonUpgrades.Grenade,
             DungeonUpgrades.DrawChoices(game.UpgradeLevels, new Random(5)));
     }
@@ -477,13 +502,14 @@ public class DungeonGrenadeTests
 
                 var detX = arrivalX.Value;
                 var detY = arrivalY.Value;
+                var blast = DungeonTuning.GrenadeBlastRadius(game.UpgradeLevels[DungeonUpgrades.Grenade]);
                 var distances = packAtKillTime
                     .Select(p => MathF.Sqrt((p.X - detX) * (p.X - detX) + (p.Y - detY) * (p.Y - detY)))
                     .OrderBy(d => d)
                     .ToList();
-                var insiders = distances.Count(d => d <= DungeonTuning.GrenadeBlastRadius);
+                var insiders = distances.Count(d => d <= blast);
                 var banded = distances.Count(d =>
-                    d > DungeonTuning.GrenadeBlastRadius - 2f && d < DungeonTuning.GrenadeBlastRadius + 2f);
+                    d > blast - 2f && d < blast + 2f);
                 var kills = game.Kills - killsBefore;
                 seen.Add($"seed {seed} lob {lob}: insiders={insiders} kills={kills} banded={banded}");
                 if (banded > 0 || !accept(insiders))

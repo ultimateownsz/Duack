@@ -107,18 +107,33 @@ public static class DungeonTuning
     public const int WavesPerEnemyHealth = 2;
     public const int EnemyMaxHealthMax = 10;
 
-    // --- The grenade (#345): a cooldown-gated lob — the throw targets the chaser nearest
-    //     the player at throw time (#357; the pack the kiting loop runs from, not the
-    //     walk direction), the facing only as the empty-field fallback, and the arrival
-    //     point clamps into the map bounds so no lob detonates off-map; the flight holds
-    //     its authored airtime and the blast kills every chaser standing inside the
-    //     radius of the arrival point at once. GrenadeThrowDistance is the fallback
-    //     lob's authored reach along the facing. ---
+    // --- The grenade (#345): a multi-level card (#361) - the blast radius grows
+    //     per level, authored per level (level 1 starts meaningfully smaller
+    //     than the old one-size 110; the values retune after a playtest), the
+    //     burst and the #354 ring resolving at the OWNER's current level's
+    //     radius; the throw's targeting (#357) and the automatic input-free
+    //     cadence are unchanged. ---
     public const float GrenadeThrowDistance = 160f;
     public const float GrenadeFlightSeconds = 0.5f;
-    public const float GrenadeBlastRadius = 110f;
     public const float GrenadeCooldownSeconds = 2f;
-    public const int GrenadeMaxLevel = 1;
+    public const int GrenadeMaxLevel = 3;
+    public const float GrenadeBlastRadiusLevel1 = 60f;
+    public const float GrenadeBlastRadiusLevel2 = 85f;
+    public const float GrenadeBlastRadiusLevel3 = 110f;
+
+    /// <summary>The blast radius of the grenade at <paramref name="level"/> (1-based),
+    /// clamped into the authored range - the owner's current level's radius, the
+    /// radius the burst resolves at and the readback carries (#361).</summary>
+    public static float GrenadeBlastRadius(int level)
+    {
+        var clamped = Math.Clamp(level, 1, GrenadeMaxLevel);
+        return clamped switch
+        {
+            1 => GrenadeBlastRadiusLevel1,
+            2 => GrenadeBlastRadiusLevel2,
+            _ => GrenadeBlastRadiusLevel3,
+        };
+    }
 
     // --- The grenade's drawn lob (#351): a quad at each in-flight grenade's position, so
     //     the automatic throw's cadence is visible before audio content lands (the drawn

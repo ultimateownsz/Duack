@@ -388,7 +388,7 @@ public class Game1 : Game
         foreach (var grenade in _dungeon.GrenadesInFlight)
         {
             DrawWorldRectRing(originX, originY, scale, grenade.ArrivalX, grenade.ArrivalY,
-                DungeonTuning.GrenadeBlastRadius, new Color(Color.Orange, DungeonTuning.GrenadeRingAlpha));
+                grenade.BlastRadius, new Color(Color.Orange, DungeonTuning.GrenadeRingAlpha));
             var flash = 0f;
             if (grenade.RemainingFraction < DungeonTuning.GrenadeLobFlashWindow)
             {

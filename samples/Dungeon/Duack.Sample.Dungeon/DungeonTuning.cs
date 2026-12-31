@@ -234,4 +234,23 @@ public static class DungeonTuning
     //     authored here. ---
     public const int MixIconLabelScale = 1;
     public const float MixIconLabelOffset = 6f;
+
+    // --- The VOICES display (#353): the voice cap's readout is the bottom-right cluster's
+    //     own row, one row above the mix icon's, cloning the mix row's geometry exactly —
+    //     square size, right-edge alignment, label-to-square gap, and vertical centering
+    //     come from the mix icon's constants (shared geometry; those stay untouched), so
+    //     the only new number is the row's bottom offset: the mix icon's 16 bottom offset
+    //     + its 24 size + a 6-unit row gap. The square is a gauge whose fill rises with
+    //     the voice pressure (empty at 0/8, full at the cap) and the always-on label
+    //     beside it carries the exact numbers — honest while silent, informative under
+    //     fire. The slot row is the on-demand part: reaching the threshold (half the cap)
+    //     shows it, the hold's expiry after the drop hides it, and it draws directly
+    //     above the gauge row. The colors are the row's own (gold = live voices, the dim
+    //     gray = free headroom); everything rides the existing BMFont/rect paths. ---
+    public const uint VoicesSlotFillRgb = 0xFFD700u;
+    public const uint VoicesSlotEmptyRgb = 0x696969u;
+    public const int VoicesLabelScale = 1;
+    public const float VoicesGaugeBottomOffset = 46f;
+    public const int VoicesShowThreshold = 4;
+    public const float VoicesHoldSeconds = 1f;
 }

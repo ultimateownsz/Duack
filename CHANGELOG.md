@@ -65,6 +65,13 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The dungeon sample's VOICES display reads the cap's headroom in the bottom-right
+  cluster's own row: a square gauge one row above the mix-state icon fills with the voice
+  pressure (empty at 0/8, full at 8/8), the `VOICES 0/8` label beside it cloning the mix
+  row's geometry, and the slot bars appear only while the limiter is under pressure — the
+  active count reaching half the cap shows them, a 1 s hold after it drops back hides
+  them — pinned on the engine-free visibility model; the gauge and label are head-side,
+  riding the pinned `ActiveVoiceCount`, so no new pin for them (#353).
 - The dungeon sample's mix-state signal reads as a compact state-colored icon, replacing the
   screen-edge vignette band: magenta on combat, teal on calm - the icon's own colors, kept
   distinct from the health/enemy palette - easing through the transition, an interrupted fade

@@ -22,14 +22,19 @@ radius at once, riding the existing kill juice, shake, and particles.
 ## Voice limits and cue variation
 
 The dungeon is the portfolio's voice-limit and cue-variation showcase: the on-screen
-**VOICES** counter — the active-voice count plus one slot bar per capped voice, riding the
-existing BMFont HUD — never passes the cap of 8, the limiter stealing the oldest voice
-rather than dropping a cue silently. Every kill — bullet, dash, or the grenade's burst —
+**VOICES** row — the active/cap ratio (e.g. `0/8`) beside its own square gauge, one row
+above the mix-state icon in the screen's bottom-right corner on the existing BMFont HUD,
+the gauge filling with the voice pressure (empty at 0/8, full at the cap) — never
+passes the cap of 8, the limiter stealing the oldest voice
+rather than dropping a cue silently; the slot bars above the row (filled = live voices,
+empty = free headroom) appear only while the limiter is under pressure — a burst or a
+pile-up of kills — lingering a beat after it eases. Every kill — bullet, dash, or the grenade's burst —
 draws its cue from an authored marble bag (`hit-1` / `hit-2` / `hit-3`, no back-to-back
 repeats; a burst draws its pack's worth at once). The bag's composition and the cap ride the
 same authored config (`DungeonAudio.BuildConfig()` → `config.Sfx.VoiceLimits`: global cap 8,
 3 s lifetimes, oldest-voice stealing), aged with `SfxManager.Update` on unscaled time, and
-the accounting is pinned headlessly in `tests/Duack.Sample.Dungeon.Tests` (#349).
+the accounting is pinned headlessly in `tests/Duack.Sample.Dungeon.Tests`, the bars'
+show/hide timing on the visibility model (#349, #353).
 
 The dungeon follows the portfolio's shared bus vocabulary, the same snippet every sample
 README repeats:

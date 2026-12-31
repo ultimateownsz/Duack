@@ -44,6 +44,7 @@ public class Game1 : Game
     private MixStateSetup _mixStates = null!;
     private int _voiceCap;
     private readonly MixStateIcon _mixIcon = new();
+    private readonly VoicesDisplayVisibility _voiceSlots = new();
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private MouseState _previousMouse;
@@ -176,6 +177,9 @@ public class Game1 : Game
         // through the cap (#349). A missing clip (no audio content yet) is an audible no-op.
         _sfx.Update(dt);
         PlayKillCues(frame);
+        // The voice-slot row's visibility reads the same frame's count: a burst shows the
+        // row the frame it lands (#353).
+        _voiceSlots.Update(_sfx.ActiveVoiceCount, dt);
 
         _previousKeyboard = keyboard;
         _previousPad = pad;
@@ -398,6 +402,11 @@ public class Game1 : Game
 
         DrawMixStateIcon(originX, originY, scale, _mixIcon.Displayed,
             _mixStates.ToState ?? _mixStates.CurrentState);
+        // The voices display joins the icon as the bottom-right cluster (#353): the gauge
+        // row (fill + ratio label) one row above the mix row, the slot bars only while
+        // the limiter is under pressure.
+        DrawVoicesGauge(originX, originY, scale);
+        DrawVoiceSlots(originX, originY, scale);
         DrawHud(originX, originY, scale);
         if (_dungeon.Phase == DungeonPhase.UpgradeChoice)
             DrawUpgradeMenu(originX, originY, scale);
@@ -460,10 +469,6 @@ public class Game1 : Game
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
         DrawReadout(originX, originY, scale, 90, "FPS", _fps);
-        // The active-voice counter under it: one digit readout plus one slot bar per cap
-        // voice, so the voice limit is visible even without listening (#349).
-        DrawReadout(originX, originY, scale, 110, "VOICES", _sfx.ActiveVoiceCount);
-        DrawVoiceSlots(originX, originY, scale);
 
         // The mix-state readback (#336), bottom left under the pips: the state machine
         // verifiable while playtesting, before any audio file exists. The live wave
@@ -514,24 +519,72 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// One bar per capped voice slot under the VOICES readout: the filled bars read the
-    /// live voices, the dim ones the free headroom — the cap made visible even without
-    /// listening (#349). Rides the same rect path as every other HUD meter.
+    /// The voices label's ratio text: active/cap — honest while silent (0/8 still names the
+    /// cap), informative under fire (#353). With no cap armed, the bare count.
+    /// </summary>
+    private string VoicesRatioText() =>
+        _voiceCap > 0 ? $"{_sfx.ActiveVoiceCount}/{_voiceCap}" : _sfx.ActiveVoiceCount.ToString();
+
+    /// <summary>
+    /// The voices row in the bottom-right cluster (#353): a square gauge one row above the
+    /// mix-state icon, cloning the mix row's geometry exactly — the same square size and
+    /// right-edge alignment, the label beside it with the same label-to-square gap and
+    /// vertical centering. The gauge's fill rises with the voice pressure (empty at 0/8,
+    /// full at the cap), so the ratio is visible in the icon itself; the always-on label
+    /// carries the exact numbers.
+    /// </summary>
+    private void DrawVoicesGauge(int originX, int originY, float scale)
+    {
+        var size = Math.Max(1, (int)(DungeonTuning.MixIconSize * scale));
+        var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - size;
+        var y = originY + (int)((DungeonTuning.CameraViewHeight - DungeonTuning.VoicesGaugeBottomOffset) * scale) - size;
+
+        // The gauge: the dim background quad is the cap's full shape; the fill quad rises
+        // with the pressure, left to right — fill fraction = active/cap.
+        var active = _sfx.ActiveVoiceCount;
+        DrawRect(new Rectangle(x, y, size, size), IconColor(IconLook.FromRgb(DungeonTuning.VoicesSlotEmptyRgb)));
+        var fillWidth = _voiceCap > 0 ? (int)(size * Math.Clamp((float)active / _voiceCap, 0f, 1f)) : 0;
+        if (fillWidth > 0)
+            DrawRect(new Rectangle(x, y, fillWidth, size), IconColor(IconLook.FromRgb(DungeonTuning.VoicesSlotFillRgb)));
+
+        // The ratio label beside the square: the mix row's label geometry, with the
+        // label/value pair's own internal gap.
+        var textScale = DungeonTuning.VoicesLabelScale;
+        var valueText = VoicesRatioText();
+        var pairGap = (int)(6 * scale);
+        var totalWidth = MeasureGlyphText("VOICES", textScale) + pairGap + MeasureGlyphText(valueText, textScale);
+        var labelHeight = (int)(_hudFont.LineHeight * textScale * HudTextScale);
+        var labelX = x - (int)(DungeonTuning.MixIconLabelOffset * scale) - totalWidth;
+        var labelY = y + (size - labelHeight) / 2;
+        var afterLabel = DrawGlyphText(labelX, labelY, textScale, "VOICES", Color.Gray);
+        DrawGlyphText(afterLabel + pairGap, labelY, textScale, valueText, Color.White);
+    }
+
+    /// <summary>
+    /// The voice-slot row in the bottom-right cluster (#353): the display's on-demand part,
+    /// drawn only while the visibility model says the limiter is under pressure — a row
+    /// directly above the gauge row, right-aligned with it. The filled bars read the live
+    /// voices, the empty ones the free headroom (#349); the colors are the authored tuning
+    /// constants (#353). Rides the same rect path as every other HUD meter.
     /// </summary>
     private void DrawVoiceSlots(int originX, int originY, float scale)
     {
-        if (_voiceCap <= 0)
+        if (_voiceCap <= 0 || !_voiceSlots.Visible)
             return;
         var barWidth = (int)(10 * scale);
         var barHeight = (int)(6 * scale);
         var gap = (int)(4 * scale);
         var rowWidth = _voiceCap * barWidth + (_voiceCap - 1) * gap;
-        var x = originX + (int)((DungeonTuning.CameraViewWidth - 12f) * scale) - rowWidth;
-        var y = originY + (int)(128 * scale);
+        var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - rowWidth;
+        var gaugeTop = originY + (int)((DungeonTuning.CameraViewHeight - DungeonTuning.VoicesGaugeBottomOffset) * scale)
+            - (int)(DungeonTuning.MixIconSize * scale);
+        var y = gaugeTop - gap - barHeight;
         var active = _sfx.ActiveVoiceCount;
+        var fill = IconColor(IconLook.FromRgb(DungeonTuning.VoicesSlotFillRgb));
+        var empty = IconColor(IconLook.FromRgb(DungeonTuning.VoicesSlotEmptyRgb));
         for (var i = 0; i < _voiceCap; i++)
             DrawRect(new Rectangle(x + i * (barWidth + gap), y, barWidth, barHeight),
-                i < active ? Color.Gold : Color.DimGray);
+                i < active ? fill : empty);
     }
 
     private void DrawUpgradeMenu(int originX, int originY, float scale)

@@ -41,7 +41,7 @@ public class Game1 : Game
     private Texture2D _hudFontAtlas = null!;
     private const float HudTextScale = 0.8f; // relative to the 20px BMFont's native size
 
-    private readonly MixVignette _vignette = new();
+    private readonly MixStateIcon _mixIcon = new();
     private readonly DungeonSetup _dungeon = new();
     private MusicManager _music = null!;
     private SfxManager _sfx = null!;
@@ -368,11 +368,11 @@ public class Game1 : Game
                 DungeonTuning.PlayerHalf * 2f, DungeonTuning.PlayerHalf * 2f,
                 _dungeon.PlayerScaleX, _dungeon.PlayerScaleY, Color.CornflowerBlue);
 
-        // The mix-state vignette rides the driver's readback, then draws under the HUD.
-        _vignette.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
+        // The mix-state icon rides the driver's readback, then draws under the HUD.
+        _mixIcon.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
             _mixStates.ElapsedSeconds, _mixStates.DurationSeconds);
 
-        DrawVignette(_vignette.Displayed);
+        DrawMixStateIcon(originX, originY, scale, _mixIcon.Displayed);
         DrawHud(originX, originY, scale);
         if (_dungeon.Phase == DungeonPhase.UpgradeChoice)
             DrawUpgradeMenu(originX, originY, scale);
@@ -700,30 +700,16 @@ public class Game1 : Game
         _spriteBatch!.Draw(_pixel, rect, color);
 
     /// <summary>
-    /// The mix-state vignette (#343): a stepped screen-edge band pass in the model's tint,
-    /// the outermost ring at the computed alpha and each inner ring a step weaker, drawn
-    /// under the HUD text so the mix's transition reads at the screen edge.
+    /// The mix-state icon (#351): a compact square in the model's eased tint, top-right at
+    /// the bottom of the stats stack — the state-colored signal the screen-edge band used
+    /// to carry, drawn at the corner the maintainer named uncluttered.
     /// </summary>
-    private void DrawVignette(VignetteLook look)
+    private void DrawMixStateIcon(int originX, int originY, float scale, IconLook look)
     {
-        if (look.A <= 0f)
-            return;
-        var tint = new Color(look.R, look.G, look.B);
-        var width = GraphicsDevice.Viewport.Width;
-        var height = GraphicsDevice.Viewport.Height;
-        for (var ring = 0; ring < DungeonTuning.VignetteBandSteps; ring++)
-        {
-            var ringAlpha = look.A * (DungeonTuning.VignetteBandSteps - ring) / DungeonTuning.VignetteBandSteps;
-            var color = new Color(tint, ringAlpha);
-            var inset = (int)(ring * DungeonTuning.VignetteBandThickness);
-            var thickness = (int)DungeonTuning.VignetteBandThickness;
-            // The top/bottom strips span the ring's inset width; the side strips fill
-            // between them, so the four tile the band exactly once per ring.
-            DrawRect(new Rectangle(inset, inset, width - 2 * inset, thickness), color);
-            DrawRect(new Rectangle(inset, height - inset - thickness, width - 2 * inset, thickness), color);
-            DrawRect(new Rectangle(inset, inset + thickness, thickness, height - 2 * (inset + thickness)), color);
-            DrawRect(new Rectangle(width - inset - thickness, inset + thickness, thickness, height - 2 * (inset + thickness)), color);
-        }
+        var size = Math.Max(1, (int)(DungeonTuning.MixIconSize * scale));
+        var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - size;
+        var y = originY + (int)(DungeonTuning.MixIconTopOffset * scale);
+        DrawRect(new Rectangle(x, y, size, size), new Color(look.R, look.G, look.B));
     }
 
     /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>

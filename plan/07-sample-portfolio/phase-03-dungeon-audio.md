@@ -197,3 +197,6 @@ files in the same commit as the work the decision describes.
   box together with its throw cue — the cue needs the same launch
   readback, and no contract line demands a drawn projectile
   (maintainer ruling, 2026-12-31).
+- D38: the mix-state signal is a state-colored icon top-right under
+  the stats stack, replacing the band — the band alternative rejected
+  by the maintainer's playtest (#351; maintainer ruling, 2026-12-31).

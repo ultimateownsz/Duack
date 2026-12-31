@@ -44,6 +44,19 @@ One line per released preview; the detail follows below.
   element hosts lean on) is headless-tested, and the bridge contracts are pinned byte-for-byte by
   `WebAudioUnlockHintTests` (the `window.DuackAudio` markers, the retired-global absence, the
   samples' script tags). Perceptual behavior stays the maintainer's browser runs.
+- The 2026-12-27 planning session's outcomes are recorded in the plan
+  workspace: the deferred register gains five entries (parallel music
+  groups with the per-voice disposal cost noted, per-bus player
+  settings - the pair-only store stays deliberate - a dynamic-mix
+  intensity preference, a multi-voice web music backend, a dedicated
+  spatial-audio sample), and the sample-portfolio overview records the
+  maintainer's decision that the dungeon game retires the story demos
+  as the mix-state showcase once #171's fight cycle lands and the
+  story keepers migrate, as its own recorded change under the
+  salvage-before-delete discipline. #171 carries the matching
+  upgrade-preview refinement comment (preview tiers, post-commit
+  semantics, the no-leakage pin). Docs only - no code changed (#323).
+
 ## [0.2.0-preview.2] - 2026-12-29
 
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same

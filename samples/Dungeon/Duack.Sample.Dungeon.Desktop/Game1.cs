@@ -353,6 +353,12 @@ public class Game1 : Game
         foreach (var bullet in _dungeon.Bullets)
             DrawWorldRect(originX, originY, scale, bullet.X, bullet.Y, 8f, 8f, Color.Yellow);
 
+        // The grenade's lob in flight (#351): a small quad per in-flight position, so the
+        // automatic throw's cadence is visible before audio content lands.
+        foreach (var grenade in _dungeon.GrenadesInFlight)
+            DrawWorldRect(originX, originY, scale, grenade.X, grenade.Y,
+                DungeonTuning.GrenadeLobSize, DungeonTuning.GrenadeLobSize, Color.Orange);
+
         foreach (var enemy in _dungeon.Enemies)
             DrawWorldRect(originX, originY, scale, enemy.X, enemy.Y, DungeonTuning.EnemyRadius * 2f, DungeonTuning.EnemyRadius * 2f, Color.OrangeRed);
 

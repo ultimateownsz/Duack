@@ -196,7 +196,10 @@ files in the same commit as the work the decision describes.
 - D37: the in-flight lob's drawn visual folds into the audio-content
   box together with its throw cue — the cue needs the same launch
   readback, and no contract line demands a drawn projectile
-  (maintainer ruling, 2026-12-31).
+  (maintainer ruling, 2026-12-31). Amended 2026-12-31 (#351): the
+  drawn lob landed there, ahead of the audio box — the automatic
+  throw read as dead in play with an invisible lob — while the throw
+  cue still waits for the audio-content box.
 - D38: the mix-state signal is a state-colored icon top-right under
   the stats stack, replacing the band — the band alternative rejected
   by the maintainer's playtest (#351; maintainer ruling, 2026-12-31).

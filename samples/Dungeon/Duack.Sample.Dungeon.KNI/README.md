@@ -14,9 +14,9 @@ icon at the bottom of the top-right stats stack warms as combat engages and cool
 release, its color easing with the transition, an interrupted fade continuing from the color on
 screen (#351).
 The shop's Grenade upgrade rides the same core (#345): bought once, it lobs itself whenever
-its cooldown allows — no control row, there is no input for it — and its blast kills every
-chaser inside the arrival point's radius at once, riding the existing kill juice,
-shake, and particles.
+its cooldown allows — no control row, there is no input for it — the lob visible as a
+small quad in flight (#351) — and its blast kills every chaser inside the arrival point's
+radius at once, riding the existing kill juice, shake, and particles.
 
 ## Voice limits and cue variation
 

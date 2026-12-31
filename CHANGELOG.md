@@ -58,6 +58,10 @@ One line per released preview; the detail follows below.
   run - 8 voices, 3 s lifetimes, oldest stolen - with the HUD's VOICES counter and slot bars
   making the cap visible. The accounting is pinned headlessly; every draw stays an audible
   no-op until audio content lands (#349).
+- The dungeon sample's grenade lob draws its flight: all three heads render a small quad at
+  each in-flight grenade's position, so the automatic two-second throw cadence reads in play
+  before any audio content lands. No new pins - the draw rides the already-pinned
+  `GrenadesInFlight` readback, presentation only (#351).
 
 ### Changed
 

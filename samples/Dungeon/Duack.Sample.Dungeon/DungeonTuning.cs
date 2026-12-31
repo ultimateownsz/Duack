@@ -116,6 +116,11 @@ public static class DungeonTuning
     public const float GrenadeCooldownSeconds = 2f;
     public const int GrenadeMaxLevel = 1;
 
+    // --- The grenade's drawn lob (#351): a small quad at each in-flight grenade's
+    //     position, so the automatic throw's cadence is visible before audio content
+    //     lands (the drawn visual pulled forward from the audio-content box) ---
+    public const float GrenadeLobSize = 8f;
+
     /// <summary>The closing speed of wave <paramref name="waveNumber"/>'s chasers (1-based).</summary>
     public static float WaveEnemySpeed(int waveNumber) =>
         EnemySpeed * Math.Min(EnemySpeedMaxScale, 1f + EnemySpeedGainPerWave * Math.Max(0, waveNumber - 1));

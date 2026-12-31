@@ -30,10 +30,12 @@ browsers require before audio can play (#175, #177), so nothing here precludes t
 
 This sample is the portfolio's voice-limit and cue-variation showcase, and the README leads
 with it because it is the point. Hold fire under wave pressure: the on-screen **VOICES**
-label — the active/cap ratio (e.g. `0/8`), riding above the mix-state icon in the screen's
-bottom-right corner on the existing BMFont HUD — never passes the cap of 8, and the slot
-bars above it (filled = live voices, empty = free headroom) appear only while the limiter
-is under pressure — a burst or a pile-up of kills — lingering a beat after it eases. The
+row — the active/cap ratio (e.g. `0/8`) beside its own square gauge, one row above the
+mix-state icon in the screen's bottom-right corner on the existing BMFont HUD, the gauge
+filling with the voice pressure (empty at 0/8, full at the cap) — never passes the cap of
+8, and the slot bars above the row (filled = live voices, empty = free headroom) appear
+only while the limiter is under pressure — a burst or a pile-up of kills — lingering a
+beat after it eases. The
 limiter steals the oldest voice rather than
 dropping a cue silently, and the counter's accounting is pinned headlessly: the fight's real
 pressure (cooldown-gated volleys plus the grenade's pack burst, each voice alive for its

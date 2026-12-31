@@ -235,25 +235,22 @@ public static class DungeonTuning
     public const int MixIconLabelScale = 1;
     public const float MixIconLabelOffset = 6f;
 
-    // --- The VOICES display (#353): the voice cap's readout lives in the bottom-right
-    //     cluster as the mix icon's neighbor. The always-on label carries the active/cap
-    //     ratio ("0/8") so the cap's existence reads even while every draw is still a
-    //     missing clip — honest while silent, informative under fire; its offsets are the
-    //     mix icon's bottom-right constants' siblings (those stay untouched): the right
-    //     offset lines the label's right edge up with the icon's, the bottom offset clears
-    //     the icon's footprint (its 16 bottom offset + 24 size) plus a 6-unit gap. The
-    //     slot row is the on-demand part: the active count reaching the threshold (half
-    //     the cap of 8) shows it, dropping back under starts the hold, and the row hides
-    //     when the hold expires; it draws directly above the label, a filled slot a live
-    //     voice and an empty one free headroom. The colors are the row's own authored
-    //     constants (gold = live voices, the dim gray = free headroom, the meter language
-    //     the health pips established); everything rides the existing BMFont/rect paths,
-    //     no second glyph renderer. ---
+    // --- The VOICES display (#353): the voice cap's readout is the bottom-right cluster's
+    //     own row, one row above the mix icon's, cloning the mix row's geometry exactly —
+    //     square size, right-edge alignment, label-to-square gap, and vertical centering
+    //     come from the mix icon's constants (shared geometry; those stay untouched), so
+    //     the only new number is the row's bottom offset: the mix icon's 16 bottom offset
+    //     + its 24 size + a 6-unit row gap. The square is a gauge whose fill rises with
+    //     the voice pressure (empty at 0/8, full at the cap) and the always-on label
+    //     beside it carries the exact numbers — honest while silent, informative under
+    //     fire. The slot row is the on-demand part: reaching the threshold (half the cap)
+    //     shows it, the hold's expiry after the drop hides it, and it draws directly
+    //     above the gauge row. The colors are the row's own (gold = live voices, the dim
+    //     gray = free headroom); everything rides the existing BMFont/rect paths. ---
     public const uint VoicesSlotFillRgb = 0xFFD700u;
     public const uint VoicesSlotEmptyRgb = 0x696969u;
     public const int VoicesLabelScale = 1;
-    public const float VoicesLabelRightOffset = 12f;
-    public const float VoicesLabelBottomOffset = 46f;
+    public const float VoicesGaugeBottomOffset = 46f;
     public const int VoicesShowThreshold = 4;
     public const float VoicesHoldSeconds = 1f;
 }

@@ -34,6 +34,17 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Fixed
+
+- Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the
+  switched track from a stale halfway position: a deliberate user pause fired a false
+  natural-end report (the element host's wantPlaying-aware isStopped() reads a paused
+  element as stopped, and the backend's end poll ran during the pause), the Repeat=Track
+  playlist re-played the track, and the same-src bridge resumed the paused element
+  mid-position while the state machine stayed frozen. The music backend now gates its
+  natural-end detection on its own pause flag; headless pins prove the core's
+  pause/resume state machine was already correct (#366).
+
 ### Internal
 
 - The adapters' JS-bound surface ships untested, deliberately (#297): `AudioElementMediaPlayerHost`,

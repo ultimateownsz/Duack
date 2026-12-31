@@ -20,6 +20,7 @@
   <Project Path="samples/Dungeon/Duack.Sample.Dungeon/Duack.Sample.Dungeon.csproj" />
   <Project Path="samples/Dungeon/Duack.Sample.Dungeon.Desktop/Duack.Sample.Dungeon.Desktop.csproj" />
   <Project Path="samples/Dungeon/Duack.Sample.Dungeon.KNI/Duack.Sample.Dungeon.KNI.csproj" />
+  <Project Path="samples/Dungeon/Duack.Sample.Dungeon.Web/Duack.Sample.Dungeon.Web.csproj" />
   <Project Path="samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj" />
   <Project Path="samples/Story/Duack.Sample.Story.Web/Duack.Sample.Story.Web.csproj" />
 </Solution>

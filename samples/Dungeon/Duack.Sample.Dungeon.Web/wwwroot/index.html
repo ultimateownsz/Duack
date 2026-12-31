@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duack — Dungeon (MonoGame.Web / browser-wasm)</title>
+    <style>
+        html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: #000; overflow: hidden; }
+        #root { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #canvas { display: block; width: 100%; height: 100%; background: #000; }
+        #boot-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; cursor: pointer; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+        #boot-screen h1 { margin: 0 0 1rem 0; font-size: 2rem; color: #3b82f6; }
+        #boot-screen p { margin: 0 0 2rem 0; font-size: 1.1rem; color: #ddd; }
+        #boot-screen .start-btn { background: #3b82f6; color: #fff; border: none; border-radius: 6px; padding: 0.8rem 1.6rem; font-size: 1.1rem; cursor: pointer; }
+        #boot-screen .start-btn:hover { background: #2563eb; }
+        #host-status { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; font-size: 0.85rem; color: #9ca3af; white-space: pre-wrap; }
+        #host-status.error { color: #f87171; }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <!-- The dungeon's HUD (wave strip, pips, readouts, the mix-state readback) is
+         canvas-drawn by the game itself: the page is boot + status only, no DOM card. -->
+    <div id="boot-screen">
+        <h1>Duack — Dungeon</h1>
+        <p>Game feel first: movement, dash, camera, juice — placeholder rectangles</p>
+        <p>Click Start or press any button on your controller.</p>
+        <button class="start-btn" id="start-btn">Start</button>
+        <div id="host-status"></div>
+    </div>
+
+    <script src="duack-music.js"></script>
+    <script src="duack-webaudio.js"></script>
+    <script type="module">
+        // The game's keys would scroll the page (Space = fire, arrows = move):
+        // the same prevention MonsterProjectWeb's frb-web.js installs (production-proven).
+        globalThis.addEventListener('keydown', (e) => {
+            if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
+        }, { passive: false });
+
+        import { start } from './_monogame/monogame-web-host.js';
+
+        const status = document.getElementById('host-status');
+        const boot = document.getElementById('boot-screen');
+        function show(message, isError) {
+            status.textContent = message;
+            status.classList.toggle('error', !!isError);
+        }
+
+        // The boot gate: one start, from the Start button or any gamepad button press
+        // (the KNI head's boot behavior, page-side so it works whatever the MonoGame.Web
+        // preview's SDL2 pad support delivers). A pad press is NOT a user-activation
+        // gesture in Chromium, so audio stays locked until the first click/keypress —
+        // the documented unlock contract; duack-music's wantPlaying retry makes the first
+        // track audible mid-position then.
+        let started = false;
+        function begin() {
+            if (started) return;
+            started = true;
+
+            // Pre-boot bridge check: the adapter's JS must be in the served folder beside
+            // index.html. Without it the managed boot dies in the JSImport resolver with a
+            // cryptic AggregateException ("DuackAudio not found"); this surfaces the real
+            // cause on the status line instead.
+            if (!window.DuackAudio || !window.DuackAudio.music) {
+                started = false;
+                show('duack-music.js did not load — window.DuackAudio.music is missing. ' +
+                     'Serve the PUBLISH OUTPUT (bin/Release/net10.0/publish/wwwroot), where ' +
+                     'duack-music.js sits beside index.html; a stale or partial folder is ' +
+                     'the usual cause.', true);
+                return;
+            }
+            try {
+                start({
+                    root: document.getElementById('root'),
+                    canvas: document.getElementById('canvas'),
+                    onStatus: (s) => show(s.stage + ': ' + s.message),
+                    onFirstFrame: () => { boot.style.display = 'none'; },
+                    onError: (e) => show('ERROR ' + e.stage + ': ' + e.code + ' — ' + e.message, true)
+                });
+            } catch (error) {
+                started = false;
+                show('Host start failed: ' + error, true);
+            }
+        }
+
+        document.getElementById('start-btn').addEventListener('click', begin);
+
+        // Any connected pad's pressed button starts the game (poll + the connect event).
+        function pollPadStart() {
+            if (started) return;
+            const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (const pad of pads) {
+                if (!pad || !pad.connected) continue;
+                for (const button of pad.buttons) {
+                    if (button.pressed) { begin(); return; }
+                }
+            }
+        }
+        setInterval(pollPadStart, 100);
+        window.addEventListener('gamepadconnected', pollPadStart);
+    </script>
+</body>
+</html>

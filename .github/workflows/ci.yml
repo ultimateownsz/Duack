@@ -86,9 +86,16 @@ jobs:
           dotnet build samples/Crossfade/Duack.Sample.Crossfade.KNI/Duack.Sample.Crossfade.KNI.csproj -c Release
           dotnet publish samples/Crossfade/Duack.Sample.Crossfade.Web/Duack.Sample.Crossfade.Web.csproj -c Release
 
-      - name: Build the dungeon web head explicitly (#286)
+      # The dungeon web heads follow the crossfade step's shape (#338, the exp 17
+      # presentation ruling: both web heads per sample): .KNI (Blazor/KNI) builds and
+      # .Web (MonoGame.Web) publishes, so the Emscripten link is proven. Both are
+      # solution members now (the crossfade precedent); the wasm-tools install above
+      # already covers the solution build, and the explicit step still fails here on a
+      # drop from the solution or a browser-only break (#229's ruling).
+      - name: Build the dungeon web heads explicitly (#338)
         run: |
           dotnet build samples/Dungeon/Duack.Sample.Dungeon.KNI/Duack.Sample.Dungeon.KNI.csproj -c Release
+          dotnet publish samples/Dungeon/Duack.Sample.Dungeon.Web/Duack.Sample.Dungeon.Web.csproj -c Release
 
       - name: Verify core is BCL-only (empty package cache)
         run: |

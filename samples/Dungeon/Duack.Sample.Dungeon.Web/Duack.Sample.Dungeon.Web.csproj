@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <WasmBuildNative>true</WasmBuildNative>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Dungeon</RootNamespace>
+    <AssemblyName>Duack.Sample.Dungeon.Web</AssemblyName>
+    <DefineConstants>$(DefineConstants);MGWEB</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.Native" Version="3.8.7-preview.1" />
+    <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="3.8.7-preview.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The engine-free game-feel core plus the real MonoGame.Web adapter (the exp 17
+         ruling: the seams live in the adapter package, never compile-includes): the
+         adapter supplies the element music host over the duack-music.js bridge and the
+         WebAudio sfx backend; the managers live in the core. No audio content ships with
+         this sample (the maintainer authors audio; agents none), so the manifest read is
+         guarded and the head runs silent until audio content lands. -->
+    <ProjectReference Include="..\Duack.Sample.Dungeon\Duack.Sample.Dungeon.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.MonoGame.Web\Duack.MonoGame.Web.csproj" />
+    <!-- The HUD font is shared the same way: one committed atlas (the core's), and every
+         head's wwwroot carries its own copy. -->
+    <SharedFontContent Include="..\Duack.Sample.Dungeon\Content\Fonts\**\*.*" />
+  </ItemGroup>
+
+  <!-- The adapter's JS bridges, copied into the head's wwwroot at build time (the KNI
+       sample's convention: a head serves its own copy, so a stale incremental publish or
+       a half-flowing static-web-asset set cannot 404 the bridge out from under the page;
+       the file is authored once, in the adapter). Both copies reach publish under the
+       same relative path with identical bytes, so the duplicate-publish error is off. -->
+  <PropertyGroup>
+    <DuackWebBridgesRoot>$(MSBuildProjectDirectory)\..\..\..\src\Duack.MonoGame.Web\wwwroot</DuackWebBridgesRoot>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+  <Target Name="CopyDuackWebBridges"
+          BeforeTargets="AssignTargetPaths"
+          Inputs="$(DuackWebBridgesRoot)\duack-music.js;$(DuackWebBridgesRoot)\duack-webaudio.js"
+          Outputs="$(MSBuildProjectDirectory)\wwwroot\duack-music.js;$(MSBuildProjectDirectory)\wwwroot\duack-webaudio.js">
+    <Copy SourceFiles="$(DuackWebBridgesRoot)\duack-music.js;$(DuackWebBridgesRoot)\duack-webaudio.js"
+          DestinationFolder="$(MSBuildProjectDirectory)\wwwroot"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopySharedFontContent"
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
+          Inputs="@(SharedFontContent)"
+          Outputs="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')">
+    <Copy SourceFiles="@(SharedFontContent)"
+          DestinationFiles="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

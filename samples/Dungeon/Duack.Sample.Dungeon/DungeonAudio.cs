@@ -4,7 +4,7 @@ using Duack;
 namespace Duack.Sample.Dungeon;
 
 /// <summary>
-/// The dungeon's audio config, authored once so both heads provably run the same mix:
+/// The dungeon's audio config, authored once so all three heads provably run the same mix:
 /// "calm" is the identity baseline, "combat" ducks the music bus while the sfx bus stays
 /// loud. Fade durations live in <see cref="DungeonTuning"/> beside the thresholds that
 /// drive them. The kill cues draw from the authored marble bag under the global voice
@@ -12,7 +12,7 @@ namespace Duack.Sample.Dungeon;
 /// </summary>
 public static class DungeonAudio
 {
-    /// <summary>The global SFX voice cap both heads run; the HUD draws one slot bar per cap voice.</summary>
+    /// <summary>The global SFX voice cap all three heads run; the HUD draws one slot bar per cap voice.</summary>
     public const int GlobalVoiceCap = 8;
 
     /// <summary>

@@ -146,8 +146,8 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   camera shake, and particles (#345)
 - kill cues through the marble bag under the global voice cap: every kill (bullet, dash, or
   the grenade burst, which draws its pack's worth at once) draws from the authored
-  `hit-1`/`hit-2`/`hit-3` bag with no immediate repeat, the drawn cues ride the frame to both
-  heads' `SfxManager`s over the `WithVoiceLimit(8, 3s, Oldest)` config, and both HUDs read the
+  `hit-1`/`hit-2`/`hit-3` bag with no immediate repeat, the drawn cues ride the frame to the
+  heads' `SfxManager`s over the `WithVoiceLimit(8, 3s, Oldest)` config, and the heads' HUDs read the
   VOICES count plus one slot bar per cap voice off the existing BMFont path; headless pins
   cover two full bag cycles, 12 s of held fire reaching the cap without passing it and
   draining to zero, and the burst's multi-cue draw through the capped manager — all audible

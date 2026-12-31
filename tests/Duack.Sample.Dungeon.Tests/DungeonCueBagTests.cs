@@ -111,7 +111,44 @@ public class DungeonCueBagTests
         throw new InvalidOperationException(string.Join("; ", failures));
     }
 
-    // --- The drive loop: what both heads play per frame, pinned here ---
+    [Fact]
+    public void A_bullet_kills_flag_and_cue_survive_the_contact_resolution_sharing_its_frame()
+    {
+        var game = DungeonTestPlay.NewGame(1234);
+
+        // A frame whose only kill is a bullet kill is the mixed-frame case the contact
+        // resolution's fresh frame used to discard: the flag and the drawn cue both resolve
+        // before the contacts run, and the returned frame must carry both (#349).
+        for (var i = 0; i < 60_000; i++)
+        {
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+            {
+                game.CloseUpgradeMenu();
+                continue;
+            }
+            if (game.Phase == DungeonPhase.RunOver)
+            {
+                game.StartRun();
+                continue;
+            }
+            var dashing = game.PlayerDashing;
+            var killsBefore = game.Kills;
+            var frame = game.Update(Dt, DungeonTestPlay.PlayOneFrameForTrace(game));
+            // No dash contact this frame means no dash kill shares it: the flag's truth is
+            // the bullet kill's alone (a dash that started or ran this frame would have set
+            // it inside the contacts regardless).
+            if (frame.EnemyKilled && !dashing && !game.PlayerDashing)
+            {
+                Assert.True(game.Kills > killsBefore, "the flag must ride a real kill");
+                Assert.NotNull(frame.KillCues);
+                Assert.Single(frame.KillCues);
+                return;
+            }
+        }
+        throw new InvalidOperationException("the dungeon never produced a bullet-only kill frame");
+    }
+
+    // --- The drive loop: what the heads play per frame, pinned here ---
 
     private static DungeonFrame Step(DungeonSetup game)
     {
@@ -161,7 +198,7 @@ public class DungeonCueBagTests
             new MusicPlaylistController(new PlaylistConfigBuilder().Build()),
             new MusicConfig());
         // No explicit voice limits: the limiter arms itself from the authored config, the
-        // same path both heads ride.
+        // same path all three heads ride.
         return new SfxManager(library, new FakeSfxBackend(), music, sfxConfig: DungeonAudio.BuildConfig().Sfx);
     }
 

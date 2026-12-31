@@ -72,7 +72,7 @@ public class DungeonVoiceLimitTests
         Assert.Equal(0, sfx.ActiveVoiceCount);
     }
 
-    // --- The head drive loop: what both heads play per frame, pinned here ---
+    // --- The head drive loop: what the heads play per frame, pinned here ---
 
     /// <summary>
     /// A firing run with the grenade owned: bullet kills plus the automatic bursts supply
@@ -139,7 +139,7 @@ public class DungeonVoiceLimitTests
             new MusicPlaylistController(new PlaylistConfigBuilder().Build()),
             new MusicConfig());
         // No explicit voice limits: the limiter arms itself from the authored config, the
-        // same path both heads ride.
+        // same path all three heads ride.
         return new SfxManager(library, new FakeSfxBackend(), music, sfxConfig: DungeonAudio.BuildConfig().Sfx);
     }
 

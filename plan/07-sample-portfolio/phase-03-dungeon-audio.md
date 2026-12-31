@@ -124,6 +124,9 @@ evidence, never as status.
 - [ ] the grenade reads in play: the run's first shop offers it first
   (every later shop keeps the random pool), and the lob draws bigger
   and flashes on approach (#358)
+- [ ] the grenade grows through the shop: a three-level card whose
+  blast radius widens per level (60/85/110), the ring and the burst at
+  the owner's level's radius — D40 (#361)
 - [ ] the upgrade menu's audible choices: each shop card an audible
   change on one owned topic, config hot-updated at runtime — #173
   (issue pending)

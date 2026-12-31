@@ -70,13 +70,11 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
-- The dungeon sample's grenade grows through the shop: a three-level card (the cost
-  following the existing per-level scaling) whose blast radius is authored per level -
-  60/85/110, level 1 meaningfully smaller than the old one-size 110 - with the burst and
-  the AoE ring resolving at the owner's level's radius on all three heads; the ring rides
-  the readback's committed radius, no new render pin - head-side presentation over the
-  sim-owned geometry; the shop re-offers the card while below max, and the first shop
-  still leads with it at level 1 (#361).
+- The dungeon sample's grenade grows through the shop: a three-level card whose blast
+  radius is authored per level - 60/85/110, level 1 meaningfully smaller than the old
+  one-size - with the burst and the AoE ring resolving at the owner's level's radius on
+  all three heads; the shop re-offers the card while below max, and the first shop still
+  leads with it at level 1 (#361).
 - The dungeon sample's shop offers the grenade first: the run's first shop (the first
   wave's rollover) leads its choices with the grenade - the first upgrade the player can
   make, always affordable there (every kill drops a coin and the rollover banks them all,

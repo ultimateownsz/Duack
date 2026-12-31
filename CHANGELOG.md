@@ -53,6 +53,11 @@ One line per released preview; the detail follows below.
   cooldown-gated AoE lob - the grenade throws itself every two seconds along the player's
   facing, and its blast kills every chaser inside the arrival point's radius at once, riding
   the existing kill juice, screen shake, and particles (#345).
+- The dungeon sample's kills sound through an authored marble bag (no immediate repeats; a
+  grenade burst draws its pack's worth at once) under the global voice cap all three heads
+  run - 8 voices, 3 s lifetimes, oldest stolen - with the HUD's VOICES counter and slot bars
+  making the cap visible. The accounting is pinned headlessly; every draw stays an audible
+  no-op until audio content lands (#349).
 
 ### Changed
 

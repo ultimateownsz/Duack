@@ -17,6 +17,33 @@ its cooldown allows — no control row, there is no input for it — and its bla
 chaser inside the arrival point's radius at once, riding the existing kill juice, shake,
 and particles.
 
+## Voice limits and cue variation
+
+The dungeon is the portfolio's voice-limit and cue-variation showcase: the on-screen
+**VOICES** counter — the active-voice count plus one slot bar per capped voice, riding the
+existing BMFont HUD — never passes the cap of 8, the limiter stealing the oldest voice
+rather than dropping a cue silently. Every kill — bullet, dash, or the grenade's burst —
+draws its cue from an authored marble bag (`hit-1` / `hit-2` / `hit-3`, no back-to-back
+repeats; a burst draws its pack's worth at once). The bag's composition and the cap ride the
+same authored config (`DungeonAudio.BuildConfig()` → `config.Sfx.VoiceLimits`: global cap 8,
+3 s lifetimes, oldest-voice stealing), aged with `SfxManager.Update` on unscaled time, and
+the accounting is pinned headlessly in `tests/Duack.Sample.Dungeon.Tests` (#349).
+
+The dungeon follows the portfolio's shared bus vocabulary, the same snippet every sample
+README repeats:
+
+```csharp
+var config = new AudioConfigBuilder()
+    .WithBus("ambience", 0.8f)   // world audio: region loops, weather
+    .WithBus("ui", 0.9f)         // interface cues: menus, clicks
+    .Build();
+// A play routed to "ambience" is world audio, one routed to "ui" is interface;
+// an un-routed play — every kill cue in this dungeon — lands on sfx.
+```
+
+Everything here stays an audible no-op until the audio-content box lands the files — a
+missing clip does not play — but the counter's accounting is real and visible now.
+
 ## Run
 
 Requires the .NET 10 SDK with the wasm-tools workload (`dotnet workload install

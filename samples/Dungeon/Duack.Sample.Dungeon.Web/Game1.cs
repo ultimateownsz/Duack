@@ -19,8 +19,10 @@ namespace Duack.Sample.Dungeon;
 /// runs riding the survivors loop (#293). The audio layer wires the real managers over
 /// the empty-library path (#336): web cannot enumerate directories and no audio content
 /// ships, so the manifest read is guarded and everything runs silent until audio content
-/// lands. Music rides the adapter's <see cref="AudioElementMediaPlayerHost"/> over the
-/// duack-music.js bridge; MonoGame.Web's SDL2 input needs no KNI input-factory workaround.
+/// lands. Every kill's drawn cue plays through the voice-capped <see cref="SfxManager"/>
+/// while the HUD counts the active voices (#349). Music rides the adapter's
+/// <see cref="AudioElementMediaPlayerHost"/> over the duack-music.js bridge;
+/// MonoGame.Web's SDL2 input needs no KNI input-factory workaround.
 ///
 /// <para>Keyboard: WASD or arrows move, M toggles manual aiming (the gun auto-aims and
 /// auto-fires by default), left-click/Space/J fires, LeftShift/K dashes, 1/2/3 or the mouse
@@ -43,6 +45,7 @@ public class Game1 : Game
     private MusicManager _music = null!;
     private SfxManager _sfx = null!;
     private MixStateSetup _mixStates = null!;
+    private int _voiceCap;
     private readonly MixVignette _vignette = new();
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
@@ -109,6 +112,8 @@ public class Game1 : Game
             masterVolume: config.Buses[BusNames.Master].Volume,
             sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
         _mixStates = new MixStateSetup(config, _music.Buses, _sfx.Buses);
+        // The HUD's slot-bar count mirrors the limiter the config actually arms (#349).
+        _voiceCap = config.Sfx.VoiceLimits?.GlobalMaxVoices ?? 0;
     }
 
     protected override void LoadContent()
@@ -141,15 +146,16 @@ public class Game1 : Game
             Exit();
         var pad = GamePad.GetState(PlayerIndex.One);
 
+        DungeonFrame frame;
         switch (_dungeon.Phase)
         {
             case DungeonPhase.UpgradeChoice:
                 // The shop holds the world; the selection is explicit presses, hover, or clicks.
-                _dungeon.Update(dt, default);
+                frame = _dungeon.Update(dt, default);
                 UpdateUpgradeMenu(dt, keyboard, pad, Mouse.GetState());
                 break;
             case DungeonPhase.RunOver:
-                _dungeon.Update(dt, default);
+                frame = _dungeon.Update(dt, default);
                 if (KeyPressed(keyboard, Keys.Enter, Keys.Space) || PadPressed(pad, Buttons.Start))
                     _dungeon.StartRun();
                 break;
@@ -158,7 +164,7 @@ public class Game1 : Game
                 // mouse cursor takes the aim (the right stick overrides either way).
                 if (KeyPressed(keyboard, Keys.M) || PadPressed(pad, Buttons.Y))
                     _manualAim = !_manualAim;
-                _dungeon.Update(dt, ReadInput(keyboard, pad, Mouse.GetState()));
+                frame = _dungeon.Update(dt, ReadInput(keyboard, pad, Mouse.GetState()));
                 break;
         }
 
@@ -168,9 +174,25 @@ public class Game1 : Game
         _vignette.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
             _mixStates.ElapsedSeconds, _mixStates.DurationSeconds);
 
+        // The voice limiter ages its voices on unscaled time, then the frame's drawn kill
+        // cues play: one cue per kill, so a grenade burst plays its pack's worth at once
+        // through the cap (#349). A missing clip (no audio content yet) is an audible no-op.
+        _sfx.Update(dt);
+        PlayKillCues(frame);
+
         _previousKeyboard = keyboard;
         _previousPad = pad;
         base.Update(gameTime);
+    }
+
+    /// <summary>Plays the frame's drawn kill cues through the standard sfx path, no duck —
+    /// the heads' half of the bag's frame ride (#349).</summary>
+    private void PlayKillCues(DungeonFrame frame)
+    {
+        if (frame.KillCues is null)
+            return;
+        foreach (var killCue in frame.KillCues)
+            _sfx.Play(killCue, duck: false);
     }
 
     /// <summary>
@@ -434,6 +456,10 @@ public class Game1 : Game
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
         DrawReadout(originX, originY, scale, 90, "FPS", _fps);
+        // The active-voice counter under it: one digit readout plus one slot bar per cap
+        // voice, so the voice limit is visible even without listening (#349).
+        DrawReadout(originX, originY, scale, 110, "VOICES", _sfx.ActiveVoiceCount);
+        DrawVoiceSlots(originX, originY, scale);
 
         // The mix-state readback (#336), bottom left under the pips: the state machine
         // verifiable while playtesting, before any audio file exists. The live wave
@@ -480,6 +506,27 @@ public class Game1 : Game
         var x = originX + (int)((DungeonTuning.CameraViewWidth - 12f) * scale) - totalWidth;
         x = DrawGlyphText(x, y0, 1, label, Color.Gray);
         DrawGlyphText(x + gap, y0, 1, valueText, Color.White);
+    }
+
+    /// <summary>
+    /// One bar per capped voice slot under the VOICES readout: the filled bars read the
+    /// live voices, the dim ones the free headroom — the cap made visible even without
+    /// listening (#349). Rides the same rect path as every other HUD meter.
+    /// </summary>
+    private void DrawVoiceSlots(int originX, int originY, float scale)
+    {
+        if (_voiceCap <= 0)
+            return;
+        var barWidth = (int)(10 * scale);
+        var barHeight = (int)(6 * scale);
+        var gap = (int)(4 * scale);
+        var rowWidth = _voiceCap * barWidth + (_voiceCap - 1) * gap;
+        var x = originX + (int)((DungeonTuning.CameraViewWidth - 12f) * scale) - rowWidth;
+        var y = originY + (int)(128 * scale);
+        var active = _sfx.ActiveVoiceCount;
+        for (var i = 0; i < _voiceCap; i++)
+            DrawRect(new Rectangle(x + i * (barWidth + gap), y, barWidth, barHeight),
+                i < active ? Color.Gold : Color.DimGray);
     }
 
     private void DrawUpgradeMenu(int originX, int originY, float scale)

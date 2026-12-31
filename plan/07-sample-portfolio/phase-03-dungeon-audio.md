@@ -105,9 +105,9 @@ evidence, never as status.
   kills a pack at once — the voice cap's on-demand showcase moment,
   riding the existing upgrade, shake, and particle systems — D34
   (#345)
-- [ ] kill cues through the marble bag and the global voice cap, with
+- [x] kill cues through the marble bag and the global voice cap, with
   the on-screen active-voice counter on both heads — the #275/#281
-  salvage re-lands (issue pending)
+  salvage re-lands (#349)
 - [x] gameplay-driven combat/calm mix states riding the wave pressure,
   the next wave's spawns interrupting the calm fade mid-transition —
   #171 adapted from rooms to the wave field (#336)
@@ -144,6 +144,14 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   lob that throws itself on the authored cadence from the player's facing and kills every
   chaser inside the arrival point's blast radius at once, riding the existing kill juice,
   camera shake, and particles (#345)
+- kill cues through the marble bag under the global voice cap: every kill (bullet, dash, or
+  the grenade burst, which draws its pack's worth at once) draws from the authored
+  `hit-1`/`hit-2`/`hit-3` bag with no immediate repeat, the drawn cues ride the frame to the
+  heads' `SfxManager`s over the `WithVoiceLimit(8, 3s, Oldest)` config, and the heads' HUDs read the
+  VOICES count plus one slot bar per cap voice off the existing BMFont path; headless pins
+  cover two full bag cycles, 12 s of held fire reaching the cap without passing it and
+  draining to zero, and the burst's multi-cue draw through the capped manager — all audible
+  no-ops until the audio-content box lands the files (#349)
 
 ## Decisions and gotchas
 

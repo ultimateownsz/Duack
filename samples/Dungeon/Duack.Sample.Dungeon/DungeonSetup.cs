@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Duack;
 
 namespace Duack.Sample.Dungeon;
 
@@ -56,6 +57,14 @@ public sealed class DungeonSetup
     // The grenade (#345): one lob in the air at a time; the cooldown is the gate, not ammo.
     private GrenadeFlightInstance? _grenade;
     private float _grenadeCooldownRemaining;
+
+    // The kill-cue bag (#349): every kill draws its cue from the authored composition, so
+    // consecutive kills never sound the same even under an identical shot cadence. The bag
+    // shuffles on its own seeded random, never the simulation's: a cue draw must not
+    // perturb the seeded simulation the headless pins reproduce.
+    private const int KillCueBagSeed = 340_913;
+    private readonly MarbleBag<string> _killCues =
+        new(DungeonAudio.KillCues, new Random(KillCueBagSeed), avoidImmediateRepeat: true);
 
     // Squash & stretch as deviations from scale 1 along the world axes, easing back to rest.
     private float _devX;
@@ -221,7 +230,7 @@ public sealed class DungeonSetup
         frame = MoveGrenade(deltaSeconds, frame);
         MoveEnemies(deltaSeconds);
         frame = ResolveBulletHits(frame);
-        frame = ResolveContacts(deltaSeconds, dashContact);
+        frame = ResolveContacts(frame, deltaSeconds, dashContact);
 
         // The wave rolls over once the quota is downed: kills are the only way the wave
         // progresses, so the check rides the kill resolution.
@@ -381,6 +390,7 @@ public sealed class DungeonSetup
         // so no dead lob outlives its burst — through the freeze frames least of all
         // (a hit-stop holds the world but not a corpse in the lane) (#345).
         _grenadeSnapshot.Clear();
+        List<string>? burstCues = null;
         for (var i = _enemies.Count - 1; i >= 0; i--)
         {
             var enemy = _enemies[i];
@@ -396,6 +406,10 @@ public sealed class DungeonSetup
             // arrives EnemyRespawnDelaySeconds later (#286).
             _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
             frame = frame with { EnemyKilled = true };
+            // The burst draws its pack's worth of cues in the one frame it kills — the
+            // voice cap's on-demand showcase (#349).
+            if (_killCues.TryDraw(out var killCue))
+                (burstCues ??= new List<string>()).Add(killCue);
 
             // The kill juice: a small freeze, a shake, and the body bursting to particles.
             _freezeRemaining = DungeonTuning.HitStopSeconds;
@@ -403,6 +417,9 @@ public sealed class DungeonSetup
             Burst(enemy.X, enemy.Y, DungeonTuning.KillBurstCount, DungeonTuning.KillParticleLifeSeconds,
                 DungeonTuning.KillParticleSize, DungeonTuning.KillParticleMinSpeed, DungeonTuning.KillParticleMaxSpeed);
         }
+
+        if (burstCues is not null)
+            frame = frame with { KillCues = burstCues };
         return frame;
     }
 
@@ -422,6 +439,7 @@ public sealed class DungeonSetup
     /// </summary>
     private DungeonFrame ResolveBulletHits(DungeonFrame frame)
     {
+        List<string>? killCues = null;
         for (var bulletIndex = _bullets.Count - 1; bulletIndex >= 0; bulletIndex--)
         {
             var bullet = _bullets[bulletIndex];
@@ -444,6 +462,10 @@ public sealed class DungeonSetup
                     DropCoins(enemy.X, enemy.Y);
                     _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
                     frame = frame with { EnemyKilled = true };
+                    // Every kill draws from the bag, so consecutive kills never sound the
+                    // same even when the same shot cadence produces them (#349).
+                    if (_killCues.TryDraw(out var killCue))
+                        (killCues ??= new List<string>()).Add(killCue);
                     _freezeRemaining = DungeonTuning.HitStopSeconds;
                     _camera.AddShake(DungeonTuning.ShakeOnKill);
                     Burst(enemy.X, enemy.Y, DungeonTuning.KillBurstCount, DungeonTuning.KillParticleLifeSeconds,
@@ -456,6 +478,9 @@ public sealed class DungeonSetup
                 break;
             }
         }
+
+        if (killCues is not null)
+            frame = frame with { KillCues = killCues };
         return frame;
     }
 
@@ -788,9 +813,11 @@ public sealed class DungeonSetup
     /// Contact resolution: a dashing player kills chasers it touches; a chaser touching a
     /// vulnerable player hurts it (knockback, i-frames) and, on the third hit, downs it (#286).
     /// </summary>
-    private DungeonFrame ResolveContacts(float deltaSeconds, bool dashContact)
+    private DungeonFrame ResolveContacts(DungeonFrame frame, float deltaSeconds, bool dashContact)
     {
-        var frame = new DungeonFrame();
+        // The incoming frame rides through untouched: a frame where bullets and the burst
+        // already drew their cues must deliver all of them, not just the contacts' (#349).
+        List<string>? killCues = null;
 
         for (var i = _enemies.Count - 1; i >= 0; i--)
         {
@@ -811,6 +838,10 @@ public sealed class DungeonSetup
                 // arrives EnemyRespawnDelaySeconds later (#286).
                 _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
                 frame = frame with { EnemyKilled = true };
+                // A dash through a crowd kills several at once: each kill draws its own
+                // cue, so the burst reads as a varied volley, not a stack (#349).
+                if (_killCues.TryDraw(out var killCue))
+                    (killCues ??= new List<string>()).Add(killCue);
 
                 // The kill juice: a small freeze, a shake, and the body bursting to particles.
                 _freezeRemaining = DungeonTuning.HitStopSeconds;
@@ -856,6 +887,8 @@ public sealed class DungeonSetup
             }
         }
 
+        if (killCues is not null)
+            frame = frame with { KillCues = killCues };
         return frame;
     }
 
@@ -1019,5 +1052,10 @@ public sealed record DungeonGrenade(float X, float Y);
 /// <summary>One coin lying on the field: position only; banking it is the pickup's effect.</summary>
 public sealed record DungeonCoin(float X, float Y);
 
-/// <summary>What one frame did to the world: the one-shot feel events heads react to (#286).</summary>
-public readonly record struct DungeonFrame(bool EnemyKilled, bool PlayerHit, bool PlayerDown);
+/// <summary>
+/// What one frame did to the world: the one-shot feel events heads react to (#286), plus
+/// the kill cues the bag drew this frame (#349) — one cue per kill, so a grenade burst
+/// carries its pack's worth at once; null on a frame with no kills. A missing clip plays
+/// as an audible no-op until the audio content lands.
+/// </summary>
+public readonly record struct DungeonFrame(bool EnemyKilled, bool PlayerHit, bool PlayerDown, IReadOnlyList<string>? KillCues = null);

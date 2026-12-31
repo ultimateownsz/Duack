@@ -7,10 +7,19 @@ poses, and particle trails and bursts — all on placeholder rectangles, all pin
 headlessly in `tests/Duack.Sample.Dungeon.Tests` (#286). The deepnight GameFeelDemo is the
 technique reference.
 
-The game runs **silent** by design: the audio layer (mix states, voice limits, cue
-variation) is a later phase, built on a game the maintainer has called fun. The web head
-already starts from the press-anywhere gesture that browsers require before audio can
-play (#175, #177), so nothing here precludes that layer.
+The audio layer's **gameplay-driven mix states** are wired (#336) — a case distinct from the
+story demos' scripted rides: the story sample's mix follows an authored script, while the
+dungeon's driver reads the wave pressure around the player every frame (combat while the pack
+presses, calm once it thins, the calm fade interrupted mid-fade by the next wave's respawns).
+The motivation is a reddit request relayed in #171: "the last enemy from wave one keeps the
+fight mix going; when it dies, the mix starts fading," and a new wave starting halfway into
+that fade must come back from its current volume — no snap, no restart from zero. The game
+still runs **silent** until audio content lands (the maintainer authors audio; no audio files
+ship with the sample), but the state machine is real and readable in the HUD while
+playtesting. The web head plays the same states over the KNI platform `MediaPlayer` and
+WebAudio today; when content lands it moves to the MonoGame.Web adapter, the crossfade
+example's pattern. The web head already starts from the press-anywhere gesture that
+browsers require before audio can play (#175, #177), so nothing here precludes that layer.
 
 ## Run
 
@@ -44,4 +53,7 @@ run builds on the last.
 - `../Duack.Sample.Dungeon` — the engine-free game-feel core (pure BCL): the controller,
   camera rig, and every authored constant in `DungeonTuning`.
 - This project — the MonoGame DesktopGL head: input translation (keyboard + gamepad) and
-  placeholder-rectangle rendering. No audio wiring yet.
+  placeholder-rectangle rendering, plus the audio wiring: a guarded library scan (no audio
+  content exists yet, so it falls back to the empty library), the real `MusicManager` /
+  `SfxManager` over the `SoundEffectClipLibrary`, and the `MixStateSetup` driver whose
+  readback line the HUD draws.

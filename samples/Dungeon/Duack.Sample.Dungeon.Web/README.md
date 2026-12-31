@@ -2,8 +2,13 @@
 
 The KNI/Blazor WASM head of the dungeon sample: the same engine-free game-feel core as
 the desktop head — walk + dash, camera lookahead/lerp/shake, hit-stop, squash & stretch,
-particles — rendered as placeholder rectangles (#286). The game runs **silent** by
-design; the audio layer is a later phase.
+particles — rendered as placeholder rectangles (#286). The audio layer's **gameplay-driven
+mix states** are wired over the KNI platform `MediaPlayer` and WebAudio (#336), the same
+case the desktop head plays; the game still runs **silent** until audio content lands —
+no audio content ships with the sample, web heads cannot enumerate directories, and no
+manifest exists to read, so the guarded manifest read falls back to the empty library.
+When audio content lands it ships as the checked-in manifest plus files and this head
+moves to the MonoGame.Web adapter, the crossfade example's pattern.
 
 ## Run
 
@@ -38,3 +43,7 @@ gamepad button as user activation, so the first click or keypress is the one tha
   re-dispatch workaround for pads present at boot.
 - The host ticks the game from `requestAnimationFrame` with a variable time step, so the
   dash cooldown and every authored duration stay wall-clock accurate at any rAF rate.
+- The audio layer (#336): the real `MusicManager` / `SfxManager` over the KNI backends
+  (`MediaPlayerMusicBackend`, `WebAudioSfxBackend`), driven by the same `MixStateSetup`
+  the desktop head runs; its readback line is drawn in the HUD bottom left, so the state
+  machine stays verifiable while playtesting before any audio file exists.

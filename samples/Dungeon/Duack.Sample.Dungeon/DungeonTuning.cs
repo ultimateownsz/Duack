@@ -214,13 +214,14 @@ public static class DungeonTuning
     public const float MixCalmFadeSeconds = 4f;
 
     // --- The mix-state icon (#351): the state-colored signal the screen-edge band used to
-    //     carry (#343), now a compact square top-right at the bottom of the stats stack —
-    //     the corner the maintainer named uncluttered. The warm/cool tints survive from
-    //     the band's constants; the icon's size and position offsets are the authored
-    //     geometry, in the HUD's view-space units, scaled with the rest of the HUD. ---
+    //     carry (#343), now a compact square in the screen's bottom-right corner — the
+    //     empty area under the field, the corner the maintainer named. The warm/cool
+    //     tints survive from the band's constants; the icon's size and position offsets
+    //     (from the view's right and bottom edges) are the authored geometry, in the
+    //     HUD's view-space units, scaled with the rest of the HUD. ---
     public const uint VignetteWarmTintRgb = 0xFF783Cu;
     public const uint VignetteCoolTintRgb = 0x5A8CFFu;
-    public const float MixIconSize = 10f;
+    public const float MixIconSize = 24f;
     public const float MixIconRightOffset = 12f;
-    public const float MixIconTopOffset = 140f;
+    public const float MixIconBottomOffset = 16f;
 }

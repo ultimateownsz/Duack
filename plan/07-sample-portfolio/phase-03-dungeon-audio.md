@@ -200,6 +200,9 @@ files in the same commit as the work the decision describes.
   drawn lob landed there, ahead of the audio box — the automatic
   throw read as dead in play with an invisible lob — while the throw
   cue still waits for the audio-content box.
-- D38: the mix-state signal is a state-colored icon top-right under
-  the stats stack, replacing the band — the band alternative rejected
-  by the maintainer's playtest (#351; maintainer ruling, 2026-12-31).
+- D38: the mix-state signal is a state-colored icon replacing the
+  band — placed in the screen's bottom-right corner and sized to stay
+  noticed by the maintainer's capture review, which moved it from the
+  first top-right placement under the stats stack; the band
+  alternative was rejected by the maintainer's playtest (#351;
+  maintainer rulings, 2026-12-31).

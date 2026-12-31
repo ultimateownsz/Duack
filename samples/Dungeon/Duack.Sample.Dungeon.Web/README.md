@@ -12,9 +12,9 @@ exists to read, so the guarded manifest read falls back to the empty library. Wh
 content lands it ships as the checked-in manifest plus files, and both web heads read it
 (the crossfade example's pattern).
 While the states ride the audio config, the change itself reads on screen: a compact state-colored
-icon at the bottom of the top-right stats stack warms as combat engages and cools back on the
-release, its color easing with the transition, an interrupted fade continuing from the color on
-screen (#351).
+icon in the screen's bottom-right corner warms as combat engages and cools back on the release,
+its color easing with the transition, an interrupted fade continuing from the color on screen
+(#351).
 The shop's Grenade upgrade rides the same core (#345): bought once, it lobs itself whenever
 its cooldown allows — no control row, there is no input for it — the lob visible as a
 small quad in flight (#351) — and its blast kills every chaser inside the arrival point's

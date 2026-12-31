@@ -730,15 +730,15 @@ public class Game1 : Game
     private static Color IconColor(IconLook look) => new(look.R, look.G, look.B);
 
     /// <summary>
-    /// The mix-state icon (#351): a compact square in the model's eased tint, top-right at
-    /// the bottom of the stats stack — the state-colored signal the screen-edge band used
-    /// to carry, drawn at the corner the maintainer named uncluttered.
+    /// The mix-state icon (#351): a compact square in the model's eased tint, in the
+    /// screen's bottom-right corner — the empty area under the field, the state-colored
+    /// signal the screen-edge band used to carry.
     /// </summary>
     private void DrawMixStateIcon(int originX, int originY, float scale, IconLook look)
     {
         var size = Math.Max(1, (int)(DungeonTuning.MixIconSize * scale));
         var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - size;
-        var y = originY + (int)(DungeonTuning.MixIconTopOffset * scale);
+        var y = originY + (int)((DungeonTuning.CameraViewHeight - DungeonTuning.MixIconBottomOffset) * scale) - size;
         DrawRect(new Rectangle(x, y, size, size), IconColor(look));
     }
 

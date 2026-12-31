@@ -15,9 +15,9 @@ The motivation is a reddit request relayed in #171: "the last enemy from wave on
 fight mix going; when it dies, the mix starts fading," and a new wave starting halfway into
 that fade must come back from its current volume — no snap, no restart from zero.
 While the states ride the audio config, the change itself reads on screen: a compact state-colored
-icon at the bottom of the top-right stats stack warms as combat engages and cools back on the
-release, its color easing with the transition, an interrupted fade continuing from the color on
-screen (#351). The game
+icon in the screen's bottom-right corner warms as combat engages and cools back on the release,
+its color easing with the transition, an interrupted fade continuing from the color on screen
+(#351). The game
 still runs **silent** until audio content lands (the maintainer authors audio; no audio files
 ship with the sample), but the state machine is real and readable in the HUD while
 playtesting. The web head plays the same states over the KNI platform `MediaPlayer` and

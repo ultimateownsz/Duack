@@ -343,20 +343,63 @@ public sealed class DungeonSetup
     /// The grenade (#345): the throw is automatic — owning the card is the demand, the
     /// cooldown the only gate, no throw input exists — so while the card is owned, the
     /// lane is clear, and the cooldown has burned off, the lob launches itself from the
-    /// player along the facing. The clear-lane check keeps one lob in the air at a time
-    /// structurally, not by the tuning accident that the cooldown outlasts the flight.
+    /// player. It flies to the chaser nearest the player at throw time (#357) — the pack
+    /// the kiting loop runs from, not the last walk direction — with the facing only as
+    /// the empty-field fallback, and the arrival point clamps into the map bounds so no
+    /// lob ever detonates off-map. The flight holds its authored airtime; the per-throw
+    /// speed is the distance the lob must cover. The clear-lane check keeps one lob in
+    /// the air at a time structurally, not by the tuning accident that the cooldown
+    /// outlasts the flight.
     /// </summary>
     private void HandleGrenadeThrow()
     {
         if (_grenade is not null || _grenadeCooldownRemaining > 0f || Level(DungeonUpgrades.Grenade) <= 0)
             return;
         _grenadeCooldownRemaining = DungeonTuning.GrenadeCooldownSeconds;
+
+        // The lob targets the pack (#357): the enemy nearest the player at throw time —
+        // in a kiting loop that is the pack trailing the runner, which the old
+        // walk-direction throw flew away from. No enemies: the fallback rides the facing
+        // at the authored throw distance.
+        var targetX = _playerX + _facingX * DungeonTuning.GrenadeThrowDistance;
+        var targetY = _playerY + _facingY * DungeonTuning.GrenadeThrowDistance;
+        var nearestSquared = float.MaxValue;
+        foreach (var enemy in _enemies)
+        {
+            var dx = enemy.X - _playerX;
+            var dy = enemy.Y - _playerY;
+            var squared = dx * dx + dy * dy;
+            if (squared < nearestSquared)
+            {
+                nearestSquared = squared;
+                targetX = enemy.X;
+                targetY = enemy.Y;
+            }
+        }
+
+        // The arrival clamps into the map bounds (#357): no lob detonates off-map, the
+        // fallback's overshoot at an edge least of all.
+        targetX = Math.Clamp(targetX, 0f, DungeonTuning.WorldWidth);
+        targetY = Math.Clamp(targetY, 0f, DungeonTuning.WorldHeight);
+
+        var toX = targetX - _playerX;
+        var toY = targetY - _playerY;
+        var distance = MathF.Sqrt(toX * toX + toY * toY);
+        var dirX = _facingX;
+        var dirY = _facingY;
+        if (distance > 0.001f)
+        {
+            dirX = toX / distance;
+            dirY = toY / distance;
+        }
+
         _grenade = new GrenadeFlightInstance
         {
             X = _playerX,
             Y = _playerY,
-            DirX = _facingX,
-            DirY = _facingY,
+            DirX = dirX,
+            DirY = dirY,
+            Speed = distance / DungeonTuning.GrenadeFlightSeconds,
             Remaining = DungeonTuning.GrenadeFlightSeconds,
         };
     }
@@ -375,7 +418,7 @@ public sealed class DungeonSetup
         _grenadeSnapshot.Clear();
         if (_grenade is null)
             return frame;
-        var speed = DungeonTuning.GrenadeThrowDistance / DungeonTuning.GrenadeFlightSeconds;
+        var speed = _grenade.Speed;
         _grenade.X += _grenade.DirX * speed * deltaSeconds;
         _grenade.Y += _grenade.DirY * speed * deltaSeconds;
         _grenade.Remaining -= deltaSeconds;
@@ -436,6 +479,7 @@ public sealed class DungeonSetup
         public float Y;
         public float DirX;
         public float DirY;
+        public float Speed;
         public float Remaining;
     }
 
@@ -558,6 +602,45 @@ public sealed class DungeonSetup
             return;
         _pendingChoices.Clear();
         Phase = DungeonPhase.Running;
+    }
+
+    /// <summary>
+    /// Headless-pin seam: parks the player, sets the facing, and replaces the field, so
+    /// the pins can stage the exact geometries a real grind cannot stage deterministically —
+    /// a pack trailing a kiting runner, an empty field at a map edge (#357). The staging
+    /// also clears the flight lane, the stray shots, and the respawn pump's countdown, so
+    /// a staged scenario plays out on its own; when the grenade card is owned, the next
+    /// live frame throws. Test infrastructure: the heads never call it.
+    /// </summary>
+    public void StageScenario(float playerX, float playerY, float facingX, float facingY,
+        IReadOnlyList<DungeonEnemy> enemies)
+    {
+        _playerX = Math.Clamp(playerX, DungeonTuning.PlayerHalf, DungeonTuning.WorldWidth - DungeonTuning.PlayerHalf);
+        _playerY = Math.Clamp(playerY, DungeonTuning.PlayerHalf, DungeonTuning.WorldHeight - DungeonTuning.PlayerHalf);
+        _velX = 0f;
+        _velY = 0f;
+        var facingLength = MathF.Sqrt(facingX * facingX + facingY * facingY);
+        if (facingLength > 0.001f)
+        {
+            _facingX = facingX / facingLength;
+            _facingY = facingY / facingLength;
+        }
+        else
+        {
+            _facingX = 1f;
+            _facingY = 0f;
+        }
+
+        _bullets.Clear();
+        _bulletSnapshot.Clear();
+        _grenade = null;
+        _grenadeSnapshot.Clear();
+        _grenadeCooldownRemaining = 0f;
+        _freezeRemaining = 0f;
+        _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
+        _enemies.Clear();
+        foreach (var enemy in enemies)
+            _enemies.Add(enemy);
     }
 
     /// <summary>

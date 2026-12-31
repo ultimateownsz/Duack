@@ -209,3 +209,15 @@ files in the same commit as the work the decision describes.
   style guide's Paradox of the Active User); the band alternative was
   rejected by the maintainer's playtest (#351; maintainer rulings,
   2026-12-31).
+- D39: the grenade's throw targets the pack, not the walk — at throw
+  time the lob flies to the enemy nearest the player (the pack the
+  kiting loop runs from, which the landed throw flew away from: the
+  blast burst ahead of a kiting runner, on empty ground), the last
+  facing only as the empty-field fallback, and the arrival point clamps
+  into the map bounds so no lob ever detonates off-map; the flight
+  keeps its authored airtime (the per-throw speed is the distance the
+  lob must cover, so the #354 arrival readback stays exact), and the
+  throw stays automatic and input-free (D36 holds). This supersedes the
+  fixed-distance-along-facing shape D34's ruling landed; the card, the
+  cadence, and the burst are unchanged (#357; maintainer playtest,
+  2026-12-31).

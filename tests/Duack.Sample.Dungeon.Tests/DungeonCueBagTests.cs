@@ -71,11 +71,8 @@ public class DungeonCueBagTests
             // config, so the burst's drawn cues play straight through the cap.
             var sfx = BuildCappedSfx();
 
-            // Face the pack's bulk: the lob flies along the facing, so the blast lands in
-            // the converging column instead of on empty field.
-            var (faceX, faceY) = PackDirection(game);
-            game.Update(Dt, new DungeonInput(faceX, faceY));
-
+            // The lob targets the chaser nearest the player (#357), so the burst lands in
+            // the converging column on its own — the staging just rides the cadence.
             var killsBefore = game.Kills;
             for (var i = 0; i < (int)(8f / Dt); i++)
             {
@@ -173,20 +170,6 @@ public class DungeonCueBagTests
                 return frame;
         }
         throw new InvalidOperationException("the dungeon never produced a kill-cue draw");
-    }
-
-    /// <summary>The pack's bulk direction from the player; the fallback faces +X.</summary>
-    private static (float X, float Y) PackDirection(DungeonSetup game)
-    {
-        var sumX = 0f;
-        var sumY = 0f;
-        foreach (var enemy in game.Enemies)
-        {
-            sumX += enemy.X - game.PlayerX;
-            sumY += enemy.Y - game.PlayerY;
-        }
-        var length = MathF.Sqrt(sumX * sumX + sumY * sumY);
-        return length > 0.001f ? (sumX / length, sumY / length) : (1f, 0f);
     }
 
     private static SfxManager BuildCappedSfx()

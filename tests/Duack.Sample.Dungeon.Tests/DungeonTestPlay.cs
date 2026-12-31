@@ -70,7 +70,10 @@ internal static class DungeonTestPlay
         for (var attempt = 0; attempt < 8; attempt++)
         {
             var game = NewGame(seed + attempt);
-            PurchaseUpgrade(game, DungeonUpgrades.Dash);
+            // Strictly the dash: the dash pins stage around the dash alone — a side-bought
+            // grenade throws automatic bursts whose freezes land inside the pins' short
+            // windows and steer the world under them (#357).
+            PurchaseUpgrade(game, DungeonUpgrades.Dash, buyOnlyPreferred: true);
             if (game.Phase != DungeonPhase.Running || !game.DashUnlocked)
                 continue;
             if (!QuietField(game))
@@ -166,8 +169,13 @@ internal static class DungeonTestPlay
     /// prerequisite must be earnable), and the shop closes unpaid when nothing is
     /// affordable. A run-over is not the end of the grind: the offer lottery can outlive
     /// one run, so the next run starts (the survivors loop's own contract) and the grind
-    /// continues on wave one. The shop is left closed and the run live on return.</summary>
-    public static void PurchaseUpgrade(DungeonSetup game, string name, int maxFrames = 60000)
+    /// continues on wave one. The shop is left closed and the run live on return.
+    /// With <paramref name="buyOnlyPreferred"/>, no other card is bought on the way — the
+    /// grind waits for the target's offer — because a staging built around one upgrade
+    /// (the dash) must not carry another card's side effects (the grenade's automatic
+    /// bursts) into the state the pin assumes (#357).</summary>
+    public static void PurchaseUpgrade(DungeonSetup game, string name, bool buyOnlyPreferred = false,
+        int maxFrames = 60000)
     {
         for (var frame = 0; frame < maxFrames; frame++)
         {
@@ -184,12 +192,29 @@ internal static class DungeonTestPlay
             }
             if (game.Phase == DungeonPhase.UpgradeChoice)
             {
-                if (!BuyAnyAffordable(game, name))
+                if (buyOnlyPreferred ? !BuyPreferredOnly(game, name) : !BuyAnyAffordable(game, name))
                     game.CloseUpgradeMenu();
                 continue;
             }
             game.Update(Dt, PlayOneFrame(game));
         }
+    }
+
+    /// <summary>Buys the named choice only, when the open shop offers it and the purse
+    /// pays; false otherwise. The strict cousin of <see cref="BuyAnyAffordable"/>: a
+    /// staging built around one upgrade must not side-buy the rest of the pool.</summary>
+    public static bool BuyPreferredOnly(DungeonSetup game, string name)
+    {
+        for (var slot = 0; slot < game.PendingChoices.Count; slot++)
+        {
+            if (game.PendingChoices[slot].Name != name)
+                continue;
+            var before = game.Coins;
+            game.ChooseUpgrade(slot);
+            if (game.Coins < before)
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Buys an affordable choice in the open shop, preferring the named upgrade;

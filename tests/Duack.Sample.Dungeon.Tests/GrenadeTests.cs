@@ -38,11 +38,23 @@ public class DungeonGrenadeTests
         Assert.NotEmpty(game.GrenadesInFlight);
         Assert.True(game.GrenadeCooldownRemaining > 0f, "the throw must start the cooldown gate");
 
-        // The lob rides its authored airtime: one frame before the nominal arrival it is
-        // still airborne (a hit-stop pause can only delay the arrival, never shorten it).
+        // The lob rides its authored airtime: one live tick before the nominal arrival it
+        // is still airborne. The launch update itself was the flight's first tick; kills
+        // may pause the world (hit-stop) and a burst that downs the wave's quota opens
+        // the shop — neither shortens the flight, so the pin counts live ticks and
+        // closes any shop on the way, keeping the cadence asserts on a live world.
         var flightFrames = (int)MathF.Ceiling(DungeonTuning.GrenadeFlightSeconds / Dt);
-        for (var i = 1; i < flightFrames; i++)
+        var ticks = 1;
+        var guard = 0;
+        while (ticks < flightFrames - 1 && guard++ < 400)
+        {
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+                game.CloseUpgradeMenu();
+            if (game.Phase == DungeonPhase.Running && game.FreezeRemaining <= 0f)
+                ticks++;
             game.Update(Dt, new DungeonInput());
+        }
+        Assert.True(guard <= 400, "the flight never reached its second-to-last tick");
         Assert.NotEmpty(game.GrenadesInFlight);
 
         // The lane sits empty the moment the lob has arrived: the readback empties as
@@ -62,10 +74,14 @@ public class DungeonGrenadeTests
         // The frame the gate elapses, the cadence throws again on its own and rearms
         // at the full authored value: the decrement and the relaunch share the frame,
         // so the readable signal is the lane refilling while the gate reads full.
-        var guard = 0;
-        while (game.GrenadesInFlight.Count == 0 && game.GrenadeCooldownRemaining > 0f && guard++ < 400)
+        var guard2 = 0;
+        while (game.GrenadesInFlight.Count == 0 && game.GrenadeCooldownRemaining > 0f && guard2++ < 400)
+        {
+            if (game.Phase == DungeonPhase.UpgradeChoice)
+                game.CloseUpgradeMenu();
             game.Update(Dt, new DungeonInput());
-        Assert.True(guard <= 400, "the cooldown never elapsed");
+        }
+        Assert.True(guard2 <= 400, "the cooldown never elapsed");
         Assert.NotEmpty(game.GrenadesInFlight);
         Assert.Equal(DungeonTuning.GrenadeCooldownSeconds, game.GrenadeCooldownRemaining, 0.001f);
     }
@@ -88,12 +104,14 @@ public class DungeonGrenadeTests
         // AoE ring hangs on (#354) — and the lob's last airborne position is that
         // arrival: the ring marks where the burst lands, never a moving target.
         var arrivals = new List<(float X, float Y)>();
+        var fractions = new List<float>();
         float lastX = 0f, lastY = 0f;
         var guard = 0;
         while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
         {
             var grenade = game.GrenadesInFlight[0];
             arrivals.Add((grenade.ArrivalX, grenade.ArrivalY));
+            fractions.Add(grenade.RemainingFraction);
             lastX = grenade.X;
             lastY = grenade.Y;
             game.Update(Dt, new DungeonInput());
@@ -105,6 +123,17 @@ public class DungeonGrenadeTests
             Assert.Equal(arrivals[0].X, a.X, 0.5f);
             Assert.Equal(arrivals[0].Y, a.Y, 0.5f);
         });
+
+        // The readback also carries the flight's remaining fraction (#358): it rides the
+        // authored airtime from the launch toward 0 at the arrival — strictly decreasing,
+        // no wall clock — the deterministic phase the heads' approach flash pulses on.
+        Assert.True(fractions[0] > 0.9f,
+            $"the fraction must start at the launch, was {fractions[0]}");
+        Assert.True(fractions[^1] < 0.1f,
+            $"the fraction must end at the arrival, was {fractions[^1]}");
+        for (var i = 1; i < fractions.Count; i++)
+            Assert.True(fractions[i] < fractions[i - 1],
+                $"the remaining fraction must strictly decrease through the flight, {fractions[i - 1]} then {fractions[i]}");
 
         var arrivalX = arrivals[0].X;
         var arrivalY = arrivals[0].Y;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Duack.Sample.Dungeon;
 
@@ -82,6 +83,55 @@ public class DungeonShopTests
         Assert.Equal(1, game.UpgradeLevels[choice.Name]);
         Assert.Equal(coinsBefore - cost, game.Coins);
         Assert.True(game.PendingChoices[0].BoughtThisVisit);
+    }
+
+    [Fact]
+    public void The_first_shop_of_a_run_offers_the_grenade_first()
+    {
+        // The run's first shop opens at the first wave's rollover (#358): the grenade
+        // leads its offer — the first upgrade the player can make, deterministically,
+        // every run — while the rest of the draw stays random. Pinned across seeds: no
+        // run's first shop may open with anything else in the first card's slot.
+        var offenders = new List<string>();
+        for (var seed = 1234; seed < 1240; seed++)
+        {
+            var game = DungeonTestPlay.NewGame(seed);
+            Assert.True(
+                DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice && g.WaveNumber == 2),
+                $"seed {seed}: the first wave's quota never rolled the first shop over");
+            if (game.PendingChoices[0].Name != DungeonUpgrades.Grenade)
+                offenders.Add($"seed {seed}: first card was {game.PendingChoices[0].Name}");
+        }
+
+        Assert.True(offenders.Count == 0,
+            "the first shop must offer the grenade first: " + string.Join("; ", offenders));
+    }
+
+    [Fact]
+    public void A_later_shop_is_not_forced_to_offer_the_grenade_first()
+    {
+        // Past the first shop the grenade has no reserved slot (#358): the second shop's
+        // offer is the unchanged random draw. Pinned across seeds as "not every second
+        // shop leads with it" — a first-offer rule that fired on every shop would fail
+        // this; the natural draw leading with it on a seed is a legitimate random draw.
+        var forcedCount = 0;
+        var shopsSeen = 0;
+        for (var seed = 1234; seed < 1240; seed++)
+        {
+            var game = DungeonTestPlay.NewGame(seed);
+            if (!DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice && g.WaveNumber == 2))
+                continue;
+            game.CloseUpgradeMenu();
+            if (!DungeonTestPlay.PlayUntil(game, g => g.Phase == DungeonPhase.UpgradeChoice && g.WaveNumber == 3))
+                continue;
+            shopsSeen++;
+            if (game.PendingChoices[0].Name == DungeonUpgrades.Grenade)
+                forcedCount++;
+        }
+
+        Assert.True(shopsSeen > 0, "no run reached a second shop");
+        Assert.True(forcedCount < shopsSeen,
+            $"the second shop must keep the random pool, but the grenade led {forcedCount}/{shopsSeen} of them");
     }
 
     [Fact]

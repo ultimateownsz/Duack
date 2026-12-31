@@ -70,6 +70,16 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
+- The dungeon sample's shop offers the grenade first: the run's first shop (the first
+  wave's rollover) leads its choices with the grenade - the first upgrade the player can
+  make, always affordable there (every kill drops a coin and the rollover banks them all,
+  so the purse is at least the wave's quota, the grenade's exact cost) - and every later
+  shop keeps the unchanged random draw (#358).
+- The dungeon sample's grenade lob reads as a lob: the in-flight quad draws bigger (8 to
+  12 world units) and flashes toward white as it approaches its arrival point. The flash
+  phase rides the flight's remaining fraction, new pinned readback (`GrenadesInFlight`
+  now carries it, pinned red-first), deterministic with no wall clock; all three heads,
+  no new render pin - head-side presentation over the pinned readback (#358).
 - The dungeon sample's wave bar makes the quota legible: a small notch at the fill's
   100%-of-quota edge marks the goal the fill's edge reaches, and the old two-frame 80% Gold
   flip becomes a ramp that eases the fill toward Gold across the last stretch before it -

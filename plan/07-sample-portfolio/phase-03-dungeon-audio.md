@@ -117,6 +117,13 @@ evidence, never as status.
   shape (presentation ruling; the adapter is the real
   `src/Duack.MonoGame.Web` package), CI and README lines following
   (#338)
+- [ ] the grenade's throw targets the pack: the chaser nearest the
+  player at throw time, the facing only as the empty-field fallback,
+  the arrival clamped into the map bounds so no lob detonates off-map
+  — D39 (#357)
+- [ ] the grenade reads in play: the run's first shop offers it first
+  (every later shop keeps the random pool), and the lob draws bigger
+  and flashes on approach (#358)
 - [ ] the upgrade menu's audible choices: each shop card an audible
   change on one owned topic, config hot-updated at runtime — #173
   (issue pending)

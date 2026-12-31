@@ -121,6 +121,15 @@ public static class DungeonTuning
     //     lands (the drawn visual pulled forward from the audio-content box) ---
     public const float GrenadeLobSize = 8f;
 
+    // --- The lob's AoE ring (#354): while the grenade flies, the heads draw a faint
+    //     square ring at the blast radius around the flight's arrival point, so the
+    //     burst's reach reads before it lands; the projectile quad stays for the
+    //     grenade itself. The ring rides the existing rect path (four thin quads) in
+    //     the lob's orange at the authored alpha — alpha only, so the ring tints the
+    //     field under it instead of darkening it. ---
+    public const float GrenadeRingAlpha = 0.3f;
+    public const float GrenadeRingThickness = 2f;
+
     /// <summary>The closing speed of wave <paramref name="waveNumber"/>'s chasers (1-based).</summary>
     public static float WaveEnemySpeed(int waveNumber) =>
         EnemySpeed * Math.Min(EnemySpeedMaxScale, 1f + EnemySpeedGainPerWave * Math.Max(0, waveNumber - 1));

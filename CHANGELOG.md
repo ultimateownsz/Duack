@@ -62,6 +62,11 @@ One line per released preview; the detail follows below.
   each in-flight grenade's position, so the automatic two-second throw cadence reads in play
   before any audio content lands. No new pins - the draw rides the already-pinned
   `GrenadesInFlight` readback, presentation only (#351).
+- The dungeon sample's grenade lob announces its blast: while the grenade flies, all three
+  heads draw a faint square ring at the blast radius around the flight's arrival point, so
+  the burst's reach reads before it lands - the projectile quad stays for the grenade
+  itself. The ring rides the existing rect path at an authored alpha; the arrival point it
+  hangs on is new pinned readback (`GrenadesInFlight` now carries it, pinned red-first) (#354).
 
 ### Changed
 

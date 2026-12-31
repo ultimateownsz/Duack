@@ -101,7 +101,7 @@ evidence, never as status.
 - [x] gameplay-driven combat/calm mix states riding the wave pressure,
   the next wave's spawns interrupting the calm fade mid-transition —
   #171 adapted from rooms to the wave field (#336)
-- [ ] the dungeon sample gains both web heads per the exp 17 ruling:
+- [x] the dungeon sample gains both web heads per the exp 17 ruling:
   the KNI/Blazor head renamed .Web → .KNI (naming ruling), a new
   MonoGame.Web .Web head modeled on the crossfade sample's landed
   shape (presentation ruling; the adapter is the real
@@ -121,6 +121,12 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   thresholds, a point-blank survivor holding combat), the next wave's respawns
   interrupt the calm fade mid-transition, both HUDs read the transition back, and
   the mix-states skill's enum example rides the real `DungeonMix` adapter (#336)
+- both web heads per the exp 17 ruling: the KNI/Blazor head renamed
+  `Duack.Sample.Dungeon.KNI` (folder, csproj, namespaces, slnx, CI paths; behavior
+  unchanged) and a MonoGame.Web `.Web` head added over the real `Duack.MonoGame.Web`
+  adapter - the guarded manifest read, the managers over the element music host and
+  WebAudio, `MixStateSetup` ticked every frame, the Describe readback in the HUD;
+  silent until audio content lands (#338)
 
 ## Decisions and gotchas
 

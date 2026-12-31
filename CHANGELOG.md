@@ -62,9 +62,21 @@ One line per released preview; the detail follows below.
   each in-flight grenade's position, so the automatic two-second throw cadence reads in play
   before any audio content lands. No new pins - the draw rides the already-pinned
   `GrenadesInFlight` readback, presentation only (#351).
+- The dungeon sample's grenade lob announces its blast: while the grenade flies, all three
+  heads draw a faint square ring at the blast radius around the flight's arrival point, so
+  the burst's reach reads before it lands - the projectile quad stays for the grenade
+  itself. The ring rides the existing rect path at an authored alpha; the arrival point it
+  hangs on is new pinned readback (`GrenadesInFlight` now carries it, pinned red-first) (#354).
 
 ### Changed
 
+- The dungeon sample's wave bar makes the quota legible: a small notch at the fill's
+  100%-of-quota edge marks the goal the fill's edge reaches, and the old two-frame 80% Gold
+  flip becomes a ramp that eases the fill toward Gold across the last stretch before it -
+  head-side presentation riding the already-pinned wave counters, no new pin (#354).
+- The dungeon sample's run-over screen ends the run with a hierarchy: the score is the
+  headline, drawn at 3x in the mix-state icon's combat magenta, with kills/time/waves at 2x
+  beneath it - head-side presentation only, no new pin (#354).
 - The dungeon sample's VOICES display reads the cap's headroom in the bottom-right
   cluster's own row: a square gauge one row above the mix-state icon fills with the voice
   pressure (empty at 0/8, full at 8/8), the `VOICES 0/8` label beside it cloning the mix

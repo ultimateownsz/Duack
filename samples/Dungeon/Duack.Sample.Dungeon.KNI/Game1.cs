@@ -380,10 +380,16 @@ public class Game1 : Game
             DrawWorldRect(originX, originY, scale, bullet.X, bullet.Y, 8f, 8f, Color.Yellow);
 
         // The grenade's lob in flight (#351): a small quad per in-flight position, so the
-        // automatic throw's cadence is visible before audio content lands.
+        // automatic throw's cadence is visible before audio content lands. The AoE ring
+        // (#354) rides the same readback: a faint square at the blast radius around the
+        // arrival point, so the burst's reach reads before it lands.
         foreach (var grenade in _dungeon.GrenadesInFlight)
+        {
+            DrawWorldRectRing(originX, originY, scale, grenade.ArrivalX, grenade.ArrivalY,
+                DungeonTuning.GrenadeBlastRadius, new Color(Color.Orange, DungeonTuning.GrenadeRingAlpha));
             DrawWorldRect(originX, originY, scale, grenade.X, grenade.Y,
                 DungeonTuning.GrenadeLobSize, DungeonTuning.GrenadeLobSize, Color.Orange);
+        }
 
         foreach (var enemy in _dungeon.Enemies)
             DrawWorldRect(originX, originY, scale, enemy.X, enemy.Y, DungeonTuning.EnemyRadius * 2f, DungeonTuning.EnemyRadius * 2f, Color.OrangeRed);
@@ -431,6 +437,20 @@ public class Game1 : Game
         var left = originX + (worldX - w / 2f - _viewLeftX) * scale - w * scale * (scaleX - 1f) / 2f;
         var top = originY + (worldY - h / 2f - _viewTopY) * scale - h * scale * (scaleY - 1f) / 2f;
         DrawRect(new Rectangle((int)left, (int)top, Math.Max(1, (int)(w * scale * scaleX)), Math.Max(1, (int)(h * scale * scaleY))), color);
+    }
+
+    /// <summary>A square ring in world space: four thin rects on the existing rect path —
+    /// the AoE ring's reach marker around a blast center (#354).</summary>
+    private void DrawWorldRectRing(int originX, int originY, float scale, float worldX, float worldY, float radius, Color color)
+    {
+        var left = originX + (worldX - radius - _viewLeftX) * scale;
+        var top = originY + (worldY - radius - _viewTopY) * scale;
+        var size = (int)(radius * 2f * scale);
+        var thickness = Math.Max(1, (int)(DungeonTuning.GrenadeRingThickness * scale));
+        DrawRect(new Rectangle((int)left, (int)top, size, thickness), color);
+        DrawRect(new Rectangle((int)left, (int)top + size - thickness, size, thickness), color);
+        DrawRect(new Rectangle((int)left, (int)top, thickness, size), color);
+        DrawRect(new Rectangle((int)left + size - thickness, (int)top, thickness, size), color);
     }
 
     // The view transform of the current Draw pass; the aim path reads it one frame stale.
@@ -492,12 +512,22 @@ public class Game1 : Game
 
         DrawRect(new Rectangle(x, y, w, h), Color.Black * 0.7f);
 
-        // The fill rises with the wave's kills; its full width is the wave's quota.
+        // The fill rises with the wave's kills; its full width is the wave's quota. Its
+        // heat ramps toward Gold across the last stretch before the quota (#354) — a
+        // gradient the eye rides up, not the two-frame swap it never visited.
         var progress = Math.Clamp((float)_dungeon.WaveKills / _dungeon.WaveKillQuota, 0f, 1f);
         var fillWidth = (int)(w * progress);
         if (fillWidth > 0)
-            DrawRect(new Rectangle(x, y, fillWidth, h),
-                progress > 0.8f ? Color.Gold : Color.LightGreen);
+        {
+            var ramp = Math.Clamp((progress - DungeonTuning.WaveBarGoldRampStart) / (1f - DungeonTuning.WaveBarGoldRampStart), 0f, 1f);
+            DrawRect(new Rectangle(x, y, fillWidth, h), Color.Lerp(Color.LightGreen, Color.Gold, ramp));
+        }
+
+        // The quota tick (#354): a small notch at the fill's 100%-of-quota edge — the
+        // strip's right end — so the eye catches the fill's edge reaching the quota
+        // instead of reading it off the count alone.
+        var tickWidth = Math.Max(1, (int)(DungeonTuning.WaveBarQuotaTickWidth * scale));
+        DrawRect(new Rectangle(x + w - tickWidth, y, tickWidth, h), Color.White);
 
         DrawGlyphText(x + (int)(6 * scale), y + (int)(2 * scale), 1, $"WAVE {_dungeon.WaveNumber}", Color.White);
 
@@ -672,11 +702,16 @@ public class Game1 : Game
         var centerX = originX + (int)(DungeonTuning.CameraViewWidth * scale) / 2;
 
         DrawCenteredText(centerX, originY + (int)(100 * scale), 3, "RUN OVER", Color.IndianRed);
-        DrawCenteredStat(centerX, originY + (int)(150 * scale), 2, "SCORE", _dungeon.Score);
-        DrawCenteredStat(centerX, originY + (int)(180 * scale), 2, "KILLS", _dungeon.Kills);
-        DrawCenteredStat(centerX, originY + (int)(210 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
-        DrawCenteredStat(centerX, originY + (int)(240 * scale), 2, "WAVES", _dungeon.WaveNumber);
-        DrawCenteredText(centerX, originY + (int)(280 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
+
+        // The score is the headline (#354): the run's last impression carries a hierarchy —
+        // the score in the mix state's warm tint at 3x, the remaining stats at 2x beneath
+        // it (the Peak-End Rule: the run ends on its last impression).
+        var headline = IconColor(IconLook.FromRgb(DungeonTuning.MixIconCombatRgb));
+        DrawCenteredStat(centerX, originY + (int)(150 * scale), 3, "SCORE", _dungeon.Score, headline);
+        DrawCenteredStat(centerX, originY + (int)(205 * scale), 2, "KILLS", _dungeon.Kills);
+        DrawCenteredStat(centerX, originY + (int)(235 * scale), 2, "TIME", (int)_dungeon.RunTimeSeconds);
+        DrawCenteredStat(centerX, originY + (int)(265 * scale), 2, "WAVES", _dungeon.WaveNumber);
+        DrawCenteredText(centerX, originY + (int)(300 * scale), 2, "PRESS ENTER OR START", Color.CornflowerBlue);
     }
 
     /// <summary>Draws the text through the HUD font's BMFont atlas; returns the next x.</summary>
@@ -705,14 +740,15 @@ public class Game1 : Game
     private void DrawCenteredText(int centerX, int y, int scale, string text, Color color) =>
         DrawGlyphText(centerX - MeasureGlyphText(text, scale) / 2, y, scale, text, color);
 
-    /// <summary>One centered label/value line, the label gray and the value white.</summary>
-    private void DrawCenteredStat(int centerX, int y, int scale, string label, int value)
+    /// <summary>One centered label/value line: the label gray and the value white, or both
+    /// in the given color when the line is a headline (the run-over screen's score).</summary>
+    private void DrawCenteredStat(int centerX, int y, int scale, string label, int value, Color? color = null)
     {
         var valueText = value.ToString();
         var gap = (int)(6 * scale);
         var totalWidth = MeasureGlyphText(label, scale) + gap + MeasureGlyphText(valueText, scale);
-        var x = DrawGlyphText(centerX - totalWidth / 2, y, scale, label, Color.Gray);
-        DrawGlyphText(x + gap, y, scale, valueText, Color.White);
+        var x = DrawGlyphText(centerX - totalWidth / 2, y, scale, label, color ?? Color.Gray);
+        DrawGlyphText(x + gap, y, scale, valueText, color ?? Color.White);
     }
 
     /// <summary>Greedy word wrap measured through the HUD font, at the given screen width.</summary>

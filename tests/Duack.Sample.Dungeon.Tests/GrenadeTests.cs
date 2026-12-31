@@ -70,6 +70,60 @@ public class DungeonGrenadeTests
     }
 
     [Fact]
+    public void The_flight_readback_names_the_arrival_point()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
+
+        // Face +X and launch: the facing updates before the throw reads it, so the lob
+        // flies down +X from wherever the player stands. Closing the shop leaves the last
+        // kill's freeze armed, and the freeze holds the world a few frames before the
+        // launch — the player's whole drift before the throw is the one simulated frame
+        // that both moves and launches.
+        var playerXBefore = game.PlayerX;
+        var playerYBefore = game.PlayerY;
+        var guard = 0;
+        while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
+            game.Update(Dt, new DungeonInput(1f, 0f));
+        Assert.True(guard <= 30, "the lob never launched after the purchase");
+
+        // Every airborne frame reports the same arrival point — the constant the heads'
+        // AoE ring hangs on (#354) — sitting the authored throw distance down the faced
+        // direction, and the lob's last airborne position is that arrival: the ring
+        // marks where the burst lands, never a moving target.
+        var arrivals = new List<(float X, float Y)>();
+        float lastX = 0f, lastY = 0f;
+        guard = 0;
+        while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
+        {
+            var grenade = game.GrenadesInFlight[0];
+            arrivals.Add((grenade.ArrivalX, grenade.ArrivalY));
+            lastX = grenade.X;
+            lastY = grenade.Y;
+            game.Update(Dt, new DungeonInput());
+        }
+
+        Assert.True(arrivals.Count > 0, "the lob must be airborne after the launch");
+        Assert.All(arrivals, a =>
+        {
+            Assert.Equal(arrivals[0].X, a.X, 0.5f);
+            Assert.Equal(arrivals[0].Y, a.Y, 0.5f);
+        });
+
+        var arrivalX = arrivals[0].X;
+        var arrivalY = arrivals[0].Y;
+        Assert.InRange(arrivalX - playerXBefore, DungeonTuning.GrenadeThrowDistance - 5f,
+            DungeonTuning.GrenadeThrowDistance + 5f);
+        Assert.InRange(Math.Abs(arrivalY - playerYBefore), 0f, 5f);
+
+        var step = DungeonTuning.GrenadeThrowDistance / DungeonTuning.GrenadeFlightSeconds * Dt;
+        var closingDistance = MathF.Sqrt((arrivalX - lastX) * (arrivalX - lastX)
+            + (arrivalY - lastY) * (arrivalY - lastY));
+        Assert.InRange(closingDistance, 0f, step + 0.5f);
+    }
+
+    [Fact]
     public void The_burst_kills_exactly_the_enemies_inside_the_blast_radius()
     {
         var burst = MeasureBurst(insiders => insiders is >= 5 and <= 8);

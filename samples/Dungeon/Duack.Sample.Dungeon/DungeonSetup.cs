@@ -378,8 +378,14 @@ public sealed class DungeonSetup
         var speed = DungeonTuning.GrenadeThrowDistance / DungeonTuning.GrenadeFlightSeconds;
         _grenade.X += _grenade.DirX * speed * deltaSeconds;
         _grenade.Y += _grenade.DirY * speed * deltaSeconds;
-        _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y));
         _grenade.Remaining -= deltaSeconds;
+        // The arrival point rides the readback (#354): constant speed and direction make
+        // the extrapolation exact — position plus the remaining flight's travel — so the
+        // heads' AoE ring marks a fixed point the lob actually reaches, computed by the
+        // sim that owns the geometry rather than re-derived per head.
+        var arrivalX = _grenade.X + _grenade.DirX * speed * MathF.Max(0f, _grenade.Remaining);
+        var arrivalY = _grenade.Y + _grenade.DirY * speed * MathF.Max(0f, _grenade.Remaining);
+        _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y, arrivalX, arrivalY));
         if (_grenade.Remaining > 0f)
             return frame;
 
@@ -1046,8 +1052,9 @@ public sealed record DungeonEnemy(float X, float Y, int Health);
 /// <summary>One live bullet: position only; its flight and damage are internal.</summary>
 public sealed record DungeonBullet(float X, float Y);
 
-/// <summary>One lobbed grenade in flight: position only; the burst is internal (#345).</summary>
-public sealed record DungeonGrenade(float X, float Y);
+/// <summary>One in-flight grenade's readback: the projectile's live position plus the
+/// arrival point its flight is committed to — the heads' AoE ring hangs off it (#354).</summary>
+public sealed record DungeonGrenade(float X, float Y, float ArrivalX, float ArrivalY);
 
 /// <summary>One coin lying on the field: position only; banking it is the pickup's effect.</summary>
 public sealed record DungeonCoin(float X, float Y);

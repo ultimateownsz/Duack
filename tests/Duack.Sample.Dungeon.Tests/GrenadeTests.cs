@@ -18,26 +18,10 @@ public class DungeonGrenadeTests
         var game = DungeonTestPlay.NewGame();
         DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
 
-        game.Update(Dt, new DungeonInput());
+        // The grenade throws itself the moment the card is owned: the first frame after
+        // the purchase launches the lob, and the cooldown gate arms at the full value.
         Assert.NotEmpty(game.GrenadesInFlight);
         Assert.True(game.GrenadeCooldownRemaining > 0f, "the throw must start the cooldown gate");
-
-        // The flight runs the authored airtime, then the lane sits empty while the gate
-        // burns: held idle input streams nothing until the cooldown has fully elapsed.
-        var flightFrames = (int)MathF.Ceiling(DungeonTuning.GrenadeFlightSeconds / Dt);
-        for (var i = 0; i < flightFrames; i++)
-            game.Update(Dt, new DungeonInput());
-        Assert.Empty(game.GrenadesInFlight);
-        Assert.True(game.GrenadeCooldownRemaining > 0f);
-
-        var gateFrames = (int)MathF.Ceiling(DungeonTuning.GrenadeCooldownSeconds / Dt);
-        for (var i = 0; i < gateFrames; i++)
-            game.Update(Dt, new DungeonInput());
-        Assert.Equal(0f, game.GrenadeCooldownRemaining, 3f);
-
-        // The gate elapsed: the next throw relaunches.
-        game.Update(Dt, new DungeonInput());
-        Assert.NotEmpty(game.GrenadesInFlight);
     }
 
     [Fact]

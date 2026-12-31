@@ -34,6 +34,16 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Internal
+
+- The adapters' JS-bound surface ships untested, deliberately (#297): `AudioElementMediaPlayerHost`,
+  `MediaPlayerMusicBackend`, `WebAudioSfxBackend` and the localStorage wrapper run on `[JSImport]`
+  against the browser's `<audio>`/`AudioContext`/`localStorage` - the desktop test runner cannot
+  resolve them, and the repo has no JS test stack (the #162 precedent). The pins live where they can
+  run, and identically for both adapters: `MediaEndState` (the pure natural-end/echo detector the
+  element hosts lean on) is headless-tested, and the bridge contracts are pinned byte-for-byte by
+  `WebAudioUnlockHintTests` (the `window.DuackAudio` markers, the retired-global absence, the
+  samples' script tags). Perceptual behavior stays the maintainer's browser runs.
 ## [0.2.0-preview.2] - 2026-12-29
 
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same

@@ -116,6 +116,11 @@ public static class DungeonTuning
     public const float GrenadeCooldownSeconds = 2f;
     public const int GrenadeMaxLevel = 1;
 
+    // --- The grenade's drawn lob (#351): a small quad at each in-flight grenade's
+    //     position, so the automatic throw's cadence is visible before audio content
+    //     lands (the drawn visual pulled forward from the audio-content box) ---
+    public const float GrenadeLobSize = 8f;
+
     /// <summary>The closing speed of wave <paramref name="waveNumber"/>'s chasers (1-based).</summary>
     public static float WaveEnemySpeed(int waveNumber) =>
         EnemySpeed * Math.Min(EnemySpeedMaxScale, 1f + EnemySpeedGainPerWave * Math.Max(0, waveNumber - 1));
@@ -208,13 +213,25 @@ public static class DungeonTuning
     public const float MixCombatFadeSeconds = 0.4f;
     public const float MixCalmFadeSeconds = 4f;
 
-    // --- The mix-state vignette (#343): the screen-edge signal's authored endpoints, warm
-    //     on combat and cool on calm, tinted and alpha'd from the model's interpolated
-    //     look; the band geometry (thickness, ring steps) stays feel-tunable beside them ---
-    public const float VignetteCombatAlpha = 0.30f;
-    public const float VignetteCalmAlpha = 0.05f;
-    public const uint VignetteWarmTintRgb = 0xFF783Cu;
-    public const uint VignetteCoolTintRgb = 0x5A8CFFu;
-    public const float VignetteBandThickness = 28f;
-    public const int VignetteBandSteps = 3;
+    // --- The mix-state icon (#351): the state-colored signal the screen-edge band used to
+    //     carry (#343), now a compact square in the screen's bottom-right corner — the
+    //     empty area under the field, the corner the maintainer named. The icon's colors
+    //     are its own — magenta on combat, teal on calm — kept distinct from the dungeon's
+    //     health/enemy reds, coin and selection yellows, and player/UI blues; the icon's
+    //     size and position offsets (from the view's right and bottom edges) are the
+    //     authored geometry, in the HUD's view-space units, scaled with the rest of the HUD. ---
+    public const uint MixIconCombatRgb = 0xE04FD1u;
+    public const uint MixIconCalmRgb = 0x33D1C2u;
+    public const float MixIconSize = 24f;
+    public const float MixIconRightOffset = 12f;
+    public const float MixIconBottomOffset = 16f;
+
+    // --- The icon's micro-label (#351): the state's name drawn beside the square in the
+    //     icon's own color, so the color's meaning is learnable in play without reading
+    //     any docs (nobody reads the README first); mid-fade the word names the target —
+    //     the direction the color is easing toward. The label rides the existing BMFont
+    //     path: the font-scale multiplier and the gap from the square's left edge are
+    //     authored here. ---
+    public const int MixIconLabelScale = 1;
+    public const float MixIconLabelOffset = 6f;
 }

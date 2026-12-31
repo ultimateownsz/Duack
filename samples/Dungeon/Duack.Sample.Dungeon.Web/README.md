@@ -11,11 +11,15 @@ audio content ships with the sample, web heads cannot enumerate directories, and
 exists to read, so the guarded manifest read falls back to the empty library. When audio
 content lands it ships as the checked-in manifest plus files, and both web heads read it
 (the crossfade example's pattern).
-While the states ride the audio config, the change itself reads on screen: a mix-state vignette tints the screen edge warm as combat engages and cools back on the release, its alpha easing with the transition (#343).
+While the states ride the audio config, the change itself reads on screen: a compact state-colored
+icon in the screen's bottom-right corner warms as combat engages and cools back on the release,
+its color easing with the transition, an interrupted fade continuing from the color on screen —
+and the state's name (COMBAT / CALM, the target's name mid-fade) rides beside the square in the
+icon's own color, so the color's meaning is learnable in play (#351).
 The shop's Grenade upgrade rides the same core (#345): bought once, it lobs itself whenever
-its cooldown allows — no control row, there is no input for it — and its blast kills every
-chaser inside the arrival point's radius at once, riding the existing kill juice, shake,
-and particles.
+its cooldown allows — no control row, there is no input for it — the lob visible as a
+small quad in flight (#351) — and its blast kills every chaser inside the arrival point's
+radius at once, riding the existing kill juice, shake, and particles.
 
 ## Voice limits and cue variation
 

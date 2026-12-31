@@ -14,7 +14,11 @@ presses, calm once it thins, the calm fade interrupted mid-fade by the next wave
 The motivation is a reddit request relayed in #171: "the last enemy from wave one keeps the
 fight mix going; when it dies, the mix starts fading," and a new wave starting halfway into
 that fade must come back from its current volume — no snap, no restart from zero.
-While the states ride the audio config, the change itself reads on screen: a mix-state vignette tints the screen edge warm as combat engages and cools back on the release, its alpha easing with the transition (#343). The game
+While the states ride the audio config, the change itself reads on screen: a compact state-colored
+icon in the screen's bottom-right corner warms as combat engages and cools back on the release,
+its color easing with the transition, an interrupted fade continuing from the color on screen —
+and the state's name (COMBAT / CALM, the target's name mid-fade) rides beside the square in the
+icon's own color, so the color's meaning is learnable in play (#351). The game
 still runs **silent** until audio content lands (the maintainer authors audio; no audio files
 ship with the sample), but the state machine is real and readable in the HUD while
 playtesting. The web head plays the same states over the KNI platform `MediaPlayer` and
@@ -82,8 +86,8 @@ GameFeelDemo's shooting feel — shot kick, muzzle sparks, hit-stop on kills). C
 two bullets; dash through them instead and they drop at once. Kills award points; at an
 authored threshold the world pauses and offers three upgrades — Swift Boots, Rapid Fire,
 Twin Shot, Heavy Rounds, the Dash unlock itself, Deep Lungs (once dash is owned), Iron
-Skin, and the Grenade — bought with 1/2/3 or A/B/X. The Grenade has no control row: once
-bought it lobs itself whenever its cooldown allows, and its blast kills every chaser
+Skin, and the Grenade — bought with 1/2/3 or A/B/X. The Grenade has no control row: once bought it lobs itself whenever its cooldown allows — the
+lob visible as a small quad in flight (#351) — and its blast kills every chaser
 inside the arrival point's radius at once (#345). On the third hit the run ends with a
 summary; the next run (Enter or Start) resets the world but keeps every upgrade you
 chose, so each short run builds on the last.

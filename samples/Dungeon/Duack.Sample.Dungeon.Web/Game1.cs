@@ -46,7 +46,7 @@ public class Game1 : Game
     private SfxManager _sfx = null!;
     private MixStateSetup _mixStates = null!;
     private int _voiceCap;
-    private readonly MixVignette _vignette = new();
+    private readonly MixStateIcon _mixIcon = new();
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private MouseState _previousMouse;
@@ -171,7 +171,7 @@ public class Game1 : Game
         // The mix-state driver ticks every frame, whichever phase the run is in:
         // the eased transition and the wave-pressure read both stay live.
         _mixStates.Update(dt, _dungeon.PlayerX, _dungeon.PlayerY, _dungeon.Enemies);
-        _vignette.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
+        _mixIcon.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
             _mixStates.ElapsedSeconds, _mixStates.DurationSeconds);
 
         // The voice limiter ages its voices on unscaled time, then the frame's drawn kill
@@ -378,6 +378,12 @@ public class Game1 : Game
         foreach (var bullet in _dungeon.Bullets)
             DrawWorldRect(originX, originY, scale, bullet.X, bullet.Y, 8f, 8f, Color.Yellow);
 
+        // The grenade's lob in flight (#351): a small quad per in-flight position, so the
+        // automatic throw's cadence is visible before audio content lands.
+        foreach (var grenade in _dungeon.GrenadesInFlight)
+            DrawWorldRect(originX, originY, scale, grenade.X, grenade.Y,
+                DungeonTuning.GrenadeLobSize, DungeonTuning.GrenadeLobSize, Color.Orange);
+
         foreach (var enemy in _dungeon.Enemies)
             DrawWorldRect(originX, originY, scale, enemy.X, enemy.Y, DungeonTuning.EnemyRadius * 2f, DungeonTuning.EnemyRadius * 2f, Color.OrangeRed);
 
@@ -393,7 +399,8 @@ public class Game1 : Game
                 DungeonTuning.PlayerHalf * 2f, DungeonTuning.PlayerHalf * 2f,
                 _dungeon.PlayerScaleX, _dungeon.PlayerScaleY, Color.CornflowerBlue);
 
-        DrawVignette(_vignette.Displayed);
+        DrawMixStateIcon(originX, originY, scale, _mixIcon.Displayed,
+            _mixStates.ToState ?? _mixStates.CurrentState);
         DrawHud(originX, originY, scale);
         if (_dungeon.Phase == DungeonPhase.UpgradeChoice)
             DrawUpgradeMenu(originX, originY, scale);
@@ -463,9 +470,10 @@ public class Game1 : Game
 
         // The mix-state readback (#336), bottom left under the pips: the state machine
         // verifiable while playtesting, before any audio file exists. The live wave
-        // pressure (in-radius + point-blank counts) rides the same line.
+        // pressure (in-radius + point-blank counts) rides the same line, and the line
+        // draws in the icon's displayed tint — state-colored, easing with the fade (#351).
         DrawGlyphText(originX + (int)(8 * scale), originY + (int)(110 * scale), 1,
-            _mixStates.Describe(), Color.CornflowerBlue);
+            _mixStates.Describe(), IconColor(_mixIcon.Displayed));
     }
 
     /// <summary>
@@ -722,31 +730,33 @@ public class Game1 : Game
         _spriteBatch!.Draw(_pixel, rect, color);
 
 
+    /// <summary>The icon look as a draw color — the icon square, its label, and the readback line share it.</summary>
+    private static Color IconColor(IconLook look) => new(look.R, look.G, look.B);
+
     /// <summary>
-    /// The mix-state vignette (#343): a stepped screen-edge band pass in the model's tint,
-    /// the outermost ring at the computed alpha, each inner ring a step weaker, drawn
-    /// under the HUD text so the mix's transition reads at the screen edge.
+    /// The mix-state icon (#351): a compact square in the model's eased tint, in the
+    /// screen's bottom-right corner — the empty area under the field, the state-colored
+    /// signal the screen-edge band used to carry. The state's name rides beside the
+    /// square in the icon's own color: the color+word pairing teaches what each color
+    /// means every second it is on screen, and mid-fade the word names the target — the
+    /// direction the color is easing toward.
     /// </summary>
-    private void DrawVignette(VignetteLook look)
+    private void DrawMixStateIcon(int originX, int originY, float scale, IconLook look, string? labelStateName)
     {
-        if (look.A <= 0f)
+        var size = Math.Max(1, (int)(DungeonTuning.MixIconSize * scale));
+        var x = originX + (int)((DungeonTuning.CameraViewWidth - DungeonTuning.MixIconRightOffset) * scale) - size;
+        var y = originY + (int)((DungeonTuning.CameraViewHeight - DungeonTuning.MixIconBottomOffset) * scale) - size;
+        DrawRect(new Rectangle(x, y, size, size), IconColor(look));
+
+        var label = labelStateName?.ToUpperInvariant();
+        if (string.IsNullOrEmpty(label))
             return;
-        var tint = new Color(look.R, look.G, look.B);
-        var width = GraphicsDevice.Viewport.Width;
-        var height = GraphicsDevice.Viewport.Height;
-        for (var ring = 0; ring < DungeonTuning.VignetteBandSteps; ring++)
-        {
-            var ringAlpha = look.A * (DungeonTuning.VignetteBandSteps - ring) / DungeonTuning.VignetteBandSteps;
-            var color = new Color(tint, ringAlpha);
-            var inset = (int)(ring * DungeonTuning.VignetteBandThickness);
-            var thickness = (int)DungeonTuning.VignetteBandThickness;
-            // The top/bottom strips span the ring's inset width; the side strips fill
-            // between them, so the four tile the band exactly once per ring.
-            DrawRect(new Rectangle(inset, inset, width - 2 * inset, thickness), color);
-            DrawRect(new Rectangle(inset, height - inset - thickness, width - 2 * inset, thickness), color);
-            DrawRect(new Rectangle(inset, inset + thickness, thickness, height - 2 * (inset + thickness)), color);
-            DrawRect(new Rectangle(width - inset - thickness, inset + thickness, thickness, height - 2 * (inset + thickness)), color);
-        }
+        var labelScale = DungeonTuning.MixIconLabelScale;
+        var labelWidth = MeasureGlyphText(label, labelScale);
+        var labelHeight = (int)(_hudFont.LineHeight * labelScale * HudTextScale);
+        var labelX = x - (int)(DungeonTuning.MixIconLabelOffset * scale) - labelWidth;
+        var labelY = y + (size - labelHeight) / 2;
+        DrawGlyphText(labelX, labelY, labelScale, label, IconColor(look));
     }
 
     /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>

@@ -250,6 +250,86 @@ public class DungeonGrenadeTests
     }
 
     [Fact]
+    public void A_level_1_burst_kills_only_inside_its_smaller_radius()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
+
+        // The staged pack sits across the blast radii at KILL time (the chasers
+        // close ~30 units during the flight): 30 from the arrival - inside the
+        // level-1 blast - then 75, then 108 - outside the level-1 radius. The
+        // level-1 burst must take the nearest ONLY (#361): the pack the player
+        // bought at level 1 is the small blast, not the old one-size 110.
+        var staged = new DungeonEnemy[]
+        {
+            new(600f, 360f, 2), new(705f, 360f, 2), new(738f, 360f, 2),
+        };
+        var killsBefore = BurstTheStagedPack(game, staged, out var guardOk);
+        Assert.True(guardOk, "the staged lob never resolved");
+
+        Assert.Equal(1, killsBefore);
+        Assert.Equal(2, game.Enemies.Count);
+    }
+
+    [Fact]
+    public void A_higher_level_widens_the_burst_to_that_level_s_radius()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade, buyOnlyPreferred: true, maxFrames: 3600);
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade, buyOnlyPreferred: true, maxFrames: 3600);
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade, buyOnlyPreferred: true, maxFrames: 3600);
+        // The card must reach level 3 first: the capped strict grinds are the
+        // re-offer proof (a one-level card can't re-offer), the widening below
+        // is the level-scoped burst they stage (#361).
+        Assert.Equal(DungeonTuning.GrenadeMaxLevel, game.UpgradeLevels[DungeonUpgrades.Grenade]);
+
+        // The same staged pack, re-staged per level: the level-2 (85) burst
+        // takes the second chaser (kill-time 75) too, the level-3 (110) burst
+        // takes the third (kill-time 108) - the widening is the owner's
+        // level's authored radius, nothing else (#361).
+        var staged = new DungeonEnemy[]
+        {
+            new(600f, 360f, 2), new(705f, 360f, 2), new(738f, 360f, 2),
+        };
+        var expected = new[] { 1, 2, 3 };
+        for (var level = 1; level <= expected.Length; level++)
+        {
+            game.StageScenario(640f, 360f, 1f, 0f, staged);
+            var killsBefore = game.Kills;
+            var guard = 0;
+            while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
+                game.Update(Dt, new DungeonInput());
+            Assert.True(guard <= 30, "the lob never launched");
+            while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
+                game.Update(Dt, new DungeonInput());
+
+            Assert.Equal(expected[level - 1], game.Kills - killsBefore);
+        }
+
+        Assert.Equal(0, game.Enemies.Count);
+    }
+
+    /// <summary>
+    /// Stages the pack, rides the automatic cadence to the launch and the burst,
+    /// and returns the burst's kill delta; <paramref name="guardOk"/> is false
+    /// when the lob never resolved.
+    /// </summary>
+    private static int BurstTheStagedPack(DungeonSetup game, DungeonEnemy[] staged, out bool guardOk)
+    {
+        game.StageScenario(640f, 360f, 1f, 0f, staged);
+        var killsBefore = game.Kills;
+        var guard = 0;
+        while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
+            game.Update(Dt, new DungeonInput());
+        while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
+            game.Update(Dt, new DungeonInput());
+        guardOk = guard <= 120;
+        return game.Kills - killsBefore;
+    }
+
+    [Fact]
     public void The_burst_kills_exactly_the_enemies_inside_the_blast_radius()
     {
         var burst = MeasureBurst(insiders => insiders is >= 5 and <= 8);

@@ -98,7 +98,7 @@ evidence, never as status.
 - [ ] kill cues through the marble bag and the global voice cap, with
   the on-screen active-voice counter on both heads — the #275/#281
   salvage re-lands (issue pending)
-- [ ] gameplay-driven combat/calm mix states riding the wave pressure,
+- [x] gameplay-driven combat/calm mix states riding the wave pressure,
   the next wave's spawns interrupting the calm fade mid-transition —
   #171 adapted from rooms to the wave field (#336)
 - [ ] the dungeon sample gains both web heads per the exp 17 ruling:
@@ -116,7 +116,11 @@ evidence, never as status.
 One line per ticked box, written in the same commit as the tick;
 changelog voice or `internal (#N)` - see `_templates/phase.md`.
 
-- (none yet)
+- gameplay-driven combat/calm mix states on both dungeon heads: the `MixStateSetup`
+  driver reads the wave pressure every frame (hysteresis on the enter/release
+  thresholds, a point-blank survivor holding combat), the next wave's respawns
+  interrupt the calm fade mid-transition, both HUDs read the transition back, and
+  the mix-states skill's enum example rides the real `DungeonMix` adapter (#336)
 
 ## Decisions and gotchas
 
@@ -132,3 +136,9 @@ files in the same commit as the work the decision describes.
   the skill's enum example moves from the abstract `GameMix` sketch to
   the dungeon's real adapter and its runnable-example lines name the
   dungeon beside the story demos.
+- D32: the release condition requires the pack thinned past
+  `MixCalmReleaseCount` AND no chaser point-blank; a point-blank
+  survivor holds combat on its own (#171's consumer description;
+  maintainer ruling, 2026-12-30). The thinning-release pin stages its
+  survivors inside the pressure radius but outside the point-blank
+  radius, so "thinned" reads the count, not point-blank presence.

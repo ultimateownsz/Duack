@@ -24,11 +24,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The game runs silent by design this issue: the audio layer is a later phase, so this
-         head wires only the KNI platform and the engine-free game-feel core (#286). Duack and
-         Duack.KNI references arrive with that phase - nothing here precludes them. No audio
-         content ships, so there is no manifest to read and nothing to copy into wwwroot. -->
+    <!-- The engine-free game-feel core plus the web audio adapters (#336): Duack.KNI
+         supplies the KNI platform MediaPlayer host and the WebAudio sfx backend; the
+         managers live in the core. No audio content ships with this sample (the
+         maintainer authors audio; agents none), so the manifest read is guarded and
+         the head runs silent until audio content lands. -->
     <ProjectReference Include="..\Duack.Sample.Dungeon\Duack.Sample.Dungeon.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.KNI\Duack.KNI.csproj" />
     <!-- The HUD font is shared the same way: one committed atlas, both heads read it. -->
     <SharedFontContent Include="..\Duack.Sample.Dungeon.Desktop\Content\Fonts\**\*.*" />
   </ItemGroup>

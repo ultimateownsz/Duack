@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using Duack;
+using Duack.MonoGame;
 using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -17,7 +20,8 @@ public static class Program
 /// <see cref="DungeonSetup"/> — walk + dash over chasers, with the camera rig
 /// (lookahead, lerp, shake), hit-stop, squash &amp; stretch, and particles doing the
 /// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
-/// The game runs silent by design: the audio layer is a later phase.
+/// The audio layer wires the real managers over an empty-or-scanned library (#336): the
+/// gameplay-driven mix states ease the buses, all silent until audio content lands.
 ///
 /// <para>Keyboard: WASD or arrows move, M toggles manual aiming (the gun auto-aims and
 /// auto-fires by default), left-click/Space/J fires, LeftShift/K dashes, 1/2/3 or the mouse
@@ -36,6 +40,9 @@ public class Game1 : Game
     private const float HudTextScale = 0.8f; // relative to the 20px BMFont's native size
 
     private readonly DungeonSetup _dungeon = new();
+    private MusicManager _music = null!;
+    private SfxManager _sfx = null!;
+    private MixStateSetup _mixStates = null!;
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private MouseState _previousMouse;
@@ -70,6 +77,26 @@ public class Game1 : Game
         _pixel.SetData(new[] { Color.White });
         
         (_hudFont, _hudFontAtlas) = RawAssetAdapters.Font(GraphicsDevice, "hud");
+
+        // The audio layer (#336): the real managers over an empty-or-scanned library.
+        // No audio content exists yet (the maintainer authors audio; agents author
+        // none), so the scan is guarded for the missing root and everything runs
+        // silent by design until the audio-content box lands.
+        var config = DungeonAudio.BuildConfig();
+        var audioRoot = Path.Combine(AppContext.BaseDirectory, "Content", "Audio");
+        var library = Directory.Exists(audioRoot)
+            ? AudioLibrary.ScanDirectory(audioRoot)
+            : AudioLibrary.FromFiles(Array.Empty<string>());
+        Console.WriteLine($"[Dungeon] audio library: {library.Sfx.Count} sfx, {library.Tracks.Count} tracks (silent until content lands)");
+
+        var clips = new SoundEffectClipLibrary(library);
+        var playlists = new MusicPlaylistController(library.BuildPlaylists());
+        _music = new MusicManager(new SoundEffectMusicBackend(clips), playlists, config.Music,
+            masterVolume: config.Buses[BusNames.Master].Volume);
+        _sfx = new SfxManager(library, new SoundEffectSfxBackend(clips), _music,
+            masterVolume: config.Buses[BusNames.Master].Volume,
+            sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
+        _mixStates = new MixStateSetup(config, _music.Buses, _sfx.Buses);
     }
 
     protected override void Update(GameTime gameTime)
@@ -111,6 +138,10 @@ public class Game1 : Game
                 _dungeon.Update(dt, ReadInput(keyboard, pad, Mouse.GetState()));
                 break;
         }
+
+        // The mix-state driver ticks every frame, whichever phase the run is in:
+        // the eased transition and the wave-pressure read both stay live.
+        _mixStates.Update(dt, _dungeon.PlayerX, _dungeon.PlayerY, _dungeon.Enemies);
 
         _previousKeyboard = keyboard;
         _previousPad = pad;
@@ -376,6 +407,12 @@ public class Game1 : Game
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
         DrawReadout(originX, originY, scale, 90, "FPS", _fps);
+
+        // The mix-state readback (#336), bottom left under the pips: the state machine
+        // verifiable while playtesting, before any audio file exists. The live wave
+        // pressure (in-radius + point-blank counts) rides the same line.
+        DrawGlyphText(originX + (int)(8 * scale), originY + (int)(110 * scale), 1,
+            _mixStates.Describe(), Color.CornflowerBlue);
     }
 
     /// <summary>

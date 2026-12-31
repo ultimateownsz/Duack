@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using Duack;
+using Duack.KNI;
 using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -13,7 +16,9 @@ namespace Duack.Sample.Dungeon.Web;
 /// <see cref="DungeonSetup"/> — walk + dash over chasers, with the camera rig
 /// (lookahead, lerp, shake), hit-stop, squash &amp; stretch, and particles doing the
 /// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
-/// The game runs silent by design: the audio layer is a later phase.
+/// The audio layer wires the real managers over the empty-library path (#336): web
+/// cannot enumerate directories and no audio content ships, so the manifest read is
+/// guarded and everything runs silent until audio content lands.
 ///
 /// <para>Keyboard: WASD or arrows move, M toggles manual aiming (the gun auto-aims and
 /// auto-fires by default), left-click/Space/J fires, LeftShift/K dashes, 1/2/3 or the mouse
@@ -32,6 +37,9 @@ public class Game1 : Game
     private const float HudTextScale = 0.8f; // relative to the 20px BMFont's native size
 
     private readonly DungeonSetup _dungeon = new();
+    private MusicManager _music = null!;
+    private SfxManager _sfx = null!;
+    private MixStateSetup _mixStates = null!;
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private MouseState _previousMouse;
@@ -57,6 +65,46 @@ public class Game1 : Game
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+    }
+
+    protected override void Initialize()
+    {
+        base.Initialize();
+
+        // The audio layer (#336): the real managers over the empty-library path.
+        // Web cannot enumerate directories and no audio content ships with this
+        // sample, so there is no manifest to read — the guarded read falls back
+        // to the empty manifest and everything runs silent by design until the
+        // audio-content box lands.
+        var config = DungeonAudio.BuildConfig();
+        AudioLibraryManifest manifest;
+        try
+        {
+            var stream = TitleContainer.OpenStream("Content/Audio/audio-manifest.json")
+                ?? throw new FileNotFoundException("audio-manifest.json not found");
+            using (stream)
+            using (var reader = new StreamReader(stream))
+                manifest = AudioLibraryManifestJson.Deserialize(reader.ReadToEnd());
+            Console.WriteLine($"[Dungeon] audio manifest: {manifest.Sfx.Count} sfx, {manifest.Tracks.Count} tracks");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Dungeon] no audio manifest ({ex.Message}); the library stays empty and silent");
+            manifest = new AudioLibraryManifest { Sfx = new List<string>(), Tracks = new List<string>() };
+        }
+        var library = AudioLibrary.FromManifest(manifest);
+
+        var playlists = new MusicPlaylistController(library.BuildPlaylists());
+        _music = new MusicManager(
+            new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg"),
+            playlists, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
+        var sfxUrls = new List<KeyValuePair<string, string>>();
+        foreach (var cue in library.Sfx)
+            sfxUrls.Add(new KeyValuePair<string, string>(cue, $"Content/Audio/SFX/{cue}.wav"));
+        _sfx = new SfxManager(library, new WebAudioSfxBackend(new WebAudioNative(), sfxUrls), _music,
+            masterVolume: config.Buses[BusNames.Master].Volume,
+            sfxBusVolume: config.Buses[BusNames.Sfx].Volume, sfxConfig: config.Sfx);
+        _mixStates = new MixStateSetup(config, _music.Buses, _sfx.Buses);
     }
 
     protected override void LoadContent()
@@ -109,6 +157,10 @@ public class Game1 : Game
                 _dungeon.Update(dt, ReadInput(keyboard, pad, Mouse.GetState()));
                 break;
         }
+
+        // The mix-state driver ticks every frame, whichever phase the run is in:
+        // the eased transition and the wave-pressure read both stay live.
+        _mixStates.Update(dt, _dungeon.PlayerX, _dungeon.PlayerY, _dungeon.Enemies);
 
         _previousKeyboard = keyboard;
         _previousPad = pad;
@@ -375,6 +427,12 @@ public class Game1 : Game
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
         DrawReadout(originX, originY, scale, 90, "FPS", _fps);
+
+        // The mix-state readback (#336), bottom left under the pips: the state machine
+        // verifiable while playtesting, before any audio file exists. The live wave
+        // pressure (in-radius + point-blank counts) rides the same line.
+        DrawGlyphText(originX + (int)(8 * scale), originY + (int)(110 * scale), 1,
+            _mixStates.Describe(), Color.CornflowerBlue);
     }
 
     /// <summary>

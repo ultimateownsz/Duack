@@ -90,6 +90,10 @@ table, an eased transition running while a music crossfade plays — rides the
 story demos (`samples/Story/Duack.Sample.Story.Desktop`, `samples/Story/Duack.Sample.Story.Web`): the
 engine-free `MixStateController` in the story sample's own core (`samples/Story/Duack.Sample.Story`) drives
 "calm"/"combat" from the storyline, pinned headlessly by `Duack.Sample.Story.Tests`.
+The dungeon sample (`samples/Dungeon`) runs the same pattern **gameplay-driven**:
+its `MixStateSetup` driver reads the wave pressure around the player every frame
+and eases `DungeonMix.Calm`/`DungeonMix.Combat` against each other with
+hysteresis, pinned headlessly by `Duack.Sample.Dungeon.Tests`.
 
 ## Authoring states with a game enum
 
@@ -97,65 +101,84 @@ State names live in exactly two places you wrote yourself — the authoring call
 and the runtime `ApplyState`/`TransitionTo` call — with no filesystem, library
 fixed name, or third source of truth to drift from. That makes mix states the
 best surface for a typed key, and the core takes strings, so the type lives in
-your game as a small adapter:
+your game as a small adapter. The dungeon sample ships the real one
+(`samples/Dungeon/Duack.Sample.Dungeon/MixStateSetup.cs`, pinned headlessly by
+`tests/Duack.Sample.Dungeon.Tests`):
 
 ```csharp
-public enum GameMix { Peace, Combat, LowHealth }
+public enum DungeonMix { Calm, Combat }
 
-public static class GameMixAudio
+public static class DungeonMixNameExtensions
 {
-    public static string Name(this GameMix mix) => mix.ToString().ToLowerInvariant();
-    public static bool Apply(this MixStateManager m, GameMix mix) => m.ApplyState(mix.Name());
-    public static bool TransitionTo(this MixStateManager m, GameMix mix, float seconds)
-        => m.TransitionTo(mix.Name(), seconds);
+    public static string Name(this DungeonMix mix) => mix.ToString().ToLowerInvariant();
+}
+
+// The driver's constructor takes the enum's vocabulary and runs the startup
+// sync check (both directions) against the authored table before any
+// transition fires — a drift fails fast at boot, not mid-wave:
+public MixStateSetup(AudioConfig config, params BusMixer[] mixers)
+{
+    foreach (var mix in Enum.GetValues<DungeonMix>())
+        if (!config.MixStates.ContainsKey(mix.Name()))
+            throw new InvalidOperationException($"No authored mix state for {mix}.");
+    foreach (var name in config.MixStates.Keys)
+        if (!Enum.TryParse(name, ignoreCase: true, out DungeonMix _))
+            throw new InvalidOperationException($"Authored state '{name}' has no {nameof(DungeonMix)} member.");
+    // ...
 }
 
 // authoring
-new AudioConfigBuilder()
-    .WithMixState(GameMix.Combat.Name(), s => s.Bus("music", 0.4f))
-    .WithMixState(GameMix.Peace.Name(),  s => s.Bus("music", 1f));
+var config = new AudioConfigBuilder()
+    .WithMixState(DungeonMix.Calm.Name(),   s => s.Bus("music", 1f))
+    .WithMixState(DungeonMix.Combat.Name(), s => s.Bus("music", 0.4f))
+    .Build();
 
 // runtime — your enum, no raw strings at the call site:
-states.TransitionTo(GameMix.Combat, 1.5f);
+states.TransitionTo(DungeonMix.Combat, seconds);
 ```
 
-Why an enum over a constants class (`static class GameMix { public const string
-Peace = "peace"; }`), which the other name surfaces use:
+Why an enum over a constants class (`static class DungeonMixNames { public
+const string Calm = "calm"; }`), which the other name surfaces use:
 
 - **The closed set is the point.** `switch` over the enum warns when you add
-  `LowHealth` and forget to author it; iterating `Enum.GetValues<GameMix>()`
-  against `config.MixStates` at startup proves every state has authored targets.
-  Constants have no set to enumerate and no missing-member warning.
-- **No cross-assignment.** Any string constant can be passed where a state name
-  is expected (`ApplyState(PlaylistNames.Battle)` compiles); an enum value from
-  a different domain does not convert, so a `GameMix` cannot leak into a
-  playlist or bus parameter.
-- **A misspelling is a compile error, not a runtime report.** `UnknownState` still
-  covers the seams (a state authored but never switched to, a removed config
-  entry), but the typo class of miss never reaches runtime at all.
+  a third state and forget to author it; iterating
+  `Enum.GetValues<DungeonMix>()` against `config.MixStates` at startup
+  proves every state has authored targets. Constants have no set to
+  enumerate and no missing-member warning.
+- **No cross-assignment.** Any string constant can be passed where a state
+  name is expected (`ApplyState(PlaylistNames.Battle)` compiles); an enum
+  value from a different domain does not convert, so a `DungeonMix`
+  cannot leak into a playlist or bus parameter.
+- **A misspelling is a compile error, not a runtime report.**
+  `UnknownState` still covers the seams (a state authored but never
+  switched to, a removed config entry), but the typo class of miss never
+  reaches runtime at all.
 
 The enum does not sync itself: nothing stops an authored state and an enum
 member from drifting apart, so check both directions once at startup —
 
 ```csharp
 // every enum member has an authored state:
-foreach (GameMix mix in Enum.GetValues<GameMix>())
+foreach (DungeonMix mix in Enum.GetValues<DungeonMix>())
     if (!config.MixStates.ContainsKey(mix.Name()))
         throw new InvalidOperationException($"No authored mix state for {mix}.");
 
 // every authored state has an enum member (no dead entries):
 var members = new HashSet<string>(
-    Enum.GetValues<GameMix>().Select(mix => mix.Name()));
+    Enum.GetValues<DungeonMix>().Select(mix => mix.Name()));
 foreach (var name in config.MixStates.Keys)
     if (!members.Contains(name))
         throw new InvalidOperationException($"Authored state '{name}' has no enum member.");
 ```
 
-The `Name()` mapping joins words without separators — `GameMix.LowHealth` maps
+(The dungeon sample's `MixStateSetup` constructor runs exactly this check —
+the driver refuses to boot when the enum and the authored table disagree.)
+
+The `Name()` mapping joins words without separators — a `LowHealth` member maps
 to `"lowhealth"`, not `"low-health"` — so prefer single-identifier state names
-and keep the mapping mechanical. Use an explicit `switch` inside `Name()` only when
-a hyphenated spelling must be preserved (a shared config file, a debug console); the
-startup sync check above catches spelling drift in either case.
+and keep the mapping mechanical. Use an explicit `switch` inside `Name()` only
+when a hyphenated spelling must be preserved (a shared config file, a debug
+console); the startup sync check above catches spelling drift in either case.
 
 The core stays string-keyed on purpose: `AudioConfig.MixStates` is a
 `Dictionary<string, MixStateConfig>` that is cloned by the player-settings overlay, and every

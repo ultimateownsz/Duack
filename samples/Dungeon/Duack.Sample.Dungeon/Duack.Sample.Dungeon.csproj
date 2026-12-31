@@ -9,10 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The game-feel core is engine-free: movement curves, dash, camera, hit-stop,
-         squash & stretch, particles as pure BCL state, pinned headlessly by
-         tests/Duack.Sample.Dungeon.Tests. No project references at all this issue - the game
-         runs silent by design; the audio layer is a later phase (#286). -->
+    <!-- The mix-state layer (#336) rides the library's MixStateManager over the heads'
+         real bus mixers; everything else in the core stays engine-free. -->
+    <ProjectReference Include="..\..\..\src\Duack\Duack.csproj" />
   </ItemGroup>
 
 </Project>

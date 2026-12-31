@@ -185,4 +185,17 @@ public static class DungeonTuning
     public const int DeepLungsMaxLevel = 2;
     public const int IronSkinHealthPerLevel = 1;
     public const int IronSkinMaxLevel = 2;
+
+    // --- Mix states (#336): the combat/calm driver's authored read. The pack counts as
+    //     pressure when it stands inside MixPressureRadius of the player; combat engages
+    //     at MixCombatEnterCount and only releases below MixCalmReleaseCount - the band
+    //     between the two holds the last state, so the driver never flaps at its edge.
+    //     The fades ease each flip: into combat fast (the fight starts), back to calm
+    //     slow (the release lingers). ---
+    public const float MixPressureRadius = 260f;
+    public const int MixCombatEnterCount = 5;
+    public const int MixCalmReleaseCount = 2;
+    public const float MixPointBlankRadius = 48f;
+    public const float MixCombatFadeSeconds = 0.4f;
+    public const float MixCalmFadeSeconds = 4f;
 }

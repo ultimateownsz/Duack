@@ -34,6 +34,14 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Added
+
+- The dungeon sample drives its mix from gameplay: a `MixStateSetup` driver eases combat/calm
+  with the wave pressure around the player (hysteresis on the enter/release thresholds, a
+  point-blank survivor holding combat), the next wave's respawns interrupt the calm fade
+  mid-transition, and both heads' HUDs read the transition back - silent until audio content
+  lands (#336).
+
 ## [0.2.0-preview.2] - 2026-12-29
 
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same

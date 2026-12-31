@@ -561,6 +561,45 @@ public sealed class DungeonSetup
     }
 
     /// <summary>
+    /// Headless-pin seam: parks the player, sets the facing, and replaces the field, so
+    /// the pins can stage the exact geometries a real grind cannot stage deterministically —
+    /// a pack trailing a kiting runner, an empty field at a map edge (#357). The staging
+    /// also clears the flight lane, the stray shots, and the respawn pump's countdown, so
+    /// a staged scenario plays out on its own; when the grenade card is owned, the next
+    /// live frame throws. Test infrastructure: the heads never call it.
+    /// </summary>
+    public void StageScenario(float playerX, float playerY, float facingX, float facingY,
+        IReadOnlyList<DungeonEnemy> enemies)
+    {
+        _playerX = Math.Clamp(playerX, DungeonTuning.PlayerHalf, DungeonTuning.WorldWidth - DungeonTuning.PlayerHalf);
+        _playerY = Math.Clamp(playerY, DungeonTuning.PlayerHalf, DungeonTuning.WorldHeight - DungeonTuning.PlayerHalf);
+        _velX = 0f;
+        _velY = 0f;
+        var facingLength = MathF.Sqrt(facingX * facingX + facingY * facingY);
+        if (facingLength > 0.001f)
+        {
+            _facingX = facingX / facingLength;
+            _facingY = facingY / facingLength;
+        }
+        else
+        {
+            _facingX = 1f;
+            _facingY = 0f;
+        }
+
+        _bullets.Clear();
+        _bulletSnapshot.Clear();
+        _grenade = null;
+        _grenadeSnapshot.Clear();
+        _grenadeCooldownRemaining = 0f;
+        _freezeRemaining = 0f;
+        _respawnCountdown = DungeonTuning.EnemyRespawnDelaySeconds;
+        _enemies.Clear();
+        foreach (var enemy in enemies)
+            _enemies.Add(enemy);
+    }
+
+    /// <summary>
     /// Starts the next run after going down: the world, score, coin purse, run clock, and
     /// upgrade levels all reset — every run starts from the starting gun, and the upgrades
     /// must be re-earned.

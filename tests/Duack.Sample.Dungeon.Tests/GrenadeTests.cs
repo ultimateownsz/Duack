@@ -124,6 +124,110 @@ public class DungeonGrenadeTests
     }
 
     [Fact]
+    public void The_lob_flies_to_the_enemy_nearest_the_player()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
+
+        // The kiting problem staged still (#357): the nearest chaser stands BEHIND the
+        // player — the pack a kiting loop runs from — while the facing points ahead. The
+        // lob must fly at the chaser's throw-time position, not along the facing.
+        game.StageScenario(640f, 360f, 1f, 0f,
+            new DungeonEnemy[] { new(500f, 360f, 2), new(900f, 200f, 2) });
+
+        game.Update(Dt, new DungeonInput());
+        Assert.NotEmpty(game.GrenadesInFlight);
+
+        // The arrival point sits on the targeted chaser's throw-time position, within the
+        // flight's own tolerance: the ring (and the burst) land where the enemy stood when
+        // the throw left, never where the walk direction pointed.
+        var flight = game.GrenadesInFlight[0];
+        var dx = flight.ArrivalX - 500f;
+        var dy = flight.ArrivalY - 360f;
+        Assert.True(MathF.Sqrt(dx * dx + dy * dy) <= 2f,
+            $"the lob must arrive on the targeted enemy's throw-time position, " +
+            $"was ({flight.ArrivalX}, {flight.ArrivalY})");
+    }
+
+    [Fact]
+    public void An_empty_field_falls_back_to_the_facing_and_clamps_the_arrival_inside_the_map()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
+
+        // The field is empty (the burst-and-respawn cadence leaves it so between throws):
+        // the fallback throws along the last facing — here straight at the top edge, where
+        // the authored reach overshoots the map (#357).
+        game.StageScenario(640f, 12f, 0f, -1f, Array.Empty<DungeonEnemy>());
+
+        game.Update(Dt, new DungeonInput());
+        var flight = game.GrenadesInFlight[0];
+
+        // The fallback still faces — the arrival rides the faced direction (straight up,
+        // no sideways drift) — and the clamp holds it inside the map: the arrival sits on
+        // the bound itself, never past it.
+        Assert.InRange(flight.ArrivalX, 638f, 642f);
+        Assert.InRange(flight.ArrivalY, 0f, DungeonTuning.WorldHeight);
+        Assert.True(flight.ArrivalY <= 2f,
+            $"the fallback's arrival must clamp inside the map, was {flight.ArrivalY}");
+    }
+
+    [Fact]
+    public void The_burst_catches_the_pack_trailing_a_kiting_runner()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
+
+        // The kiting loop staged (#357): the runner holds the run direction while the pack
+        // trails behind — the chasers cluster a couple hundred units back, nothing stands
+        // ahead. The facing-direction lob flew ahead and landed on empty ground.
+        var pack = new DungeonEnemy[6];
+        for (var i = 0; i < pack.Length; i++)
+            pack[i] = new DungeonEnemy(660f + 12f * (i % 3), 330f + 20f * (i / 3), 2);
+        game.StageScenario(900f, 360f, 1f, 0f, pack);
+
+        // The runner keeps walking away while the lob flies back into the trailing pack.
+        var killsBefore = game.Kills;
+        var guard = 0;
+        while (game.GrenadesInFlight.Count == 0 && guard++ < 30)
+            game.Update(Dt, new DungeonInput(1f, 0f));
+        Assert.True(guard <= 30, "the lob never launched");
+        while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
+            game.Update(Dt, new DungeonInput(1f, 0f));
+
+        // The whole staged pack dies to the one burst — the pack a kiting runner leaves
+        // behind is the lob's target, not empty ground.
+        Assert.Equal(pack.Length, game.Kills - killsBefore);
+        Assert.Empty(game.Enemies);
+    }
+
+    [Fact]
+    public void A_throw_facing_the_map_edge_lands_inside_the_map()
+    {
+        var game = DungeonTestPlay.NewGame();
+        game.AutoFire = false;
+        DungeonTestPlay.PurchaseUpgrade(game, DungeonUpgrades.Grenade);
+
+        // The playtest's repro staged (#357): the runner parks against the right wall, the
+        // facing points through it, the field is empty — the fallback lob must never
+        // detonate off-map (the fixed-distance throw landed 160 units past the edge).
+        game.StageScenario(DungeonTuning.WorldWidth - DungeonTuning.PlayerHalf, 360f, 1f, 0f,
+            Array.Empty<DungeonEnemy>());
+
+        game.Update(Dt, new DungeonInput());
+        var flight = game.GrenadesInFlight[0];
+
+        // The arrival lands inside the bounds, clamped onto the edge itself.
+        Assert.InRange(flight.ArrivalX, 0f, DungeonTuning.WorldWidth);
+        Assert.InRange(flight.ArrivalY, 0f, DungeonTuning.WorldHeight);
+        Assert.True(flight.ArrivalX >= DungeonTuning.WorldWidth - 2f,
+            $"the arrival must clamp onto the map's edge, was {flight.ArrivalX}");
+    }
+
+    [Fact]
     public void The_burst_kills_exactly_the_enemies_inside_the_blast_radius()
     {
         var burst = MeasureBurst(insiders => insiders is >= 5 and <= 8);

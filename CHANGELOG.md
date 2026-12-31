@@ -45,6 +45,14 @@ One line per released preview; the detail follows below.
   natural-end detection on its own pause flag; headless pins prove the core's
   pause/resume state machine was already correct (#366).
 
+- The crossfade sample's KNI head stops registering the input factory the framework
+  self-discovers: the #160-era registration was the spike's workaround for the boot-time
+  discovery failing on this very pin (4.3.9001 - the failure and the self-discovery both
+  live in the framework at every cached version, and which path wins at boot is
+  environment-dependent), so the head rides the discovery path now and the comment and
+  README say so honestly. No behavior change to test headlessly - the input verdict
+  (keyboard and pad, unregistered) stays a human browser run, the standing #160 verdict,
+  and it is the merge gate for this change (#363).
 ### Internal
 
 - The adapters' JS-bound surface ships untested, deliberately (#297): `AudioElementMediaPlayerHost`,

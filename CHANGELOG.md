@@ -111,6 +111,14 @@ One line per released preview; the detail follows below.
 
 ### Fixed
 
+- The crossfade sample's KNI head stops registering the input factory the framework
+  self-discovers: the #160-era registration was the spike's workaround for the boot-time
+  discovery failing on this very pin (4.3.9001 - the failure and the self-discovery both
+  live in the framework at every cached version, and which path wins at boot is
+  environment-dependent), so the head rides the discovery path now and the comment and
+  README say so honestly. No behavior change to test headlessly - the input verdict
+  (keyboard and pad, unregistered) stays a human browser run, the standing #160 verdict,
+  and it is the merge gate for this change (#363).
 - The dungeon sample's grenade lob landed where the pack was not: the throw rode the last
   walk direction, so a kiting runner's lob flew ahead of the chase and burst on empty
   ground, and past a map edge it detonated off the map. The throw now flies to the chaser

@@ -47,6 +47,13 @@ One line per released preview; the detail follows below.
   audio content lands (#338). No new test pins: structural web-head work, the behavior is the
   core's (pinned in `tests/Duack.Sample.Dungeon.Tests`); build + publish verified in CI.
 
+### Fixed
+
+- The dungeon's KNI web head booted to a purple window and never started its game: the page
+  never loaded the JS audio bridges its web wiring imports, so Start threw `DuackAudio not
+  found` (#341). No unit test — the page's script tags are not unit-testable; the headless
+  boot capture is the test, and its red is the repro recorded on the issue.
+
 ## [0.2.0-preview.2] - 2026-12-29
 
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same

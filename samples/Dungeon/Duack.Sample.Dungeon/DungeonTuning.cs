@@ -235,16 +235,25 @@ public static class DungeonTuning
     public const int MixIconLabelScale = 1;
     public const float MixIconLabelOffset = 6f;
 
-    // --- The VOICES display (#353): the voice cap's on-screen readout takes the mix icon's
-    //     clarity treatment. The label carries the active/cap ratio ("0/8") so the cap's
-    //     existence reads even while every draw is still a missing clip — honest while
-    //     silent, informative under fire; the slot row under it reads the cap's headroom,
-    //     a filled slot a live voice and an empty one free headroom. The colors are the
-    //     row's own authored constants (gold = live voices, the dim gray = free headroom,
-    //     the meter language the health pips established) so a capture review retunes them
-    //     here, not in three heads; the row rides the existing BMFont/rect paths, no
-    //     second glyph renderer. ---
+    // --- The VOICES display (#353): the voice cap's readout lives in the bottom-right
+    //     cluster as the mix icon's neighbor. The always-on label carries the active/cap
+    //     ratio ("0/8") so the cap's existence reads even while every draw is still a
+    //     missing clip — honest while silent, informative under fire; its offsets are the
+    //     mix icon's bottom-right constants' siblings (those stay untouched): the right
+    //     offset lines the label's right edge up with the icon's, the bottom offset clears
+    //     the icon's footprint (its 16 bottom offset + 24 size) plus a 6-unit gap. The
+    //     slot row is the on-demand part: the active count reaching the threshold (half
+    //     the cap of 8) shows it, dropping back under starts the hold, and the row hides
+    //     when the hold expires; it draws directly above the label, a filled slot a live
+    //     voice and an empty one free headroom. The colors are the row's own authored
+    //     constants (gold = live voices, the dim gray = free headroom, the meter language
+    //     the health pips established); everything rides the existing BMFont/rect paths,
+    //     no second glyph renderer. ---
     public const uint VoicesSlotFillRgb = 0xFFD700u;
     public const uint VoicesSlotEmptyRgb = 0x696969u;
     public const int VoicesLabelScale = 1;
+    public const float VoicesLabelRightOffset = 12f;
+    public const float VoicesLabelBottomOffset = 46f;
+    public const int VoicesShowThreshold = 4;
+    public const float VoicesHoldSeconds = 1f;
 }

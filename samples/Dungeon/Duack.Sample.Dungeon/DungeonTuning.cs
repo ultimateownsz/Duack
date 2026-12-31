@@ -215,12 +215,13 @@ public static class DungeonTuning
 
     // --- The mix-state icon (#351): the state-colored signal the screen-edge band used to
     //     carry (#343), now a compact square in the screen's bottom-right corner — the
-    //     empty area under the field, the corner the maintainer named. The warm/cool
-    //     tints survive from the band's constants; the icon's size and position offsets
-    //     (from the view's right and bottom edges) are the authored geometry, in the
-    //     HUD's view-space units, scaled with the rest of the HUD. ---
-    public const uint VignetteWarmTintRgb = 0xFF783Cu;
-    public const uint VignetteCoolTintRgb = 0x5A8CFFu;
+    //     empty area under the field, the corner the maintainer named. The icon's colors
+    //     are its own — magenta on combat, teal on calm — kept distinct from the dungeon's
+    //     health/enemy reds, coin and selection yellows, and player/UI blues; the icon's
+    //     size and position offsets (from the view's right and bottom edges) are the
+    //     authored geometry, in the HUD's view-space units, scaled with the rest of the HUD. ---
+    public const uint MixIconCombatRgb = 0xE04FD1u;
+    public const uint MixIconCalmRgb = 0x33D1C2u;
     public const float MixIconSize = 24f;
     public const float MixIconRightOffset = 12f;
     public const float MixIconBottomOffset = 16f;

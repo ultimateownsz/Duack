@@ -38,11 +38,9 @@ public sealed class MixStateIcon
         _displayed = IconLook.Lerp(_from, _to, t);
     }
 
-    private static IconLook LookOf(string? name) => name switch
-    {
-        "combat" => IconLook.FromRgb(DungeonTuning.VignetteWarmTintRgb),
-        _ => IconLook.FromRgb(DungeonTuning.VignetteCoolTintRgb),
-    };
+    private static IconLook LookOf(string? name) => name == DungeonMix.Combat.Name()
+        ? IconLook.FromRgb(DungeonTuning.MixIconCombatRgb)
+        : IconLook.FromRgb(DungeonTuning.MixIconCalmRgb);
 }
 
 /// <summary>The icon's interpolated color for one frame, fully opaque.</summary>

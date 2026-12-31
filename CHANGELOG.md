@@ -66,9 +66,10 @@ One line per released preview; the detail follows below.
 ### Changed
 
 - The dungeon sample's mix-state signal reads as a compact state-colored icon, replacing the
-  screen-edge vignette band: warm on combat, cool on calm, easing through the transition - an
-  interrupted fade continues from the displayed color - and the band's draw, geometry constants,
-  and per-state alphas are removed (#351).
+  screen-edge vignette band: magenta on combat, teal on calm - the icon's own colors, kept
+  distinct from the health/enemy palette - easing through the transition, an interrupted fade
+  continuing from the displayed color; the band's draw, geometry constants, and per-state alphas
+  are removed (#351).
 - The dungeon sample's mix-state vignette starts subtler: the combat/calm settled alphas drop from
   0.55/0.1 to 0.3/0.05 after the maintainer's playtest (#343).
 

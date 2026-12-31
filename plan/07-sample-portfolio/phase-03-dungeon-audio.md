@@ -203,6 +203,7 @@ files in the same commit as the work the decision describes.
 - D38: the mix-state signal is a state-colored icon replacing the
   band — placed in the screen's bottom-right corner and sized to stay
   noticed by the maintainer's capture review, which moved it from the
-  first top-right placement under the stats stack; the band
-  alternative was rejected by the maintainer's playtest (#351;
-  maintainer rulings, 2026-12-31).
+  first top-right placement under the stats stack and set its colors
+  apart from the health/enemy palette; the band alternative was
+  rejected by the maintainer's playtest (#351; maintainer rulings,
+  2026-12-31).

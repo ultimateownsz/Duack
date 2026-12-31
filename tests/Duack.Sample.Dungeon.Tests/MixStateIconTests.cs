@@ -20,7 +20,7 @@ public class MixStateIconTests
         icon.Update(isTransitioning: false, currentStateName: DungeonMix.Combat.Name(), toStateName: null,
             elapsedSeconds: 0f, durationSeconds: 0f);
 
-        var expected = IconLook.FromRgb(DungeonTuning.VignetteWarmTintRgb);
+        var expected = IconLook.FromRgb(DungeonTuning.MixIconCombatRgb);
         Assert.Equal(expected, icon.Displayed);
     }
 
@@ -31,7 +31,7 @@ public class MixStateIconTests
         icon.Update(isTransitioning: false, currentStateName: DungeonMix.Calm.Name(), toStateName: null,
             elapsedSeconds: 0f, durationSeconds: 0f);
 
-        var expected = IconLook.FromRgb(DungeonTuning.VignetteCoolTintRgb);
+        var expected = IconLook.FromRgb(DungeonTuning.MixIconCalmRgb);
         Assert.Equal(expected, icon.Displayed);
     }
 
@@ -47,8 +47,8 @@ public class MixStateIconTests
             elapsedSeconds: DungeonTuning.MixCalmFadeSeconds / 2f, durationSeconds: DungeonTuning.MixCalmFadeSeconds);
 
         var look = icon.Displayed;
-        var calm = IconLook.FromRgb(DungeonTuning.VignetteCoolTintRgb);
-        var combat = IconLook.FromRgb(DungeonTuning.VignetteWarmTintRgb);
+        var calm = IconLook.FromRgb(DungeonTuning.MixIconCalmRgb);
+        var combat = IconLook.FromRgb(DungeonTuning.MixIconCombatRgb);
         Assert.True(MathF.Abs(look.R - (calm.R + combat.R) / 2f) < 0.001f,
             $"mid-fade tint R must read the progress midpoint: {look.R}");
         Assert.True(MathF.Abs(look.G - (calm.G + combat.G) / 2f) < 0.001f,

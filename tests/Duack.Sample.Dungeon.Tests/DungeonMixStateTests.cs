@@ -124,6 +124,26 @@ public class DungeonMixStateTests
     }
 
     [Fact]
+    public void Describe_reads_the_state_and_the_live_pressure_counts()
+    {
+        var music = new BusMixer();
+        var driver = new MixStateSetup(DungeonAudio.BuildConfig(), music);
+
+        // The quiet field: calm, settled, nobody in radius.
+        driver.Update(1f / 60f, 0f, 0f, Array.Empty<DungeonEnemy>());
+        Assert.Contains("state=calm", driver.Describe());
+        Assert.Contains("press=0", driver.Describe());
+
+        // The pack presses: the readback names combat mid-flight (the core's readback
+        // is null while an ease is in flight, so ToState names the target) and the
+        // live pressure count rides the same line.
+        driver.Update(1f / 60f, 0f, 0f, Pack(DungeonTuning.MixCombatEnterCount));
+        Assert.Contains("state=none", driver.Describe());
+        Assert.Contains("to=combat", driver.Describe());
+        Assert.Contains($"press={DungeonTuning.MixCombatEnterCount}", driver.Describe());
+    }
+
+    [Fact]
     public void An_unknown_state_name_throws_at_startup()
     {
         var config = DungeonAudio.BuildConfig();

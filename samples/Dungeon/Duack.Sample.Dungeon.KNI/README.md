@@ -89,7 +89,7 @@ gamepad button as user activation, so the first click or keypress is the one tha
   ships its concrete factory and discovers it at boot, so `Keyboard.GetState` and
   `GamePad.GetState` reach the browser with no registration in this head — and
   pads present at boot are picked up by the page's synthetic `gamepadconnected`
-  re-dispatch (index.html) (#358).
+  re-dispatch (index.html) (#340).
 - The host ticks the game from `requestAnimationFrame` with a variable time step, so the
   dash cooldown and every authored duration stay wall-clock accurate at any rAF rate.
 - The audio layer (#336): the real `MusicManager` / `SfxManager` over the KNI backends

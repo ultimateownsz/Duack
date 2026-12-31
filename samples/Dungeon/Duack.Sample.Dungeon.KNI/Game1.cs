@@ -379,16 +379,27 @@ public class Game1 : Game
         foreach (var bullet in _dungeon.Bullets)
             DrawWorldRect(originX, originY, scale, bullet.X, bullet.Y, 8f, 8f, Color.Yellow);
 
-        // The grenade's lob in flight (#351): a small quad per in-flight position, so the
+        // The grenade's lob in flight (#351): a quad per in-flight position, so the
         // automatic throw's cadence is visible before audio content lands. The AoE ring
         // (#354) rides the same readback: a faint square at the blast radius around the
-        // arrival point, so the burst's reach reads before it lands.
+        // arrival point, so the burst's reach reads before it lands. The lob reads as a
+        // lob (#358): the quad draws at the authored size and flashes as it approaches
+        // its arrival — the flash phase rides the readback's remaining fraction,
+        // deterministic, pulsing bright through the last stretch before the burst.
         foreach (var grenade in _dungeon.GrenadesInFlight)
         {
             DrawWorldRectRing(originX, originY, scale, grenade.ArrivalX, grenade.ArrivalY,
                 DungeonTuning.GrenadeBlastRadius, new Color(Color.Orange, DungeonTuning.GrenadeRingAlpha));
+            var flash = 0f;
+            if (grenade.RemainingFraction < DungeonTuning.GrenadeLobFlashWindow)
+            {
+                var phase = grenade.RemainingFraction / DungeonTuning.GrenadeLobFlashWindow;
+                flash = (0.5f + 0.5f * MathF.Sin(phase * DungeonTuning.GrenadeLobFlashPulses * MathF.PI * 2f))
+                    * DungeonTuning.GrenadeLobFlashStrength;
+            }
             DrawWorldRect(originX, originY, scale, grenade.X, grenade.Y,
-                DungeonTuning.GrenadeLobSize, DungeonTuning.GrenadeLobSize, Color.Orange);
+                DungeonTuning.GrenadeLobSize, DungeonTuning.GrenadeLobSize,
+                Color.Lerp(Color.Orange, Color.White, flash));
         }
 
         foreach (var enemy in _dungeon.Enemies)

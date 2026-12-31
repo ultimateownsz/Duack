@@ -120,10 +120,17 @@ public static class DungeonTuning
     public const float GrenadeCooldownSeconds = 2f;
     public const int GrenadeMaxLevel = 1;
 
-    // --- The grenade's drawn lob (#351): a small quad at each in-flight grenade's
-    //     position, so the automatic throw's cadence is visible before audio content
-    //     lands (the drawn visual pulled forward from the audio-content box) ---
-    public const float GrenadeLobSize = 8f;
+    // --- The grenade's drawn lob (#351): a quad at each in-flight grenade's position, so
+    //     the automatic throw's cadence is visible before audio content lands (the drawn
+    //     visual pulled forward from the audio-content box). The lob reads as a lob
+    //     (#358): the quad draws at the authored size, and as it approaches its arrival
+    //     it flashes — the flash phase rides the readback's remaining fraction
+    //     (deterministic, no wall clock), pulsing bright through the authored last
+    //     stretch of the flight at the authored pulse count and strength. ---
+    public const float GrenadeLobSize = 12f;
+    public const float GrenadeLobFlashWindow = 0.35f;
+    public const float GrenadeLobFlashPulses = 3f;
+    public const float GrenadeLobFlashStrength = 0.65f;
 
     // --- The lob's AoE ring (#354): while the grenade flies, the heads draw a faint
     //     square ring at the blast radius around the flight's arrival point, so the

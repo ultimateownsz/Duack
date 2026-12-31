@@ -104,12 +104,14 @@ public class DungeonGrenadeTests
         // AoE ring hangs on (#354) — and the lob's last airborne position is that
         // arrival: the ring marks where the burst lands, never a moving target.
         var arrivals = new List<(float X, float Y)>();
+        var fractions = new List<float>();
         float lastX = 0f, lastY = 0f;
         var guard = 0;
         while (game.GrenadesInFlight.Count > 0 && guard++ < 120)
         {
             var grenade = game.GrenadesInFlight[0];
             arrivals.Add((grenade.ArrivalX, grenade.ArrivalY));
+            fractions.Add(grenade.RemainingFraction);
             lastX = grenade.X;
             lastY = grenade.Y;
             game.Update(Dt, new DungeonInput());
@@ -121,6 +123,17 @@ public class DungeonGrenadeTests
             Assert.Equal(arrivals[0].X, a.X, 0.5f);
             Assert.Equal(arrivals[0].Y, a.Y, 0.5f);
         });
+
+        // The readback also carries the flight's remaining fraction (#358): it rides the
+        // authored airtime from the launch toward 0 at the arrival — strictly decreasing,
+        // no wall clock — the deterministic phase the heads' approach flash pulses on.
+        Assert.True(fractions[0] > 0.9f,
+            $"the fraction must start at the launch, was {fractions[0]}");
+        Assert.True(fractions[^1] < 0.1f,
+            $"the fraction must end at the arrival, was {fractions[^1]}");
+        for (var i = 1; i < fractions.Count; i++)
+            Assert.True(fractions[i] < fractions[i - 1],
+                $"the remaining fraction must strictly decrease through the flight, {fractions[i - 1]} then {fractions[i]}");
 
         var arrivalX = arrivals[0].X;
         var arrivalY = arrivals[0].Y;

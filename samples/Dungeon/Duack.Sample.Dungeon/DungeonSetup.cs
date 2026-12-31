@@ -428,7 +428,8 @@ public sealed class DungeonSetup
         // sim that owns the geometry rather than re-derived per head.
         var arrivalX = _grenade.X + _grenade.DirX * speed * MathF.Max(0f, _grenade.Remaining);
         var arrivalY = _grenade.Y + _grenade.DirY * speed * MathF.Max(0f, _grenade.Remaining);
-        _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y, arrivalX, arrivalY));
+        _grenadeSnapshot.Add(new DungeonGrenade(_grenade.X, _grenade.Y, arrivalX, arrivalY,
+            Math.Clamp(_grenade.Remaining / DungeonTuning.GrenadeFlightSeconds, 0f, 1f)));
         if (_grenade.Remaining > 0f)
             return frame;
 
@@ -1140,9 +1141,11 @@ public sealed record DungeonEnemy(float X, float Y, int Health);
 /// <summary>One live bullet: position only; its flight and damage are internal.</summary>
 public sealed record DungeonBullet(float X, float Y);
 
-/// <summary>One in-flight grenade's readback: the projectile's live position plus the
-/// arrival point its flight is committed to — the heads' AoE ring hangs off it (#354).</summary>
-public sealed record DungeonGrenade(float X, float Y, float ArrivalX, float ArrivalY);
+/// <summary>One in-flight grenade's readback: the projectile's live position, the arrival
+/// point its flight is committed to — the heads' AoE ring hangs off it (#354) — and the
+/// flight's remaining fraction, from the launch toward 0 at the arrival: the deterministic
+/// phase the heads' approach flash pulses on, no wall clock involved (#358).</summary>
+public sealed record DungeonGrenade(float X, float Y, float ArrivalX, float ArrivalY, float RemainingFraction);
 
 /// <summary>One coin lying on the field: position only; banking it is the pickup's effect.</summary>
 public sealed record DungeonCoin(float X, float Y);

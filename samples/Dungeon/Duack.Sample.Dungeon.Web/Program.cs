@@ -1,22 +1,15 @@
-using System;
-using System.Net.Http;
-using Duack.Sample.Dungeon.Web;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xna.Framework;
+using System.Runtime.Versioning;
+using System.Threading.Tasks;
+using Duack.Sample.Dungeon;
+using MonoGame.Runtime.Browser.WebGL2;
 
-var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.RootComponents.Add<global::Duack.Sample.Dungeon.Web.Pages.Index>("#app");
+namespace Duack.Sample.Dungeon;
 
-// KNI platform services
-builder.Services.AddScoped(sp => new HttpClient
+[SupportedOSPlatform("browser")]
+public static class Program
 {
-    BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
-});
-
-// Game factory for the KNI game loop.
-builder.Services.AddSingleton<Func<Game>>(sp => () => new Game1());
-
-var host = builder.Build();
-await host.RunAsync();
+    public static async Task Main(string[] args)
+    {
+        await BrowserGame.RunAsync(new Game1());
+    }
+}

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Dungeon</RootNamespace>
+    <AssemblyName>Duack.Sample.Dungeon.KNI</AssemblyName>
+    <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
+    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="nkast.Xna.Framework" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Content" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Graphics" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Audio" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Media" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Input" Version="4.3.9001" />
+    <PackageReference Include="nkast.Xna.Framework.Game" Version="4.3.9001" />
+    <PackageReference Include="nkast.Kni.Platform.Blazor.GL" Version="4.3.9001" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The engine-free game-feel core plus the web audio adapters (#336): Duack.KNI
+         supplies the KNI platform MediaPlayer host and the WebAudio sfx backend; the
+         managers live in the core. No audio content ships with this sample (the
+         maintainer authors audio; agents none), so the manifest read is guarded and
+         the head runs silent until audio content lands. -->
+    <ProjectReference Include="..\Duack.Sample.Dungeon\Duack.Sample.Dungeon.csproj" />
+    <ProjectReference Include="..\..\..\src\Duack.KNI\Duack.KNI.csproj" />
+    <!-- The HUD font is shared the same way: one committed atlas (the core's), every
+         head's wwwroot carries its own copy. -->
+    <SharedFontContent Include="..\Duack.Sample.Dungeon\Content\Fonts\**\*.*" />
+  </ItemGroup>
+  <Target Name="CopySharedFontContent"
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
+          Inputs="@(SharedFontContent)"
+          Outputs="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')">
+    <Copy SourceFiles="@(SharedFontContent)"
+          DestinationFiles="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

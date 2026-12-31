@@ -41,6 +41,11 @@ One line per released preview; the detail follows below.
   point-blank survivor holding combat), the next wave's respawns interrupt the calm fade
   mid-transition, and both heads' HUDs read the transition back - silent until audio content
   lands (#336).
+- The dungeon sample ships both web heads (the exp 17 ruling): the KNI/Blazor head is renamed
+  `Duack.Sample.Dungeon.KNI` and a MonoGame.Web `Duack.Sample.Dungeon.Web` head joins it over
+  the `Duack.MonoGame.Web` adapter - the same core and #336 mix-state wiring, silent until
+  audio content lands (#338). No new test pins: structural web-head work, the behavior is the
+  core's (pinned in `tests/Duack.Sample.Dungeon.Tests`); build + publish verified in CI.
 
 ## [0.2.0-preview.2] - 2026-12-29
 

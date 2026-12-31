@@ -1,49 +1,59 @@
-# Duack Sample — Dungeon (web)
+# Duack Sample — Dungeon (MonoGame.Web)
 
-The KNI/Blazor WASM head of the dungeon sample: the same engine-free game-feel core as
-the desktop head — walk + dash, camera lookahead/lerp/shake, hit-stop, squash & stretch,
-particles — rendered as placeholder rectangles (#286). The audio layer's **gameplay-driven
-mix states** are wired over the KNI platform `MediaPlayer` and WebAudio (#336), the same
-case the desktop head plays; the game still runs **silent** until audio content lands —
-no audio content ships with the sample, web heads cannot enumerate directories, and no
-manifest exists to read, so the guarded manifest read falls back to the empty library.
-When audio content lands it ships as the checked-in manifest plus files and this head
-moves to the MonoGame.Web adapter, the crossfade example's pattern.
+The MonoGame.Web head of the dungeon sample (the exp 17 presentation ruling: both web
+heads per sample): the same engine-free game-feel core as the desktop head — walk + dash,
+camera lookahead/lerp/shake, hit-stop, squash & stretch, particles — rendered as placeholder
+rectangles (#286) over the first-party MonoGame.Web platform (browser-wasm + WebGL2, no
+Blazor bootstrap) and the real `Duack.MonoGame.Web` adapter package. The audio layer's
+**gameplay-driven mix states** ride the adapter's music bridge and WebAudio sfx (#336), the
+same case the other two heads play; the game runs **silent** until audio content lands — no
+audio content ships with the sample, web heads cannot enumerate directories, and no manifest
+exists to read, so the guarded manifest read falls back to the empty library. When audio
+content lands it ships as the checked-in manifest plus files, and both web heads read it
+(the crossfade example's pattern).
 
 ## Run
 
-Requires the .NET 10 SDK with the WASM build tools:
+Requires the .NET 10 SDK with the wasm-tools workload (`dotnet workload install
+wasm-tools`): the browser-wasm runtime links SDL2 and the game's natives through
+Emscripten, which `dotnet publish` proves end to end.
 
 ```
-dotnet run --project samples/Dungeon/Duack.Sample.Dungeon.Web -c Release
+dotnet publish samples/Dungeon/Duack.Sample.Dungeon.Web/Duack.Sample.Dungeon.Web.csproj -c Release
 ```
 
-Then open the launched URL and press anywhere to play. (The web head is deliberately not
-a solution member; CI builds it by name.)
+Then serve the **publish output** (not the project folder) with any static file server and
+open it in a browser:
+
+```
+python -m http.server 8080 --directory samples/Dungeon/Duack.Sample.Dungeon.Web/bin/Release/net10.0/publish/wwwroot
+```
+
+The boot gate pre-checks the adapter's JS bridge before starting: serving a stale or
+partial folder puts the cause on the status line instead of a cryptic runtime error.
 
 ## Controls
 
 | Action            | Keyboard               | Gamepad               |
 | ----------------- | ---------------------- | --------------------- |
 | Move              | WASD / arrows          | Left stick / D-pad    |
-| Aim the gun       | Mouse                  | Right stick           |
+| Aim the gun       | Mouse (M toggles)      | Right stick           |
 | Fire              | Left click / Space / J | A / Right trigger     |
 | Dash (upgrade)    | Left Shift / K         | B / Left trigger      |
-| Pick upgrade      | 1 / 2 / 3              | A / B / X             |
+| Pick upgrade      | 1 / 2 / 3              | Stick / D-pad + A     |
 | Next run          | Enter                  | Start                 |
+| Quit              | Esc                    | —                     |
 
-Press anywhere on the boot screen to start — the gesture is the browser's audio unlock
-the later audio layer starts audible behind (#175, #177). Chromium does not count a
-gamepad button as user activation, so the first click or keypress is the one that counts.
+Manual aiming is off by default — the gun auto-aims and auto-fires; M (or pad Y) hands the
+aim to the mouse cursor, and the right stick overrides either way while pushed. Gamepad
+input rides MonoGame.Web's SDL2 stack (no KNI input-factory workaround here); the page's
+boot gate starts from any pad button the same way the KNI head's does.
 
-## Head wiring
+## Boot and audio unlock
 
-- KNI's platform input factory is registered explicitly so `Keyboard.GetState` and
-  `GamePad.GetState` reach the browser (#160), with the synthetic `gamepadconnected`
-  re-dispatch workaround for pads present at boot.
-- The host ticks the game from `requestAnimationFrame` with a variable time step, so the
-  dash cooldown and every authored duration stay wall-clock accurate at any rAF rate.
-- The audio layer (#336): the real `MusicManager` / `SfxManager` over the KNI backends
-  (`MediaPlayerMusicBackend`, `WebAudioSfxBackend`), driven by the same `MixStateSetup`
-  the desktop head runs; its readback line is drawn in the HUD bottom left, so the state
-  machine stays verifiable while playtesting before any audio file exists.
+Click Start or press any gamepad button on the boot screen. Chromium does not count a
+gamepad button as a user-activation gesture, so a run started from the pad needs one click
+or keypress before audio is audible — the `duack-music.js` bridge's wantPlaying retry makes
+the first track audible mid-position then. The page is boot + status only (the HUD — wave
+strip, pips, readouts, the mix-state readback line — is canvas-drawn by the game); the
+status line at the boot screen's bottom reports the host's stages and every failure in red.

@@ -3,13 +3,14 @@ using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Duack.Sample.Dungeon.Web;
+namespace Duack.Sample.Dungeon;
 
 /// <summary>
 /// The web head's raw-asset adapter: the only place this sample touches
 /// <see cref="Texture2D.FromStream"/>. Candidate order and miss reporting come from the
 /// shared engine-free contract (<see cref="RawAssetLoader"/>); this file owns the
-/// engine-typed decode (KNI fetches the file behind <c>TitleContainer</c> in the browser).
+/// engine-typed decode (the MonoGame.Web runtime stages the file behind
+/// <c>TitleContainer</c> from the publish output before the managed app starts).
 /// </summary>
 internal static class RawAssetAdapters
 {

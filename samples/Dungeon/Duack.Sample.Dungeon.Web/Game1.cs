@@ -1,24 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.Versioning;
 using Duack;
-using Duack.KNI;
+using Duack.MonoGame.Web;
 using Duack.Sample.Dungeon;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Platform.Input;
 
-namespace Duack.Sample.Dungeon.Web;
+namespace Duack.Sample.Dungeon;
 
 /// <summary>
-/// KNI/BlazorGL web counterpart of the dungeon head: the same engine-free
-/// <see cref="DungeonSetup"/> — walk + dash over chasers, with the camera rig
-/// (lookahead, lerp, shake), hit-stop, squash &amp; stretch, and particles doing the
-/// game-feel work (#286); points, upgrade menus, and runs riding the survivors loop (#293).
-/// The audio layer wires the real managers over the empty-library path (#336): web
-/// cannot enumerate directories and no audio content ships, so the manifest read is
-/// guarded and everything runs silent until audio content lands.
+/// The MonoGame.Web head of the dungeon sample (the exp 17 presentation ruling: both
+/// web heads per sample): the same engine-free <see cref="DungeonSetup"/> — walk + dash
+/// over chasers, with the camera rig (lookahead, lerp, shake), hit-stop, squash &amp;
+/// stretch, and particles doing the game-feel work (#286); points, upgrade menus, and
+/// runs riding the survivors loop (#293). The audio layer wires the real managers over
+/// the empty-library path (#336): web cannot enumerate directories and no audio content
+/// ships, so the manifest read is guarded and everything runs silent until audio content
+/// lands. Music rides the adapter's <see cref="AudioElementMediaPlayerHost"/> over the
+/// duack-music.js bridge; MonoGame.Web's SDL2 input needs no KNI input-factory workaround.
 ///
 /// <para>Keyboard: WASD or arrows move, M toggles manual aiming (the gun auto-aims and
 /// auto-fires by default), left-click/Space/J fires, LeftShift/K dashes, 1/2/3 or the mouse
@@ -27,6 +29,7 @@ namespace Duack.Sample.Dungeon.Web;
 /// A/right-trigger fires, B/left-trigger dashes, stick/d-pad moves the shop selection with
 /// A buying and Start/B continuing.</para>
 /// </summary>
+[SupportedOSPlatform("browser")]
 public class Game1 : Game
 {
     private readonly GraphicsDeviceManager _graphics;
@@ -96,7 +99,7 @@ public class Game1 : Game
 
         var playlists = new MusicPlaylistController(library.BuildPlaylists());
         _music = new MusicManager(
-            new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg"),
+            new MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(), contentRoot: "Content/Audio/Tracks", extension: ".ogg"),
             playlists, config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
         var sfxUrls = new List<KeyValuePair<string, string>>();
         foreach (var cue in library.Sfx)

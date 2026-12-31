@@ -9,6 +9,7 @@ no audio content ships with the sample, web heads cannot enumerate directories, 
 manifest exists to read, so the guarded manifest read falls back to the empty library.
 When audio content lands it ships as the checked-in manifest plus files, and both web
 heads read it (the crossfade example's pattern).
+While the states ride the audio config, the change itself reads on screen: a mix-state vignette tints the screen edge warm as combat engages and cools back on the release, its alpha easing with the transition (#343).
 
 ## Run
 

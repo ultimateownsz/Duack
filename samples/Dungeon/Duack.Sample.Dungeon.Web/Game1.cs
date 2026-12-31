@@ -43,6 +43,7 @@ public class Game1 : Game
     private MusicManager _music = null!;
     private SfxManager _sfx = null!;
     private MixStateSetup _mixStates = null!;
+    private readonly MixVignette _vignette = new();
     private KeyboardState _previousKeyboard;
     private GamePadState _previousPad;
     private MouseState _previousMouse;
@@ -164,6 +165,8 @@ public class Game1 : Game
         // The mix-state driver ticks every frame, whichever phase the run is in:
         // the eased transition and the wave-pressure read both stay live.
         _mixStates.Update(dt, _dungeon.PlayerX, _dungeon.PlayerY, _dungeon.Enemies);
+        _vignette.Update(_mixStates.IsTransitioning, _mixStates.CurrentState, _mixStates.ToState,
+            _mixStates.ElapsedSeconds, _mixStates.DurationSeconds);
 
         _previousKeyboard = keyboard;
         _previousPad = pad;
@@ -368,6 +371,7 @@ public class Game1 : Game
                 DungeonTuning.PlayerHalf * 2f, DungeonTuning.PlayerHalf * 2f,
                 _dungeon.PlayerScaleX, _dungeon.PlayerScaleY, Color.CornflowerBlue);
 
+        DrawVignette(_vignette.Displayed);
         DrawHud(originX, originY, scale);
         if (_dungeon.Phase == DungeonPhase.UpgradeChoice)
             DrawUpgradeMenu(originX, originY, scale);
@@ -669,6 +673,34 @@ public class Game1 : Game
 
     private void DrawRect(Rectangle rect, Color color) =>
         _spriteBatch!.Draw(_pixel, rect, color);
+
+
+    /// <summary>
+    /// The mix-state vignette (#343): a stepped screen-edge band pass in the model's tint,
+    /// the outermost ring at the computed alpha, each inner ring a step weaker, drawn
+    /// under the HUD text so the mix's transition reads at the screen edge.
+    /// </summary>
+    private void DrawVignette(VignetteLook look)
+    {
+        if (look.A <= 0f)
+            return;
+        var tint = new Color(look.R, look.G, look.B);
+        var width = GraphicsDevice.Viewport.Width;
+        var height = GraphicsDevice.Viewport.Height;
+        for (var ring = 0; ring < DungeonTuning.VignetteBandSteps; ring++)
+        {
+            var ringAlpha = look.A * (DungeonTuning.VignetteBandSteps - ring) / DungeonTuning.VignetteBandSteps;
+            var color = new Color(tint, ringAlpha);
+            var inset = (int)(ring * DungeonTuning.VignetteBandThickness);
+            var thickness = (int)DungeonTuning.VignetteBandThickness;
+            // The top/bottom strips span the ring's inset width; the side strips fill
+            // between them, so the four tile the band exactly once per ring.
+            DrawRect(new Rectangle(inset, inset, width - 2 * inset, thickness), color);
+            DrawRect(new Rectangle(inset, height - inset - thickness, width - 2 * inset, thickness), color);
+            DrawRect(new Rectangle(inset, inset + thickness, thickness, height - 2 * (inset + thickness)), color);
+            DrawRect(new Rectangle(width - inset - thickness, inset + thickness, thickness, height - 2 * (inset + thickness)), color);
+        }
+    }
 
     /// <summary>3x5 pixel glyphs (bit 2 = left column), the letters the HUD labels need.</summary>
     private static readonly IReadOnlyDictionary<char, byte[]> Glyphs = new Dictionary<char, byte[]>

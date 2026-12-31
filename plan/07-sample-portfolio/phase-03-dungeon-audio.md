@@ -96,7 +96,7 @@ evidence, never as status.
   per-sample ownership, the `duackcli scan` manifest, the CI audio
   gates green, and the run-boundary crossfades per D35 (issue
   pending — created just before this box starts)
-- [ ] the mix-state change is visible on screen: a screen-edge
+- [x] the mix-state change is visible on screen: a screen-edge
   vignette whose alpha rides the transition ease (warm on combat,
   cool on calm) and the `Describe()` readback colored by state, on
   both heads — D33 (#343)
@@ -130,6 +130,9 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   thresholds, a point-blank survivor holding combat), the next wave's respawns
   interrupt the calm fade mid-transition, both HUDs read the transition back, and
   the mix-states skill's enum example rides the real `DungeonMix` adapter (#336)
+- the mix-state change visible on screen: a screen-edge vignette whose alpha rides
+  the transition ease (warm on combat, cool on calm), stepped bands falling off
+  inward, and the `Describe()` readback in the settled state's tint (#343)
 - both web heads per the exp 17 ruling: the KNI/Blazor head renamed
   `Duack.Sample.Dungeon.KNI` (folder, csproj, namespaces, slnx, CI paths; behavior
   unchanged) and a MonoGame.Web `.Web` head added over the real `Duack.MonoGame.Web`

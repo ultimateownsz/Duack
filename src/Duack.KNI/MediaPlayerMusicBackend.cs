@@ -195,13 +195,17 @@ public sealed class MediaPlayerMusicBackend : IMusicBackend
         // reading as a natural end - which restarted the transition on Chromium.
         VerifySeekSettled();
 
-        if (_end.IsRunning && _host.IsStopped && _elapsed >= MinPlayedSecondsForNaturalEnd && _end.ObserveStopped())
+        // A user pause must never read as a natural end: the element host's IsStopped is
+        // wantPlaying-aware and reports a deliberate pause as stopped (#366) - the adapter
+        // knows a pause is in effect (_paused), the host does not. The end poll rides only
+        // while playing; an end that arrives while paused is picked up at the resume.
+        if (!_paused && _end.IsRunning && _host.IsStopped && _elapsed >= MinPlayedSecondsForNaturalEnd && _end.ObserveStopped())
             TrackEnded?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnHostStateChanged(object? sender, EventArgs e)
     {
-        if (_host.IsStopped && _elapsed >= MinPlayedSecondsForNaturalEnd && _end.ObserveStopped())
+        if (!_paused && _host.IsStopped && _elapsed >= MinPlayedSecondsForNaturalEnd && _end.ObserveStopped())
             TrackEnded?.Invoke(this, EventArgs.Empty);
     }
 }

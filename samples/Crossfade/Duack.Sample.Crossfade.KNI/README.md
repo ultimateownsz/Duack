@@ -26,6 +26,12 @@ user-activation gesture, so a run started from the pad needs one click or keypre
 before audio is audible (Firefox resumes from the pad alone) — the on-screen amber
 hint says so until then.
 
+**Input routing (#363):** this head carries no input-factory registration: the framework
+self-discovers the platform's input factory at boot. The framework is dual-path, and which
+path wins at boot is environment-dependent - the discovery's failure (input unrouted) was
+observed on this very pin in the #160 spike - so the input verdict here (keyboard and pad,
+unregistered) stays a human browser run, the standing #160 verdict.
+
 **Pause/resume (Duack #67):** `P` or the Pause button pauses the active track preserving its
 exact position and resumes from it — distinct from the Play button's full `Stop`/`Play` teardown,
 so both contracts are testable side by side. On web the pause is the element's own pause and the

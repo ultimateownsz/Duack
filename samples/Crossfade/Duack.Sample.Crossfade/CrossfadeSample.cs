@@ -26,6 +26,10 @@ public sealed class CrossfadeSample : IDisposable
     private int _current;
     private float _repeatedBadgeSeconds;
 
+    // The now-playing toast: fed from the manager's current-track readback each frame,
+    // so a track change names itself; the heads draw only what the model holds.
+    private readonly NowPlayingToast _nowPlaying = new();
+
     // The gamepad focus model (engine-free, in this sample's own core); this class
     // owns it so every head — and a mock head — drives the identical focus behavior.
     private readonly ControlFocus _focus = new();
@@ -97,6 +101,12 @@ public sealed class CrossfadeSample : IDisposable
     /// (Von Restorff: the one moment that differs from the steady state is the one remembered).</summary>
     public bool ShowRepeatedBadge => _repeatedBadgeSeconds > 0f;
 
+    /// <summary>The now-playing toast: appears when the active track's identity changes,
+    /// holds, fades, re-arms on a mid-fade change. Fed from the manager's current-track
+    /// readback (<see cref="MusicManager.CurrentTrack"/>'s name, null when nothing plays);
+    /// the heads draw it while <see cref="NowPlayingToast.Visible"/>.</summary>
+    public NowPlayingToast NowPlaying => _nowPlaying;
+
     /// <summary>Whether a track is still the live one (playing or paused) — the playlist
     /// highlight and the meter key off this, so a stopped mix reads as stopped everywhere.</summary>
     public bool HasActiveTrack => _manager.IsPlaying || _manager.IsPaused;
@@ -110,10 +120,12 @@ public sealed class CrossfadeSample : IDisposable
     public string? TransitionFromTrack => _manager.TransitionFromTrack;
     public string? TransitionToTrack => _manager.TransitionToTrack;
 
-    /// <summary>Ticks the engine-free state: the manager mix and the badge timer.</summary>
+    /// <summary>Ticks the engine-free state: the manager mix, the toast's feed off the
+    /// manager's current-track readback, and the badge timer.</summary>
     public void Update(float deltaSeconds)
     {
         _manager.Update(deltaSeconds);
+        _nowPlaying.Update(_manager.CurrentTrack?.Name, deltaSeconds);
         if (_repeatedBadgeSeconds > 0f)
             _repeatedBadgeSeconds -= deltaSeconds;
     }

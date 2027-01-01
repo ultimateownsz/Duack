@@ -24,11 +24,16 @@
     <PackageReference Include="KernSmith.MonoGameGum" Version="2026.12.2.1" />
   </ItemGroup>
 
-  <!-- Shared audio and font content from the desktop story sample — the same source of
-       truth the web head copies from (single audio tree, single committed atlas). -->
+  <!-- The sample's own content (exp 16, #268): the audio tree and the now-playing toast's
+       font live in the core project - the same source of truth the web heads copy from
+       (single audio tree, single committed atlas); this head authors neither. -->
   <ItemGroup>
     <Content Include="..\Duack.Sample.Crossfade\Content\Audio\**\*.*">
       <Link>Content\Audio\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Duack.Sample.Crossfade\Content\Fonts\**\*.*">
+      <Link>Content\Fonts\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

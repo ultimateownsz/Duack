@@ -57,6 +57,7 @@ public class Game1 : Game
 
     private readonly GraphicsDeviceManager _graphics;
     private CrossfadeSample _sample = null!;
+    private NowPlayingToastDraw _toastDraw = null!;
     private KeyboardState _previousKeyboard;
 
     private readonly System.Collections.Generic.List<Button> _trackButtons = new();
@@ -451,6 +452,14 @@ public class Game1 : Game
         _focusRing.AddToRoot();
     }
 
+    /// <summary>The now-playing toast's draw: the committed BMFont atlas over a plain
+    /// SpriteBatch - the story heads' HUD route, the one canvas text this sample draws
+    /// (everything else is Gum).</summary>
+    protected override void LoadContent()
+    {
+        _toastDraw = new NowPlayingToastDraw(GraphicsDevice);
+    }
+
     /// <summary>Shows the centered settings pill with the given message - the restored
     /// notice and the per-save "Saved" marker are the same tooltip, differing only in
     /// message and dwell, so the player learns one place to look.</summary>
@@ -741,6 +750,8 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(PageBg);
         GumUI.Draw();
+        // The now-playing toast, over the Gum UI: the same draw call in all three heads.
+        _toastDraw.Draw(_sample.NowPlaying, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
         base.Draw(gameTime);
     }
 

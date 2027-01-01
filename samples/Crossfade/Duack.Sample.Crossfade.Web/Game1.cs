@@ -27,6 +27,7 @@ public class Game1 : Game, IDisposable
     private readonly GraphicsDeviceManager _graphics;
 
     private CrossfadeSample _sample = null!;
+    private NowPlayingToastDraw _toastDraw = null!;
     private readonly WebPlayerSettingsStore _settingsStore = new(new LocalStorageKeyValueStorage());
     private (float Master, bool Enabled, int Preset) _persistedState;
     private float _saveFlashSeconds;
@@ -119,6 +120,14 @@ public class Game1 : Game, IDisposable
             HeadUi.ReportRestored();
         }
         _persistedState = (_sample.MasterVolume, _sample.CrossfadeEnabled, _sample.CrossfadePresetIndex);
+    }
+
+    protected override void LoadContent()
+    {
+        // The now-playing toast's draw: the committed BMFont atlas over a plain
+        // SpriteBatch - the story heads' HUD route, the only canvas text this head draws
+        // (the card is the page's DOM). Same call in all three heads.
+        _toastDraw = new NowPlayingToastDraw(GraphicsDevice);
     }
 
     protected override void Update(GameTime gameTime)
@@ -222,6 +231,9 @@ public class Game1 : Game, IDisposable
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(new Color(15, 17, 21));
+        // The now-playing toast, on the canvas behind the page's card: visible in the
+        // corners the card does not cover. The same draw call in all three heads.
+        _toastDraw.Draw(_sample.NowPlaying, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
         base.Draw(gameTime);
     }
 

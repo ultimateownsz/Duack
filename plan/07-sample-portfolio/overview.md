@@ -40,7 +40,7 @@ combat while any enemy lives and a calm transition on the room's
 last kill, with the next room's fight interrupting the calm fade
 mid-transition (#171) - the gameplay-driven mix-state case the
 scripted story demos cannot show, and the only sample whose gameplay
-produces the interruption naturally. An upgrade menu at a points threshold makes
+produces the interruption naturally. Maintainer decision (2026-12-27, planning session): once #171's fight cycle lands and the story keepers have migrated - per-context scales, the sfx duck pulse, the state HUD line, the both-heads shared-config dogfooding - the dungeon game retires the story demos and becomes the sole mix-state showcase; the retirement is its own recorded change following C7's salvage-before-delete discipline, as the concurrency sample's replacement already is. An upgrade menu at a points threshold makes
 the tweaks replayable: three choices, each an audible change on one
 owned topic - rapid fire pressures the voice cap, rich kills add a
 second cue family to the bag, war drums deepen the combat state and

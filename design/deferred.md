@@ -288,6 +288,73 @@ Format:
   ships. First experiment question: does KNI.Extended initialize,
   render, and survive AOT/trimming inside the Blazor WASM head at
   all? Adoption only on a positive experiment verdict.
+  render, and survive AOT/trimming inside the Blazor WASM head at
+  all? Adoption only on a positive experiment verdict.
+
+### Parallel music groups (multiple MusicManager pipelines)
+- What: per-group music programs, each with its own playlist,
+  crossfade and bus volume - a diegetic source playing alongside the
+  score.
+- Why not built: no consumer needs two musics audible at once; mix
+  states, user buses and the sfx path cover every layered case shipped
+  so far, and the current manager is the smallest model that is not a
+  dead end (a group/voice layer stays additive on top). Cost to note:
+  each per-group voice must replicate #302's wire-in-constructor,
+  unwire-on-dispose contract for its own backend and playlist
+  controller.
+- Reopens when: a real game needs two music programs audible
+  simultaneously on the desktop head (an in-world music source plus
+  the score), and the web head's one-audible-group fallback rule is
+  decided in the same breath.
+
+### Per-bus player settings
+- What: PlayerAudioSettings generalized to bus-keyed volumes, so a
+  settings overlay persists a slider for any bus (ambience, ui), not
+  just the master/music/sfx trio.
+- Why not built: portfolio caveat C6 records the pair-only store as
+  deliberate; today's escape is the CallerValues bag, which loses the
+  layering, Sanitize and round-trip guarantees. SchemaVersion already
+  anticipates the shape (an absent field is the old shape, a valid
+  subset).
+- Reopens when: a consumer asks to put a user-bus slider in their
+  settings overlay.
+
+### Dynamic-mix intensity (player-scaled state factors)
+- What: a 0..1 player preference scaling every mix state's bus factors
+  toward 1 in the ApplyOverrides effective clone - the "reduce dynamic
+  mix" accessibility setting; MixStateManager keeps easing toward the
+  player-scaled targets unchanged.
+- Why not built: no player or consumer report of the authored dips
+  being unwanted; states are authored config (ADR-10), and the
+  preference layer is small but unbuilt.
+- Reopens when: a player or consumer asks to tone down or disable
+  dynamic mix dips - the same shape of ask that produced #171.
+
+### Multi-voice web music backend (past the single MediaPlayer)
+- What: web music through more than the one platform MediaPlayer - N
+  audio elements with per-source WebAudio gain nodes, or WebAudio
+  buffers under a decode-ahead policy - so two music tracks can sound
+  at once and the web head gains true overlap crossfades.
+- Why not built: the MediaPlayer singleton covers every shipped need;
+  the routes are sketched but unbuilt, and the buffer route costs WASM
+  heap (a three-minute stereo track decodes to roughly 60 MB).
+- Reopens when: parallel music groups (this register) reopen with a
+  web-parity demand, or a consumer reports the one-audible-music
+  constraint blocking a real game. Must land before or with groups,
+  never after; shares its WebAudio scheduling goal with the gapless
+  looping entry above.
+
+### A dedicated spatial-audio sample
+- What: a sample owning positional audio end to end - panning
+  saturation, distance falloff, the centered-versus-positional
+  contrast - beyond the stealth room's panned footsteps.
+- Why not built: the portfolio's stealth room already owns spatial
+  panned footsteps as part of its topic; a dedicated sample would
+  duplicate it with no consumer driving the depth.
+- Reopens when: a consumer's spatial need outgrows the stealth room's
+  coverage, or a real project reports the feature unteachable from it;
+  the web head's per-voice panning parity is checked before the sample
+  is specced.
 
 ### Dialog system in the dungeon sample
 - What: the story sample's dialog presentation (per-line dialog sfx, the

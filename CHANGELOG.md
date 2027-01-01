@@ -34,113 +34,49 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
-### Added
-
-- The dungeon sample drives its mix from gameplay: a `MixStateSetup` driver eases combat/calm
-  with the wave pressure around the player (hysteresis on the enter/release thresholds, a
-  point-blank survivor holding combat), the next wave's respawns interrupt the calm fade
-  mid-transition, and both heads' HUDs read the transition back - silent until audio content
-  lands (#336).
-- The dungeon sample ships both web heads (the exp 17 ruling): the KNI/Blazor head is renamed
-  `Duack.Sample.Dungeon.KNI` and a MonoGame.Web `Duack.Sample.Dungeon.Web` head joins it over
-  the `Duack.MonoGame.Web` adapter - the same core and #336 mix-state wiring, silent until
-  audio content lands (#338). No new test pins: structural web-head work, the behavior is the
-  core's (pinned in `tests/Duack.Sample.Dungeon.Tests`); build + publish verified in CI.
-- The dungeon sample's mix-state change is visible on screen: a screen-edge vignette tinted
-  warm on combat and cool on calm, its alpha riding the transition ease, and the `Describe()`
-  readback rendered in the settled state's tint (#343).
-- The dungeon sample's shop gains the Grenade: a one-level card whose buy arms an automatic,
-  cooldown-gated AoE lob - the grenade throws itself every two seconds along the player's
-  facing, and its blast kills every chaser inside the arrival point's radius at once, riding
-  the existing kill juice, screen shake, and particles (#345).
-- The dungeon sample's kills sound through an authored marble bag (no immediate repeats; a
-  grenade burst draws its pack's worth at once) under the global voice cap all three heads
-  run - 8 voices, 3 s lifetimes, oldest stolen - with the HUD's VOICES counter and slot bars
-  making the cap visible. The accounting is pinned headlessly; every draw stays an audible
-  no-op until audio content lands (#349).
-- The dungeon sample's grenade lob draws its flight: all three heads render a small quad at
-  each in-flight grenade's position, so the automatic two-second throw cadence reads in play
-  before any audio content lands. No new pins - the draw rides the already-pinned
-  `GrenadesInFlight` readback, presentation only (#351).
-- The dungeon sample's grenade lob announces its blast: while the grenade flies, all three
-  heads draw a faint square ring at the blast radius around the flight's arrival point, so
-  the burst's reach reads before it lands - the projectile quad stays for the grenade
-  itself. The ring rides the existing rect path at an authored alpha; the arrival point it
-  hangs on is new pinned readback (`GrenadesInFlight` now carries it, pinned red-first) (#354).
-
-### Changed
-
-- The dungeon sample's grenade grows through the shop: a three-level card whose blast
-  radius is authored per level - 60/85/110, level 1 meaningfully smaller than the old
-  one-size - with the burst and the AoE ring resolving at the owner's level's radius on
-  all three heads; the shop re-offers the card while below max, and the first shop still
-  leads with it at level 1 (#361).
-- The dungeon sample's shop offers the grenade first: the run's first shop (the first
-  wave's rollover) leads its choices with the grenade - the first upgrade the player can
-  make, always affordable there (every kill drops a coin and the rollover banks them all,
-  so the purse is at least the wave's quota, the grenade's exact cost) - and every later
-  shop keeps the unchanged random draw (#358).
-- The dungeon sample's grenade lob reads as a lob: the in-flight quad draws bigger (8 to
-  12 world units) and flashes toward white as it approaches its arrival point. The flash
-  phase rides the flight's remaining fraction, new pinned readback (`GrenadesInFlight`
-  now carries it, pinned red-first), deterministic with no wall clock; all three heads,
-  no new render pin - head-side presentation over the pinned readback (#358).
-- The dungeon sample's wave bar makes the quota legible: a small notch at the fill's
-  100%-of-quota edge marks the goal the fill's edge reaches, and the old two-frame 80% Gold
-  flip becomes a ramp that eases the fill toward Gold across the last stretch before it -
-  head-side presentation riding the already-pinned wave counters, no new pin (#354).
-- The dungeon sample's run-over screen ends the run with a hierarchy: the score is the
-  headline, drawn at 3x in the mix-state icon's combat magenta, with kills/time/waves at 2x
-  beneath it - head-side presentation only, no new pin (#354).
-- The dungeon sample's VOICES display reads the cap's headroom in the bottom-right
-  cluster's own row: a square gauge one row above the mix-state icon fills with the voice
-  pressure (empty at 0/8, full at 8/8), the `VOICES 0/8` label beside it cloning the mix
-  row's geometry, and the slot bars appear only while the limiter is under pressure — the
-  active count reaching half the cap shows them, a 1 s hold after it drops back hides
-  them — pinned on the engine-free visibility model; the gauge and label are head-side,
-  riding the pinned `ActiveVoiceCount`, so no new pin for them (#353).
-- The dungeon sample's mix-state signal reads as a compact state-colored icon, replacing the
-  screen-edge vignette band: magenta on combat, teal on calm - the icon's own colors, kept
-  distinct from the health/enemy palette - easing through the transition, an interrupted fade
-  continuing from the displayed color, and the state's name riding beside the square in the
-  icon's own color (the target's name mid-fade), so the mapping is learnable in play - head-side
-  presentation riding the pinned color math, no new pin; the band's draw, geometry constants,
-  and per-state alphas are removed (#351).
-- The dungeon sample's mix-state vignette starts subtler: the combat/calm settled alphas drop from
-  0.55/0.1 to 0.3/0.05 after the maintainer's playtest (#343).
-
 ### Fixed
 
-- The dungeon sample's grenade lob landed where the pack was not: the throw rode the last
-  walk direction, so a kiting runner's lob flew ahead of the chase and burst on empty
-  ground, and past a map edge it detonated off the map. The throw now flies to the chaser
-  nearest the player at throw time - the pack the kiting loop runs from - with the facing
-  only as the empty-field fallback and the arrival point clamped inside the map bounds; the
-  throw stays automatic and input-free, and the AoE ring still marks the arrival the burst
-  reaches (#357).
-- The dungeon sample's mix-state readback line draws in the state's tint - warm on combat, cool
-  on calm, easing through the transition like the icon - on all three heads. The colored line was
-  #344's claimed scope but only the band draw ever shipped, so the line had stayed a fixed color
-  since; the model color is already pinned, and this change applies it to the draw (head-side
-  presentation, no new pin) (#351).
-- The dungeon's KNI web head booted to a purple window and never started its game: the page
-  never loaded the JS audio bridges its web wiring imports, so Start threw `DuackAudio not
-  found` (#341). No unit test — the page's script tags are not unit-testable; the headless
-  boot capture is the test, and its red is the repro recorded on the issue.
-- The dungeon sample's KNI head's README matches what ships: the "Head wiring" paragraph
-  claimed an input-factory registration that the survivors-loop rewrite had silently removed —
-  the head routes input through the platform's own discovered concrete factory (no
-  registration in the head), and pads present at boot ride the page's synthetic
-  `gamepadconnected` re-dispatch — so the paragraph says that now and the dead
-  `using Microsoft.Xna.Platform.Input;` is gone with the claim. README and a dead using only:
-  no behavior change, no new pin - the input surface is the platform's, unchanged and
-  browser-playtested (#340).
+- Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the
+  switched track from a stale halfway position: a deliberate user pause fired a false
+  natural-end report (the element host's wantPlaying-aware isStopped() reads a paused
+  element as stopped, and the backend's end poll ran during the pause), the Repeat=Track
+  playlist re-played the track, and the same-src bridge resumed the paused element
+  mid-position while the state machine stayed frozen. The music backend now gates its
+  natural-end detection on its own pause flag; headless pins prove the core's
+  pause/resume state machine was already correct (#366).
+- A pad-only or pre-gesture music start on the web heads goes audible at the first
+  click/keypress: the music bridge's autoplay retry never retried - its guard returned
+  while the element was paused, and a rejected play() leaves the element paused, so the
+  always-on pointerdown/keydown listener returned before acting on the one case it exists
+  for (a gamepad press is not a user-activation gesture in Chromium, so a pad-driven start
+  depends on this retry entirely; the transport buttons masked it by calling play() inside
+  the click gesture). The guard now retries while the start is armed and the element is
+  paused. The bridge JS has no headless test stack (the #341 precedent), so the tests are
+  the byte-marker pins plus the maintainer's browser run - a pad-only start going audible
+  at the first click/keypress (#368).
 
 ### Internal
 
-- The twin-shot pin's setup now retries seeds the way the dash pins' does: the grenade's
-  automatic cadence escalates the grind's waves faster, and the old single-seed setup died
-  on the bigger late-wave pack during its quiet-field sprint (#345).
+- The adapters' JS-bound surface ships untested, deliberately (#297): `AudioElementMediaPlayerHost`,
+  `MediaPlayerMusicBackend`, `WebAudioSfxBackend` and the localStorage wrapper run on `[JSImport]`
+  against the browser's `<audio>`/`AudioContext`/`localStorage` - the desktop test runner cannot
+  resolve them, and the repo has no JS test stack (the #162 precedent). The pins live where they can
+  run, and identically for both adapters: `MediaEndState` (the pure natural-end/echo detector the
+  element hosts lean on) is headless-tested, and the bridge contracts are pinned byte-for-byte by
+  `WebAudioUnlockHintTests` (the `window.DuackAudio` markers, the retired-global absence, the
+  samples' script tags). Perceptual behavior stays the maintainer's browser runs.
+- The 2026-12-27 planning session's outcomes are recorded in the plan
+  workspace: the deferred register gains five entries (parallel music
+  groups with the per-voice disposal cost noted, per-bus player
+  settings - the pair-only store stays deliberate - a dynamic-mix
+  intensity preference, a multi-voice web music backend, a dedicated
+  spatial-audio sample), and the sample-portfolio overview records the
+  maintainer's decision that the dungeon game retires the story demos
+  as the mix-state showcase once #171's fight cycle lands and the
+  story keepers migrate, as its own recorded change under the
+  salvage-before-delete discipline. #171 carries the matching
+  upgrade-preview refinement comment (preview tiers, post-commit
+  semantics, the no-leakage pin). Docs only - no code changed (#323).
 
 ## [0.2.0-preview.2] - 2026-12-29
 
@@ -177,11 +113,6 @@ One line per released preview; the detail follows below.
   consumers pick their engine (the Story head's rename rides its own changeover).
 
 ### Internal
-
-- The sample pins split into one test project per sample core
-  (`tests/Duack.Sample.Dungeon.Tests`, `tests/Duack.Sample.Story.Tests`,
-  `tests/Duack.Sample.Crossfade.Tests`, replacing `tests/Duack.Sample.Tests`): iterating on
-  one sample's pins compiles only that sample's core instead of all three.
 
 - The MonoGame.Web head's fresh publish stages no audio (#297 follow-up): the
   staging list (`_monogame/content-manifest.txt`) walks `@(StaticWebAsset)` items,
@@ -328,15 +259,6 @@ One line per released preview; the detail follows below.
   The Animation kind now carries a candidate order - .achj (JSON)
   first, .achx (XML) second, the same chains in two serializations -
   with the fall-through and both-attempted miss pinned
-- Samples: the dungeon sample's game-feel core — top-down walk + dash with i-frames,
-  camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder
-  rectangles, playable on both heads (#286).
-- Samples: the dungeon game's survivors loop — kills award points, an authored threshold
-  pauses the run to choose one of three simple upgrades, going down ends the run, and the
-  next run resets the world and the upgrades together (#293).
-- Samples: the dungeon's starting gun and upgrade rework — mouse-aimed shooting replaces
-  the free dash (now the pool's unlock upgrade), and every upgrade reads as a change:
-  fire rate, bullet spread, one-shot damage, +25% walk speed (#296).
 
 ### Changed
 

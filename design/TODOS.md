@@ -37,3 +37,9 @@ phases) or design/deferred.md (it is a parked feature idea).
   threshold enemy forces a shop answer - runs when the playtest returns to gameplay
   difficulty, after the audio layer lands.
 
+
+- The war-drums tune (#173's unlanded third): a card or a one-off that deepens the combat mix's
+  factors (or shortens the calm fade) so the #171-style interruption grows more dramatic under
+  player choice — refiled here when #173 closed stale: the arena vehicle is gone, rapid fire and
+  rich kills landed on the dungeon (#296, #349), and the interruption itself is #337's wave
+  pressure. Tuning only, no core work; a playtest verdict decides the values.

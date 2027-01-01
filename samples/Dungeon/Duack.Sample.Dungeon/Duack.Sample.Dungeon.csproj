@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Duack.Sample.Dungeon</RootNamespace>
+    <AssemblyName>Duack.Sample.Dungeon</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The game-feel core is engine-free: movement curves, dash, camera, hit-stop,
+         squash & stretch, particles as pure BCL state, pinned headlessly by
+         tests/Duack.Sample.Tests. No project references at all this issue - the game
+         runs silent by design; the audio layer is a later phase (#286). -->
+  </ItemGroup>
+
+</Project>

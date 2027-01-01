@@ -267,6 +267,15 @@ One line per released preview; the detail follows below.
   The Animation kind now carries a candidate order - .achj (JSON)
   first, .achx (XML) second, the same chains in two serializations -
   with the fall-through and both-attempted miss pinned
+- Samples: the dungeon sample's game-feel core — top-down walk + dash with i-frames,
+  camera lookahead/lerp/shake, hit-stop, squash & stretch, and particles on placeholder
+  rectangles, playable on both heads (#286).
+- Samples: the dungeon game's survivors loop — kills award points, an authored threshold
+  pauses the run to choose one of three simple upgrades, going down ends the run, and the
+  next run resets the world and the upgrades together (#293).
+- Samples: the dungeon's starting gun and upgrade rework — mouse-aimed shooting replaces
+  the free dash (now the pool's unlock upgrade), and every upgrade reads as a change:
+  fire rate, bullet spread, one-shot damage, +25% walk speed (#296).
 
 ### Changed
 

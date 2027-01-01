@@ -44,6 +44,16 @@ One line per released preview; the detail follows below.
   mid-position while the state machine stayed frozen. The music backend now gates its
   natural-end detection on its own pause flag; headless pins prove the core's
   pause/resume state machine was already correct (#366).
+- A pad-only or pre-gesture music start on the web heads goes audible at the first
+  click/keypress: the music bridge's autoplay retry never retried - its guard returned
+  while the element was paused, and a rejected play() leaves the element paused, so the
+  always-on pointerdown/keydown listener returned before acting on the one case it exists
+  for (a gamepad press is not a user-activation gesture in Chromium, so a pad-driven start
+  depends on this retry entirely; the transport buttons masked it by calling play() inside
+  the click gesture). The guard now retries while the start is armed and the element is
+  paused. The bridge JS has no headless test stack (the #341 precedent), so the tests are
+  the byte-marker pins plus the maintainer's browser run - a pad-only start going audible
+  at the first click/keypress (#368).
 
 ### Internal
 

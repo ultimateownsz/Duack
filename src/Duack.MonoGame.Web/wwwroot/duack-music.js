@@ -59,7 +59,7 @@
     }
 
     function retryIfBlocked() {
-        if (!element || !wantPlaying || element.paused) return;
+        if (!element || !wantPlaying || !element.paused) return;
         if (element.readyState < 2) return;
         const attempt = element.play();
         if (attempt) attempt.catch(function () { /* next gesture */ });

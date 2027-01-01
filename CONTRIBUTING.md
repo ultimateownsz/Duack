@@ -14,12 +14,18 @@ Duack stays on 0.x while in preview: there is no planned 1.0.0 and no
 date for one. A 0.x number is the honest state of a library whose API
 is still being decided by what real games need. While in preview:
 
-- A release that only fixes or adds increments the preview suffix:
-  `0.1.0-preview.7`, `0.1.0-preview.8`, and so on.
+- A release that only fixes or adds bumps the patch and starts at
+  `preview.1`: `0.1.1-preview.1`, then `0.1.2-preview.1`, and so on.
 - A breaking API change bumps the minor: `0.2.0-preview.1`. Under 0.x,
   a minor bump is the ecosystem's understood "this stream may break
   you" signal, so the number itself carries what the changelog entry
   already has to say.
+- The preview counter exists only to re-publish the same version:
+  `0.1.1-preview.2` outranks `preview.1` in NuGet precedence, so it
+  is the escape hatch when a shipped preview turns out broken; new
+  work never increments it.
+- A release that ships none of those (docs, samples, tooling only) still
+  bumps the patch: every release moves the base version.
 - `1.0.0` happens only when real usage exists, the API has held
   unchanged across a couple of releases, and backward compatibility is
   a commitment worth making. That decision is made then, not promised

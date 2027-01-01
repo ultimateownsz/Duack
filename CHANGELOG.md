@@ -11,6 +11,11 @@ Detailed per-change notes live in [`.opencode/audit-log.md`](.opencode/audit-log
 
 One line per released preview; the detail follows below.
 
+- **0.2.0-preview.2** - one JS audio layer for every web head: `window.DuackAudio`
+  (`duack-music.js` + `duack-webaudio.js` bridges) behind `AudioElementMediaPlayerHost`,
+  the `Duack.MonoGame.Web` adapter package ships on the same bridges, and the KNI
+  sample head is renamed `.KNI` - `.Web` now means MonoGame.Web.
+
 - **0.1.0-preview.9** - `duackcli normalize` keeps the DUCK role tag: gain-normalized WAVs
   carry their authored `track`/`sfx` classification, so tag -> normalize -> convert still
   makes the OGG a song (the tag was silently stripped before).
@@ -28,6 +33,60 @@ One line per released preview; the detail follows below.
   surface (`audio-config.json` compatibility removed); the release process documented.
 
 ## [Unreleased]
+
+### Fixed
+
+- Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the
+  switched track from a stale halfway position: a deliberate user pause fired a false
+  natural-end report (the element host's wantPlaying-aware isStopped() reads a paused
+  element as stopped, and the backend's end poll ran during the pause), the Repeat=Track
+  playlist re-played the track, and the same-src bridge resumed the paused element
+  mid-position while the state machine stayed frozen. The music backend now gates its
+  natural-end detection on its own pause flag; headless pins prove the core's
+  pause/resume state machine was already correct (#366).
+- A pad-only or pre-gesture music start on the web heads goes audible at the first
+  click/keypress: the music bridge's autoplay retry never retried - its guard returned
+  while the element was paused, and a rejected play() leaves the element paused, so the
+  always-on pointerdown/keydown listener returned before acting on the one case it exists
+  for (a gamepad press is not a user-activation gesture in Chromium, so a pad-driven start
+  depends on this retry entirely; the transport buttons masked it by calling play() inside
+  the click gesture). The guard now retries while the start is armed and the element is
+  paused. The bridge JS has no headless test stack (the #341 precedent), so the tests are
+  the byte-marker pins plus the maintainer's browser run - a pad-only start going audible
+  at the first click/keypress (#368).
+
+- The crossfade sample's KNI head stops registering the input factory the framework
+  self-discovers: the #160-era registration was the spike's workaround for the boot-time
+  discovery failing on this very pin (4.3.9001 - the failure and the self-discovery both
+  live in the framework at every cached version, and which path wins at boot is
+  environment-dependent), so the head rides the discovery path now and the comment and
+  README say so honestly. No behavior change to test headlessly - the input verdict
+  (keyboard and pad, unregistered) stays a human browser run, the standing #160 verdict,
+  and it is the merge gate for this change (#363).
+### Internal
+
+- The adapters' JS-bound surface ships untested, deliberately (#297): `AudioElementMediaPlayerHost`,
+  `MediaPlayerMusicBackend`, `WebAudioSfxBackend` and the localStorage wrapper run on `[JSImport]`
+  against the browser's `<audio>`/`AudioContext`/`localStorage` - the desktop test runner cannot
+  resolve them, and the repo has no JS test stack (the #162 precedent). The pins live where they can
+  run, and identically for both adapters: `MediaEndState` (the pure natural-end/echo detector the
+  element hosts lean on) is headless-tested, and the bridge contracts are pinned byte-for-byte by
+  `WebAudioUnlockHintTests` (the `window.DuackAudio` markers, the retired-global absence, the
+  samples' script tags). Perceptual behavior stays the maintainer's browser runs.
+- The 2026-12-27 planning session's outcomes are recorded in the plan
+  workspace: the deferred register gains five entries (parallel music
+  groups with the per-voice disposal cost noted, per-bus player
+  settings - the pair-only store stays deliberate - a dynamic-mix
+  intensity preference, a multi-voice web music backend, a dedicated
+  spatial-audio sample), and the sample-portfolio overview records the
+  maintainer's decision that the dungeon game retires the story demos
+  as the mix-state showcase once #171's fight cycle lands and the
+  story keepers migrate, as its own recorded change under the
+  salvage-before-delete discipline. #171 carries the matching
+  upgrade-preview refinement comment (preview tiers, post-commit
+  semantics, the no-leakage pin). Docs only - no code changed (#323).
+
+## [0.2.0-preview.2] - 2026-12-29
 
 - The web heads' JS audio layer is one layer (#297, exp 17): `Duack.KNI` ships the same
   bridges as `Duack.MonoGame.Web` (`duack-music.js`, `duack-webaudio.js` under
@@ -153,7 +212,17 @@ One line per released preview; the detail follows below.
   says so: the restore is reproducible and warning-free. Test-only dependency, no
   library surface touched; verified by the restore output itself rather than a test,
   since the warning's absence is the assertion.
+- Version numbers move per release (#331): fixes and additions bump the patch and
+  start at `preview.1` (`0.1.1-preview.1`), a breaking change bumps the minor, and the
+  preview counter is reserved for re-publishing the same version.
 
+- The release workflow installs the wasm-tools workload and packs the fifth package (#334):
+  #297 put the browser-wasm MonoGame.Web head into the solution build, so the release run
+  failed at Restore with "workloads must be installed: wasm-tools" (ci.yml had the step;
+  release.yml did not), and the new `Duack.MonoGame.Web` adapter was missing from the
+  release Pack and verify lists - this release would have shipped without it. The failed
+  run published nothing, so `v0.2.0-preview.1` is re-cut from the fixed commit at the same
+  version; the preview counter stays reserved for a preview that actually shipped broken.
 ### Added
 
 - The exp 17 web learnings banked into `duack-skills` (#324): the `adapters`

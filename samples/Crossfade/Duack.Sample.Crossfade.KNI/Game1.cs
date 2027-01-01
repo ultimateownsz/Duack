@@ -8,7 +8,6 @@ using Duack.Sample.Crossfade;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Platform.Input;
 
 namespace Duack.Sample.Crossfade;
 
@@ -22,19 +21,20 @@ namespace Duack.Sample.Crossfade;
 /// the highlight and A activates (on the volume slider the stick adjusts instead),
 /// with shortcuts that work without moving it: B stop, X crossfade, Y play/pause,
 /// LB/RB crossfade duration, LT/RT previous/next track. Any pad button starts the
-/// boot screen - KNI's web pad registration needs the workaround documented in
-/// index.html (#160 evidence).
+/// boot screen - pads present at boot ride the page's gamepadconnected re-dispatch
+/// (index.html), which the platform's late-attached listener needs (#160 evidence).
 /// </summary>
 [SupportedOSPlatform("browser")]
 public class Game1 : Game, IDisposable
 {
-    static Game1()
-    {
-        // The Blazor head's reflection-based factory discovery logs "InputFactory not found"
-        // and leaves gamepad (and keyboard) unrouted; register the platform factory explicitly
-        // so GamePad.GetState and Keyboard.GetState reach the browser (#160 evidence).
-        InputFactory.RegisterInputFactory(new ConcreteInputFactory());
-    }
+    // No explicit input-factory registration: the framework self-discovers the
+    // platform's ConcreteInputFactory at boot (a reflection resolve by qualified
+    // name, the ILLink descriptor keeping it through WASM trimming). The framework
+    // is dual-path - it carries the explicit-registration path too - and which path
+    // wins at boot is environment-dependent: the discovery failing ("InputFactory
+    // not found", input unrouted) was observed on this very pin in #160's spike.
+    // So the input verdict here (keyboard and pad, unregistered) stays a human
+    // browser run (#363).
 
     private readonly GraphicsDeviceManager _graphics;
 

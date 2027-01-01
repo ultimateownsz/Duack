@@ -2,7 +2,7 @@
 name: ducking
 description: Sidechain ducking in Duack - DuckMixer, named duck sources (sfx, dialogue), attack/hold/release, Pulse/SetDuck/ReleaseDucks/IsDuckReady, ReloadSources (host-driven), and gating scene transitions on duck recovery. Use when implementing music ducking, sidechain compression, dialogue ducking, or scene-switch duck handling.
 metadata:
-  duack: 0.1.0-preview.9
+  duack: 0.2.0-preview.2
   packages:
     - Duack
     - Duack.MonoGame
@@ -12,7 +12,7 @@ license: MIT
 ---
 
 Version note: the `duack` metadata field above names the Duack package version these
-samples were verified against (0.1.0-preview.9). If your installed package is newer,
+samples were verified against (0.2.0-preview.2). If your installed package is newer,
 re-copy this skill after checking [`MIGRATION.md`](../MIGRATION.md).
 
 # Duack — Sidechain Ducking

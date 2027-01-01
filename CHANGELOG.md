@@ -34,6 +34,16 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Added
+
+- The crossfade sample's now-playing toast: a track change names itself - the crossfade
+  announces the switch audibly, and a corner toast names what is now playing for a
+  three-second hold before fading out; it appears on the change and is gone after, no
+  persistent element. Sample-only: the library's surface is unchanged, so no duack-skills
+  change. The visibility model is pinned headless; the draw ships without a render test
+  (a headless run cannot exercise a GPU) - its three-head parity is pinned at the source
+  level instead (#373).
+
 ### Fixed
 
 - Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the

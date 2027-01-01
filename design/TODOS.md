@@ -43,3 +43,9 @@ phases) or design/deferred.md (it is a parked feature idea).
   player choice — refiled here when #173 closed stale: the arena vehicle is gone, rapid fire and
   rich kills landed on the dungeon (#296, #349), and the interruption itself is #337's wave
   pressure. Tuning only, no core work; a playtest verdict decides the values.
+
+- Kill-attribution juice (the press counters' successor, parked 2027-01-01): the per-kill-type
+  screenshake/hit-stop/particle differentiation is already partial (blast kills freeze, dash kills
+  crunch) — a tuning pass makes kill types FELT, not read; if kill types ever score differently,
+  the readable form is a world-space popup at the kill site, never HUD chrome (states get icons,
+  events get places).

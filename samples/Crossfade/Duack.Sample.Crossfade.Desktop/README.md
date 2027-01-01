@@ -34,6 +34,16 @@ The duration presets, the transition meter (elapsed vs duration, from → to
 readback), and the brief `looped` badge after a `Repeat = Track` restart are on
 the card, matching the web page.
 
+## Now-playing toast
+
+Every track change names itself: a crossfade into another track, prev/next, or
+the first start pops a toast in the window's bottom-left corner naming what is
+now playing, holds it for three seconds, and fades it out. The crossfade
+announces the change audibly; the toast names it. It appears on the change and
+is gone after - no persistent element (the status line owns the steady state).
+The toast is the one canvas-drawn text in this head (the committed BMFont atlas
+behind the Gum card), and the draw block is byte-identical in all three heads.
+
 ## Where the audio lives
 
 The tracks come from this sample's own Content tree (exp 16 #268): every sample owns its

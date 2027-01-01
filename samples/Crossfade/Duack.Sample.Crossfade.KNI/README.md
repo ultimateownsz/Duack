@@ -45,6 +45,15 @@ restart runs the same fade in / fade out, until you press Stop. Each restart sho
 `↻ looped` badge on the meter (a Von Restorff cue: the one moment that differs from the steady
 state is the one you notice).
 
+**Now-playing toast:** every track change names itself — a crossfade into another track,
+prev/next, or the first start pops a toast in the bottom-left corner naming what is now
+playing, holds it for three seconds, and fades it out. The crossfade announces the change
+audibly; the toast names it (the same sound-announces-text pairing as the story demo's HUD).
+It appears on the change and is gone after — no persistent element; the status line owns the
+steady state. The toast draws on the game canvas (the committed BMFont atlas, the same draw
+block in all three heads), so where the card covers that corner the card's status line
+carries the same information.
+
 **Duration readout:** the status line shows `elapsed - total` where the backend knows the track's
 duration. This sample is a web head, and KNI does not surface the element's duration yet (the
 browser knows it after the media loads; KNI's managed API never reports it), so the status shows

@@ -105,5 +105,20 @@
     <Delete Files="@(StaleAudio)" />
   </Target>
 
+  <!-- The now-playing toast's font: the sample's own committed atlas (one committed
+       atlas, every head reads it - the story heads' sharing shape), copied into wwwroot
+       (Blazor serves static files only from wwwroot); this head authors no font. -->
+  <ItemGroup>
+    <SharedFontContent Include="..\Duack.Sample.Crossfade\Content\Fonts\**\*.*" />
+  </ItemGroup>
+  <Target Name="CopySharedFontContent"
+          BeforeTargets="GenerateStaticWebAssetsManifest;AssignTargetPaths"
+          Inputs="@(SharedFontContent)"
+          Outputs="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')">
+    <Copy SourceFiles="@(SharedFontContent)"
+          DestinationFiles="@(SharedFontContent -> '$(MSBuildProjectDirectory)\wwwroot\Content\Fonts\%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>
 

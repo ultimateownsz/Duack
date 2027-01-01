@@ -151,6 +151,91 @@ public class CrossfadeSampleTests
         Assert.Throws<ObjectDisposedException>(() => sample.StopPlayback());
     }
 
+    // ---- The now-playing toast: the sample feeds the engine-free model from the
+    // manager's current-track readback (null when nothing plays); the heads draw only
+    // what the model holds. ----
+
+    [Fact]
+    public void The_toast_stays_hidden_until_a_track_plays()
+    {
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.Update(0.016f);
+
+        Assert.False(sample.NowPlaying.Visible);
+    }
+
+    [Fact]
+    public void A_track_switch_announces_the_new_track()
+    {
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.SelectTrack(0);
+        Advance(sample, backend, 0.1f);
+        Assert.True(sample.NowPlaying.Visible);
+        Assert.Equal("Now playing: battle", sample.NowPlaying.Text);
+
+        sample.SelectTrack(1);
+        Advance(sample, backend, 0.1f);
+        Assert.True(sample.NowPlaying.Visible);
+        Assert.Equal("Now playing: hospital", sample.NowPlaying.Text);
+    }
+
+    [Fact]
+    public void A_same_track_click_does_not_renew_the_toast()
+    {
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.SelectTrack(0);
+        Advance(sample, backend, NowPlayingToast.HoldSeconds + NowPlayingToast.FadeSeconds / 2f);
+        var fading = sample.NowPlaying.Alpha;
+        Assert.True(fading < 1f, "the toast must be mid-fade for this pin to mean anything");
+
+        sample.SelectTrack(0);   // the same track again: no new event, the fade continues
+        Advance(sample, backend, 0.1f);
+
+        Assert.True(sample.NowPlaying.Alpha < fading, "the fade must continue, not restart");
+    }
+
+    [Fact]
+    public void Pause_and_resume_do_not_retoast_the_track()
+    {
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.SelectTrack(0);
+        Advance(sample, backend, NowPlayingToast.HoldSeconds + NowPlayingToast.FadeSeconds + 0.1f);
+        Assert.False(sample.NowPlaying.Visible);
+
+        sample.TogglePlayPause();   // pause: the track identity does not change
+        Advance(sample, backend, 0.1f);
+        sample.TogglePlayPause();   // resume: neither does it on the way back
+        Advance(sample, backend, 0.1f);
+
+        Assert.False(sample.NowPlaying.Visible);
+    }
+
+    [Fact]
+    public void Stopping_leaves_a_visible_toast_to_finish_its_course()
+    {
+        var backend = new FakeOverlapBackend();
+        var sample = new CrossfadeSample(Manifest("battle", "hospital"), backend);
+
+        sample.SelectTrack(0);
+        Advance(sample, backend, 0.5f);
+        Assert.True(sample.NowPlaying.Visible);
+
+        sample.StopPlayback();
+        Advance(sample, backend, 0.1f);
+        Assert.True(sample.NowPlaying.Visible);   // not cut short by the stop
+
+        Advance(sample, backend, NowPlayingToast.HoldSeconds + NowPlayingToast.FadeSeconds);
+        Assert.False(sample.NowPlaying.Visible);  // and gone on schedule
+    }
+
     /// <summary>An overlap backend that records the volume stream the manager commands.</summary>
     private sealed class FakeOverlapBackend : IMusicBackend
     {

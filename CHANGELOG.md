@@ -34,6 +34,13 @@ One line per released preview; the detail follows below.
 
 ## [Unreleased]
 
+### Changed
+
+- The dungeon sample's HUD keeps only what a player reads: the developer-only `Describe()`
+  readback line retires from all three heads — the state-colored icon and the vignette carry
+  the state signal. No new pin: a removal has no new behavior; the line's pin moved to the
+  readback properties it meant (#371).
+
 ### Fixed
 
 - Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the

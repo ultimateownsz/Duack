@@ -96,5 +96,4 @@ gamepad button as user activation, so the first click or keypress is the one tha
   dash cooldown and every authored duration stay wall-clock accurate at any rAF rate.
 - The audio layer (#336): the real `MusicManager` / `SfxManager` over the KNI backends
   (`MediaPlayerMusicBackend`, `WebAudioSfxBackend`), driven by the same `MixStateSetup`
-  the desktop head runs; its readback line is drawn in the HUD bottom left, so the state
-  machine stays verifiable while playtesting before any audio file exists.
+  the desktop head runs.

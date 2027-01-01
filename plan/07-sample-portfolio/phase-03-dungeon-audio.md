@@ -130,6 +130,10 @@ evidence, never as status.
 - [ ] the upgrade menu's audible choices: each shop card an audible
   change on one owned topic, config hot-updated at runtime — #173
   (issue pending)
+- [x] the HUD keeps only what a player reads: the developer-only
+  `Describe()` readback line and the state-tint pass on it retire from
+  all three heads, the driver's method and counters with them — the
+  icon and the vignette carry the state signal (#371)
 
 ## Shipped notes
 
@@ -162,6 +166,10 @@ changelog voice or `internal (#N)` - see `_templates/phase.md`.
   cover two full bag cycles, 12 s of held fire reaching the cap without passing it and
   draining to zero, and the burst's multi-cue draw through the capped manager — all audible
   no-ops until the audio-content box lands the files (#349)
+- the HUD keeps only what a player reads: the developer-only `Describe()` readback line and
+  its state-tint pass retire from all three heads with the driver's method and press
+  counters — the state-colored icon carries the state identity and the vignette the change;
+  the line's pin moved to the readback properties it meant, no new pin for a removal (#371)
 
 ## Decisions and gotchas
 
@@ -187,7 +195,9 @@ files in the same commit as the work the decision describes.
   vignette whose alpha rides the transition ease (warm on combat,
   cool on calm) plus the `Describe()` readback colored by state; the
   chip-with-progress-bar alternative was rejected as less game-feel
-  (maintainer ruling, 2026-12-31).
+  (maintainer ruling, 2026-12-31). Amended 2027-01-01 (#371): the
+  readback half retires — the icon (D38) carries the state identity
+  and the vignette the change; the HUD keeps only what a player reads.
 - D34: the voice cap's showcase moment is the grenade shop upgrade —
   a cooldown-gated throw whose AoE burst kills a pack at once, firing
   the bag's cues simultaneously on demand; the barrel-prop and

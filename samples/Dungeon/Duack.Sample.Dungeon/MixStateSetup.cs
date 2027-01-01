@@ -35,8 +35,6 @@ public sealed class MixStateSetup
 {
     private readonly MixStateManager _states;
     private bool _combat;
-    private int _lastInRadius;
-    private int _lastPointBlank;
 
     /// <param name="config">The audio config whose mix states this driver authors against.</param>
     /// <param name="mixers">Every runtime bus mixer the states drive (music first, then sfx).</param>
@@ -58,7 +56,7 @@ public sealed class MixStateSetup
     }
 
     /// <summary>The settled state's name; null while an ease is in flight (the core's readback
-    /// contract) — <see cref="ToState"/> names the target, <see cref="Describe"/> renders the line.</summary>
+    /// contract) — <see cref="ToState"/> names the target mid-flight.</summary>
     public string? CurrentState => _states.CurrentState;
 
     /// <summary>The state the current transition is easing toward, null when settled.</summary>
@@ -105,22 +103,10 @@ public sealed class MixStateSetup
         var combat = _combat
             ? inRadius > DungeonTuning.MixCalmReleaseCount || pointBlank > 0
             : inRadius >= DungeonTuning.MixCombatEnterCount || pointBlank > 0;
-        _lastInRadius = inRadius;
-        _lastPointBlank = pointBlank;
         if (combat == _combat) return;
         _states.TransitionTo(
             combat ? DungeonMix.Combat.Name() : DungeonMix.Calm.Name(),
             combat ? DungeonTuning.MixCombatFadeSeconds : DungeonTuning.MixCalmFadeSeconds);
         _combat = combat;
     }
-
-    /// <summary>
-    /// The HUD readback line (#336): the state machine verifiable while playtesting,
-    /// before any audio file exists. The BMFont atlas carries the ASCII range, so the
-    /// punctuation and digits render. Mid-flight <see cref="CurrentState"/> reads null
-    /// and <see cref="ToState"/> names the target — the readback shows both.
-    /// </summary>
-    public string Describe() =>
-        $"state={CurrentState ?? "none"}, to={ToState ?? "none"}, easing={(IsTransitioning ? "yes" : "no")}, "
-        + $"{ElapsedSeconds:0.##}/{DurationSeconds:0.##}s, press={_lastInRadius}+{_lastPointBlank}";
 }

@@ -117,5 +117,5 @@ chose, so each short run builds on the last.
 - This project — the MonoGame DesktopGL head: input translation (keyboard + gamepad) and
   placeholder-rectangle rendering, plus the audio wiring: a guarded library scan (no audio
   content exists yet, so it falls back to the empty library), the real `MusicManager` /
-  `SfxManager` over the `SoundEffectClipLibrary`, and the `MixStateSetup` driver whose
-  readback line the HUD draws.
+  `SfxManager` over the `SoundEffectClipLibrary`, and the `MixStateSetup` driver easing
+  the mix between calm and combat.

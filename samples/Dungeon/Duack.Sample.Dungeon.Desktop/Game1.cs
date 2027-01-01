@@ -482,13 +482,6 @@ public class Game1 : Game
         DrawReadout(originX, originY, scale, 50, "KILLS", _dungeon.Kills);
         DrawReadout(originX, originY, scale, 70, "COINS", _dungeon.Coins);
         DrawReadout(originX, originY, scale, 90, "FPS", _fps);
-
-        // The mix-state readback (#336), bottom left under the pips: the state machine
-        // verifiable while playtesting, before any audio file exists. The live wave
-        // pressure (in-radius + point-blank counts) rides the same line, and the line
-        // draws in the icon's displayed tint — state-colored, easing with the fade (#351).
-        DrawGlyphText(originX + (int)(8 * scale), originY + (int)(110 * scale), 1,
-            _mixStates.Describe(), IconColor(_mixIcon.Displayed));
     }
 
     /// <summary>

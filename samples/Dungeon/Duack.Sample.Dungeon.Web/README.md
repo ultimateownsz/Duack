@@ -104,5 +104,5 @@ Click Start or press any gamepad button on the boot screen. Chromium does not co
 gamepad button as a user-activation gesture, so a run started from the pad needs one click
 or keypress before audio is audible — the `duack-music.js` bridge's wantPlaying retry makes
 the first track audible mid-position then. The page is boot + status only (the HUD — wave
-strip, pips, readouts, the mix-state readback line — is canvas-drawn by the game); the
-status line at the boot screen's bottom reports the host's stages and every failure in red.
+strip, pips, readouts — is canvas-drawn by the game); the status line at the boot screen's
+bottom reports the host's stages and every failure in red.

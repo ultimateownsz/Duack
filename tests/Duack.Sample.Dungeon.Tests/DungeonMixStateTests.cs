@@ -124,23 +124,22 @@ public class DungeonMixStateTests
     }
 
     [Fact]
-    public void Describe_reads_the_state_and_the_live_pressure_counts()
+    public void The_readback_clears_mid_flight_and_names_the_target_state()
     {
-        var music = new BusMixer();
-        var driver = new MixStateSetup(DungeonAudio.BuildConfig(), music);
+        var driver = NewDriver();
 
-        // The quiet field: calm, settled, nobody in radius.
+        // The quiet field: calm, settled.
         driver.Update(1f / 60f, 0f, 0f, Array.Empty<DungeonEnemy>());
-        Assert.Contains("state=calm", driver.Describe());
-        Assert.Contains("press=0", driver.Describe());
+        Assert.Equal(DungeonMix.Calm.Name(), driver.CurrentState);
+        Assert.False(driver.IsTransitioning);
 
-        // The pack presses: the readback names combat mid-flight (the core's readback
-        // is null while an ease is in flight, so ToState names the target) and the
-        // live pressure count rides the same line.
+        // The pack presses: mid-flight the settled state reads null and the target
+        // names itself — the readback contract the state icon's label and color ride
+        // once the rendered line retires (#371).
         driver.Update(1f / 60f, 0f, 0f, Pack(DungeonTuning.MixCombatEnterCount));
-        Assert.Contains("state=none", driver.Describe());
-        Assert.Contains("to=combat", driver.Describe());
-        Assert.Contains($"press={DungeonTuning.MixCombatEnterCount}", driver.Describe());
+        Assert.Null(driver.CurrentState);
+        Assert.True(driver.IsTransitioning);
+        Assert.Equal(DungeonMix.Combat.Name(), driver.ToState);
     }
 
     [Fact]

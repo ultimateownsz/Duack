@@ -59,7 +59,7 @@ The packages multi-target `net8.0` and `net10.0`, so games still on .NET 8 (e.g.
 
 ```sh
 dotnet add package Duack --prerelease
-dotnet add package Duack.MonoGame --prerelease   # desktop (Duack.KNI or Duack.MonoGame.Web for the browser)
+dotnet add package Duack.MonoGame --prerelease   # desktop (Duack.MonoGame.Web for the browser; Duack.KNI for a KNI/Blazor head)
 ```
 
 Put your audio files in two folders; that's the whole setup. No cue registration, no content pipeline step (case-sensitive: `SFX`/`Tracks`, lowercase extensions):
@@ -107,7 +107,7 @@ sfx.Play("notice", duck: true);   // pulses the "sfx" duck source: the music dip
 music.Update(dt);                 // once per frame
 ```
 
-The same on the web (KNI / Blazor); the browser can't list your files, so generate a manifest once and check it in:
+The same on the web (MonoGame browser-wasm — the head the crossfade sample above runs on); the browser can't list your files, so generate a manifest once and check it in:
 
 ```sh
 dotnet tool install --global DuackCli
@@ -116,7 +116,7 @@ duackcli scan Content/Audio        # writes audio-manifest.json
 
 ```csharp
 using Duack;
-using Duack.KNI;
+using Duack.MonoGame.Web;
 
 var manifest  = AudioLibraryManifestJson.Deserialize(manifestJson);
 var library   = AudioLibrary.FromManifest(manifest);
@@ -124,7 +124,7 @@ var playlists = library.BuildPlaylists();    // same auto playlists as desktop
 
 var music = new MusicManager(
     // contentRoot must point at Tracks/ — the backend default predates the two-directory convention and 404s under the standard layout
-    new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks"),
+    new MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(), contentRoot: "Content/Audio/Tracks"),
     new MusicPlaylistController(playlists), config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
 
 // One-shot cues: WebAudio, URLs relative to the app root
@@ -137,7 +137,7 @@ var sfx = new SfxManager(library, new WebAudioSfxBackend(new WebAudioNative(), s
 music.Update(dt);                 // same update code as desktop
 ```
 
-A MonoGame browser-wasm head (MonoGame 3.8.7-preview) uses `Duack.MonoGame.Web` instead: swap `using Duack.KNI` for `using Duack.MonoGame.Web` and the host — `new AudioElementMediaPlayerHost()` over the shared `duack-music.js` bridge; the rest of the wiring is identical.
+Building a KNI/Blazor head instead? Swap the adapter package for `Duack.KNI`, `using Duack.KNI` for `using Duack.MonoGame.Web`, and the host — `new KniMediaPlayerHost()` rides KNI's platform `MediaPlayer` where `new AudioElementMediaPlayerHost()` rides the shared `duack-music.js` bridge. The rest of the wiring is identical.
 
 For everything past the simplest use case — playlists you author yourself, buses, mix states, spatial audio, voice-limit tuning, adapter gotchas — each topic is one self-contained guide in [`duack-skills/`](duack-skills/README.md). Read them yourself, or copy the folder into your AI assistant's skills directory so it works with Duack's real API instead of guessing:
 

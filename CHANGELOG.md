@@ -50,10 +50,11 @@ One line per released preview; the detail follows below.
   bullet list instead of a table, and the depth detail (full config surface,
   playlist semantics, the duackcli command reference) points at
   `duack-skills/` - the single source of truth - instead of duplicating it.
-  Every adapter keeps its simplest wiring inline, and the web section now
-  names both web adapters - `Duack.KNI` and `Duack.MonoGame.Web` - which the
-  README had missed since that adapter shipped. Docs-only: the API and skills
-  are unchanged; no test needed (no code touched).
+  Every adapter keeps its simplest wiring inline - the web section leads with
+  the MonoGame.Web head (the crossfade sample's platform) and presents the
+  KNI/Blazor adapter as a swap - and the web section now names both web
+  adapters, which the README had missed since that adapter shipped. Docs-only:
+  the API and skills are unchanged; no test needed (no code touched).
 
 ### Fixed
 

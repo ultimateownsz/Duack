@@ -44,6 +44,16 @@ One line per released preview; the detail follows below.
   (a headless run cannot exercise a GPU) - its three-head parity is pinned at the source
   level instead (#373).
 
+### Changed
+
+- The README slims down to a quick start: a new reader installs the packages,
+  drops audio in `SFX/`/`Tracks/`, and wires one desktop mix; the feature
+  walkthroughs and CLI reference live in `duack-skills/` (the single source of
+  truth) instead of a duplicated, aging copy. The web section now names both
+  web adapters - `Duack.KNI` and `Duack.MonoGame.Web` - so a browser head
+  picks its package instead of discovering it from the skills. Docs-only: the
+  API and skills are unchanged; no test needed (no code touched).
+
 ### Fixed
 
 - Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the

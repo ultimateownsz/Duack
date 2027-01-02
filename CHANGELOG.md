@@ -46,13 +46,14 @@ One line per released preview; the detail follows below.
 
 ### Changed
 
-- The README slims down to a quick start: a new reader installs the packages,
-  drops audio in `SFX/`/`Tracks/`, and wires one desktop mix; the feature
-  walkthroughs and CLI reference live in `duack-skills/` (the single source of
-  truth) instead of a duplicated, aging copy. The web section now names both
-  web adapters - `Duack.KNI` and `Duack.MonoGame.Web` - so a browser head
-  picks its package instead of discovering it from the skills. Docs-only: the
-  API and skills are unchanged; no test needed (no code touched).
+- The README slims down for a first-time reader: the feature walkthrough is a
+  bullet list instead of a table, and the depth detail (full config surface,
+  playlist semantics, the duackcli command reference) points at
+  `duack-skills/` - the single source of truth - instead of duplicating it.
+  Every adapter keeps its simplest wiring inline, and the web section now
+  names both web adapters - `Duack.KNI` and `Duack.MonoGame.Web` - which the
+  README had missed since that adapter shipped. Docs-only: the API and skills
+  are unchanged; no test needed (no code touched).
 
 ### Fixed
 

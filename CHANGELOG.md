@@ -44,6 +44,18 @@ One line per released preview; the detail follows below.
   (a headless run cannot exercise a GPU) - its three-head parity is pinned at the source
   level instead (#373).
 
+### Changed
+
+- The README slims down for a first-time reader: the feature walkthrough is a
+  bullet list instead of a table, and the depth detail (full config surface,
+  playlist semantics, the duackcli command reference) points at
+  `duack-skills/` - the single source of truth - instead of duplicating it.
+  Every adapter keeps its simplest wiring inline - the web section leads with
+  the MonoGame.Web head (the crossfade sample's platform) and presents the
+  KNI/Blazor adapter as a swap - and the web section now names both web
+  adapters, which the README had missed since that adapter shipped. Docs-only:
+  the API and skills are unchanged; no test needed (no code touched).
+
 ### Fixed
 
 - Pausing the crossfade sample's music mid-track-switch and resuming it no longer loops the

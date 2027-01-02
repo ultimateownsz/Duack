@@ -7,34 +7,22 @@ Not duck, not quack. Duack.
 
 An audio library that supports crossfades, ducking and playlists for MonoGame, KNI, and FlatRedBall games — configured in code.
 
-The whole mix is code. This is the authoring surface:
-
-```csharp
-using Duack;
-
-var config = new AudioConfigBuilder()
-    .WithMasterVolume(0.9f)
-    .WithCrossfadeSeconds(1.5f)
-    .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
-    .Build();
-
-// Buses, contexts, duck sources, voice limits, hot reload: duack-skills/config/SKILL.md
-```
-
----
-
 [![NuGet](https://img.shields.io/nuget/vpre/Duack?style=social&logo=nuget&label=Duack)](https://www.nuget.org/packages/Duack)
 
 [![NuGet](https://img.shields.io/nuget/vpre/Duack.MonoGame?style=social&logo=nuget&label=Duack.MonoGame)](https://www.nuget.org/packages/Duack.MonoGame)
 
 [![NuGet](https://img.shields.io/nuget/vpre/Duack.KNI?style=social&logo=nuget&label=Duack.KNI)](https://www.nuget.org/packages/Duack.KNI)
 
+[![NuGet](https://img.shields.io/nuget/vpre/Duack.MonoGame.Web?style=social&logo=nuget&label=Duack.MonoGame.Web)](https://www.nuget.org/packages/Duack.MonoGame.Web)
+
+[![NuGet](https://img.shields.io/nuget/vpre/DuackCli?style=social&logo=nuget&label=DuackCli)](https://www.nuget.org/packages/DuackCli)
+
 > [!IMPORTANT]
 > Duack ships as a **preview** release: the API may change between versions.
 
 ## What is Duack
 
-Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles smooth music transitions and volume control, plus the rest of the audio work you would otherwise hand-roll.
+Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles smooth music transitions and volume control, plus the rest of the audio work you would otherwise hand-roll. It is not middleware: no editor, no mixer graph, no content pipeline beyond your audio files. The engine APIs play sounds; Duack owns the mix.
 
 ### Samples
 
@@ -50,56 +38,37 @@ Each sample is a complete runnable demo built on the library — open the source
 > press alone unlocks audio; in Chromium a run started from the pad also needs one click
 > or keypress (the on-screen hint stays until then).
 
-If the built-in path were enough, you would not be reading this. Duack is for the cases where you need:
+### Features
 
-| Features                   | Description                                                                                                                                                                                                    |
-|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Crossfading                | Overlap two songs on desktop; on web, sequence fade-out → swap → fade-in. Also support standalone fade-in and fade-out.                                                                                        |
-| Runtime playlist control   | Provide a `MusicPlaylistController` with `Play`, `Next`, and `Stop`, repeat modes, and bag-style shuffle so tracks don’t repeat until the bag empties.                                                         |
-| Centralized volume chain   | Compose volume deterministically from Master → music/SFX buses, per-context scales, and player settings. User buses (ambience, UI...) add one more named factor, routed per cue.                              |
-| User-defined buses         | Name buses in code (`AudioConfigBuilder.WithBus`) alongside the pre-registered master/music/sfx entries of one flat table (`AudioConfig.Buses`), route cues with a per-play `bus` argument, and control each at runtime with volume, mute, pause, a global master mute, and ref-counted duck holds, with a unified per-bus readback (`Views`). Buses are volume arithmetic — no mixer graph.  |
-| Music [ducking](https://en.wikipedia.org/wiki/Ducking)              | Duck music under sound effects. Declare duck sources with ratio, attack, hold, and release; trigger them by cue, meter live gain, and support hot updates with `ReloadDuckSources()` if available.             |
-| Cue variation              | Offer [XACT](https://en.wikipedia.org/wiki/Cross-platform_Audio_Creation_Tool)-style via the `MarbleBag` class for variant selection and authored per-play jitter: pitch for music, and pitch plus volume for SFX. |
-| Voice limiting            | Bound simultaneous SFX with `WithVoiceLimit` / `WithCueVoiceLimit` — global and per-cue caps, `VoiceStealingPolicy` (oldest, quietest, priority) stealing, `PlayDetailed` refusal reasons, and an `ActiveVoiceCount` readback. |
-| 2D positional SFX         | Place one-shots in the world with `PlayAt` and `SetListener`: saturating pan, distance models with an exact mute floor, and `SfxSpatialVoice` re-mix for moving sources — on both heads over `ISfxPositionalBackend`. |
-| Named mix states          | Author per-bus target vectors with `WithMixState`; `MixStateManager.ApplyState` applies a state instantly and `TransitionTo` eases to it over a duration. States are a factor layer over authored bus volumes, so they compose with player settings instead of overwriting them. |
-| Track duration and position | Read `MusicManager.Position` and `MusicManager.Duration` for a now-playing timer; the duration comes from your clip library, since the core does not probe audio files. |
-| Persistent player settings | Support file, `localStorage`, and in-memory stores; sanitize settings and layer them over the authored mix.                                                                                                    |
-| Shared desktop and web mix | Use one core over `IMusicBackend` and `ISfxBackend`; MonoGame and KNI adapters share configuration, playlists, and ducking.                                                                                    |
-| Code-first authoring       | Provide an `AudioConfigBuilder`; use the `SFX/` and `Tracks/` directory convention to avoid cue registration.                                                                                                  |
-| Self-sequencing playlists  | Let playlists sequence and shuffle tracks while preventing the same track from playing twice in a row.                                                                                                         |
-| Lightweight dependencies   | Keep the core pure BCL, with heavyweight codec tooling outside the game.                                                                                                                                       |
+- Crossfading — overlap two songs on desktop; on web, fade-out → swap → fade-in. Standalone fade-in and fade-out too.
+- Playlists — runtime `Play`/`Next`/`Stop`, repeat modes, bag-style shuffle, self-sequencing without back-to-back repeats.
+- Centralized volume chain — Master → music/SFX buses, per-context scales, and player settings, composed deterministically.
+- User-defined buses — name buses in code, route cues per play, control volume/mute/pause at runtime; volume arithmetic, not a mixer graph.
+- Music [ducking](https://en.wikipedia.org/wiki/Ducking) — duck music under sound effects: ratio, attack, hold, release, live gain metering, hot updates.
+- Cue variation — [XACT](https://en.wikipedia.org/wiki/Cross-platform_Audio_Creation_Tool)-style variant selection (`MarbleBag`) plus per-play pitch and volume jitter.
+- Voice limiting — global and per-cue caps with oldest/quietest/priority stealing and refusal reasons.
+- 2D positional SFX — `PlayAt` and `SetListener`: pan, distance models, moving-source re-mix.
+- Named mix states — per-bus target vectors, applied instantly or eased over a duration; a layer over the authored mix, so they compose with player settings.
+- Track duration and position — a now-playing timer; durations come from your clip library.
+- Persistent player settings — file, `localStorage`, or in-memory stores, layered over the authored mix.
+- Code-first authoring — `AudioConfigBuilder` plus the `SFX/` and `Tracks/` directory convention; no cue registration.
+
+Each of these has a self-contained guide in [`duack-skills/`](duack-skills/README.md) — the single source of truth, kept current with each preview.
 
 **What it's not**: middleware.
 - No editor, no mixer graph, no content pipeline beyond your audio files. Buses are volume arithmetic on one chain and effects (when they land) are baked at build time. The engine APIs play sounds; Duack owns the mix.
 Duack replaces the ad-hoc audio code indie teams write themselves when middleware is too heavy.
-- No UI tooling. For game UI, check out [Gum UI](https://github.com/vchelaru/Gum). Duack stays code-only, but transition state (crossfade progress, duck meter) is already queryable, and more can be exposed on request.
-
-### Build tooling (optional, web/KNI)
-
-For web builds, install the `duackcli` .NET tool to scan your audio directory into `audio-manifest.json`
-and convert WAV masters to OGG:
-
-```bash
-dotnet tool install --global DuackCli
-duackcli scan <audioRoot>
-```
-
-Install the DuackCli version matching your Duack package preview; the CLI
-tags (`cli-v*`) release in lockstep with library previews.
-
-## Documentation
-Each topic is one self-contained Markdown guide in duack-skills/. Read them yourself, or copy the folder into .claude/skills/ so your AI coding assistant works with Duack's real API instead of guessing.
+- No UI tooling. For game UI, check out [Gum UI](https://github.com/vchelaru/Gum) — the [crossfade desktop sample](samples/Crossfade/Duack.Sample.Crossfade.Desktop) showcases the two together: its controls, legend, and transition meter are Gum Forms over Duack's queryable state. Duack stays code-only, but transition state (crossfade progress, duck meter) is already queryable, and more can be exposed on request.
 
 ## Getting started
 
 You need the [.NET 10 SDK.](https://dotnet.microsoft.com/download)
 
-The packages multi-target `net8.0` and `net10.0`, so games still on .NET 8 (e.g. FlatRedBall 1 — `Duack.MonoGame` on desktop, `Duack.KNI` for web builds) can reference them without retargeting. FlatRedBall 2 is supported on the current target.
+The packages multi-target `net8.0` and `net10.0`, so games still on .NET 8 (e.g. FlatRedBall 1 — `Duack.MonoGame` on desktop, a web adapter for browser/WASM builds) can reference them without retargeting. FlatRedBall 2 is supported on the current target.
 
 ```sh
 dotnet add package Duack --prerelease
-dotnet add package Duack.MonoGame --prerelease   # desktop (Duack.KNI for browser/WASM)
+dotnet add package Duack.MonoGame --prerelease   # desktop (Duack.MonoGame.Web for the browser; Duack.KNI for a KNI/Blazor head)
 ```
 
 Put your audio files in two folders; that's the whole setup. No cue registration, no content pipeline step (case-sensitive: `SFX`/`Tracks`, lowercase extensions):
@@ -109,12 +78,25 @@ Content/Audio/
   Tracks/    # loops and songs (ogg preferred)
 ```
 
-With the mix built in code (the `AudioConfigBuilder` example at the top of this page — the full config surface: duack-skills/config/SKILL.md), wire it in your library/engine (desktop, MonoGame):
+Author the mix in code — buses, duck sources, crossfade length, voice limits, everything lives on the builder:
+
+```csharp
+using Duack;
+
+var config = new AudioConfigBuilder()
+    .WithMasterVolume(0.9f)
+    .WithCrossfadeSeconds(1.5f)
+    .WithDuckSource("sfx", new DuckSourceConfig { Ratio = 0.25f })
+    .Build();
+```
+
+Wire it up (desktop, MonoGame):
+
 ```csharp
 using Duack;
 using Duack.MonoGame;
 
-var library   = AudioLibrary.ScanDirectory(audioRoot);   // SFX/ + Tracks/ convention, no cue registration
+var library   = AudioLibrary.ScanDirectory(audioRoot);   // SFX/ + Tracks/ convention
 var playlists = library.BuildPlaylists();    // one looping playlist per track, plus a bag-shuffled "music" playlist
 var clips     = new SoundEffectClipLibrary(library);
 
@@ -131,26 +113,11 @@ var sfx = new SfxManager(library,
 
 music.Play("overworld");          // playlist lookup: BuildPlaylists() named this single-track playlist after the track
 sfx.Play("notice", duck: true);   // pulses the "sfx" duck source: the music dips and recovers automatically
-
-// once per frame:
-music.Update(dt);
+music.Update(dt);                 // once per frame
 ```
 
-Playlists for automatic sequencing (a battle sequence of intro -> loop -> victory, for example; `Repeat` applies to the whole playlist, while a track's own `repeat:` flag holds just that track — the intro plays once, then `battle-loop` loops forever):
-```csharp
-using Duack;
+The same on the web (MonoGame browser-wasm — the head the crossfade sample above runs on); the browser can't list your files, so generate a manifest once and check it in:
 
-var playlists = new PlaylistConfigBuilder()
-    .WithPlaylist("battle-sequence", p => p
-        .Track("battle-intro", "Battle")
-        .Track("battle-loop",  "Battle", repeat: true)
-        .Track("victory",      "Battle")
-        // Repeat/shuffle semantics and per-mode behavior: duack-skills/playlists/SKILL.md
-        .Repeat(PlaylistRepeatMode.Off))
-    .Build();
-```
-
-The same on the web (KNI / WASM); the browser can't list your files, so generate a manifest once and check it in:
 ```sh
 dotnet tool install --global DuackCli
 duackcli scan Content/Audio        # writes audio-manifest.json
@@ -158,14 +125,15 @@ duackcli scan Content/Audio        # writes audio-manifest.json
 
 ```csharp
 using Duack;
-using Duack.KNI;
+using Duack.MonoGame.Web;
+
 var manifest  = AudioLibraryManifestJson.Deserialize(manifestJson);
 var library   = AudioLibrary.FromManifest(manifest);
 var playlists = library.BuildPlaylists();    // same auto playlists as desktop
 
 var music = new MusicManager(
     // contentRoot must point at Tracks/ — the backend default predates the two-directory convention and 404s under the standard layout
-    new MediaPlayerMusicBackend(new KniMediaPlayerHost(), contentRoot: "Content/Audio/Tracks"),
+    new MediaPlayerMusicBackend(new AudioElementMediaPlayerHost(), contentRoot: "Content/Audio/Tracks"),
     new MusicPlaylistController(playlists), config.Music, masterVolume: config.Buses[BusNames.Master].Volume);
 
 // One-shot cues: WebAudio, URLs relative to the app root
@@ -174,52 +142,30 @@ var sfx = new SfxManager(library, new WebAudioSfxBackend(new WebAudioNative(), s
     masterVolume: config.Buses[BusNames.Master].Volume,
     sfxBusVolume: config.Buses[BusNames.Sfx].Volume,
     sfxConfig: config.Sfx);
+
 music.Update(dt);                 // same update code as desktop
 ```
+
+Building a KNI/Blazor head instead? Swap the adapter package for `Duack.KNI`, `using Duack.KNI` for `using Duack.MonoGame.Web`, and the host — `new KniMediaPlayerHost()` rides KNI's platform `MediaPlayer` where `new AudioElementMediaPlayerHost()` rides the shared `duack-music.js` bridge. The rest of the wiring is identical.
+
+For everything past the simplest use case — playlists you author yourself, buses, mix states, spatial audio, voice-limit tuning, adapter gotchas — each topic is one self-contained guide in [`duack-skills/`](duack-skills/README.md). Read them yourself, or copy the folder into your AI assistant's skills directory so it works with Duack's real API instead of guessing:
+
+```sh
+npx skills add ultimateownsz/Duack
+```
+
+## duackcli (optional, build-time only)
+
+Nothing in Duack requires the CLI. For web builds it writes the checked-in `audio-manifest.json` the browser head loads; on desktop it also converts WAV songs to OGG, tags audio roles in the file's own metadata, and normalizes loudness. It runs on your dev machine and never ships to the browser:
+
+```sh
+dotnet tool install --global DuackCli
+duackcli scan Content/Audio        # writes audio-manifest.json
+```
+
+Install the DuackCli version matching your Duack package preview (the CLI tags release in lockstep with library previews). Full command reference: [`duack-skills/cli/SKILL.md`](duack-skills/cli/SKILL.md).
 
 ## Need help?
 
 - **Discord** (fastest): https://discord.gg/M2TvCx9zXa
 - **Issues**: https://github.com/ultimateownsz/Duack/issues
-
-#### Optional: the duackcli helper
-
-> [!TIP]
-> **Desktop-only tooling, not a runtime dependency.**
-> The CLI runs on your dev machine at build
-> time (encoding, scanning, normalizing). It never ships to the browser and is not required at
-> runtime — the web head only reads the checked-in `audio-manifest.json` it produced.
-
-Nothing in Duack requires the CLI. The library is fully usable from code alone. It exists for the moments automation is faster than typing:
-
-- **Files that won't load are reported, not swallowed.** `duackcli scan` warns (exit 0) about
-  files the loader can never open — wrong type or an upper-cased extension — and the runtime
-  loaders emit a `[Audio] Could not load ...` debug trace per failed cue (visible in Debug
-  builds) instead of failing silently. Silent audio failures are the XNA pain Duack refuses to repeat.
-
-- **Web builds without ceremony.** `convert` produces the OGG files a KNI/WASM project needs; SFX stay WAV unless asked, and a track-tagged WAV converts without a playlist entry naming it. `scan` writes the AOT-safe audio manifest the web head loads instead of directory scanning.
-- **Classification pinned in the file, not the filename.** `tag`/`untag` write or remove the `DUCK` role tag (`track` or `sfx`) in a WAV's or OGG's own metadata; the next `scan` honors it wherever the file sits, and `convert` carries it into the OGG output.
-- **Loudness you can measure.** `normalize` measures track loudness and writes gain-adjusted WAVs.
-- **Docs that ship with the binary.** `skill` prints the agent-facing CLI guide for the installed tool version, so an AI assistant that finds `duackcli` gets matching docs without the repo.
-
-| Command | Syntax | What it does |
-|---------|--------|---------------|
-| `convert` | `duackcli convert <contentDir> <outDir> [--playlists <file> \| --all]` | Encodes WAV songs to OGG for web builds (SFX stay WAV; a track-tagged WAV is a song too) and copies already-encoded OGGs through. |
-| `scan` | `duackcli scan <audioRoot> [--out <file>]` | Writes the `audio-manifest.json` the web head loads, classifying each cue by DUCK role tag first, directory second; warns about unloadable files and minute-long audio in `SFX/`. |
-| `normalize` | `duackcli normalize <dir> [<outDir>] [--out <dir>]` | Measures track loudness and writes gain-adjusted WAVs matching the loudest track. |
-| `tag` | `duackcli tag <file> <track \| sfx>` | Writes the DUCK role tag into a WAV's or OGG's own metadata, so the file classifies by its contents wherever it sits. |
-| `untag` | `duackcli untag <file>` | Removes the DUCK role tag (a no-op success on an untagged file). |
-| `skill` | `duackcli skill` | Prints the agent-facing CLI guide for the installed tool version. |
-
-Install the published tool and run it from anywhere:
-
-```sh
-dotnet tool install --global DuackCli
-duackcli <command>
-```
-
-Working inside a clone of this repository, you can also run it in place:
-
-```sh
-dotnet run --project tools/DuackCli -- <command>
-```

@@ -15,6 +15,8 @@ An audio library that supports crossfades, ducking and playlists for MonoGame, K
 
 [![NuGet](https://img.shields.io/nuget/vpre/Duack.MonoGame.Web?style=social&logo=nuget&label=Duack.MonoGame.Web)](https://www.nuget.org/packages/Duack.MonoGame.Web)
 
+[![NuGet](https://img.shields.io/nuget/vpre/DuackCli?style=social&logo=nuget&label=DuackCli)](https://www.nuget.org/packages/DuackCli)
+
 > [!IMPORTANT]
 > Duack ships as a **preview** release: the API may change between versions.
 
@@ -26,8 +28,8 @@ Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desk
 - Playlists — runtime `Play`/`Next`/`Stop`, repeat modes, bag-style shuffle, self-sequencing without back-to-back repeats.
 - Centralized volume chain — Master → music/SFX buses, per-context scales, and player settings, composed deterministically.
 - User-defined buses — name buses in code, route cues per play, control volume/mute/pause at runtime; volume arithmetic, not a mixer graph.
-- Music ducking — duck music under sound effects: ratio, attack, hold, release, live gain metering, hot updates.
-- Cue variation — XACT-style variant selection (`MarbleBag`) plus per-play pitch and volume jitter.
+- Music [ducking](https://en.wikipedia.org/wiki/Ducking) — duck music under sound effects: ratio, attack, hold, release, live gain metering, hot updates.
+- Cue variation — [XACT](https://en.wikipedia.org/wiki/Cross-platform_Audio_Creation_Tool)-style variant selection (`MarbleBag`) plus per-play pitch and volume jitter.
 - Voice limiting — global and per-cue caps with oldest/quietest/priority stealing and refusal reasons.
 - 2D positional SFX — `PlayAt` and `SetListener`: pan, distance models, moving-source re-mix.
 - Named mix states — per-bus target vectors, applied instantly or eased over a duration; a layer over the authored mix, so they compose with player settings.
@@ -36,6 +38,11 @@ Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desk
 - Code-first authoring — `AudioConfigBuilder` plus the `SFX/` and `Tracks/` directory convention; no cue registration.
 
 Each of these has a self-contained guide in [`duack-skills/`](duack-skills/README.md) — the single source of truth, kept current with each preview.
+
+**What it's not**: middleware.
+- No editor, no mixer graph, no content pipeline beyond your audio files. Buses are volume arithmetic on one chain and effects (when they land) are baked at build time. The engine APIs play sounds; Duack owns the mix.
+Duack replaces the ad-hoc audio code indie teams write themselves when middleware is too heavy.
+- No UI tooling. For game UI, check out [Gum UI](https://github.com/vchelaru/Gum). Duack stays code-only, but transition state (crossfade progress, duck meter) is already queryable, and more can be exposed on request.
 
 ### Samples
 

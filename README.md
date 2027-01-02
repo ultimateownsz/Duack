@@ -42,7 +42,7 @@ Each of these has a self-contained guide in [`duack-skills/`](duack-skills/READM
 **What it's not**: middleware.
 - No editor, no mixer graph, no content pipeline beyond your audio files. Buses are volume arithmetic on one chain and effects (when they land) are baked at build time. The engine APIs play sounds; Duack owns the mix.
 Duack replaces the ad-hoc audio code indie teams write themselves when middleware is too heavy.
-- No UI tooling. For game UI, check out [Gum UI](https://github.com/vchelaru/Gum). Duack stays code-only, but transition state (crossfade progress, duck meter) is already queryable, and more can be exposed on request.
+- No UI tooling. For game UI, check out [Gum UI](https://github.com/vchelaru/Gum) — the [crossfade desktop sample](samples/Crossfade/Duack.Sample.Crossfade.Desktop) showcases the two together: its controls, legend, and transition meter are Gum Forms over Duack's queryable state. Duack stays code-only, but transition state (crossfade progress, duck meter) is already queryable, and more can be exposed on request.
 
 ### Samples
 

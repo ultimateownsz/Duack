@@ -24,6 +24,22 @@ An audio library that supports crossfades, ducking and playlists for MonoGame, K
 
 Duack is a simple audio library for MonoGame, KNI and FlatRedBall games, on desktop and in the browser. It handles smooth music transitions and volume control, plus the rest of the audio work you would otherwise hand-roll. It is not middleware: no editor, no mixer graph, no content pipeline beyond your audio files. The engine APIs play sounds; Duack owns the mix.
 
+### Samples
+
+Each sample is a complete runnable demo built on the library — open the source to see real usage patterns.
+
+|                                                                                | Sample                                                                                                                                      | Play                                                       |
+|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
+| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade on MonoGame.Web](samples/Crossfade/Duack.Sample.Crossfade.Web)** <br>Identical crossfade behavior across Chromium and Firefox. | [▶ Try in browser](https://ultimateownsz.github.io/Duack/) |
+
+> [!IMPORTANT]
+> The web demos need one gesture before sound plays — browsers suspend audio until a
+> real user interaction: a click, a keypress, or a gamepad button. In Firefox a gamepad
+> press alone unlocks audio; in Chromium a run started from the pad also needs one click
+> or keypress (the on-screen hint stays until then).
+
+### Features
+
 - Crossfading — overlap two songs on desktop; on web, fade-out → swap → fade-in. Standalone fade-in and fade-out too.
 - Playlists — runtime `Play`/`Next`/`Stop`, repeat modes, bag-style shuffle, self-sequencing without back-to-back repeats.
 - Centralized volume chain — Master → music/SFX buses, per-context scales, and player settings, composed deterministically.
@@ -43,20 +59,6 @@ Each of these has a self-contained guide in [`duack-skills/`](duack-skills/READM
 - No editor, no mixer graph, no content pipeline beyond your audio files. Buses are volume arithmetic on one chain and effects (when they land) are baked at build time. The engine APIs play sounds; Duack owns the mix.
 Duack replaces the ad-hoc audio code indie teams write themselves when middleware is too heavy.
 - No UI tooling. For game UI, check out [Gum UI](https://github.com/vchelaru/Gum) — the [crossfade desktop sample](samples/Crossfade/Duack.Sample.Crossfade.Desktop) showcases the two together: its controls, legend, and transition meter are Gum Forms over Duack's queryable state. Duack stays code-only, but transition state (crossfade progress, duck meter) is already queryable, and more can be exposed on request.
-
-### Samples
-
-Each sample is a complete runnable demo built on the library — open the source to see real usage patterns.
-
-|                                                                                | Sample                                                                                                                                      | Play                                                       |
-|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
-| <img src="docs/screenshots/crossfade.png" alt="Crossfade sample" width="1022"> | **[Crossfade on MonoGame.Web](samples/Crossfade/Duack.Sample.Crossfade.Web)** <br>Identical crossfade behavior across Chromium and Firefox. | [▶ Try in browser](https://ultimateownsz.github.io/Duack/) |
-
-> [!IMPORTANT]
-> The web demos need one gesture before sound plays — browsers suspend audio until a
-> real user interaction: a click, a keypress, or a gamepad button. In Firefox a gamepad
-> press alone unlocks audio; in Chromium a run started from the pad also needs one click
-> or keypress (the on-screen hint stays until then).
 
 ## Getting started
 
